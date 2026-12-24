@@ -1,0 +1,168 @@
+; Test-only endpoint 250: production SYNTH never receives.
+ARRAY FRAME BYTE 255 0
+ARRAY ENV U16 4 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR ST U16 0
+DEFINE STEP
+    VAR P U32 0
+    VAR ID U16 0
+    VAR SOURCE U16 0
+    VAR PAN U16 0
+    VAR FREQ U32 0
+    VAR A U16 0
+    VAR D U16 0
+    VAR S U16 0
+    VAR R U16 0
+    VAR V U16 0
+    VAR BIG U32 0
+    EVENT AWAIT FRAME 255 EP OP LENGTH IO
+    SET P FRAME
+    IF EQ EP 250
+        SET ST 0
+        IF EQ OP 1
+            SYNTH RESET
+            FILL ENV 0
+        END
+        IF EQ OP 2
+            SYNTH REQUEST ST
+        END
+        IF EQ OP 3
+            LOAD ID P 0
+            LOAD SOURCE P 2
+            LOAD PAN P 4
+            LOAD A P 6
+            LOAD D P 8
+            LOAD S P 10
+            LOAD R P 12
+            STORE ENV 0 A
+            STORE ENV 1 D
+            STORE ENV 2 S
+            STORE ENV 3 R
+            SYNTH CONFIG ST ID SOURCE ENV PAN
+        END
+        IF EQ OP 4
+            LOAD ID P 0
+            SYNTH NOTEOFF ST ID
+        END
+        IF EQ OP 5
+            SYNTH STOPALL ST
+        END
+        IF EQ OP 6
+            LOAD ID P 0
+            LOAD R P 2
+            SYNTH DECODE ST 7 ID 0 R
+        END
+        IF EQ OP 7
+            LOAD ID P 0
+            LOAD FREQ P 2
+            LOAD S P 6
+            SYNTH NOTEON ST ID FREQ S
+        END
+        IF EQ OP 8
+            LOAD ID P 0
+            LOAD S P 2
+            LOAD R P 4
+            SYNTH BEND ST ID S R
+        END
+        IF EQ OP 9
+            LOAD A P 0
+            LOAD D P 2
+            LOAD S P 4
+            LOAD R P 6
+            SYNTH ENVELOPE ST ENV A D S R
+        END
+        IF EQ OP 10
+            SYNTH ENVELOPE ST 0 1 2 3 4
+        END
+        IF EQ OP 11
+            SYNTH CONFIG ST 0 4 0 0
+        END
+    ELSE
+        SYNTH DECODE ST EP OP FRAME LENGTH
+    END
+    CONSOLE LINE "STATE"
+    CONSOLE PRINT IO 10
+    CONSOLE NL
+    CONSOLE PRINT ST 10
+    CONSOLE NL
+    SYNTH READY V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH MAJOR V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH MINOR V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH SOURCES V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH VOICES V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH FEATURES V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH MINFREQ BIG
+    CONSOLE PRINT BIG 10
+    CONSOLE NL
+    SYNTH MAXFREQ BIG
+    CONSOLE PRINT BIG 10
+    CONSOLE NL
+    SYNTH MAXENVELOPE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH MAXBEND V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH MAXRAMP V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH KIND V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH VOICE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH EVENT V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATUS V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATE V 0x0
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATE V 0x1
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATE V 0x7
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATE V 0xfe
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATE V 0xff
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    SYNTH STATE V 0xffff
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    LOAD V ENV 0
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    LOAD V ENV 1
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    LOAD V ENV 2
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    LOAD V ENV 3
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    CONSOLE LINE "ENDSTATE"
+    RETURN
+END

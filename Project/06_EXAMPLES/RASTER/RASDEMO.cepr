@@ -1,0 +1,128 @@
+; Same drawing payloads as accepted RASTERLAB 0.3.0, through RASTER library.
+; Geometry is discovered; this fixed sample needs at least 321 x 241 and RGB332.
+ARRAY POINTS U16 124 0
+ARRAY RECT U16 4 0
+ARRAY TILE BYTE 96 0
+
+DEFINE RUN
+    VAR ST U16 0
+    VAR W U16 0
+    VAR H U16 0
+    VAR F U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ROW U16 0
+    VAR COL U16 0
+    VAR CHECK U16 0
+    VAR COLOR BYTE 0
+    RASTER QUERY ST
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    RASTER WIDTH W
+    RASTER HEIGHT H
+    RASTER FORMATS F
+    BIT AND F 1
+    IF LT W 321
+        CONSOLE LINE "RASDEMO requires width >= 321"
+        RETURN
+    END
+    IF LT H 241
+        CONSOLE LINE "RASDEMO requires height >= 241"
+        RETURN
+    END
+    IF EQ F 0
+        CONSOLE LINE "RASDEMO requires RGB332"
+        RETURN
+    END
+    RASTER CLEAR ST 0x000000
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    RASTER PLOT ST 320 240 0xFFFFFF
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    RASTER SPAN ST 80 70 240 0xFF4040
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    WHILE LT I 62
+        SET J I
+        MUL J 2
+        SET X I
+        ADD X 100
+        SET Y I
+        ADD Y 120
+        STORE POINTS J X
+        ADD J 1
+        STORE POINTS J Y
+        ADD I 1
+    END
+    RASTER PIXELS ST POINTS 62 0xFFE000 248
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    SET I 0
+    WHILE LT I 62
+        SET J I
+        MUL J 2
+        STORE POINTS J 220
+        ADD I 1
+    END
+    RASTER PIXELS ST POINTS 62 0x00FFFF 248
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    STORE RECT 0 300
+    STORE RECT 1 120
+    STORE RECT 2 12
+    STORE RECT 3 8
+    SET I 0
+    WHILE LT ROW 8
+        SET COL 0
+        WHILE LT COL 12
+            SET CHECK ROW
+            BIT XOR CHECK COL
+            BIT AND CHECK 2
+            IF EQ CHECK 0
+                SET COLOR 224
+            ELSE
+                SET COLOR 3
+            END
+            STORE TILE I COLOR
+            ADD I 1
+            ADD COL 1
+        END
+        ADD ROW 1
+    END
+    RASTER BLIT ST RECT 1 TILE 96
+    IF NE ST 0
+        CONSOLE WRITE "RASTER status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    CONSOLE LINE "RASDEMO OK"
+    RETURN
+END

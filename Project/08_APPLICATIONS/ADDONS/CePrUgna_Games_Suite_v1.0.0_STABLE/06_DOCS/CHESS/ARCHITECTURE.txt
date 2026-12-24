@@ -1,0 +1,25 @@
+CHESS 0.1.2 RC3 is unchanged. Public CHESSAI and CHESSGAME APIs are unchanged.
+
+Hard decision:
+1. Generate geometry/occupancy candidates and order them by captures, promotion,
+   positional gain and development. CHESS PLAY checks full legality on copies.
+2. For each root candidate, retain RC4 positional/history/endgame terms.
+3. Outside bare-king conversion, inspect opponent replies (including quiet moves)
+   until all replies are considered or the candidate cannot beat the best result.
+4. Compute exact EVAL deltas for normal captures, en passant, castling and promotion.
+5. Following captures/pawn moves, approximate exchanges by up to three legal
+   least-valued-attacker recaptures, restricted to the same destination square.
+6. Detect mate among checking replies; distinguish root mate/stalemate when the
+   opponent has no legal move. Root mates and inherited bare-king conversion
+   retain their existing dedicated path.
+
+Cost limits: two full plies, at most three local recaptures; no recursive broad
+search, opening book, transposition table or large position cache. The move
+buffers hold 512 packed U16 entries and are allocated on the stack. Recapture
+frames are local and bounded. Ordering scratch memory is released before descent.
+No per-decision fixed instruction/time quota is imposed: crowded tactical
+positions can cost more than sparse ones, as recorded by the tests.
+
+The generator covers queen promotion as in RC4; the rules engine still supports
+all four human promotion choices. Inherited repetition history uses 101 exact
+18-word signatures and the game's automatic draw policy.

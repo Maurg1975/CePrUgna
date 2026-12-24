@@ -1,0 +1,13 @@
+{
+  "component": "MEMORY",
+  "version": "0.1.0_RC1",
+  "hardware_tested": false,
+  "os": "0.15.3_STABLE unmodified",
+  "simulator": "CPU16 ISA3 + actual OS binary verified",
+  "binary_bytes": 4819,
+  "binary_sha256": "35590ad636459a31fae665554720eb1330f6c172a50f6c574388c038821a50fe",
+  "instructions": 1003294,
+  "output": "MEMORYTEST RUN\nCePrUgna MEMORYTEST v0.1.0 RC1\nTOTAL 109 PASSED=109 FAILED=0 FIRST=0\nMEMORYTEST COMPLETE - PASS\n> SECOND RUN:\nMEMORYTEST RUN\nCePrUgna MEMORYTEST v0.1.0 RC1\nTOTAL 109 PASSED=109 FAILED=0 FIRST=0\nMEMORYTEST COMPLETE - PASS\n> ",
+  "missing_abi_negative_control": "MEMORYNEG RUN\nMISSING ABI GUARD PASS\n> ",
+  "status": "PASS"
+}

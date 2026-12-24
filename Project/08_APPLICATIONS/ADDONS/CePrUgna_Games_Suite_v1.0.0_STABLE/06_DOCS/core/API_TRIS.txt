@@ -1,0 +1,33 @@
+TRIS v0.2.0 STABLE API
+======================
+
+TRIS START G DATA
+  Initialize G as a 3x3 GRID over DATA and clear the board.
+
+TRIS PLAY RESULT G X Y PLAYER
+  Attempt PLAYER (1 or 2) at zero-based X,Y.
+  RESULT=1 if accepted; 0 if invalid player, outside board or occupied cell.
+
+TRIS WINNER RESULT G
+  RESULT=0 no winner, 1 player 1, 2 player 2.
+
+TRIS STATE RESULT G
+  RESULT=0 in progress, 1 player 1 wins, 2 player 2 wins, 3 draw.
+
+TRIS NEXT RESULT PLAYER
+  Toggle player 1 <-> 2.
+
+TRIS THINK RESULT G PLAYER
+  Compute an optimal legal move without changing G.
+  Internal result is position 1..9; 0 means no legal/valid move.
+  This representation is internal to the TRIS API and is hidden by TRISGAME.
+
+TRIS AUTO RESULT G PLAYER
+  Compute and execute an optimal move. Returns the same internal position code.
+
+AI
+--
+The computer player is an original CePr implementation using general
+negamax/minimax search with alpha-beta pruning. THINK snapshots the nine GRID
+cells once and searches on local U16 storage to avoid repeated GRID-call cost.
+An empty board uses the mathematically safe center-opening shortcut.

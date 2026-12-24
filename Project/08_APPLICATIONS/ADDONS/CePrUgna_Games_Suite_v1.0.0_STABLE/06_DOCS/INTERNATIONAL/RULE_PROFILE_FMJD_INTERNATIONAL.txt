@@ -1,0 +1,51 @@
+CePrUgna INTERNATIONAL v0.1.1 RC1 - FMJD rule profile
+======================================================
+
+Reference
+---------
+FMJD Official Rules for International Draughts, Annex 1.
+
+Board and start
+---------------
+- 10x10 board; 50 playable dark squares numbered 1..50.
+- 20 men per side.
+- Black initially occupies 1..20; White 31..50.
+- White moves first.
+
+Movement and capture
+--------------------
+- Men move one diagonal step forward when not capturing.
+- Men may capture forward and backward.
+- Kings are flying kings: they move any clear diagonal distance.
+- Kings may capture at distance and land on an empty square beyond the captured
+  piece, subject to the continuation rules.
+- Capture is compulsory.
+- If several complete capture sequences exist, the sequence capturing the
+  greatest number of pieces is compulsory.
+- Piece quality does not break equal-length ties: equal maxima remain selectable.
+- A piece cannot be captured twice in one sequence; captured pieces remain on
+  the board as blockers until the sequence is complete. INTERNATIONAL models
+  this with private transient piece markers.
+- Promotion is resolved after the complete capture sequence. A man that merely
+  crosses the promotion row during a multiple capture does not become a king
+  mid-sequence unless the complete move ends on the promotion row.
+
+Draw mapping used by INTERNATIONALGAME
+--------------------------------------
+- Threefold repetition of the same position with the same side to move:
+  INTERNATIONALAI NOTE/REPCOUNT plus game adjudication.
+- 25 successive moves by each player without a man move and without capture:
+  INTERNATIONALDRAW, 50 plies.
+- Three pieces, at least one a king, versus one king: if not won after another
+  16 moves by each player, draw; INTERNATIONALDRAW, 32 plies.
+- Two pieces, at least one a king, versus one king, or king versus king: if not
+  won after another 5 moves by each player, draw; INTERNATIONALDRAW, 10 plies.
+- Terminal win/block is evaluated before the automatic draw result, preserving
+  last-move win precedence in the regulated endgame cases.
+
+Not automatically adjudicated
+------------------------------
+- Mutual agreement.
+- Referee/judgement conditions not reducible to the objective counters above.
+- Clock/tournament timing rules.
+- Tablebases or tournament-specific draw tables.

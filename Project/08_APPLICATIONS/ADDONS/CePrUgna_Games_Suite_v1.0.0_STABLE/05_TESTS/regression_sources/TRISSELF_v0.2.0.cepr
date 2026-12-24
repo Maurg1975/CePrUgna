@@ -1,0 +1,31 @@
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 9 0
+    VAR PLAYER U16 1
+    VAR POS U16 0
+    VAR S U16 0
+    VAR N U16 0
+
+    TRIS START G BOARD
+    SET N 0
+    WHILE LT N 9
+        TRIS STATE S G
+        IF NZ S
+            RETURN
+        END
+        TRIS AUTO POS G PLAYER
+        WRITE "p="
+        PRINT PLAYER 10
+        WRITE " pos="
+        PRINT POS 10
+        NL
+        TRIS NEXT PLAYER PLAYER
+        ADD N 1
+    END
+
+    TRIS STATE S G
+    WRITE "state="
+    PRINT S 10
+    NL
+    RETURN
+END

@@ -1,0 +1,5 @@
+Complete Suite integration: 2.1.0 STABLE CLEAN.
+Active platform: SDRAM Physical Memory 0.1.0 STABLE.
+Dual Transport backend base: 0.2.0 STABLE; UART/W5500 backend source unchanged.
+All 21 original transport archives remain byte-identical to Complete 2.0.0.
+The original Dual Transport ZIP is provenance, not the active SDRAM project.

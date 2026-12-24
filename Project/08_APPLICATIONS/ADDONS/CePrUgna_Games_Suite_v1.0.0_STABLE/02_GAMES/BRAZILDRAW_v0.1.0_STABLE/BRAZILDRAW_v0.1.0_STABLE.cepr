@@ -1,0 +1,411 @@
+; CePrUgna BRAZILDRAW 0.1.0 STABLE
+; IDF Draughts-64 / Brazilian Draughts automatic draw adjudicator.
+; Depends on BRAZIL 0.1.0.
+;
+; AFTERMOVE return codes:
+; 0 = no automatic draw
+; 2 = IDF 7.2.5: 15 full moves with kings only, no man move/capture
+; 3 = IDF 7.2.6: 30 full moves, 4-5 pieces, both sides have king(s), no capture/promotion
+; 4 = IDF 7.2.6: 60 full moves, 6-7 pieces, both sides have king(s), no capture/promotion
+; 5 = IDF 7.2.4: >=3 kings vs one king, stronger side's 15th move without capture
+; 6 = IDF 7.2.7/7.2.8: regulation 5-move material ending
+;
+; Full-move rules are tracked as plies: 15/30/60 full moves = 30/60/120 plies.
+; STARTPIECE is the public piece code at the beginning of the completed move.
+; Performance rule: exactly one 1..32 board scan per RESET/AFTERMOVE.
+
+VAR CURW U16 0
+VAR CURB U16 0
+VAR CURWK U16 0
+VAR CURBK U16 0
+VAR CURWKSQ U16 0
+VAR CURBKSQ U16 0
+
+VAR PREVW U16 0
+VAR PREVB U16 0
+VAR PREVWK U16 0
+VAR PREVBK U16 0
+
+VAR KINGONLYPLIES U16 0
+VAR BALANCEPLIES U16 0
+
+VAR W5PROFILE U16 0
+VAR B5PROFILE U16 0
+VAR W5COUNT U16 0
+VAR B5COUNT U16 0
+
+VAR W15PROFILE U16 0
+VAR B15PROFILE U16 0
+VAR W15COUNT U16 0
+VAR B15COUNT U16 0
+
+DEFINE SCAN G U32
+    VAR S U16 1
+    VAR P U16 0
+    SET CURW 0
+    SET CURB 0
+    SET CURWK 0
+    SET CURBK 0
+    SET CURWKSQ 0
+    SET CURBKSQ 0
+    SET S 1
+    WHILE LT S 33
+        BRAZIL PIECE P G S
+        IF EQ P 1
+            ADD CURW 1
+        ELSE
+            IF EQ P 2
+                ADD CURB 1
+            ELSE
+                IF EQ P 3
+                    ADD CURW 1
+                    ADD CURWK 1
+                    SET CURWKSQ S
+                ELSE
+                    IF EQ P 4
+                        ADD CURB 1
+                        ADD CURBK 1
+                        SET CURBKSQ S
+                    END
+                END
+            END
+        END
+        ADD S 1
+    END
+    RETURN
+END
+
+DEFINE ISLONG U16 S U16
+    IF EQ S 1
+        RETURN 1
+    END
+    IF EQ S 5
+        RETURN 1
+    END
+    IF EQ S 10
+        RETURN 1
+    END
+    IF EQ S 14
+        RETURN 1
+    END
+    IF EQ S 19
+        RETURN 1
+    END
+    IF EQ S 23
+        RETURN 1
+    END
+    IF EQ S 28
+        RETURN 1
+    END
+    IF EQ S 32
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; 1 = IDF 7.2.7 family (three pieces with >=1 king vs lone king on long diagonal)
+; 2 = IDF 7.2.8 family (one/two pieces with >=1 king vs lone king)
+DEFINE PROFILE5 U16 PLAYER U16
+    VAR OWN U16 0
+    VAR OPP U16 0
+    VAR OWNK U16 0
+    VAR OPPK U16 0
+    VAR OPPSQ U16 0
+    VAR LONG U16 0
+
+    IF EQ PLAYER 1
+        SET OWN CURW
+        SET OPP CURB
+        SET OWNK CURWK
+        SET OPPK CURBK
+        SET OPPSQ CURBKSQ
+    ELSE
+        SET OWN CURB
+        SET OPP CURW
+        SET OWNK CURBK
+        SET OPPK CURWK
+        SET OPPSQ CURWKSQ
+    END
+
+    IF NE OPP 1
+        RETURN 0
+    END
+    IF NE OPPK 1
+        RETURN 0
+    END
+
+    IF EQ OWN 3
+        IF LT OWNK 1
+        ELSE
+            CALL LONG ISLONG OPPSQ
+            IF NZ LONG
+                RETURN 1
+            END
+        END
+    END
+
+    IF EQ OWN 2
+        IF LT OWNK 1
+        ELSE
+            RETURN 2
+        END
+    END
+
+    IF EQ OWN 1
+        IF EQ OWNK 1
+            RETURN 2
+        END
+    END
+
+    RETURN 0
+END
+
+DEFINE PROFILE15 U16 PLAYER U16
+    VAR OWN U16 0
+    VAR OPP U16 0
+    VAR OWNK U16 0
+    VAR OPPK U16 0
+
+    IF EQ PLAYER 1
+        SET OWN CURW
+        SET OPP CURB
+        SET OWNK CURWK
+        SET OPPK CURBK
+    ELSE
+        SET OWN CURB
+        SET OPP CURW
+        SET OWNK CURBK
+        SET OPPK CURWK
+    END
+
+    IF NE OPP 1
+        RETURN 0
+    END
+    IF NE OPPK 1
+        RETURN 0
+    END
+    IF LT OWNK 3
+        RETURN 0
+    END
+    ; IDF 7.2.4 is a kings-only material relation: three or more kings
+    ; versus one enemy king. Extra men keep this profile inactive.
+    IF NE OWN OWNK
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE RESET G U32
+    CALL SCAN G
+    SET KINGONLYPLIES 0
+    SET BALANCEPLIES 0
+    SET W5COUNT 0
+    SET B5COUNT 0
+    SET W15COUNT 0
+    SET B15COUNT 0
+
+    SET PREVW CURW
+    SET PREVB CURB
+    SET PREVWK CURWK
+    SET PREVBK CURBK
+
+    CALL W5PROFILE PROFILE5 1
+    CALL B5PROFILE PROFILE5 2
+    CALL W15PROFILE PROFILE15 1
+    CALL B15PROFILE PROFILE15 2
+    RETURN
+END
+
+DEFINE AFTERMOVE U16 G U32 MOVER U16 STARTPIECE U16
+    VAR TOTAL U16 0
+    VAR PREVTOTAL U16 0
+    VAR CAPTURED U16 0
+    VAR PROMOTED U16 0
+    VAR NEWP U16 0
+
+    CALL SCAN G
+
+    SET TOTAL CURW
+    ADD TOTAL CURB
+    SET PREVTOTAL PREVW
+    ADD PREVTOTAL PREVB
+
+    SET CAPTURED 0
+    IF LT TOTAL PREVTOTAL
+        SET CAPTURED 1
+    END
+
+    SET PROMOTED 0
+    IF LT PREVWK CURWK
+        SET PROMOTED 1
+    END
+    IF LT PREVBK CURBK
+        SET PROMOTED 1
+    END
+
+    ; IDF 7.2.5: only king moves, no man move and no capture.
+    IF NZ CAPTURED
+        SET KINGONLYPLIES 0
+    ELSE
+        IF LT STARTPIECE 3
+            SET KINGONLYPLIES 0
+        ELSE
+            ADD KINGONLYPLIES 1
+        END
+    END
+
+    ; IDF 7.2.6: both sides have king(s), no capture or promotion.
+    IF NZ CAPTURED
+        SET BALANCEPLIES 0
+    ELSE
+        IF NZ PROMOTED
+            SET BALANCEPLIES 0
+        ELSE
+            IF LT CURWK 1
+                SET BALANCEPLIES 0
+            ELSE
+                IF LT CURBK 1
+                    SET BALANCEPLIES 0
+                ELSE
+                    IF LT TOTAL 4
+                        SET BALANCEPLIES 0
+                    ELSE
+                        IF LT TOTAL 8
+                            ADD BALANCEPLIES 1
+                        ELSE
+                            SET BALANCEPLIES 0
+                        END
+                    END
+                END
+            END
+        END
+    END
+
+    ; A capture or promotion establishes a fresh material relation for the
+    ; material-specific 5/15-move clocks.
+    IF NZ CAPTURED
+        SET W5PROFILE 0
+        SET B5PROFILE 0
+        SET W15PROFILE 0
+        SET B15PROFILE 0
+        SET W5COUNT 0
+        SET B5COUNT 0
+        SET W15COUNT 0
+        SET B15COUNT 0
+    ELSE
+        IF NZ PROMOTED
+            SET W5PROFILE 0
+            SET B5PROFILE 0
+            SET W15PROFILE 0
+            SET B15PROFILE 0
+            SET W5COUNT 0
+            SET B5COUNT 0
+            SET W15COUNT 0
+            SET B15COUNT 0
+        END
+    END
+
+    CALL NEWP PROFILE5 1
+    IF EQ NEWP W5PROFILE
+        IF NZ NEWP
+            IF EQ MOVER 1
+                ADD W5COUNT 1
+            END
+        END
+    ELSE
+        SET W5PROFILE NEWP
+        SET W5COUNT 0
+    END
+
+    CALL NEWP PROFILE5 2
+    IF EQ NEWP B5PROFILE
+        IF NZ NEWP
+            IF EQ MOVER 2
+                ADD B5COUNT 1
+            END
+        END
+    ELSE
+        SET B5PROFILE NEWP
+        SET B5COUNT 0
+    END
+
+    CALL NEWP PROFILE15 1
+    IF EQ NEWP W15PROFILE
+        IF NZ NEWP
+            IF EQ MOVER 1
+                ADD W15COUNT 1
+            END
+        END
+    ELSE
+        SET W15PROFILE NEWP
+        SET W15COUNT 0
+    END
+
+    CALL NEWP PROFILE15 2
+    IF EQ NEWP B15PROFILE
+        IF NZ NEWP
+            IF EQ MOVER 2
+                ADD B15COUNT 1
+            END
+        END
+    ELSE
+        SET B15PROFILE NEWP
+        SET B15COUNT 0
+    END
+
+    ; Save material state before returning a draw code.
+    SET PREVW CURW
+    SET PREVB CURB
+    SET PREVWK CURWK
+    SET PREVBK CURBK
+
+    ; The 5-move regulation endings are the most specific and shortest.
+    IF LT W5COUNT 5
+    ELSE
+        RETURN 6
+    END
+    IF LT B5COUNT 5
+    ELSE
+        RETURN 6
+    END
+
+    ; >=3 kings versus one king: stronger side gets 15 of its own moves.
+    IF LT W15COUNT 15
+    ELSE
+        RETURN 5
+    END
+    IF LT B15COUNT 15
+    ELSE
+        RETURN 5
+    END
+
+    ; 15 full moves = 30 plies.
+    IF LT KINGONLYPLIES 30
+    ELSE
+        RETURN 2
+    END
+
+    ; 4-5 pieces: 30 full moves = 60 plies.
+    IF LT TOTAL 4
+    ELSE
+        IF LT TOTAL 6
+            IF LT BALANCEPLIES 60
+            ELSE
+                RETURN 3
+            END
+        END
+    END
+
+    ; 6-7 pieces: 60 full moves = 120 plies.
+    IF LT TOTAL 6
+    ELSE
+        IF LT TOTAL 8
+            IF LT BALANCEPLIES 120
+            ELSE
+                RETURN 4
+            END
+        END
+    END
+
+    RETURN 0
+END

@@ -1,0 +1,19 @@
+CePrUgna CHECKERS v0.1.0 STABLE - baseline provenance
+=======================================================
+
+Original user baseline
+----------------------
+CePrUgna DRAUGHTS v0.2.5 STABLE (unchanged).
+CePrUgna Games Suite v0.3.0 STABLE remains untouched.
+
+Immediate parent
+----------------
+CePrUgna CHECKERS v0.1.0 RC2.
+RC2 was validated by the user in the real Browser SDK on 2026-09-11 with
+White Hard (3) vs Red Medium (2), completing normally with a White win.
+
+Promotion policy
+----------------
+CHECKERS rules and CHECKERSAI executable code are semantically unchanged from
+the accepted candidates; only release labels/comments are promoted. The game
+module is rebuilt solely to display the STABLE banner.

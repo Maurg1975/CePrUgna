@@ -1,0 +1,13 @@
+CePrUgna CHECKERS v0.1.0 STABLE validation
+=============================================
+
+Toolchain: Complete Suite 1.1.18 STABLE / CePr 0.15.4 STABLE / Browser SDK 0.3.17 STABLE / OS Shell 0.9.0 STABLE.
+
+PASS CHECKERS rules regression inherited from byte-equivalent candidate logic.
+PASS CHECKERSAI branching regression: full path 17-10-3-12; old RC1 fails the same A/B test.
+PASS PIC audit: 10154 symbolic checks, 0 warnings.
+PASS canonical STABLE module built: LOAD 27843 0xE087.
+PASS user real-browser RC2 acceptance retained in TESTS/USER_SELFPLAY_RC2_WHITE_HARD_RED_MEDIUM_2026-09-11.log.
+PASS user game completed with Player White wins; multiple capture A4-C6-A8 executed and promoted correctly.
+
+PASS Browser embedded project/source/packages rebuild byte-for-byte to the canonical STABLE module; see BROWSER/BROWSER_BUILD_VALIDATION.json.

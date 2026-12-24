@@ -1,0 +1,21 @@
+CePrUgna RUSSIAN v0.1.0 STABLE - baseline provenance
+===================================================
+
+Architecture baseline:
+- CePrUgna Complete Suite v1.1.18 STABLE
+- CePr Language 0.15.4 STABLE
+- Browser SDK 0.3.17 STABLE
+- OS Shell 0.9.0 STABLE
+- GRID 0.2.2 STABLE
+- R4A32 ISA 3.0 / Base ABI 0.5 / Module Format 5
+
+Variant lineage:
+RUSSIAN was developed after the validated BRAZIL v0.1.2 STABLE branch because
+that branch already exercised flying kings, backward captures and a separate
+IDF draw adjudicator. Russian-specific capture semantics were implemented in a
+new RUSSIAN namespace and package. Existing BRAZIL, CHECKERS and DRAUGHTS
+artifacts are not modified or overwritten.
+
+The key semantic divergence from BRAZIL is deliberate:
+- no maximum-capture constraint;
+- immediate promotion during capture and continuation as king.

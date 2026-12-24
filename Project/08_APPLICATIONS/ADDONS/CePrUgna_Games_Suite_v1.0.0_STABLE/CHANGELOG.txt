@@ -1,0 +1,16 @@
+2026-11-02 RC2: 3 draughts variants row-buffered; official and default views byte-identical modulo new version banner; metadata placed before code; separate OS v0.13.3 RC1 fixes signed 16-bit DATA offset over 32768; no changes to rules/AI/SDK/firmware. See 05_TESTS/COMPARISON_RC2.json.
+
+Games Suite v0.8.1 RC1 (2026-11-02)
+- Eight application frontends use dynamically assembled, NUL-terminated BYTE
+  row buffers for grid/board output. Existing SDK WRITE handles one frame per row.
+- Preserved all 03_APPS game rules, input handling, AI and dynamic library CPLs.
+- Reversi v0.3.1 RC1 integrated byte-identical to standalone Tang-tested game.
+- Seven further games show byte-for-byte equal text vs legacy in OS ISA emulator.
+- Italian and English draughts also checked in official view with profile3.
+- Three remaining draughts variants compiled but failed module-memory acceptance:
+  original STABLE binaries remain current, RC source/binary isolated in 08_EXPERIMENTAL.
+- 04_BROWSER historical HTML snapshot files unchanged; see README.
+- Binary vs PASTE round-trip and complete-file sha256 audit added.
+- No OS/compiler/firmware/contract changes.
+
+2026-11-02: STABLE promotion from RC2; 11 executable builds unchanged; OS 0.13.3 accepted unchanged; stale browser snapshots/rejected candidates removed.

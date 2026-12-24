@@ -1,0 +1,196 @@
+{
+  "release": "CePrUgna CHECKERS v0.1.0 STABLE",
+  "toolchain": {
+    "completeSuite": "1.1.18 STABLE",
+    "ceprLanguage": "0.15.4 STABLE",
+    "browserSDK": "0.3.17 STABLE",
+    "osShell": "0.9.0 STABLE",
+    "grid": "0.2.2 STABLE"
+  },
+  "compile": {
+    "CHECKERS": {
+      "sourceOperations": 579,
+      "blocks": 177,
+      "conditions": 153,
+      "compilerLibraries": [
+        "CMP",
+        "DATA",
+        "FLOW",
+        "FUNC",
+        "GRID",
+        "MATH"
+      ],
+      "runtimeLibraries": [
+        "GRID"
+      ],
+      "peepholeRemoved": 24,
+      "directAbiCalls": 6,
+      "branchFusions": 153,
+      "readOccurrences": 0,
+      "stackRelativeLoads": 301,
+      "stackRelativeStores": 207,
+      "constantMulLowered": 2,
+      "constants": 0,
+      "variables": 0,
+      "arrays": 0,
+      "localVariables": 89,
+      "localArrays": 0,
+      "allocatableScopes": 24,
+      "functions": 24,
+      "stringLiterals": 0
+    },
+    "CHECKERSAI": {
+      "sourceOperations": 720,
+      "blocks": 190,
+      "conditions": 170,
+      "compilerLibraries": [
+        "CHECKERS",
+        "CMP",
+        "DATA",
+        "FLOW",
+        "FUNC",
+        "GRID",
+        "MATH",
+        "MEM"
+      ],
+      "runtimeLibraries": [
+        "CHECKERS",
+        "GRID"
+      ],
+      "peepholeRemoved": 20,
+      "directAbiCalls": 6,
+      "branchFusions": 170,
+      "readOccurrences": 0,
+      "stackRelativeStores": 314,
+      "constantMulLowered": 4,
+      "stackRelativeLoads": 443,
+      "constants": 0,
+      "variables": 14,
+      "arrays": 4,
+      "localVariables": 131,
+      "localArrays": 8,
+      "allocatableScopes": 20,
+      "functions": 20,
+      "stringLiterals": 0
+    },
+    "CHECKERSGAME": {
+      "sourceOperations": 581,
+      "blocks": 134,
+      "conditions": 117,
+      "compilerLibraries": [
+        "CHECKERS",
+        "CHECKERSAI",
+        "CMP",
+        "CONSOLE",
+        "DATA",
+        "FLOW",
+        "FUNC",
+        "MATH",
+        "MEM",
+        "TEXT"
+      ],
+      "runtimeLibraries": [
+        "CHECKERS",
+        "CHECKERSAI"
+      ],
+      "peepholeRemoved": 17,
+      "directAbiCalls": 128,
+      "branchFusions": 117,
+      "readOccurrences": 4,
+      "stackRelativeStores": 240,
+      "stackRelativeLoads": 244,
+      "constantMulLowered": 3,
+      "readHelperCalls": 4,
+      "sharedReadHelpers": 1,
+      "constants": 0,
+      "variables": 0,
+      "arrays": 0,
+      "localVariables": 83,
+      "localArrays": 6,
+      "allocatableScopes": 17,
+      "functions": 17,
+      "stringLiterals": 79
+    }
+  },
+  "module": {
+    "bytes": 27843,
+    "sum16": "0xE087",
+    "sha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096",
+    "load": "LOAD 27843 0xE087",
+    "picAudit": {
+      "status": "PASS",
+      "symbolicChecks": 10154,
+      "warnings": [],
+      "fixedSymbols": []
+    },
+    "warnings": []
+  },
+  "browserEmbeddedBuild": {
+    "status": "PASS",
+    "bytes": 27843,
+    "sum16": "0xE087",
+    "sha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096",
+    "canonicalSha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096",
+    "byteIdentical": true,
+    "picAudit": {
+      "status": "PASS",
+      "symbolicChecks": 10154,
+      "warnings": [],
+      "fixedSymbols": []
+    },
+    "warnings": [],
+    "bannerSource": true
+  },
+  "tests": {
+    "rules": {
+      "bytes": 8799,
+      "sum16": "0x735F",
+      "sha256": "949ae495bbf18f47e35700e9940b2c88108fbc7d9edb8f7909249050550b74a3",
+      "picAudit": {
+        "status": "PASS",
+        "symbolicChecks": 2503,
+        "warnings": [],
+        "fixedSymbols": []
+      },
+      "warnings": []
+    },
+    "aiBranchRC2": {
+      "bytes": 21623,
+      "sum16": "0x6FF8",
+      "sha256": "d24f746df19464d348b4fcc08a47c46c8b8fd12d1c65be00000e5cc3ffb40b6a",
+      "picAudit": {
+        "status": "PASS",
+        "symbolicChecks": 7358,
+        "warnings": [],
+        "fixedSymbols": []
+      },
+      "warnings": []
+    },
+    "aiBranchAB": {
+      "RC1Expected": "FAIL CHECKERSAI 10",
+      "RC2Expected": "PASS CHECKERSAI 0.1.0 RC2"
+    },
+    "uiStartup": {
+      "status": "PASS",
+      "ILL": 0,
+      "FAULT_LOCK": 0
+    },
+    "userSelfplayRC1": {
+      "settings": "White Hard (3), Red Medium (2)",
+      "result": "Player White wins",
+      "source": "TESTS/USER_SELFPLAY_RC1_WHITE_HARD_RED_MEDIUM_2026-09-11.log"
+    },
+    "userSelfplayRC2": {
+      "settings": "White Hard (3), Red Medium (2)",
+      "result": "Player White wins",
+      "source": "TESTS/USER_SELFPLAY_RC2_WHITE_HARD_RED_MEDIUM_2026-09-11.log",
+      "runtime": "OS Shell 0.9.0 STABLE / real Browser SDK"
+    },
+    "stablePromotion": {
+      "rulesAssemblyByteIdenticalToCandidate": true,
+      "aiAssemblyByteIdenticalToRC2": true,
+      "gameDelta": "release banner RC2 -> STABLE only at CePr source semantics level",
+      "userAcceptedRC2Gameplay": true
+    }
+  }
+}

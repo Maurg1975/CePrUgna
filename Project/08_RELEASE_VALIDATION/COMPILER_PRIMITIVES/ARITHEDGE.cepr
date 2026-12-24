@@ -1,0 +1,192 @@
+ARRAY GS S16 2 -3
+ARRAY GW U32 2 0x11112222
+
+DEFINE RUN
+    VAR X U32 0
+    VAR Y U32 0
+    VAR U U16 40000
+    VAR S S16 -5
+    VAR ST U16 0
+    VAR Z S16 0
+    VAR F U16 0
+    VAR I U16 0
+    VAR B BYTE 0
+    ARRAY LS S16 3 -2
+    ARRAY LW U32 3 0x12345678
+    ARRAY BUF BYTE 8 0
+    VAR P U32 0
+    VAR Q U32 0
+
+    SET X 0
+    SUB X U
+    WRITE "subu="
+    PRINT X 16
+    NL
+    SET X 100
+    SUB X S
+    WRITE "subsn="
+    PRINT X 10
+    NL
+    SET S 5
+    SUB X S
+    WRITE "subsp="
+    PRINT X 10
+    NL
+
+    SET X 0xFFFFFFFF
+    SET Y 1
+    ADD X Y
+    WRITE "carry="
+    PRINT X 16
+    NL
+    SET X 0
+    SUB X Y
+    WRITE "borrow="
+    PRINT X 16
+    NL
+
+    SET X 0x00020000
+    SET Y 0x0000FFFF
+    SET F 0
+    IF LT Y X
+        SET F 1
+    END
+    WRITE "lt_hi="
+    PRINT F 10
+    NL
+    SET X 0x12340001
+    SET Y 0x12340002
+    SET F 0
+    IF LT X Y
+        SET F 1
+    END
+    WRITE "lt_lo="
+    PRINT F 10
+    NL
+    SET F 0
+    IF EQ X X
+        SET F 1
+    END
+    WRITE "eq="
+    PRINT F 10
+    NL
+    SET F 0
+    IF NE X Y
+        SET F 1
+    END
+    WRITE "ne="
+    PRINT F 10
+    NL
+    SET X 0
+    SET F 0
+    IF NZ X
+        SET F 1
+    END
+    WRITE "nz0="
+    PRINT F 10
+    NL
+    SET X 0x20000
+    SET F 0
+    IF NZ X
+        SET F 1
+    END
+    WRITE "nz1="
+    PRINT F 10
+    NL
+
+    SET Z -32768
+    MUL Z 1
+    WRITE "mulmin="
+    PRINT Z 10
+    NL
+    SET Z -32768
+    DIV Z 1 ST
+    WRITE "divmin="
+    PRINT Z 10
+    WRITE " st="
+    PRINT ST 10
+    NL
+    SET Z -32768
+    MOD Z 7 ST
+    WRITE "modmin="
+    PRINT Z 10
+    NL
+    SET Z 10
+    DIV Z 0 ST
+    WRITE "div0st="
+    PRINT ST 10
+    NL
+
+    FILL GS -4
+    LOAD Z GS 1
+    WRITE "gs="
+    PRINT Z 10
+    NL
+    STORE GW 1 0xAABBCCDD
+    LOAD X GW 1
+    WRITE "gw="
+    PRINT X 16
+    NL
+    SET I 2
+    STORE LW I 0xDEADBEEF
+    LOAD X LW I
+    WRITE "lw="
+    PRINT X 16
+    NL
+    SET X 0xCAFEBABE
+    FILL LW X
+    LOAD Y LW 1
+    WRITE "fill32="
+    PRINT Y 16
+    NL
+    SET P LW
+    SET X 0x01020304
+    STORE P 4 X
+    LOAD Y P 4
+    WRITE "raw32="
+    PRINT Y 16
+    NL
+
+    STORE BUF 0 1
+    STORE BUF 1 2
+    STORE BUF 2 3
+    STORE BUF 3 4
+    STORE BUF 4 5
+    STORE BUF 5 6
+    STORE BUF 6 7
+    STORE BUF 7 8
+    SET P BUF
+    SET Q BUF
+    ADD Q 2
+    COPY P Q 6
+    WRITE "fw="
+    SET I 0
+    WHILE LT I 8
+        LOAD B BUF I
+        PRINT B 10
+        ADD I 1
+    END
+    NL
+
+    STORE BUF 0 1
+    STORE BUF 1 2
+    STORE BUF 2 3
+    STORE BUF 3 4
+    STORE BUF 4 5
+    STORE BUF 5 6
+    STORE BUF 6 7
+    STORE BUF 7 8
+    SET P BUF
+    SET Q BUF
+    ADD P 2
+    COPY P Q 6
+    WRITE "bw="
+    SET I 0
+    WHILE LT I 8
+        LOAD B BUF I
+        PRINT B 10
+        ADD I 1
+    END
+    NL
+    RETURN
+END

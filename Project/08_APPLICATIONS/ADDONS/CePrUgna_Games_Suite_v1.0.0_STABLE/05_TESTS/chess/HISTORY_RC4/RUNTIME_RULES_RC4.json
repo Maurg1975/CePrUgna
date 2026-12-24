@@ -1,0 +1,49 @@
+{
+  "candidate": "CHESS overall 0.1.3 RC4; rules engine CHESS 0.1.2 RC3 unchanged",
+  "result": "PASS",
+  "tests": [
+    {
+      "name": "BASIC",
+      "result": "PASS",
+      "instructions": 46343,
+      "ill": 0
+    },
+    {
+      "name": "FOOL",
+      "result": "PASS",
+      "instructions": 1241663,
+      "ill": 0
+    },
+    {
+      "name": "CASTLE",
+      "result": "PASS",
+      "instructions": 187106,
+      "ill": 0
+    },
+    {
+      "name": "ENPASS",
+      "result": "PASS",
+      "instructions": 115304,
+      "ill": 0
+    },
+    {
+      "name": "PROMOTE",
+      "result": "PASS",
+      "instructions": 16811,
+      "ill": 0
+    },
+    {
+      "name": "SELFCHECK",
+      "result": "PASS",
+      "instructions": 16197,
+      "ill": 0
+    },
+    {
+      "name": "STALE",
+      "result": "PASS",
+      "instructions": 131015,
+      "ill": 0
+    }
+  ],
+  "faultLock": false
+}

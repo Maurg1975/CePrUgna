@@ -1,0 +1,26 @@
+BRAZILDRAW 0.1.0 RC1 / BRAZILGAME 0.1.2 RC1
+============================================
+
+Design goal
+-----------
+Complete the base IDF draw counters without reintroducing the expensive recursive work removed from BRAZILAI 0.1.1.
+
+Implementation
+--------------
+- BRAZILDRAW is a separate CePr library.
+- It is called once after a completed legal move, never inside AI search.
+- A single 32-square scan derives piece counts, king counts and lone-king location.
+- Capture is inferred from a drop in total pieces; promotion from a rise in king count.
+- Generic 15/30/60 counters and material-specific 5/15-move counters are reset when their defining relation changes.
+- Win/block is checked before draw adjudication in BRAZILGAME, so an actual win on the threshold move takes precedence.
+
+Regression coverage
+-------------------
+1. Five-move long-diagonal material family (7.2.7)
+2. Five-move general material family (7.2.8)
+3. 3K vs 1K fifteen-own-move rule (7.2.4)
+4. Fifteen full king-only moves (7.2.5)
+5. Thirty full moves in a 4-5 piece ending (7.2.6)
+6. Sixty full moves in a 6-7 piece ending (7.2.6)
+7. Promotion resets the no-progress/material-balance clock
+8. 3K + extra man vs 1K must NOT activate 7.2.4

@@ -1,0 +1,25 @@
+REVERSI 0.1.0 STABLE API
+========================
+Namespace: REVERSI
+Exact dependency: GRID 0.2.2
+
+START <grid-desc:U32> <board:U32> -> VOID
+    Initialize an 8x8 Reversi board and standard four-disc opening.
+
+NEXT <player:U16> -> U16
+    Return the other player (1 <-> 2).
+
+LEGAL <grid-desc:U32> <x:U16> <y:U16> <player:U16> -> U16
+    Return non-zero when the square is a legal Reversi move.
+
+PLAY <grid-desc:U32> <x:U16> <y:U16> <player:U16> -> U16
+    Apply a legal move and flip captured discs; returns success status.
+
+HASMOVE <grid-desc:U32> <player:U16> -> U16
+    Return non-zero when the player has at least one legal move.
+
+COUNT <grid-desc:U32> <player:U16> -> U16
+    Count discs belonging to the requested player.
+
+STATE <grid-desc:U32> -> U16
+    0 = game in progress; 1 = X wins; 2 = O wins; 3 = draw.

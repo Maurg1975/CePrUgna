@@ -1,0 +1,36 @@
+CePr Language pressure observed while implementing CHECKERSAI 0.1.0 RC2
+==========================================================================
+
+Observed compiler constraint
+----------------------------
+CePr Language 0.15.4 STABLE permits at most four 16-bit parameters (BYTE/U16/S16)
+per function and at most two U32/STR parameters.
+
+Why RC2 hit it
+--------------
+A clean recursive multiple-capture DFS naturally wanted to pass current square,
+player, remaining depth, alpha and beta in addition to the board descriptor.
+That is five 16-bit values, so the first direct implementation was rejected by
+the unchanged stable compiler with:
+  function has too many 16-bit parameters (max 4)
+
+RC2 workaround
+--------------
+CHECKERSAI keeps only recursion context that exceeds the call interface in
+private global state. AIJUMPSEARCH snapshots player/depth into locals and
+restores the private context after deeper ordinary AISEARCH calls. Root-only
+state is similarly private because THINK is not recursively re-entered.
+
+Result
+------
+- No CePr compiler change.
+- No SDK/ABI change.
+- No CHECKERSAI public API change.
+- Exhaustive capture branching still uses independent copied boards.
+
+Design implication
+------------------
+This is a concrete Games-Suite pressure case for a future CePr revision: stack
+arguments, a small context/record facility, or another structured way to pass
+search state would make recursive algorithms cleaner without relying on private
+global context.

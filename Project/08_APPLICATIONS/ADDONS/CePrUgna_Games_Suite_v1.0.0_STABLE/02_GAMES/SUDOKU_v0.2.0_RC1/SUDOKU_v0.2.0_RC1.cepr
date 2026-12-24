@@ -1,0 +1,848 @@
+; CePrUgna SUDOKU 0.2.0 RC1
+; Original Sudoku rules, fast randomized puzzle generator and bit-mask solver.
+; No third-party source code or puzzle collection is used or adapted.
+;
+; Random generation strategy:
+;   - start from one of three original uniquely-solvable base clue masks
+;   - seed a small 16-bit PRNG from the caller
+;   - apply Sudoku-preserving random transformations:
+;       * band rotation + independent row rotations inside each band
+;       * stack rotation + independent column rotations inside each stack
+;       * optional transpose
+;       * digit cyclic permutation + optional digit reversal
+;   - apply exactly the same coordinate transform to clues and solution
+; This produces many distinct puzzles instantly while preserving the proof of
+; unique solution of each base puzzle. It is intentionally much cheaper than
+; repeated generate/remove/re-solve on the R4A32/Tang Nano 20K.
+;
+; Board representation:
+;   GRID descriptor G -> STORAGE[0..80] as the playable board.
+;   STORAGE is caller-owned 243 x U16: BOARD[81], FIXED[81], SOLUTION[81].
+;   0 = empty; 1..9 = digit.
+;
+; Difficulty / clue count:
+;   1 Easy   : 40 clues
+;   2 Medium : 32 clues
+;   3 Hard   : 26 clues
+
+DEFINE GROUP U16 C U16
+    IF LT C 3
+        RETURN 0
+    END
+    IF LT C 6
+        RETURN 1
+    END
+    IF LT C 9
+        RETURN 2
+    END
+    RETURN 3
+END
+
+; Canonical solved-grid value for X,Y (0-based), or 0 if outside.
+DEFINE BASEANSWER U16 X U16 Y U16
+    VAR B U16 0
+    VAR V U16 0
+
+    IF LT X 9
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 9
+    ELSE
+        RETURN 0
+    END
+
+    IF EQ Y 0
+        SET B 0
+    ELSE
+        IF EQ Y 1
+            SET B 3
+        ELSE
+            IF EQ Y 2
+                SET B 6
+            ELSE
+                IF EQ Y 3
+                    SET B 1
+                ELSE
+                    IF EQ Y 4
+                        SET B 4
+                    ELSE
+                        IF EQ Y 5
+                            SET B 7
+                        ELSE
+                            IF EQ Y 6
+                                SET B 2
+                            ELSE
+                                IF EQ Y 7
+                                    SET B 5
+                                ELSE
+                                    SET B 8
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+
+    SET V B
+    ADD V X
+    IF LT V 9
+    ELSE
+        SUB V 9
+    END
+    ADD V 1
+    RETURN V
+END
+
+; Base unique clue masks. Bit X=1 means fixed clue at base coordinate X,Y.
+DEFINE MASKROW U16 LEVEL U16 Y U16
+    IF EQ LEVEL 1
+        IF EQ Y 0
+            RETURN 0x070
+        END
+        IF EQ Y 1
+            RETURN 0x198
+        END
+        IF EQ Y 2
+            RETURN 0x01F
+        END
+        IF EQ Y 3
+            RETURN 0x16B
+        END
+        IF EQ Y 4
+            RETURN 0x09D
+        END
+        IF EQ Y 5
+            RETURN 0x153
+        END
+        IF EQ Y 6
+            RETURN 0x199
+        END
+        IF EQ Y 7
+            RETURN 0x0A6
+        END
+        IF EQ Y 8
+            RETURN 0x0A1
+        END
+        RETURN 0
+    END
+
+    IF EQ LEVEL 2
+        IF EQ Y 0
+            RETURN 0x008
+        END
+        IF EQ Y 1
+            RETURN 0x0B2
+        END
+        IF EQ Y 2
+            RETURN 0x0EC
+        END
+        IF EQ Y 3
+            RETURN 0x183
+        END
+        IF EQ Y 4
+            RETURN 0x17C
+        END
+        IF EQ Y 5
+            RETURN 0x018
+        END
+        IF EQ Y 6
+            RETURN 0x003
+        END
+        IF EQ Y 7
+            RETURN 0x169
+        END
+        IF EQ Y 8
+            RETURN 0x08C
+        END
+        RETURN 0
+    END
+
+    IF EQ LEVEL 3
+        IF EQ Y 0
+            RETURN 0x138
+        END
+        IF EQ Y 1
+            RETURN 0x085
+        END
+        IF EQ Y 2
+            RETURN 0x001
+        END
+        IF EQ Y 3
+            RETURN 0x130
+        END
+        IF EQ Y 4
+            RETURN 0x08F
+        END
+        IF EQ Y 5
+            RETURN 0x040
+        END
+        IF EQ Y 6
+            RETURN 0x0E8
+        END
+        IF EQ Y 7
+            RETURN 0x0B1
+        END
+        IF EQ Y 8
+            RETURN 0x004
+        END
+        RETURN 0
+    END
+
+    RETURN 0
+END
+
+DEFINE BASEGIVEN U16 LEVEL U16 X U16 Y U16
+    VAR M U16 0
+    VAR I U16 0
+
+    IF LT LEVEL 1
+        RETURN 0
+    END
+    IF LT 3 LEVEL
+        RETURN 0
+    END
+    IF LT X 9
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 9
+    ELSE
+        RETURN 0
+    END
+
+    CALL M MASKROW LEVEL Y
+    SET I 0
+    WHILE LT I X
+        SHR M
+        ADD I 1
+    END
+    AND M 1
+    RETURN M
+END
+
+DEFINE CLUES U16 LEVEL U16
+    IF EQ LEVEL 1
+        RETURN 40
+    END
+    IF EQ LEVEL 2
+        RETURN 32
+    END
+    IF EQ LEVEL 3
+        RETURN 26
+    END
+    RETURN 0
+END
+
+DEFINE DATAOF U32 G U32
+    VAR P U32 0
+    LOAD P G 0
+    RETURN P
+END
+
+DEFINE CELLADDR U32 DATA U32 X U16 Y U16
+    VAR I U16 0
+    VAR P U32 0
+    SET I Y
+    MUL I 9
+    ADD I X
+    MUL I 2
+    SET P DATA
+    ADD P I
+    RETURN P
+END
+
+DEFINE GETDATA U16 DATA U32 X U16 Y U16
+    VAR P U32 0
+    VAR V U16 0
+    CALL P CELLADDR DATA X Y
+    LOAD V P 0
+    RETURN V
+END
+
+DEFINE PUTDATA DATA U32 X U16 Y U16 V U16
+    VAR P U32 0
+    CALL P CELLADDR DATA X Y
+    STORE P 0 V
+    RETURN
+END
+
+DEFINE CELL U16 G U32 X U16 Y U16
+    VAR DATA U32 0
+    VAR V U16 0
+    IF LT X 9
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 9
+    ELSE
+        RETURN 0
+    END
+    CALL DATA DATAOF G
+    CALL V GETDATA DATA X Y
+    RETURN V
+END
+
+; Raw 9x9 U16 array accessor, used by FIXED/SOLUTION arrays.
+DEFINE RAWCELL U16 DATA U32 X U16 Y U16
+    VAR V U16 0
+    IF LT X 9
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 9
+    ELSE
+        RETURN 0
+    END
+    CALL V GETDATA DATA X Y
+    RETURN V
+END
+
+; 16-bit full-period LCG modulo 2^16. Adequate for puzzle shuffling, not crypto.
+DEFINE RNG U16 S U16
+    MUL S 25173
+    ADD S 13849
+    IF EQ S 0
+        SET S 1
+    END
+    RETURN S
+END
+
+; Map coordinate 0..8 through box-preserving rotations.
+; OUTER rotates the three bands/stacks; R0..R2 rotate members in each original group.
+DEFINE MAP9 U16 I U16 OUTER U16 R0 U16 R1 U16 R2 U16
+    VAR G U16 0
+    VAR BASE U16 0
+    VAR POS U16 0
+    VAR NG U16 0
+    VAR ROT U16 0
+
+    CALL G GROUP I
+    SET BASE G
+    MUL BASE 3
+    SET POS I
+    SUB POS BASE
+
+    SET NG G
+    ADD NG OUTER
+    IF LT NG 3
+    ELSE
+        SUB NG 3
+    END
+
+    IF EQ G 0
+        SET ROT R0
+    ELSE
+        IF EQ G 1
+            SET ROT R1
+        ELSE
+            SET ROT R2
+        END
+    END
+
+    ADD POS ROT
+    IF LT POS 3
+    ELSE
+        SUB POS 3
+    END
+
+    MUL NG 3
+    ADD NG POS
+    RETURN NG
+END
+
+DEFINE MAPDIGIT U16 V U16 SHIFT U16 REVERSE U16
+    IF NZ REVERSE
+        SET REVERSE 10
+        SUB REVERSE V
+        SET V REVERSE
+    END
+    SUB V 1
+    ADD V SHIFT
+    IF LT V 9
+    ELSE
+        SUB V 9
+    END
+    ADD V 1
+    RETURN V
+END
+
+; Generate a randomized uniquely-solvable puzzle.
+; The 6-argument signature also exercises CePr 0.15.5 transparent A3 spill.
+DEFINE GENERATECORE G U32 DATA U32 FIXED U32 SOLUTION U32 LEVEL U16 SEED U16
+    VAR S U16 0
+    VAR STATUS U16 0
+    VAR BAND U16 0
+    VAR RR0 U16 0
+    VAR RR1 U16 0
+    VAR RR2 U16 0
+    VAR STACK U16 0
+    VAR CR0 U16 0
+    VAR CR1 U16 0
+    VAR CR2 U16 0
+    VAR TRANSPOSE U16 0
+    VAR DSHIFT U16 0
+    VAR DREV U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR TX U16 0
+    VAR TY U16 0
+    VAR TMP U16 0
+    VAR V U16 0
+    VAR F U16 0
+
+    IF LT LEVEL 1
+        SET LEVEL 1
+    END
+    IF LT 3 LEVEL
+        SET LEVEL 3
+    END
+    SET S SEED
+    IF EQ S 0
+        SET S 0xACE1
+    END
+
+    CALL S RNG S
+    SET BAND S
+    MOD BAND 3 STATUS
+    CALL S RNG S
+    SET RR0 S
+    MOD RR0 3 STATUS
+    CALL S RNG S
+    SET RR1 S
+    MOD RR1 3 STATUS
+    CALL S RNG S
+    SET RR2 S
+    MOD RR2 3 STATUS
+    CALL S RNG S
+    SET STACK S
+    MOD STACK 3 STATUS
+    CALL S RNG S
+    SET CR0 S
+    MOD CR0 3 STATUS
+    CALL S RNG S
+    SET CR1 S
+    MOD CR1 3 STATUS
+    CALL S RNG S
+    SET CR2 S
+    MOD CR2 3 STATUS
+    CALL S RNG S
+    SET TRANSPOSE S
+    AND TRANSPOSE 1
+    CALL S RNG S
+    SET DSHIFT S
+    MOD DSHIFT 9 STATUS
+    CALL S RNG S
+    SET DREV S
+    AND DREV 1
+
+    GRID INIT G DATA 9 9
+
+    SET Y 0
+    WHILE LT Y 9
+        CALL TY MAP9 Y BAND RR0 RR1 RR2
+        SET X 0
+        WHILE LT X 9
+            CALL TX MAP9 X STACK CR0 CR1 CR2
+            IF NZ TRANSPOSE
+                SET TMP TX
+                SET TX TY
+                SET TY TMP
+            END
+
+            CALL V BASEANSWER X Y
+            CALL V MAPDIGIT V DSHIFT DREV
+            CALL F BASEGIVEN LEVEL X Y
+            CALL PUTDATA SOLUTION TX TY V
+            CALL PUTDATA FIXED TX TY F
+            IF NZ F
+                CALL PUTDATA DATA TX TY V
+            ELSE
+                CALL PUTDATA DATA TX TY 0
+            END
+
+            IF NZ TRANSPOSE
+                SET TMP TX
+                SET TX TY
+                SET TY TMP
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN
+END
+
+; Public generator wrapper stays within the PUBLIC ABI (max two U32 arguments).
+; STORAGE layout: board at +0, fixed map at +162 bytes, solution at +324 bytes.
+DEFINE GENERATE G U32 STORAGE U32 LEVEL U16 SEED U16
+    VAR FIXED U32 0
+    VAR SOLUTION U32 0
+    SET FIXED STORAGE
+    ADD FIXED 162
+    SET SOLUTION STORAGE
+    ADD SOLUTION 324
+    CALL GENERATECORE G STORAGE FIXED SOLUTION LEVEL SEED
+    RETURN
+END
+
+; Generic rectangle conflict scan. This deliberately exceeds the physical
+; register-only argument capacity and exercises CePr 0.15.5 stack spill.
+DEFINE CONFLICTRECT U16 G U32 X U16 Y U16 VALUE U16 SX U16 SY U16 W U16 H U16
+    VAR DATA U32 0
+    VAR DX U16 0
+    VAR DY U16 0
+    VAR CX U16 0
+    VAR CY U16 0
+    VAR V U16 0
+
+    CALL DATA DATAOF G
+    SET DY 0
+    WHILE LT DY H
+        SET DX 0
+        WHILE LT DX W
+            SET CX SX
+            ADD CX DX
+            SET CY SY
+            ADD CY DY
+            IF EQ CX X
+                IF EQ CY Y
+                ELSE
+                    CALL V GETDATA DATA CX CY
+                    IF EQ V VALUE
+                        RETURN 1
+                    END
+                END
+            ELSE
+                CALL V GETDATA DATA CX CY
+                IF EQ V VALUE
+                    RETURN 1
+                END
+            END
+            ADD DX 1
+        END
+        ADD DY 1
+    END
+    RETURN 0
+END
+
+DEFINE LEGAL U16 G U32 X U16 Y U16 VALUE U16
+    VAR BX U16 0
+    VAR BY U16 0
+    VAR T U16 0
+
+    IF LT X 9
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 9
+    ELSE
+        RETURN 0
+    END
+    IF LT VALUE 1
+        RETURN 0
+    END
+    IF LT 9 VALUE
+        RETURN 0
+    END
+
+    CALL T CONFLICTRECT G X Y VALUE 0 Y 9 1
+    IF NZ T
+        RETURN 0
+    END
+    CALL T CONFLICTRECT G X Y VALUE X 0 1 9
+    IF NZ T
+        RETURN 0
+    END
+
+    CALL BX GROUP X
+    MUL BX 3
+    CALL BY GROUP Y
+    MUL BY 3
+    CALL T CONFLICTRECT G X Y VALUE BX BY 3 3
+    IF NZ T
+        RETURN 0
+    END
+
+    RETURN 1
+END
+
+DEFINE EDIT U16 G U32 X U16 Y U16 VALUE U16
+    VAR DATA U32 0
+    VAR OK U16 0
+
+    IF LT X 9
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 9
+    ELSE
+        RETURN 0
+    END
+    CALL DATA DATAOF G
+
+    IF EQ VALUE 0
+        CALL PUTDATA DATA X Y 0
+        RETURN 1
+    END
+
+    CALL OK LEGAL G X Y VALUE
+    IF EQ OK 0
+        RETURN 0
+    END
+    CALL PUTDATA DATA X Y VALUE
+    RETURN 1
+END
+
+DEFINE DIGITBIT U16 VALUE U16
+    VAR B U16 1
+    VAR I U16 1
+    IF LT VALUE 1
+        RETURN 0
+    END
+    IF LT 9 VALUE
+        RETURN 0
+    END
+    WHILE LT I VALUE
+        SHL B
+        ADD I 1
+    END
+    RETURN B
+END
+
+DEFINE VGET U16 P U32 I U16
+    VAR A U32 0
+    VAR O U16 0
+    VAR V U16 0
+    SET A P
+    SET O I
+    MUL O 2
+    ADD A O
+    LOAD V A 0
+    RETURN V
+END
+
+DEFINE VPUT P U32 I U16 V U16
+    VAR A U32 0
+    VAR O U16 0
+    SET A P
+    SET O I
+    MUL O 2
+    ADD A O
+    STORE A 0 V
+    RETURN
+END
+
+DEFINE BUILDMASKS U16 DATA U32 ROWS U32 COLS U32 BOXES U32
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR B U16 0
+    VAR BI U16 0
+    VAR GX U16 0
+    VAR GY U16 0
+    VAR M U16 0
+    VAR T U16 0
+
+    SET Y 0
+    WHILE LT Y 9
+        CALL VPUT ROWS Y 0
+        CALL VPUT COLS Y 0
+        CALL VPUT BOXES Y 0
+        ADD Y 1
+    END
+
+    SET Y 0
+    WHILE LT Y 9
+        SET X 0
+        WHILE LT X 9
+            CALL V GETDATA DATA X Y
+            IF NZ V
+                CALL B DIGITBIT V
+                IF EQ B 0
+                    RETURN 0
+                END
+
+                CALL M VGET ROWS Y
+                SET T M
+                AND T B
+                IF NZ T
+                    RETURN 0
+                END
+                OR M B
+                CALL VPUT ROWS Y M
+
+                CALL M VGET COLS X
+                SET T M
+                AND T B
+                IF NZ T
+                    RETURN 0
+                END
+                OR M B
+                CALL VPUT COLS X M
+
+                CALL GX GROUP X
+                CALL GY GROUP Y
+                SET BI GY
+                MUL BI 3
+                ADD BI GX
+                CALL M VGET BOXES BI
+                SET T M
+                AND T B
+                IF NZ T
+                    RETURN 0
+                END
+                OR M B
+                CALL VPUT BOXES BI M
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+
+    RETURN 1
+END
+
+DEFINE SEARCH U16 DATA U32 ROWS U32 COLS U32 BOXES U32 X U16 Y U16
+    VAR V U16 0
+    VAR NX U16 0
+    VAR NY U16 0
+    VAR GX U16 0
+    VAR GY U16 0
+    VAR BI U16 0
+    VAR RM U16 0
+    VAR CM U16 0
+    VAR BM U16 0
+    VAR USED U16 0
+    VAR CAND U16 0
+    VAR BIT U16 0
+    VAR DIGIT U16 1
+    VAR OK U16 0
+
+    IF LT Y 9
+    ELSE
+        RETURN 1
+    END
+
+    SET NX X
+    SET NY Y
+    ADD NX 1
+    IF EQ NX 9
+        SET NX 0
+        ADD NY 1
+    END
+
+    CALL V GETDATA DATA X Y
+    IF NZ V
+        CALL OK SEARCH DATA ROWS COLS BOXES NX NY
+        RETURN OK
+    END
+
+    CALL GX GROUP X
+    CALL GY GROUP Y
+    SET BI GY
+    MUL BI 3
+    ADD BI GX
+
+    CALL RM VGET ROWS Y
+    CALL CM VGET COLS X
+    CALL BM VGET BOXES BI
+    SET USED RM
+    OR USED CM
+    OR USED BM
+    NOT USED
+    SET CAND USED
+    AND CAND 0x01FF
+
+    SET DIGIT 1
+    SET BIT 1
+    WHILE LT DIGIT 10
+        SET V CAND
+        AND V BIT
+        IF NZ V
+            CALL PUTDATA DATA X Y DIGIT
+
+            OR RM BIT
+            CALL VPUT ROWS Y RM
+            OR CM BIT
+            CALL VPUT COLS X CM
+            OR BM BIT
+            CALL VPUT BOXES BI BM
+
+            CALL OK SEARCH DATA ROWS COLS BOXES NX NY
+            IF NZ OK
+                RETURN 1
+            END
+
+            NOT BIT
+            AND RM BIT
+            AND CM BIT
+            AND BM BIT
+            NOT BIT
+            CALL VPUT ROWS Y RM
+            CALL VPUT COLS X CM
+            CALL VPUT BOXES BI BM
+            CALL PUTDATA DATA X Y 0
+        END
+        SHL BIT
+        ADD DIGIT 1
+    END
+
+    RETURN 0
+END
+
+DEFINE VALID U16 G U32
+    ARRAY ROWS U16 9 0
+    ARRAY COLS U16 9 0
+    ARRAY BOXES U16 9 0
+    VAR DATA U32 0
+    VAR OK U16 0
+    CALL DATA DATAOF G
+    CALL OK BUILDMASKS DATA ROWS COLS BOXES
+    RETURN OK
+END
+
+DEFINE COMPLETE U16 G U32
+    VAR OK U16 0
+    VAR DATA U32 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+
+    CALL OK VALID G
+    IF EQ OK 0
+        RETURN 0
+    END
+    CALL DATA DATAOF G
+    SET Y 0
+    WHILE LT Y 9
+        SET X 0
+        WHILE LT X 9
+            CALL V GETDATA DATA X Y
+            IF EQ V 0
+                RETURN 0
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN 1
+END
+
+DEFINE SOLVE U16 G U32
+    ARRAY ROWS U16 9 0
+    ARRAY COLS U16 9 0
+    ARRAY BOXES U16 9 0
+    VAR DATA U32 0
+    VAR OK U16 0
+
+    CALL DATA DATAOF G
+    CALL OK BUILDMASKS DATA ROWS COLS BOXES
+    IF EQ OK 0
+        RETURN 0
+    END
+    CALL OK SEARCH DATA ROWS COLS BOXES 0 0
+    RETURN OK
+END

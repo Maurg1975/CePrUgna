@@ -1,0 +1,86 @@
+; Test-only control endpoint 250; production library receives nothing itself.
+ARRAY FRAME BYTE 255 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR ST U16 0
+VAR IO U16 0
+DEFINE STEP
+    VAR V U16 0
+    VAR BIG U32 0
+    VAR CRC32 U32 0
+    VAR P U32 0
+    EVENT AWAIT FRAME 255 EP OP LEN IO
+    SET P FRAME
+    IF EQ EP 250
+        SET ST 0
+        IF EQ OP 1
+            LOAD V P 0
+            LOAD BIG P 2
+            LOAD CRC32 P 6
+            DATATX BEGIN ST V BIG CRC32
+        END
+        IF EQ OP 2
+            DATATX CHUNK ST FRAME LEN
+        END
+        IF EQ OP 3
+            DATATX COMMIT ST
+        END
+        IF EQ OP 4
+            DATATX ABORT ST
+        END
+        IF EQ OP 5
+            DATATX RESET
+        END
+        IF EQ OP 6
+            DATATX CRCRESET
+        END
+        IF EQ OP 7
+            DATATX CRCUPDATE ST FRAME LEN
+        END
+        IF EQ OP 8
+            LOAD V P 0
+            DATATX CHUNK ST 0 V
+        END
+        IF EQ OP 9
+            DATATX DECODE ST 4 5 0 7
+        END
+        IF EQ OP 10
+            LOAD V P 0
+            DATATX CRCUPDATE ST 0 V
+        END
+    ELSE
+        DATATX DECODE ST EP OP FRAME LEN
+    END
+    CONSOLE LINE "STATE"
+    CONSOLE PRINT IO 10
+    CONSOLE NL
+    CONSOLE PRINT ST 10
+    CONSOLE NL
+    DATATX STATE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    DATATX ID V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    DATATX TOTAL BIG
+    CONSOLE PRINT BIG 10
+    CONSOLE NL
+    DATATX OFFSET BIG
+    CONSOLE PRINT BIG 10
+    CONSOLE NL
+    DATATX CONFIRMED BIG
+    CONSOLE PRINT BIG 10
+    CONSOLE NL
+    DATATX REMOTE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    DATATX RETRIES V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    DATATX CRC BIG
+    CONSOLE PRINT BIG 10
+    CONSOLE NL
+    CONSOLE LINE "ENDSTATE"
+    RETURN
+END

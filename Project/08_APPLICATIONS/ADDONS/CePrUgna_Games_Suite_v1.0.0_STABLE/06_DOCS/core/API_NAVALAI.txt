@@ -1,0 +1,23 @@
+CePrUgna NAVALAI 0.1.0 STABLE - Public API
+========================================
+
+Dependency: GRID 0.2.2 exactly.
+
+AUTO S U32 SEED U16 DIFFICULTY U16 -> U16
+  Selects a legal unknown target cell from shot-state grid S.
+  Return value is the linear position Y*10+X in range 0..99.
+
+Difficulty 1 - Easy
+  Deterministic rotating scan of unknown cells from a seed-derived start.
+
+Difficulty 2 - Medium
+  Hunt/target: first targets an orthogonal neighbour of an unresolved hit;
+  otherwise uses a checkerboard hunt pattern and falls back to any unknown.
+
+Difficulty 3 - Hard
+  Probability-density search over all horizontal/vertical placements of the
+  standard fleet lengths 5,4,3,3,2 compatible with current misses and sunk
+  cells. When unresolved hits exist, placements touching a hit are favoured
+  exclusively. Highest-scoring unknown cell wins; seed resolves ties.
+
+The AI is original CePr code and does not use copied third-party game/AI source.

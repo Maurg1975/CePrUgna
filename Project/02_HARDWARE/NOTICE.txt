@@ -1,0 +1,18 @@
+CePrUgna · Tang Nano 20K · hardware design
+Copyright 2026 CePrUgna contributors
+SPDX-License-Identifier: CERN-OHL-P-2.0
+
+All original hardware design files under 02_HARDWARE with extensions
+.v, .cst, .sdc and .gprj are Covered Source under the CERN Open Hardware
+Licence Version 2 – Permissive. You may redistribute and modify this
+source and make and distribute products using it under that licence.
+See ../LICENSES/CERN-OHL-P-2.0.txt and https://cern-ohl.web.cern.ch/.
+
+Retain applicable notices. If distributing modified sources, add a dated
+notice describing the changes. Ensure product recipients have access to
+the applicable notices. The source and products are provided as is,
+without warranties, to the extent allowed by law. See section 5.
+
+Firmware and software are under Apache-2.0. Explanatory documentation
+is under CC-BY-4.0. Vendor tools, third-party IP and trade marks are
+outside this grant.

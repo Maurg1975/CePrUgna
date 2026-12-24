@@ -1,0 +1,1615 @@
+; CePrUgna CHESSAI 0.1.4 RC1
+; Original CePr implementation. No external engine, book, tablebase or weights.
+;
+; Easy/Medium scoring is preserved. All levels use direct move generation and
+; faster exact copies. Easy/Medium ties retain RC4's ascending from/to order.
+; Hard searches every legal opponent reply unless a bound already refutes the
+; root move, then up to three local least-attacker recaptures on one square.
+; Quiet checks, mate threats, promotions and check evasions are considered.
+; Incremental evaluation is identical to EVAL; capture continuation is heuristic.
+; Root ordering and reply cutoffs save work. No broad deep tree or random policy.
+; RC4 repetition history and bare-king conversion are retained. On Hard only,
+; the immediate-reversal penalty is capped at 45 (less than half a pawn), so it
+; cannot by itself justify giving up a major piece to avoid going backwards.
+;
+VAR AIFROM U16 64
+VAR AITO U16 64
+VAR AIPROM U16 5
+VAR AICUT U16 0
+VAR AITERMINAL U16 0
+
+; Last move by each side, used to discourage immediate quiet reversals.
+VAR LASTWFROM U16 64
+VAR LASTWTO U16 64
+VAR LASTBFROM U16 64
+VAR LASTBTO U16 64
+
+
+; Compact exact recent-position history for repetition handling.
+; A chess position is packed into 18 U16 words:
+;   0..15 = board, four 4-bit piece codes per word (base-16 packing)
+;   16    = castling rights + side to move
+;   17    = effective en-passant target, or 64 when no legal EP capture exists
+; The halfmove clock is deliberately excluded. The history resets after a pawn
+; move/capture (HALFMOVE=0), because an earlier position can then never recur.
+; 101 slots cover the complete reversible interval before the RC automatic
+; 50-move draw policy (100 halfmoves) terminates the game.
+ARRAY AIHISTORY U16 1818 0
+VAR AIHISTCOUNT U16 0
+
+DEFINE RESET
+    SET AIHISTCOUNT 0
+    SET LASTWFROM 64
+    SET LASTWTO 64
+    SET LASTBFROM 64
+    SET LASTBTO 64
+    RETURN
+END
+
+DEFINE RECORD PLAYER U16 FROM U16 TO U16
+    IF EQ PLAYER 1
+        SET LASTWFROM FROM
+        SET LASTWTO TO
+    ELSE
+        IF EQ PLAYER 2
+            SET LASTBFROM FROM
+            SET LASTBTO TO
+        END
+    END
+    RETURN
+END
+
+DEFINE EPKEY U16 S U32
+    VAR EP U16 64
+    VAR TURN U16 0
+    VAR F U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    VAR OK U16 0
+    CHESS EP EP S
+    IF LT EP 64
+    ELSE
+        RETURN 64
+    END
+    CHESS TURN TURN S
+    SET F 0
+    WHILE LT F 64
+        CHESS PIECE P S F
+        CHESS OWNER O P
+        IF EQ O TURN
+            CHESS TYPE T P
+            IF EQ T 1
+                CHESS LEGAL OK S F EP 5
+                IF NZ OK
+                    RETURN EP
+                END
+            END
+        END
+        ADD F 1
+    END
+    RETURN 64
+END
+
+DEFINE SIGWORD U16 S U32 W U16
+    VAR BASE U16 0
+    VAR SQ U16 0
+    VAR P U16 0
+    VAR V U16 0
+    VAR M U16 1
+    VAR K U16 0
+    VAR X U16 0
+    IF LT W 16
+        SET BASE W
+        MUL BASE 4
+        SET K 0
+        WHILE LT K 4
+            SET SQ BASE
+            ADD SQ K
+            CHESS PIECE P S SQ
+            SET X P
+            MUL X M
+            ADD V X
+            MUL M 16
+            ADD K 1
+        END
+        RETURN V
+    END
+    IF EQ W 16
+        CHESS RIGHT X S 0
+        ADD V X
+        CHESS RIGHT X S 1
+        MUL X 2
+        ADD V X
+        CHESS RIGHT X S 2
+        MUL X 4
+        ADD V X
+        CHESS RIGHT X S 3
+        MUL X 8
+        ADD V X
+        CHESS TURN X S
+        SUB X 1
+        MUL X 16
+        ADD V X
+        RETURN V
+    END
+    CALL V EPKEY S
+    RETURN V
+END
+
+DEFINE NOTE S U32
+    VAR HM U16 0
+    VAR BASE U16 0
+    VAR W U16 0
+    VAR IDX U16 0
+    VAR V U16 0
+    CHESS HALFMOVE HM S
+    IF EQ HM 0
+        IF NZ AIHISTCOUNT
+            SET AIHISTCOUNT 0
+        END
+    END
+    IF LT AIHISTCOUNT 101
+    ELSE
+        RETURN
+    END
+    SET BASE AIHISTCOUNT
+    MUL BASE 18
+    SET W 0
+    WHILE LT W 18
+        CALL V SIGWORD S W
+        SET IDX BASE
+        ADD IDX W
+        STORE AIHISTORY IDX V
+        ADD W 1
+    END
+    ADD AIHISTCOUNT 1
+    RETURN
+END
+
+DEFINE REPCOUNT U16 S U32
+    ARRAY CUR U16 18 0
+    VAR W U16 0
+    VAR V U16 0
+    VAR SLOT U16 0
+    VAR BASE U16 0
+    VAR IDX U16 0
+    VAR H U16 0
+    VAR SAME U16 0
+    VAR C U16 0
+    SET W 0
+    WHILE LT W 18
+        CALL V SIGWORD S W
+        STORE CUR W V
+        ADD W 1
+    END
+    SET SLOT 0
+    WHILE LT SLOT AIHISTCOUNT
+        SET BASE SLOT
+        MUL BASE 18
+        SET SAME 1
+        SET W 0
+        WHILE LT W 18
+            IF NZ SAME
+                SET IDX BASE
+                ADD IDX W
+                LOAD H AIHISTORY IDX
+                LOAD V CUR W
+                IF NE H V
+                    SET SAME 0
+                END
+            END
+            ADD W 1
+        END
+        IF NZ SAME
+            ADD C 1
+        END
+        ADD SLOT 1
+    END
+    RETURN C
+END
+
+DEFINE GET U16 S U32 I U16
+    VAR P U32 0
+    VAR V U16 0
+    SET P S
+    MUL I 2
+    ADD P I
+    LOAD V P 0
+    RETURN V
+END
+
+DEFINE PUT S U32 I U16 V U16
+    VAR P U32 0
+    SET P S
+    MUL I 2
+    ADD P I
+    STORE P 0 V
+    RETURN
+END
+
+DEFINE COPY D U32 S U32
+    VAR I U16 0
+    VAR V U16 0
+    WHILE LT I 71
+        LOAD V S 0
+        STORE D 0 V
+        ADD S 2
+        ADD D 2
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE XOF U16 SQ U16
+    VAR X U16 0
+    VAR ST U16 0
+    SET X SQ
+    AND X 7
+    RETURN X
+END
+
+DEFINE YOF U16 SQ U16
+    VAR Y U16 0
+    VAR ST U16 0
+    SET Y SQ
+    SHR Y
+    SHR Y
+    SHR Y
+    RETURN Y
+END
+
+
+; Return the square occupied by PLAYER's king, or 64 if absent.
+DEFINE KINGPOS U16 S U32 PLAYER U16
+    VAR SQ U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    SET SQ 0
+    WHILE LT SQ 64
+        CHESS PIECE P S SQ
+        CHESS OWNER O P
+        IF EQ O PLAYER
+            CHESS TYPE T P
+            IF EQ T 6
+                RETURN SQ
+            END
+        END
+        ADD SQ 1
+    END
+    RETURN 64
+END
+
+; True when the opponent has only its king and PLAYER owns at least one queen
+; or rook. This is the endgame class in which random checks are especially
+; harmful and a simple geometric conversion policy is both cheap and useful.
+DEFINE FINISHMODE U16 S U32 PLAYER U16
+    VAR OPP U16 0
+    VAR SQ U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    VAR HEAVY U16 0
+    IF EQ PLAYER 1
+        SET OPP 2
+    ELSE
+        SET OPP 1
+    END
+    SET SQ 0
+    WHILE LT SQ 64
+        CHESS PIECE P S SQ
+        IF NZ P
+            CHESS OWNER O P
+            CHESS TYPE T P
+            IF EQ O OPP
+                IF NE T 6
+                    RETURN 0
+                END
+            ELSE
+                IF EQ O PLAYER
+                    IF EQ T 4
+                        SET HEAVY 1
+                    END
+                    IF EQ T 5
+                        SET HEAVY 1
+                    END
+                END
+            END
+        END
+        ADD SQ 1
+    END
+    RETURN HEAVY
+END
+
+; Chebyshev king distance (0..7 on a legal board).
+DEFINE KINGDIST U16 A U16 B U16
+    VAR AX U16 0
+    VAR AY U16 0
+    VAR BX U16 0
+    VAR BY U16 0
+    VAR DX U16 0
+    VAR DY U16 0
+    CALL AX XOF A
+    CALL AY YOF A
+    CALL BX XOF B
+    CALL BY YOF B
+    IF LT AX BX
+        SET DX BX
+        SUB DX AX
+    ELSE
+        SET DX AX
+        SUB DX BX
+    END
+    IF LT AY BY
+        SET DY BY
+        SUB DY AY
+    ELSE
+        SET DY AY
+        SUB DY BY
+    END
+    IF LT DX DY
+        RETURN DY
+    END
+    RETURN DX
+END
+
+; Distance of SQ from the nearest edge: edge=0, next ring=1, then 2, centre=3.
+DEFINE EDGEDEPTH U16 SQ U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR Z U16 0
+    VAR M U16 0
+    CALL X XOF SQ
+    CALL Y YOF SQ
+    SET M X
+    SET Z 7
+    SUB Z X
+    IF LT Z M
+        SET M Z
+    END
+    IF LT Y M
+        SET M Y
+    END
+    SET Z 7
+    SUB Z Y
+    IF LT Z M
+        SET M Z
+    END
+    RETURN M
+END
+
+DEFINE KLEGAL U16 S U32 K U16 X U16 Y U16
+    VAR SQ U16 0
+    VAR OK U16 0
+    SET SQ Y
+    MUL SQ 8
+    ADD SQ X
+    CHESS LEGAL OK S K SQ 5
+    RETURN OK
+END
+
+; Legal king destinations for PLAYER. In FINISHMODE the opponent is a bare
+; king, so this is also a compact measure of how tightly it is confined.
+DEFINE KINGMOB U16 S U32 PLAYER U16
+    VAR K U16 64
+    VAR X U16 0
+    VAR Y U16 0
+    VAR TX U16 0
+    VAR TY U16 0
+    VAR V U16 0
+    VAR M U16 0
+    CALL K KINGPOS S PLAYER
+    IF LT K 64
+    ELSE
+        RETURN 0
+    END
+    CALL X XOF K
+    CALL Y YOF K
+
+    IF LT 0 Y
+        SET TY Y
+        SUB TY 1
+        IF LT 0 X
+            SET TX X
+            SUB TX 1
+            CALL V KLEGAL S K TX TY
+            ADD M V
+        END
+        CALL V KLEGAL S K X TY
+        ADD M V
+        IF LT X 7
+            SET TX X
+            ADD TX 1
+            CALL V KLEGAL S K TX TY
+            ADD M V
+        END
+    END
+
+    IF LT 0 X
+        SET TX X
+        SUB TX 1
+        CALL V KLEGAL S K TX Y
+        ADD M V
+    END
+    IF LT X 7
+        SET TX X
+        ADD TX 1
+        CALL V KLEGAL S K TX Y
+        ADD M V
+    END
+
+    IF LT Y 7
+        SET TY Y
+        ADD TY 1
+        IF LT 0 X
+            SET TX X
+            SUB TX 1
+            CALL V KLEGAL S K TX TY
+            ADD M V
+        END
+        CALL V KLEGAL S K X TY
+        ADD M V
+        IF LT X 7
+            SET TX X
+            ADD TX 1
+            CALL V KLEGAL S K TX TY
+            ADD M V
+        END
+    END
+    RETURN M
+END
+
+; Geometric conversion bonus against a bare king. Quiet moves are rewarded for
+; shrinking the king's legal box; own-king approach is strongly rewarded; and
+; non-mating checks are slightly discouraged so the queen/rook does not simply
+; chase the king forever. Terminal mate/stalemate is handled by THINK itself.
+DEFINE FINISHBONUS S16 S U32 PLAYER U16 CHK U16 MOB U16
+    VAR OPP U16 0
+    VAR EK U16 64
+    VAR MK U16 64
+    VAR ED U16 0
+    VAR KD U16 7
+    VAR X U16 0
+    VAR B S16 0
+    IF EQ PLAYER 1
+        SET OPP 2
+    ELSE
+        SET OPP 1
+    END
+    CALL EK KINGPOS S OPP
+    CALL MK KINGPOS S PLAYER
+    IF LT EK 64
+    ELSE
+        RETURN 0
+    END
+    IF LT MK 64
+    ELSE
+        RETURN 0
+    END
+
+    CALL ED EDGEDEPTH EK
+    IF EQ ED 0
+        ADD B 84
+    END
+    IF EQ ED 1
+        ADD B 56
+    END
+    IF EQ ED 2
+        ADD B 28
+    END
+
+    CALL KD KINGDIST MK EK
+    IF EQ KD 0
+        ADD B 140
+    END
+    IF EQ KD 1
+        ADD B 120
+    END
+    IF EQ KD 2
+        ADD B 100
+    END
+    IF EQ KD 3
+        ADD B 80
+    END
+    IF EQ KD 4
+        ADD B 60
+    END
+    IF EQ KD 5
+        ADD B 40
+    END
+    IF EQ KD 6
+        ADD B 20
+    END
+
+    IF EQ CHK 0
+        IF EQ MOB 0
+            ADD B 144
+        END
+        IF EQ MOB 1
+            ADD B 126
+        END
+        IF EQ MOB 2
+            ADD B 108
+        END
+        IF EQ MOB 3
+            ADD B 90
+        END
+        IF EQ MOB 4
+            ADD B 72
+        END
+        IF EQ MOB 5
+            ADD B 54
+        END
+        IF EQ MOB 6
+            ADD B 36
+        END
+        IF EQ MOB 7
+            ADD B 18
+        END
+    ELSE
+        SUB B 30
+    END
+    RETURN B
+END
+
+DEFINE VALUE S16 T U16
+    IF EQ T 1
+        RETURN 100
+    END
+    IF EQ T 2
+        RETURN 320
+    END
+    IF EQ T 3
+        RETURN 330
+    END
+    IF EQ T 4
+        RETURN 500
+    END
+    IF EQ T 5
+        RETURN 900
+    END
+    IF EQ T 6
+        RETURN 0
+    END
+    RETURN 0
+END
+
+; Cheap static evaluation from PLAYER's perspective.
+DEFINE EVAL S16 S U32 PLAYER U16
+    VAR SQ U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V S16 0
+    VAR B S16 0
+    VAR SCORE S16 0
+    SET SQ 0
+    WHILE LT SQ 64
+        CHESS PIECE P S SQ
+        IF NZ P
+            CHESS OWNER O P
+            CHESS TYPE T P
+            CALL V VALUE T
+            SET B 0
+            CALL X XOF SQ
+            CALL Y YOF SQ
+
+            ; pawn advancement
+            IF EQ T 1
+                IF EQ O 1
+                    IF EQ Y 1
+                        ADD B 4
+                    END
+                    IF EQ Y 2
+                        ADD B 8
+                    END
+                    IF EQ Y 3
+                        ADD B 12
+                    END
+                    IF EQ Y 4
+                        ADD B 16
+                    END
+                    IF EQ Y 5
+                        ADD B 20
+                    END
+                    IF EQ Y 6
+                        ADD B 24
+                    END
+                    IF EQ Y 7
+                        ADD B 28
+                    END
+                ELSE
+                    IF EQ Y 6
+                        ADD B 4
+                    END
+                    IF EQ Y 5
+                        ADD B 8
+                    END
+                    IF EQ Y 4
+                        ADD B 12
+                    END
+                    IF EQ Y 3
+                        ADD B 16
+                    END
+                    IF EQ Y 2
+                        ADD B 20
+                    END
+                    IF EQ Y 1
+                        ADD B 24
+                    END
+                    IF EQ Y 0
+                        ADD B 28
+                    END
+                END
+            END
+
+            ; central activity for minor pieces and queen
+            IF LT 1 T
+                IF LT T 6
+                    IF LT 1 X
+                        IF LT X 6
+                            IF LT 1 Y
+                                IF LT Y 6
+                                    ADD B 8
+                                END
+                            END
+                        END
+                    END
+                    IF LT 2 X
+                        IF LT X 5
+                            IF LT 2 Y
+                                IF LT Y 5
+                                    ADD B 8
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+
+            ; castled king bonus
+            IF EQ T 6
+                IF EQ O 1
+                    IF EQ SQ 6
+                        ADD B 24
+                    END
+                    IF EQ SQ 2
+                        ADD B 18
+                    END
+                ELSE
+                    IF EQ SQ 62
+                        ADD B 24
+                    END
+                    IF EQ SQ 58
+                        ADD B 18
+                    END
+                END
+            END
+
+            ADD V B
+            IF EQ O PLAYER
+                ADD SCORE V
+            ELSE
+                SUB SCORE V
+            END
+        END
+        ADD SQ 1
+    END
+    RETURN SCORE
+END
+
+; Root-move shape bonus. Material itself is already represented by EVAL.
+DEFINE MOVEBONUS S16 S U32 FROM U16 TO U16 PLAYER U16 DIFF U16
+    VAR P U16 0
+    VAR T U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR B S16 0
+    CHESS PIECE P S FROM
+    CHESS TYPE T P
+    CALL X XOF TO
+    CALL Y YOF TO
+
+    ; central destination
+    IF LT 2 X
+        IF LT X 5
+            IF LT 2 Y
+                IF LT Y 5
+                    ADD B 12
+                END
+            END
+        END
+    END
+
+    ; development from initial minor-piece squares
+    IF LT 1 DIFF
+        IF EQ T 2
+            IF EQ PLAYER 1
+                IF EQ FROM 1
+                    ADD B 10
+                END
+                IF EQ FROM 6
+                    ADD B 10
+                END
+            ELSE
+                IF EQ FROM 57
+                    ADD B 10
+                END
+                IF EQ FROM 62
+                    ADD B 10
+                END
+            END
+        END
+        IF EQ T 3
+            IF EQ PLAYER 1
+                IF EQ FROM 2
+                    ADD B 8
+                END
+                IF EQ FROM 5
+                    ADD B 8
+                END
+            ELSE
+                IF EQ FROM 58
+                    ADD B 8
+                END
+                IF EQ FROM 61
+                    ADD B 8
+                END
+            END
+        END
+    END
+    RETURN B
+END
+
+; Original bounded move generator. 512 packed entries cover even 16 queens
+; (16 * 27 destinations); orthodox promotion choices are handled as queen here,
+; as in RC4. CHESS PLAY remains the sole final authority for legality.
+DEFINE APPEND U16 L U32 N U16 F U16 T U16
+    VAR V U16 0
+    SET V F
+    MUL V 64
+    ADD V T
+    CALL PUT L N V
+    ADD N 1
+    RETURN N
+END
+
+DEFINE RAY U16 S U32 L U32 F U16 DX U16 DY U16 LIMIT U16 N U16 PLAYER U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR U U16 0
+    VAR T U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR K U16 0
+    CALL U XOF F
+    SET X U
+    CALL U YOF F
+    SET Y U
+    WHILE LT K LIMIT
+        ADD X DX
+        ADD Y DY
+        IF LT X 8
+        ELSE
+            RETURN N
+        END
+        IF LT Y 8
+        ELSE
+            RETURN N
+        END
+        SET T Y
+        MUL T 8
+        ADD T X
+        CALL P GET S T
+        CHESS OWNER O P
+        IF EQ O PLAYER
+            RETURN N
+        END
+        CALL N APPEND L N F T
+        IF NZ P
+            RETURN N
+        END
+        ADD K 1
+    END
+    RETURN N
+END
+
+DEFINE GEN U16 S U32 L U32
+    VAR F U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR PT U16 0
+    VAR PLAYER U16 0
+    VAR N U16 0
+    VAR T U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR Q U16 0
+    VAR EP U16 64
+    VAR STEP U16 8
+    VAR HOME U16 1
+    VAR LIM U16 7
+    CHESS TURN PLAYER S
+    CHESS EP EP S
+    IF EQ PLAYER 2
+        SET STEP 65528
+        SET HOME 6
+    END
+    WHILE LT F 64
+        CALL P GET S F
+        CHESS OWNER O P
+        IF EQ O PLAYER
+            CHESS TYPE PT P
+            IF EQ PT 1
+                CALL X XOF F
+                CALL Y YOF F
+                IF LT 0 Y
+                    IF LT Y 7
+                        SET T F
+                        ADD T STEP
+                        CALL Q GET S T
+                        IF EQ Q 0
+                            CALL N APPEND L N F T
+                            IF EQ Y HOME
+                                ADD T STEP
+                                CALL Q GET S T
+                                IF EQ Q 0
+                                    CALL N APPEND L N F T
+                                END
+                            END
+                        END
+                        IF LT 0 X
+                            SET T F
+                            ADD T STEP
+                            SUB T 1
+                            CALL Q GET S T
+                            CHESS OWNER O Q
+                            IF NZ O
+                                IF NE O PLAYER
+                                    CALL N APPEND L N F T
+                                END
+                            ELSE
+                                IF EQ T EP
+                                    CALL N APPEND L N F T
+                                END
+                            END
+                        END
+                        IF LT X 7
+                            SET T F
+                            ADD T STEP
+                            ADD T 1
+                            CALL Q GET S T
+                            CHESS OWNER O Q
+                            IF NZ O
+                                IF NE O PLAYER
+                                    CALL N APPEND L N F T
+                                END
+                            ELSE
+                                IF EQ T EP
+                                    CALL N APPEND L N F T
+                                END
+                            END
+                        END
+                    END
+                END
+            ELSE
+                IF EQ PT 2
+                    CALL N RAY S L F 1 2 1 N PLAYER
+                    CALL N RAY S L F 2 1 1 N PLAYER
+                    CALL N RAY S L F 2 65535 1 N PLAYER
+                    CALL N RAY S L F 1 65534 1 N PLAYER
+                    CALL N RAY S L F 65535 65534 1 N PLAYER
+                    CALL N RAY S L F 65534 65535 1 N PLAYER
+                    CALL N RAY S L F 65534 1 1 N PLAYER
+                    CALL N RAY S L F 65535 2 1 N PLAYER
+                ELSE
+                    SET LIM 7
+                    IF EQ PT 6
+                        SET LIM 1
+                    END
+                    IF NE PT 3
+                        CALL N RAY S L F 1 0 LIM N PLAYER
+                        CALL N RAY S L F 65535 0 LIM N PLAYER
+                        CALL N RAY S L F 0 1 LIM N PLAYER
+                        CALL N RAY S L F 0 65535 LIM N PLAYER
+                    END
+                    IF NE PT 4
+                        CALL N RAY S L F 1 1 LIM N PLAYER
+                        CALL N RAY S L F 1 65535 LIM N PLAYER
+                        CALL N RAY S L F 65535 1 LIM N PLAYER
+                        CALL N RAY S L F 65535 65535 LIM N PLAYER
+                    END
+                    IF EQ PT 6
+                        IF EQ F 4
+                            CALL Q GET S 64
+                            IF NZ Q
+                                CALL N APPEND L N F 6
+                            END
+                            CALL Q GET S 65
+                            IF NZ Q
+                                CALL N APPEND L N F 2
+                            END
+                        END
+                        IF EQ F 60
+                            CALL Q GET S 66
+                            IF NZ Q
+                                CALL N APPEND L N F 62
+                            END
+                            CALL Q GET S 67
+                            IF NZ Q
+                                CALL N APPEND L N F 58
+                            END
+                        END
+                    END
+                END
+            END
+        END
+        ADD F 1
+    END
+    RETURN N
+END
+
+; Local exchange continuation, at most three recaptures on the same square.
+; Chooses the least valuable LEGAL attacker; pinned pieces and unsafe king
+; captures are excluded by CHESS. This is a bounded heuristic, not a full tree.
+DEFINE EXCHANGE S16 S U32 TO U16 DEPTH U16
+    ARRAY B U16 71 0
+    VAR F U16 0
+    VAR BF U16 64
+    VAR PLAYER U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    VAR OK U16 0
+    VAR V S16 0
+    VAR LOW S16 30000
+    VAR GAIN S16 0
+    VAR REPLY S16 0
+    IF EQ DEPTH 0
+        RETURN 0
+    END
+    CALL P GET S TO
+    CHESS TYPE T P
+    CALL GAIN VALUE T
+    CHESS TURN PLAYER S
+    WHILE LT F 64
+        CALL P GET S F
+        CHESS OWNER O P
+        IF EQ O PLAYER
+            CHESS TYPE T P
+            CALL V VALUE T
+            IF EQ T 6
+                SET V 20000
+            END
+            IF LT V LOW
+                CHESS LEGAL OK S F TO 5
+                IF NZ OK
+                    SET BF F
+                    SET LOW V
+                END
+            END
+        END
+        ADD F 1
+    END
+    IF EQ BF 64
+        RETURN 0
+    END
+    CALL P GET S BF
+    CHESS TYPE T P
+    CALL COPY B S
+    CHESS PLAY OK B BF TO 5
+    IF EQ T 1
+        IF LT TO 8
+            ADD GAIN 800
+        ELSE
+            IF LT 55 TO
+                ADD GAIN 800
+            END
+        END
+    END
+    SUB DEPTH 1
+    CALL REPLY EXCHANGE B TO DEPTH
+    SUB GAIN REPLY
+    IF LT GAIN 0
+        RETURN 0
+    END
+    RETURN GAIN
+END
+
+; Hard: every legal opponent reply unless a cutoff already refutes this root.
+; Includes quiet moves and check evasions; local exchanges have fixed depth.
+; Same material/position scale as EVAL, for exact incremental reply scoring.
+DEFINE PSCORE S16 P U16 SQ U16
+    VAR O U16 0
+    VAR T U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V S16 0
+    VAR R U16 0
+    VAR B S16 0
+    IF EQ P 0
+        RETURN 0
+    END
+    CHESS TYPE T P
+    CHESS OWNER O P
+    CALL V VALUE T
+    CALL X XOF SQ
+    CALL Y YOF SQ
+    IF EQ T 1
+        SET R Y
+        IF EQ O 2
+            SET R 7
+            SUB R Y
+        END
+        ; Unsigned-to-signed conversion through addition is avoided explicitly.
+        WHILE NZ R
+            ADD V 4
+            SUB R 1
+        END
+    END
+    IF LT 1 T
+        IF LT T 6
+            IF LT 1 X
+                IF LT X 6
+                    IF LT 1 Y
+                        IF LT Y 6
+                            ADD V 8
+                        END
+                    END
+                END
+            END
+            IF LT 2 X
+                IF LT X 5
+                    IF LT 2 Y
+                        IF LT Y 5
+                            ADD V 8
+                        END
+                    END
+                END
+            END
+        END
+    END
+    IF EQ T 6
+        IF EQ O 1
+            IF EQ SQ 6
+                ADD V 24
+            END
+            IF EQ SQ 2
+                ADD V 18
+            END
+        ELSE
+            IF EQ SQ 62
+                ADD V 24
+            END
+            IF EQ SQ 58
+                ADD V 18
+            END
+        END
+    END
+    RETURN V
+END
+
+; Exact delta of EVAL for a legal move, from the moving side's perspective.
+; Castling rook relocation changes no rook term on either back rank.
+DEFINE CHANGE S16 S U32 B U32 F U16 T U16
+    VAR P U16 0
+    VAR PT U16 0
+    VAR CAP U16 0
+    VAR SQ U16 0
+    VAR EP U16 64
+    VAR V S16 0
+    VAR Z S16 0
+    CALL P GET B T
+    CALL V PSCORE P T
+    CALL P GET S F
+    CALL Z PSCORE P F
+    SUB V Z
+    CHESS TYPE PT P
+    CALL CAP GET S T
+    CALL Z PSCORE CAP T
+    ADD V Z
+    IF EQ PT 1
+        IF EQ CAP 0
+            CHESS EP EP S
+            IF EQ T EP
+                SET SQ T
+                IF EQ P 1
+                    SUB SQ 8
+                ELSE
+                    ADD SQ 8
+                END
+                CALL CAP GET S SQ
+                CALL Z PSCORE CAP SQ
+                ADD V Z
+            END
+        END
+    END
+    RETURN V
+END
+
+DEFINE MOVEKEY S16 S U32 F U16 T U16
+    VAR P U16 0
+    VAR CAP U16 0
+    VAR PT U16 0
+    VAR PLAYER U16 0
+    VAR V S16 0
+    VAR Z S16 0
+    CALL P GET S F
+    CHESS TYPE PT P
+    CHESS OWNER PLAYER P
+    CALL CAP GET S T
+    IF NZ CAP
+        CHESS TYPE CAP CAP
+        CALL V VALUE CAP
+        MUL V 8
+        CALL Z VALUE PT
+        SUB V Z
+    END
+    IF EQ PT 1
+        IF LT T 8
+            ADD V 6400
+        ELSE
+            IF LT 55 T
+                ADD V 6400
+            END
+        END
+    END
+    CALL Z PSCORE P T
+    ADD V Z
+    CALL Z PSCORE P F
+    SUB V Z
+    CALL Z MOVEBONUS S F T PLAYER 3
+    ADD V Z
+    RETURN V
+END
+
+; Stable insertion sort: promising captures, promotions and development first.
+DEFINE ORDER S U32 L U32 N U16
+    ARRAY KEYS S16 512 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR K U16 0
+    VAR M U16 0
+    VAR Q U16 0
+    VAR F U16 0
+    VAR T U16 0
+    VAR V S16 0
+    VAR Z S16 0
+    VAR MORE U16 0
+    WHILE LT I N
+        CALL M GET L I
+        SET T M
+        AND T 63
+        SET F M
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        CALL V MOVEKEY S F T
+        SET J I
+        SET MORE 1
+        WHILE NZ J
+            SET K J
+            SUB K 1
+            LOAD Z KEYS K
+            IF LT Z V
+                STORE KEYS J Z
+                CALL Q GET L K
+                CALL PUT L J Q
+                SUB J 1
+            ELSE
+                SET MORE 0
+            END
+            IF EQ MORE 0
+                ; Insert at the first non-smaller key; stop shifting.
+                STORE KEYS J V
+                CALL PUT L J M
+                SET J 0
+            END
+        END
+        IF NZ MORE
+            STORE KEYS 0 V
+            CALL PUT L 0 M
+        END
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE HARDREPLY S16 S U32 PLAYER U16 BOUND S16
+    ARRAY LIST U16 512 0
+    ARRAY B U16 71 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR M U16 0
+    VAR F U16 0
+    VAR T U16 0
+    VAR P U16 0
+    VAR PT U16 0
+    VAR CAP U16 0
+    VAR OK U16 0
+    VAR CHECK U16 0
+    VAR GS U16 0
+    VAR FOUND U16 0
+    VAR WORST S16 30000
+    VAR SCORE S16 0
+    VAR GAIN S16 0
+    VAR BASE S16 0
+    SET AICUT 0
+    SET AITERMINAL 0
+    CALL BASE EVAL S PLAYER
+    CALL N GEN S LIST
+    CALL ORDER S LIST N
+    WHILE LT I N
+        LOAD M LIST I
+        SET T M
+        AND T 63
+        SET F M
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        CALL COPY B S
+        CHESS PLAY OK B F T 5
+        IF NZ OK
+            SET FOUND 1
+            CALL GAIN CHANGE S B F T
+            SET SCORE BASE
+            SUB SCORE GAIN
+            CALL P GET S F
+            CHESS TYPE PT P
+            CALL CAP GET S T
+            IF EQ PT 1
+                ; Includes promotions and en passant; EXCHANGE returns zero
+                ; when there is no legal recapture.
+                SET CAP 1
+            END
+            IF NZ CAP
+                CALL GAIN EXCHANGE B T 3
+                ADD SCORE GAIN
+            END
+            CHESS INCHECK CHECK B PLAYER
+            IF NZ CHECK
+                CHESS STATE GS B
+                IF NZ GS
+                    IF LT GS 3
+                        RETURN -29000
+                    END
+                END
+                SUB SCORE 20
+            END
+            IF LT SCORE WORST
+                SET WORST SCORE
+            END
+            ; A refuted root move cannot beat the best already completed move.
+            IF LT BOUND WORST
+            ELSE
+                SET AICUT 1
+                RETURN WORST
+            END
+        END
+        ADD I 1
+    END
+    IF EQ FOUND 0
+        SET AITERMINAL 1
+        CHESS TURN GS S
+        CHESS INCHECK CHECK S GS
+        IF NZ CHECK
+            RETURN 29000
+        END
+        RETURN 0
+    END
+    RETURN WORST
+END
+
+DEFINE THINK U16 S U32 DIFF U16
+    ARRAY ROOTMOVES U16 512 0
+    VAR RN U16 0
+    VAR RI U16 0
+    VAR RM U16 0
+    ARRAY TPOS U16 71 0
+    VAR PLAYER U16 0
+    VAR OPP U16 0
+    VAR F U16 0
+    VAR T U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR OK U16 0
+    VAR SCORE S16 0
+    VAR BEST S16 -30000
+    VAR BONUS S16 0
+    VAR FIRST U16 1
+    VAR CHK U16 0
+    VAR GS U16 0
+    VAR MOVED U16 0
+    VAR MT U16 0
+    VAR VAL S16 0
+    VAR ATT U16 0
+    VAR REP U16 0
+    VAR BASESCORE S16 0
+    VAR LASTF U16 64
+    VAR LASTT U16 64
+    VAR TARGET U16 0
+    VAR HM U16 0
+    VAR FINISH U16 0
+    VAR FMOB U16 0
+    VAR FHM U16 0
+    VAR CUT S16 0
+
+    SET AIFROM 64
+    SET AITO 64
+    SET AIPROM 5
+    IF LT DIFF 1
+        SET DIFF 1
+    END
+    IF LT 3 DIFF
+        SET DIFF 3
+    END
+    CHESS TURN PLAYER S
+    IF LT PLAYER 1
+        RETURN 0
+    END
+    IF LT 2 PLAYER
+        RETURN 0
+    END
+    IF EQ PLAYER 1
+        SET OPP 2
+    ELSE
+        SET OPP 1
+    END
+    CALL BASESCORE EVAL S PLAYER
+    CALL FINISH FINISHMODE S PLAYER
+    CHESS HALFMOVE HM S
+    IF EQ PLAYER 1
+        SET LASTF LASTWFROM
+        SET LASTT LASTWTO
+    ELSE
+        SET LASTF LASTBFROM
+        SET LASTT LASTBTO
+    END
+
+    CALL RN GEN S ROOTMOVES
+    IF EQ DIFF 3
+        CALL ORDER S ROOTMOVES RN
+    END
+    WHILE LT RI RN
+        LOAD RM ROOTMOVES RI
+        SET T RM
+        AND T 63
+        SET F RM
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        SHR F
+        CALL COPY TPOS S
+        CHESS PLAY OK TPOS F T 5
+        IF NZ OK
+            CALL SCORE EVAL TPOS PLAYER
+            CALL BONUS MOVEBONUS S F T PLAYER DIFF
+            ADD SCORE BONUS
+            SET CHK 0
+            SET GS 0
+
+            ; Dedicated conversion policy against a bare king.
+            ; Evaluate mate/stalemate for every candidate, not only checks.
+            IF NZ FINISH
+                CHESS INCHECK CHK TPOS OPP
+                CALL FMOB KINGMOB TPOS OPP
+                CHESS HALFMOVE FHM TPOS
+                IF EQ FMOB 0
+                    IF NZ CHK
+                        SET SCORE 29000
+                    ELSE
+                        SET SCORE -25000
+                    END
+                ELSE
+                    IF LT FHM 100
+                        CALL BONUS FINISHBONUS TPOS PLAYER CHK FMOB
+                        ADD SCORE BONUS
+                    ELSE
+                        SET SCORE -25000
+                    END
+                END
+            END
+
+            IF LT 1 DIFF
+                ; Outside bare-king conversion, checking moves keep their
+                ; normal tactical bonus and mate detection.
+                IF EQ FINISH 0
+                    CHESS INCHECK CHK TPOS OPP
+                    IF NZ CHK
+                        ADD SCORE 35
+                        CHESS STATE GS TPOS
+                        IF EQ GS PLAYER
+                            SET SCORE 29000
+                        END
+                    END
+                END
+
+                ; Penalize simply hanging the moved piece.
+                CHESS PIECE MOVED TPOS T
+                CHESS TYPE MT MOVED
+                CALL VAL VALUE MT
+                CHESS ATTACKED ATT TPOS T OPP
+                IF NZ ATT
+                    IF EQ MT 6
+                        SUB SCORE 200
+                    ELSE
+                        IF EQ DIFF 2
+                            IF EQ MT 1
+                                SUB SCORE 35
+                            END
+                            IF EQ MT 2
+                                SUB SCORE 105
+                            END
+                            IF EQ MT 3
+                                SUB SCORE 110
+                            END
+                            IF EQ MT 4
+                                SUB SCORE 165
+                            END
+                            IF EQ MT 5
+                                SUB SCORE 300
+                            END
+                        END
+                    END
+                END
+            END
+
+            SET REP 0
+            ; Root repetition policy. A first recurrence is discouraged when
+            ; not materially behind; a move that would create the third
+            ; occurrence is strongly avoided. A losing side may correctly
+            ; prefer the draw instead. Mate scores are never overridden.
+            IF LT SCORE 28000
+                IF NZ AIHISTCOUNT
+                    CALL REP REPCOUNT TPOS
+                    IF NZ REP
+                        IF LT BASESCORE -149
+                            IF LT 1 REP
+                                ADD SCORE 600
+                            END
+                        ELSE
+                            IF LT 1 REP
+                                SUB SCORE 1600
+                            ELSE
+                                SUB SCORE 90
+                            END
+                        END
+                    END
+                END
+            END
+
+            ; Anti-shuffle policy. Exact reversal of the side's previous
+            ; quiet move is discouraged (45 on Hard, 900 on Easy/Medium) unless it gives check or
+            ; the side is materially losing. Reusing the same piece for
+            ; another quiet move is mildly discouraged. As the reversible
+            ; halfmove clock grows, quiet non-pawn moves receive a small
+            ; progress penalty so pawn/capture alternatives win ties.
+            IF LT SCORE 28000
+                CHESS PIECE TARGET S T
+                IF EQ TARGET 0
+                    IF EQ CHK 0
+                        IF EQ F LASTT
+                            IF EQ T LASTF
+                                ; A losing side may waive this penalty only
+                                ; when the move itself creates a claimable
+                                ; third occurrence. Merely shuffling while
+                                ; the opponent changes position is not a draw.
+                                IF LT 1 REP
+                                    IF LT BASESCORE -149
+                                    ELSE
+                                        IF EQ DIFF 3
+                                            SUB SCORE 45
+                                        ELSE
+                                            SUB SCORE 900
+                                        END
+                                    END
+                                ELSE
+                                    IF EQ DIFF 3
+                                        SUB SCORE 45
+                                    ELSE
+                                        SUB SCORE 900
+                                    END
+                                END
+                            ELSE
+                                SUB SCORE 35
+                            END
+                        END
+                        CHESS PIECE MOVED S F
+                        CHESS TYPE MT MOVED
+                        IF LT 11 HM
+                            IF NE MT 1
+                                SUB SCORE 20
+                                IF LT 23 HM
+                                    SUB SCORE 20
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+
+            IF EQ DIFF 3
+                IF EQ FINISH 0
+                    IF LT SCORE 28000
+                        CALL BONUS EVAL TPOS PLAYER
+                        SUB SCORE BONUS
+                        SET CUT BEST
+                        SUB CUT SCORE
+                        CALL VAL HARDREPLY TPOS PLAYER CUT
+                        IF LT 28000 VAL
+                            SET SCORE VAL
+                        ELSE
+                            IF LT VAL -28000
+                                SET SCORE VAL
+                            ELSE
+                                ADD SCORE VAL
+                                IF NZ AITERMINAL
+                                    SET SCORE 0
+                                END
+                                IF NZ AICUT
+                                    SET SCORE BEST
+                                    SUB SCORE 1
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+
+            IF NZ FIRST
+                SET BEST SCORE
+                SET AIFROM F
+                SET AITO T
+                SET AIPROM 5
+                SET FIRST 0
+            ELSE
+                IF LT BEST SCORE
+                    SET BEST SCORE
+                    SET AIFROM F
+                    SET AITO T
+                    SET AIPROM 5
+                END
+                IF EQ BEST SCORE
+                    IF LT F AIFROM
+                        SET AIFROM F
+                        SET AITO T
+                    ELSE
+                        IF EQ F AIFROM
+                            IF LT T AITO
+                                SET AITO T
+                            END
+                        END
+                    END
+                END
+            END
+        END
+        ADD RI 1
+    END
+    IF EQ AIFROM 64
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE AIFROMGET U16
+    RETURN AIFROM
+END
+
+DEFINE AITOGET U16
+    RETURN AITO
+END
+
+DEFINE AIPROMGET U16
+    RETURN AIPROM
+END

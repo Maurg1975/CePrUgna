@@ -1,0 +1,31 @@
+{
+  "release": "CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1",
+  "status": "STABLE",
+  "abi": "0.12",
+  "module_formats": [
+    5,
+    6
+  ],
+  "base": "Unified 2.5.42 STABLE CLEAN / OS 0.15.4 STABLE",
+  "physical_acceptance": true,
+  "source_path": "01_SOURCE/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.asm",
+  "binary_path": "02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin",
+  "symbol_path": "02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.sym",
+  "source_sha256": "4dba479893e3da2189ea0d2a37f0caea492eef50bef99925e97c02dd1007edcb",
+  "os_binary_sha256": "0554f29def86106ebc3772eb4d32f2defc8dba9ea4a7bcbebd833d7ec5049b10",
+  "symbol_sha256": "0477acee232229c820c4973938abb28aef6bbbeec9675d91cd2fc38690575937",
+  "os_bytes": 30524,
+  "fixed_abi_constants_checked": 38,
+  "browser_unchanged": true,
+  "fpga_unchanged": true,
+  "file_service_unchanged": true,
+  "initial_modules": 16,
+  "initial_commands": 32,
+  "max_modules_rc1": 1024,
+  "max_commands_rc1": 2048,
+  "hardware_test": "10_HARDWARE_TEST/README.md",
+  "distribution": "CePrUgna OS 0.16.0 STABLE",
+  "acceptance_date": "2026-11-25",
+  "acceptance_evidence": "05_DOCS/HARDWARE_ACCEPTANCE_0.16.0.md",
+  "image_label_retained": "DYNAMIC REGISTRY RC1 (byte-identical accepted image)"
+}

@@ -1,0 +1,118 @@
+{
+  "format": "CeprWorkspace",
+  "version": 1,
+  "project": "MODULE VECDEMO\nVERSION 0 1 0\nUSE VECTOR 0\nCOMMAND RUN RUN\n",
+  "source": "; Same scene and wire payloads as the accepted VECTORLAB 0.3.0.\n; All payload packing belongs to VECTOR; the OS owns the LINK session.\nDEFINE RUN\n    VAR ST U16 0\n    VAR FLAGS U16 0\n    VECTOR QUERY ST\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR QUERY status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR FLAGS FLAGS\n    BIT AND FLAGS 3\n    IF NE FLAGS 3\n        CONSOLE LINE \"VECTOR requires COLOR and CLEAR\"\n        RETURN\n    END\n    VECTOR CLEAR ST 0x000000\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR CLEAR status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR BEGIN ST\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR BEGIN status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR COLOR ST 0x00FFFF\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR COLOR status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR MOVE ST 4096 4096\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR MOVE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 61439 4096\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 61439 61439\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 4096 61439\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 4096 4096\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR COLOR ST 0xFF40A0\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR COLOR status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR MOVE ST 20480 16384\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR MOVE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 45056 16384\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 45056 49152\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 20480 49152\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 20480 16384\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR COLOR ST 0xFFE000\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR COLOR status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR MOVE ST 20480 16384\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR MOVE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 45056 49152\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR MOVE ST 45056 16384\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR MOVE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR LINE ST 20480 49152\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR LINE status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    VECTOR END ST\n    IF NE ST 0\n        CONSOLE WRITE \"VECTOR END status \"\n        CONSOLE PRINT ST 10\n        CONSOLE NL\n        RETURN\n    END\n    CONSOLE LINE \"VECDEMO OK\"\n    RETURN\nEND\n",
+  "libraries": [
+    {
+      "format": "CePrUgnaLibrary",
+      "formatVersion": 1,
+      "name": "VECTOR",
+      "version": "0.1.0",
+      "uses": [],
+      "functions": {
+        "QUERY": {
+          "name": "QUERY",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_query",
+          "inline": false
+        },
+        "MAXITEMS": {
+          "name": "MAXITEMS",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_maxitems",
+          "inline": false
+        },
+        "ASPECTX": {
+          "name": "ASPECTX",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_aspectx",
+          "inline": false
+        },
+        "ASPECTY": {
+          "name": "ASPECTY",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_aspecty",
+          "inline": false
+        },
+        "FLAGS": {
+          "name": "FLAGS",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_flags",
+          "inline": false
+        },
+        "CLEAR": {
+          "name": "CLEAR",
+          "args": [
+            "U32"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_clear",
+          "inline": false
+        },
+        "BEGIN": {
+          "name": "BEGIN",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_begin",
+          "inline": false
+        },
+        "COLOR": {
+          "name": "COLOR",
+          "args": [
+            "U32"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_color",
+          "inline": false
+        },
+        "MOVE": {
+          "name": "MOVE",
+          "args": [
+            "U16",
+            "U16"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_move",
+          "inline": false
+        },
+        "LINE": {
+          "name": "LINE",
+          "args": [
+            "U16",
+            "U16"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_line",
+          "inline": false
+        },
+        "END": {
+          "name": "END",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_vector_fn_end_scene",
+          "inline": false
+        }
+      },
+      "source": "cepl_vector_fn_query:\n    ADD A3,#-32\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#0\n    LEA A1,cepl_vector_data_cap_items\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_vector_data_cap_x\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_vector_data_cap_y\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_vector_data_cap_flags\n    MOV [A1],R0\n    MOV R0,#5\n    MOV R1,#9\n    MOV R2,#0\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_13\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_14\ncepl_vector_endpoint_bounded_13:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_15\n    JMP A1\ncepl_vector_abi_after_15:\ncepl_vector_endpoint_done_14:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\n    JZ R0,cepl_vector_if_end_16\n    MOV R0,[A3+4]\n    JMP cepl_vector_fn_query_return_0\ncepl_vector_if_end_16:\n    MOV R0,#5\n    MOV R1,#10\n    MOV R2,#8\n    MOV R3,#8\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_17\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_18\ncepl_vector_endpoint_bounded_17:\n    LEA A0,cepl_vector_array_rx\n    MOV A1,#ABI_EP_RECV\n    LEA A2,cepl_vector_abi_after_19\n    JMP A1\ncepl_vector_abi_after_19:\ncepl_vector_endpoint_done_18:\n    MOV [A3+8],R0\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\n    JZ R0,cepl_vector_if_end_20\n    MOV R0,[A3+4]\n    JMP cepl_vector_fn_query_return_0\ncepl_vector_if_end_20:\n    MOV R0,[A3+8]\n    MOV R1,#8\n    SUB R0,R1\n    JZ R0,cepl_vector_if_end_21\n    MOV R0,#257\n    JMP cepl_vector_fn_query_return_0\ncepl_vector_if_end_21:\n    LEA A0,cepl_vector_array_rx\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV [A3+16],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A0]\n    MOV [A3+28],R0\n    MOV R0,[A3+16]\n    MOV R1,#256\n    LT R0,R1\n    JZ R0,cepl_vector_if_end_22\n    MOV R0,#257\n    JMP cepl_vector_fn_query_return_0\ncepl_vector_if_end_22:\n    MOV R0,[A3+20]\n    JZ R0,cepl_vector_eq_zero_true_24\n    JMP cepl_vector_if_end_23\ncepl_vector_eq_zero_true_24:\n    MOV R0,#257\n    JMP cepl_vector_fn_query_return_0\ncepl_vector_if_end_23:\n    MOV R0,[A3+24]\n    JZ R0,cepl_vector_eq_zero_true_26\n    JMP cepl_vector_if_end_25\ncepl_vector_eq_zero_true_26:\n    MOV R0,#257\n    JMP cepl_vector_fn_query_return_0\ncepl_vector_if_end_25:\n    MOV R0,[A3+16]\n    LEA A1,cepl_vector_data_cap_items\n    MOV [A1],R0\n    MOV R0,[A3+20]\n    LEA A1,cepl_vector_data_cap_x\n    MOV [A1],R0\n    MOV R0,[A3+24]\n    LEA A1,cepl_vector_data_cap_y\n    MOV [A1],R0\n    MOV R0,[A3+28]\n    LEA A1,cepl_vector_data_cap_flags\n    MOV [A1],R0\n    MOV R0,#0\ncepl_vector_fn_query_return_0:\n    MOV A2,[A3]\n    ADD A3,#32\n    RET A2\ncepl_vector_fn_maxitems:\n    LEA A0,cepl_vector_data_cap_items\n    MOV R0,[A0]\ncepl_vector_fn_maxitems_return_1:\n    RET A2\ncepl_vector_fn_aspectx:\n    LEA A0,cepl_vector_data_cap_x\n    MOV R0,[A0]\ncepl_vector_fn_aspectx_return_2:\n    RET A2\ncepl_vector_fn_aspecty:\n    LEA A0,cepl_vector_data_cap_y\n    MOV R0,[A0]\ncepl_vector_fn_aspecty_return_3:\n    RET A2\ncepl_vector_fn_flags:\n    LEA A0,cepl_vector_data_cap_flags\n    MOV R0,[A0]\ncepl_vector_fn_flags_return_4:\n    RET A2\ncepl_vector_fn_pack_rgb:\n    ADD A3,#-20\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV A0,A3\n    ADD A0,#8\n    MOV R1,#1\n    MOV A1,#0\ncepl_vector_local_fill_27:\n    JZ R1,cepl_vector_local_fill_done_28\n    MOV [A0],A1\n    ADD A0,#4\n    ADD R1,#-1\n    JMP cepl_vector_local_fill_27\ncepl_vector_local_fill_done_28:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV R0,#65535\n    MOV R1,#255\n    MOV R2,[A3+4]\n    MOV R3,[A3+6]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_vector_u32_lt_heq_30\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_vector_u32_lt_done_31\ncepl_vector_u32_lt_heq_30:\n    MOV R2,[A3+4]\n    MOV R3,[A3+6]\n    LT R0,R2\ncepl_vector_u32_lt_done_31:\n    JZ R0,cepl_vector_if_end_29\n    MOV R0,#256\n    JMP cepl_vector_fn_pack_rgb_return_5\ncepl_vector_if_end_29:\n    MOV A0,A3\n    ADD A0,#8\n    ADD A3,#-4\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#8\n    MOV A1,[A0]\n    MOV A0,[A3]\n    ADD A3,#4\n    MOV [A0],A1\n    MOV A0,A3\n    ADD A0,#8\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    ADD A0,#1\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    ADD A0,#2\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV R0,#0\ncepl_vector_fn_pack_rgb_return_5:\n    MOV A2,[A3]\n    ADD A3,#20\n    RET A2\ncepl_vector_fn_pack_xy:\n    ADD A3,#-20\n    MOV [A3],R0\n    MOV [A3+4],R1\n    MOV A0,A3\n    ADD A0,#8\n    MOV R1,#2\n    MOV R2,#0\ncepl_vector_local_fill_32:\n    JZ R1,cepl_vector_local_fill_done_33\n    MOV [A0],R2\n    ADD A0,#2\n    ADD R1,#-1\n    JMP cepl_vector_local_fill_32\ncepl_vector_local_fill_done_33:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV R0,[A3]\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#8\n    ADD A0,#2\n    MOV R0,[A3+4]\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    ADD A0,#1\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    ADD A0,#2\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_vector_array_tx\n    ADD A0,#3\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\ncepl_vector_fn_pack_xy_return_6:\n    ADD A3,#20\n    RET A2\ncepl_vector_fn_clear:\n    ADD A3,#-12\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    CALL A2,cepl_vector_fn_pack_rgb\n    MOV [A3+8],R0\n    MOV R0,[A3+8]\n    JZ R0,cepl_vector_if_end_34\n    MOV R0,[A3+8]\n    JMP cepl_vector_fn_clear_return_7\ncepl_vector_if_end_34:\n    MOV R0,#5\n    MOV R1,#3\n    MOV R2,#3\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_35\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_36\ncepl_vector_endpoint_bounded_35:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_37\n    JMP A1\ncepl_vector_abi_after_37:\ncepl_vector_endpoint_done_36:\n    MOV [A3+8],R2\n    MOV R0,[A3+8]\ncepl_vector_fn_clear_return_7:\n    MOV A2,[A3]\n    ADD A3,#12\n    RET A2\ncepl_vector_fn_begin:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#5\n    MOV R1,#11\n    MOV R2,#0\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_38\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_39\ncepl_vector_endpoint_bounded_38:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_40\n    JMP A1\ncepl_vector_abi_after_40:\ncepl_vector_endpoint_done_39:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_vector_fn_begin_return_8:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_vector_fn_color:\n    ADD A3,#-12\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    CALL A2,cepl_vector_fn_pack_rgb\n    MOV [A3+8],R0\n    MOV R0,[A3+8]\n    JZ R0,cepl_vector_if_end_41\n    MOV R0,[A3+8]\n    JMP cepl_vector_fn_color_return_9\ncepl_vector_if_end_41:\n    MOV R0,#5\n    MOV R1,#4\n    MOV R2,#3\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_42\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_43\ncepl_vector_endpoint_bounded_42:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_44\n    JMP A1\ncepl_vector_abi_after_44:\ncepl_vector_endpoint_done_43:\n    MOV [A3+8],R2\n    MOV R0,[A3+8]\ncepl_vector_fn_color_return_9:\n    MOV A2,[A3]\n    ADD A3,#12\n    RET A2\ncepl_vector_fn_move:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV R0,[A3+4]\n    MOV R1,[A3+8]\n    CALL A2,cepl_vector_fn_pack_xy\n    MOV R0,#5\n    MOV R1,#5\n    MOV R2,#4\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_45\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_46\ncepl_vector_endpoint_bounded_45:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_47\n    JMP A1\ncepl_vector_abi_after_47:\ncepl_vector_endpoint_done_46:\n    MOV [A3+12],R2\n    MOV R0,[A3+12]\ncepl_vector_fn_move_return_10:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\ncepl_vector_fn_line:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV R0,[A3+4]\n    MOV R1,[A3+8]\n    CALL A2,cepl_vector_fn_pack_xy\n    MOV R0,#5\n    MOV R1,#6\n    MOV R2,#4\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_48\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_49\ncepl_vector_endpoint_bounded_48:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_50\n    JMP A1\ncepl_vector_abi_after_50:\ncepl_vector_endpoint_done_49:\n    MOV [A3+12],R2\n    MOV R0,[A3+12]\ncepl_vector_fn_line_return_11:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\ncepl_vector_fn_end_scene:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#5\n    MOV R1,#12\n    MOV R2,#0\n    MOV R3,#4\n    LT R3,R2\n    JZ R3,cepl_vector_endpoint_bounded_51\n    MOV R0,#0\n    MOV R2,#1\n    JMP cepl_vector_endpoint_done_52\ncepl_vector_endpoint_bounded_51:\n    LEA A0,cepl_vector_array_tx\n    MOV A1,#ABI_EP_SEND\n    LEA A2,cepl_vector_abi_after_53\n    JMP A1\ncepl_vector_abi_after_53:\ncepl_vector_endpoint_done_52:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_vector_fn_end_scene_return_12:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\n; ---- language scalar data ----\ncepl_vector_data_cap_items: .word 0\ncepl_vector_data_cap_x: .word 0\ncepl_vector_data_cap_y: .word 0\ncepl_vector_data_cap_flags: .word 0\n; ---- language arrays ----\ncepl_vector_array_tx: .byte 0,0,0,0\ncepl_vector_array_rx: .byte 0,0,0,0,0,0,0,0\n",
+      "suggestedCommands": [],
+      "fixedSymbols": [],
+      "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+      "versionArray": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "toolchain": {
+    "editor": "1.8.0 RC2",
+    "language": "0.17.2 TEXT RC1",
+    "sdk": "0.5.0 EVENTS RC1"
+  }
+}

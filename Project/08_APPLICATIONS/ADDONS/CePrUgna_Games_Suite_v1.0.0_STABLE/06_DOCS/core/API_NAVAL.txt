@@ -1,0 +1,14 @@
+CePrUgna NAVAL 0.1.1 STABLE - Public API
+======================================
+Dependency: GRID 0.2.2 exactly.
+
+START G U32 B U32 -> VOID
+PLACE G U32 X U16 Y U16 SPEC U16 DIR U16 -> U16
+AUTOPLACE G U32 SEED U16 -> U16
+FIRE G U32 S U32 X U16 Y U16 -> U16
+FLEETLEFT G U32 S U32 -> U16
+SHIPLEFT G U32 S U32 ID U16 -> U16
+
+AUTOPLACE clears the board and places fleet 5,4,3,3,2. In 0.1.1 each ship is
+selected uniformly from the complete set of placements legal at that point.
+Ships may touch, but may not overlap or leave the board.

@@ -1,0 +1,471 @@
+; INPUT 0.1.0 RC1: decode application-owned EVENT payloads; never receives.
+; RESET once per application/new session. 64 simultaneously held U16 keys.
+; Invalid/unhandled events preserve persistent state and clear last-event fields.
+ARRAY KEYS U16 64 0
+ARRAY RX BYTE 255 0
+ARRAY TEXTBUF BYTE 255 0
+ARRAY PAD_AXES U16 8 0
+ARRAY PAD_VALUES U16 32 0
+VAR KEYCOUNT U16 0
+VAR LAST_KIND U16 0
+VAR LAST_KEY U16 0
+VAR LAST_KEYCHANGE U16 0
+VAR LAST_DX U16 0
+VAR LAST_DY U16 0
+VAR TEXT_BYTES U16 0
+VAR HAS_POSITION U16 0
+VAR POS_X U16 0
+VAR POS_Y U16 0
+VAR POINTER_MASK U16 0
+VAR PAD_LAYOUT U16 0
+VAR PAD_AC U16 0
+VAR PAD_BC U16 0
+VAR PAD_MASK U32 0
+
+DEFINE CLEAR_LAST
+    SET LAST_KIND 0
+    SET LAST_KEY 0
+    SET LAST_KEYCHANGE 0
+    SET LAST_DX 0
+    SET LAST_DY 0
+    SET TEXT_BYTES 0
+    RETURN
+END
+
+DEFINE RESET
+    CALL CLEAR_LAST
+    SET KEYCOUNT 0
+    SET HAS_POSITION 0
+    SET POS_X 0
+    SET POS_Y 0
+    SET POINTER_MASK 0
+    SET PAD_LAYOUT 0
+    SET PAD_AC 0
+    SET PAD_BC 0
+    SET PAD_MASK 0
+    FILL PAD_AXES 0
+    FILL PAD_VALUES 0
+    RETURN
+END
+
+DEFINE INTEREST U16 MASK U16
+    VAR ST U16 0
+    IF LT 3 MASK
+        RETURN 1
+    END
+    EVENT INTEREST MASK ST
+    RETURN ST
+END
+
+DEFINE FIND_KEY U16 KEY U16
+    VAR I U16 0
+    VAR V U16 0
+    WHILE LT I KEYCOUNT
+        LOAD V KEYS I
+        IF EQ V KEY
+            RETURN I
+        END
+        ADD I 1
+    END
+    RETURN 0xFFFF
+END
+
+DEFINE VALID_UTF8 U16 N U16
+    VAR I U16 0
+    VAR A BYTE 0
+    VAR B BYTE 0
+    VAR NEED U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR J U16 0
+    VAR REMAIN U16 0
+    WHILE LT I N
+        LOAD A RX I
+        ADD I 1
+        IF LT A 128
+            ; ASCII controls are valid TEXT data.
+        ELSE
+            SET LO 128
+            SET HI 191
+            IF LT A 194
+                RETURN 258
+            END
+            IF LT A 224
+                SET NEED 1
+            ELSE
+                IF LT A 240
+                    SET NEED 2
+                    IF EQ A 224
+                        SET LO 160
+                    END
+                    IF EQ A 237
+                        SET HI 159
+                    END
+                ELSE
+                    IF LT 244 A
+                        RETURN 258
+                    END
+                    SET NEED 3
+                    IF EQ A 240
+                        SET LO 144
+                    END
+                    IF EQ A 244
+                        SET HI 143
+                    END
+                END
+            END
+            SET REMAIN N
+            SUB REMAIN I
+            IF LT REMAIN NEED
+                RETURN 258
+            END
+            SET J 0
+            WHILE LT J NEED
+                LOAD B RX I
+                IF LT B LO
+                    RETURN 258
+                END
+                IF LT HI B
+                    RETURN 258
+                END
+                SET LO 128
+                SET HI 191
+                ADD J 1
+                ADD I 1
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE DECODE U16 EP U16 OP U16 SOURCE U32 BYTES U16
+    VAR P U32 0
+    VAR I U16 0
+    VAR B BYTE 0
+    VAR KEY U16 0
+    VAR FOUND U16 0
+    VAR LAST U16 0
+    VAR ST U16 0
+    VAR LAYOUT BYTE 0
+    VAR AC BYTE 0
+    VAR BC BYTE 0
+    VAR FLAGS BYTE 0
+    VAR NEED U16 0
+    VAR MASK U32 0
+    VAR CHECK U32 0
+    VAR WORD U16 0
+    CALL CLEAR_LAST
+    IF EQ EP 1
+        IF LT OP 1
+            RETURN 256
+        END
+        IF LT 9 OP
+            RETURN 256
+        END
+    ELSE
+        IF EQ EP 2
+            IF NE OP 1
+                RETURN 256
+            END
+        ELSE
+            RETURN 256
+        END
+    END
+    IF LT 255 BYTES
+        RETURN 257
+    END
+    IF NE BYTES 0
+        IF EQ SOURCE 0
+            RETURN 260
+        END
+    END
+    ; Stage caller bytes; no mutation of the caller's payload.
+    SET P SOURCE
+    WHILE LT I BYTES
+        LOAD B P 0
+        STORE RX I B
+        ADD P 1
+        ADD I 1
+    END
+    SET P RX
+    IF EQ EP 2
+        CALL ST VALID_UTF8 BYTES
+        IF NE ST 0
+            RETURN ST
+        END
+        COPY TEXTBUF RX BYTES
+        SET TEXT_BYTES BYTES
+        SET LAST_KIND 10
+        RETURN 0
+    END
+    IF LT OP 3
+        IF NE BYTES 2
+            RETURN 257
+        END
+        LOAD KEY P 0
+        CALL FOUND FIND_KEY KEY
+        IF EQ OP 1
+            IF EQ FOUND 0xFFFF
+                IF EQ KEYCOUNT 64
+                    RETURN 261
+                END
+                STORE KEYS KEYCOUNT KEY
+                ADD KEYCOUNT 1
+                SET LAST_KEYCHANGE 1
+            END
+        ELSE
+            IF NE FOUND 0xFFFF
+                SET LAST_KEYCHANGE 1
+                SUB KEYCOUNT 1
+                LOAD LAST KEYS KEYCOUNT
+                STORE KEYS FOUND LAST
+            END
+        END
+        SET LAST_KEY KEY
+    ELSE
+        IF EQ OP 3
+            IF NE BYTES 0
+                RETURN 257
+            END
+            IF NZ KEYCOUNT
+                SET LAST_KEYCHANGE 1
+            END
+            SET KEYCOUNT 0
+        ELSE
+            IF EQ OP 6
+                IF NE BYTES 2
+                    RETURN 257
+                END
+                LOAD POINTER_MASK P 0
+            ELSE
+                IF LT OP 8
+                    IF NE BYTES 4
+                        RETURN 257
+                    END
+                    IF EQ OP 4
+                        LOAD POS_X P 0
+                        LOAD POS_Y P 2
+                        SET HAS_POSITION 1
+                    ELSE
+                        LOAD LAST_DX P 0
+                        LOAD LAST_DY P 2
+                    END
+                ELSE
+                    IF EQ OP 9
+                        IF NE BYTES 0
+                            RETURN 257
+                        END
+                        SET PAD_MASK 0
+                        FILL PAD_AXES 0
+                        FILL PAD_VALUES 0
+                    ELSE
+                        IF LT BYTES 8
+                            RETURN 257
+                        END
+                        LOAD LAYOUT RX 0
+                        LOAD AC RX 1
+                        LOAD BC RX 2
+                        LOAD FLAGS RX 3
+                        IF LT 1 LAYOUT
+                            RETURN 259
+                        END
+                        IF LT 8 AC
+                            RETURN 259
+                        END
+                        IF LT 32 BC
+                            RETURN 259
+                        END
+                        IF NE FLAGS 0
+                            RETURN 259
+                        END
+                        IF EQ LAYOUT 1
+                            IF NE AC 4
+                                RETURN 259
+                            END
+                            IF NE BC 17
+                                RETURN 259
+                            END
+                        END
+                        SET NEED AC
+                        ADD NEED BC
+                        MUL NEED 2
+                        ADD NEED 8
+                        IF NE BYTES NEED
+                            RETURN 257
+                        END
+                        LOAD MASK P 4
+                        SET CHECK MASK
+                        SET I 0
+                        WHILE LT I BC
+                            BIT SHR CHECK
+                            ADD I 1
+                        END
+                        IF NE CHECK 0
+                            RETURN 259
+                        END
+                        ; Commit one complete valid controller snapshot atomically.
+                        SET PAD_LAYOUT LAYOUT
+                        SET PAD_AC AC
+                        SET PAD_BC BC
+                        SET PAD_MASK MASK
+                        FILL PAD_AXES 0
+                        FILL PAD_VALUES 0
+                        ADD P 8
+                        SET I 0
+                        WHILE LT I AC
+                            LOAD WORD P 0
+                            STORE PAD_AXES I WORD
+                            ADD P 2
+                            ADD I 1
+                        END
+                        SET I 0
+                        WHILE LT I BC
+                            LOAD WORD P 0
+                            STORE PAD_VALUES I WORD
+                            ADD P 2
+                            ADD I 1
+                        END
+                    END
+                END
+            END
+        END
+    END
+    SET LAST_KIND OP
+    RETURN 0
+END
+
+DEFINE KIND U16
+    RETURN LAST_KIND
+END
+
+DEFINE KEY U16
+    RETURN LAST_KEY
+END
+
+DEFINE HELD U16
+    RETURN KEYCOUNT
+END
+
+DEFINE POSITIONED U16
+    RETURN HAS_POSITION
+END
+
+DEFINE X U16
+    RETURN POS_X
+END
+
+DEFINE Y U16
+    RETURN POS_Y
+END
+
+DEFINE DX U16
+    RETURN LAST_DX
+END
+
+DEFINE DY U16
+    RETURN LAST_DY
+END
+
+DEFINE BUTTONS U16
+    RETURN POINTER_MASK
+END
+
+DEFINE LAYOUT U16
+    RETURN PAD_LAYOUT
+END
+
+DEFINE AXES U16
+    RETURN PAD_AC
+END
+
+DEFINE BUTTONCOUNT U16
+    RETURN PAD_BC
+END
+
+DEFINE MASK U32
+    RETURN PAD_MASK
+END
+
+DEFINE TEXTLEN U16
+    RETURN TEXT_BYTES
+END
+
+DEFINE DOWN U16 KEY U16
+    VAR FOUND U16 0
+    CALL FOUND FIND_KEY KEY
+    IF EQ FOUND 0xFFFF
+        RETURN 0
+    END
+    RETURN 1
+END
+
+; Signed values cross the public ABI as their exact U16 bit pattern.
+DEFINE AXIS U16 INDEX U16
+    VAR V U16 0
+    IF LT INDEX PAD_AC
+        LOAD V PAD_AXES INDEX
+    END
+    RETURN V
+END
+
+DEFINE AXISNORM U16 INDEX U16
+    VAR V U16 0
+    CALL V AXIS INDEX
+    BIT XOR V 0x8000
+    RETURN V
+END
+
+DEFINE VALUE U16 INDEX U16
+    VAR V U16 0
+    IF LT INDEX PAD_BC
+        LOAD V PAD_VALUES INDEX
+    END
+    RETURN V
+END
+
+DEFINE PRESSED U16 INDEX U16
+    VAR M U32 0
+    VAR I U16 0
+    IF LT INDEX PAD_BC
+        SET M PAD_MASK
+        WHILE LT I INDEX
+            BIT SHR M
+            ADD I 1
+        END
+        BIT AND M 0x00000001
+        IF NZ M
+            RETURN 1
+        END
+    END
+    RETURN 0
+END
+
+; Copy exact TEXT bytes, without appending or looking for NUL.
+DEFINE TEXTCOPY U16 OUT U32 CAPACITY U16
+    VAR I U16 0
+    VAR P U32 0
+    VAR B BYTE 0
+    IF NE LAST_KIND 10
+        RETURN 262
+    END
+    IF LT CAPACITY TEXT_BYTES
+        RETURN 257
+    END
+    IF NE TEXT_BYTES 0
+        IF EQ OUT 0
+            RETURN 260
+        END
+    END
+    SET P OUT
+    WHILE LT I TEXT_BYTES
+        LOAD B TEXTBUF I
+        STORE P 0 B
+        ADD P 1
+        ADD I 1
+    END
+    RETURN 0
+END
+
+DEFINE KEYCHANGE U16
+    RETURN LAST_KEYCHANGE
+END

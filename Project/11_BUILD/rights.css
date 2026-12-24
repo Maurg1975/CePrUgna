@@ -1,0 +1,9 @@
+.cpRights{color:#c6d5df;overflow-wrap:anywhere;line-height:1.55;max-width:78ch}
+.cpRights .cpEdition{font:600 13px ui-monospace,monospace;letter-spacing:.08em;color:#66eed4;margin:28px 0 10px}
+.cpRights h2{color:#e4eff6;font-size:1.22em;margin:20px 0 8px}
+.cpRights dt{font-weight:650;color:#e4eff6;margin-top:18px}
+.cpRights dd{margin:3px 0 0}
+.cpRights details{margin:0;border-bottom:1px solid #293844}
+.cpRights summary{padding:13px 0;cursor:pointer;color:#76e6d3;font-weight:600}
+.cpRights summary:focus-visible,.cpRights pre:focus-visible{outline:2px solid #66eed4;outline-offset:3px}
+.cpRights pre{padding:1em;background:#111d26;line-height:1.55;font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:48vh}

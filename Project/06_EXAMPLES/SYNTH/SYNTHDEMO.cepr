@@ -1,0 +1,423 @@
+; SYNTHDEMO: stereo chord, bend, release, then a short noise burst.
+; One application-owned EVENT AWAIT. STOPALL clears SYNTH only.
+ARRAY FRAME BYTE 255 0
+ARRAY ENV U16 4 0
+VAR ACTIVE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR MODE U16 0
+VAR PHASE U16 0
+VAR STARTED U16 0
+VAR SUSTAINED U16 0
+VAR RELEASED U16 0
+VAR ENDED U16 0
+VAR OTHER U16 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR KIND U16 0
+VAR VOICE U16 0
+VAR EVT U16 0
+VAR REMOTE U16 0
+
+DEFINE CHECK_IO
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE CHECK_CAP U16
+    VAR V U16 0
+    VAR F U32 0
+    IF EQ MODE 1
+        SYNTH SOURCES V
+        BIT AND V 8
+        IF NE V 8
+            RETURN 300
+        END
+        SYNTH FEATURES V
+        BIT AND V 9
+        IF NE V 9
+            RETURN 300
+        END
+        SYNTH MINFREQ F
+        IF LT 440000 F
+            RETURN 300
+        END
+        SYNTH MAXFREQ F
+        IF LT F 440000
+            RETURN 300
+        END
+        SYNTH MAXENVELOPE V
+        IF LT V 200
+            RETURN 300
+        END
+    ELSE
+        SYNTH SOURCES V
+        BIT AND V 28
+        IF NE V 28
+            RETURN 300
+        END
+        SYNTH FEATURES V
+        BIT AND V 31
+        IF NE V 31
+            RETURN 300
+        END
+        SYNTH VOICES V
+        IF LT V 2
+            RETURN 300
+        END
+        SYNTH MINFREQ F
+        IF LT 261626 F
+            RETURN 300
+        END
+        SYNTH MAXFREQ F
+        IF LT F 391995
+            RETURN 300
+        END
+        SYNTH MAXENVELOPE V
+        IF LT V 250
+            RETURN 300
+        END
+        SYNTH MAXBEND V
+        IF LT V 700
+            RETURN 300
+        END
+        SYNTH MAXRAMP V
+        IF LT V 350
+            RETURN 300
+        END
+    END
+    RETURN 0
+END
+
+DEFINE ON_SYNTH
+    VAR BITVALUE U16 1
+    VAR SEEN U16 0
+    SYNTH KIND KIND
+    IF EQ KIND 1
+        IF EQ PHASE 0
+            CALL ST CHECK_CAP
+            CALL CHECK_IO
+            IF EQ ACTIVE 1
+                IF EQ MODE 1
+                    SYNTH ENVELOPE ST ENV 50 0 255 200
+                    CALL CHECK_IO
+                    IF EQ ACTIVE 1
+                        SYNTH CONFIG ST 0 4 ENV 0
+                        SET PHASE 10
+                    END
+                ELSE
+                    SYNTH ENVELOPE ST ENV 80 120 160 250
+                    CALL CHECK_IO
+                    IF EQ ACTIVE 1
+                        SYNTH CONFIG ST 0 3 ENV 0xFFC0
+                        SET PHASE 1
+                    END
+                END
+                CALL CHECK_IO
+            END
+        END
+        RETURN
+    END
+    ; RESET cleanup events may arrive before the new CAP reply.
+    IF EQ PHASE 0
+        ADD OTHER 1
+        RETURN
+    END
+    SYNTH VOICE VOICE
+    IF LT 1 VOICE
+        ADD OTHER 1
+        RETURN
+    END
+    IF EQ MODE 1
+        IF NE VOICE 0
+            ADD OTHER 1
+            RETURN
+        END
+    END
+    IF LT 5 PHASE
+        IF NE VOICE 0
+            ADD OTHER 1
+            RETURN
+        END
+    END
+    SYNTH STATUS REMOTE
+    IF NE REMOTE 0
+        SET ERROR 302
+        SET ACTIVE 0
+        RETURN
+    END
+    SYNTH EVENT EVT
+    IF EQ PHASE 1
+        IF EQ VOICE 0
+            IF EQ EVT 1
+                SYNTH CONFIG ST 1 4 ENV 64
+                CALL CHECK_IO
+                SET PHASE 2
+            END
+        END
+        RETURN
+    END
+    IF EQ PHASE 2
+        IF EQ VOICE 1
+            IF EQ EVT 1
+                SYNTH NOTEON ST 0 261626 192
+                CALL CHECK_IO
+                IF EQ ACTIVE 1
+                    SYNTH NOTEON ST 1 391995 192
+                    CALL CHECK_IO
+                END
+                SET PHASE 3
+            END
+        END
+        RETURN
+    END
+    IF EQ PHASE 6
+        IF EQ EVT 1
+            SYNTH NOTEON ST 0 0 128
+            CALL CHECK_IO
+            SET STARTED 0
+            SET PHASE 7
+        END
+        RETURN
+    END
+    IF EQ PHASE 10
+        IF EQ EVT 1
+            SYNTH NOTEON ST 0 440000 224
+            CALL CHECK_IO
+            SET PHASE 11
+        END
+        RETURN
+    END
+    ; In a playing phase STOPPED is an unexpected interruption.
+    IF EQ EVT 7
+        SET ERROR 303
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ VOICE 1
+        SET BITVALUE 2
+    END
+    IF EQ PHASE 3
+        IF EQ EVT 2
+            BIT OR STARTED BITVALUE
+        END
+        IF EQ EVT 3
+            SET SEEN STARTED
+            BIT AND SEEN BITVALUE
+            IF NZ SEEN
+                BIT OR SUSTAINED BITVALUE
+            END
+        END
+        IF EQ EVT 6
+            SET SEEN STARTED
+            BIT AND SEEN BITVALUE
+            IF NZ SEEN
+                SET ERROR 303
+                SET ACTIVE 0
+            END
+        END
+        IF EQ SUSTAINED 3
+            IF EQ ACTIVE 1
+                SYNTH BEND ST 0 700 350
+                CALL CHECK_IO
+                SET PHASE 4
+            END
+        END
+        RETURN
+    END
+    IF EQ PHASE 4
+        IF EQ EVT 6
+            SET ERROR 303
+            SET ACTIVE 0
+        END
+        IF EQ VOICE 0
+            IF EQ EVT 4
+                SYNTH NOTEOFF ST 0
+                CALL CHECK_IO
+                IF EQ ACTIVE 1
+                    SYNTH NOTEOFF ST 1
+                    CALL CHECK_IO
+                END
+                SET PHASE 5
+            END
+        END
+        RETURN
+    END
+    IF EQ PHASE 5
+        IF EQ EVT 5
+            BIT OR RELEASED BITVALUE
+        END
+        IF EQ EVT 6
+            SET SEEN RELEASED
+            BIT AND SEEN BITVALUE
+            IF NZ SEEN
+                BIT OR ENDED BITVALUE
+            END
+        END
+        IF EQ ENDED 3
+            SYNTH ENVELOPE ST ENV 5 50 70 100
+            CALL CHECK_IO
+            IF EQ ACTIVE 1
+                SYNTH CONFIG ST 0 5 ENV 0
+                CALL CHECK_IO
+            END
+            SET PHASE 6
+        END
+        RETURN
+    END
+    IF EQ PHASE 7
+        IF EQ EVT 2
+            SET STARTED 1
+        END
+        IF EQ EVT 3
+            IF EQ STARTED 1
+                SYNTH NOTEOFF ST 0
+                CALL CHECK_IO
+                SET RELEASED 0
+                SET PHASE 8
+            END
+        END
+        IF EQ EVT 6
+            IF EQ STARTED 1
+                SET ERROR 303
+                SET ACTIVE 0
+            END
+        END
+        RETURN
+    END
+    IF EQ PHASE 8
+        IF EQ EVT 5
+            SET RELEASED 1
+        END
+        IF EQ EVT 6
+            IF EQ RELEASED 1
+                SET ACTIVE 0
+            END
+        END
+        RETURN
+    END
+    IF EQ PHASE 11
+        IF EQ EVT 2
+            SET PHASE 12
+        END
+        RETURN
+    END
+    IF EQ PHASE 12
+        IF EQ EVT 6
+            SET ERROR 303
+            SET ACTIVE 0
+        END
+    END
+    RETURN
+END
+
+DEFINE EXECUTE CHOICE U16
+    VAR P U32 0
+    VAR KEY U16 0
+    SET MODE CHOICE
+    SET ACTIVE 1
+    SET ERROR 0
+    SET CANCELLED 0
+    SET STARTED 0
+    SET SUSTAINED 0
+    SET RELEASED 0
+    SET ENDED 0
+    SET PHASE 0
+    SET OTHER 0
+    SET REMOTE 0
+    SYNTH RESET
+    SYNTH STOPALL ST
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    IF EQ ACTIVE 1
+        SYNTH REQUEST ST
+        IF NE ST 0
+            SET ERROR ST
+            SET ACTIVE 0
+        END
+    END
+    IF EQ MODE 1
+        CONSOLE LINE "SYNTHDEMO HOLD - 440 HZ; VELOCITY 224; ESC STOPS"
+    ELSE
+        CONSOLE LINE "SYNTHDEMO RUN - STEREO, BEND, RELEASE, NOISE; ESC STOPS"
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT FRAME 255 EP OP LENGTH IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LENGTH 2
+                        SET P FRAME
+                        LOAD KEY P 0
+                        IF EQ KEY 41
+                            SET CANCELLED 1
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET ERROR 301
+                        SET ACTIVE 0
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                SYNTH DECODE ST EP OP FRAME LENGTH
+                IF EQ ST 256
+                    ADD OTHER 1
+                ELSE
+                    IF NE ST 0
+                        SET ERROR ST
+                        SET ACTIVE 0
+                    ELSE
+                        CALL ON_SYNTH
+                    END
+                END
+            END
+        END
+    END
+    SYNTH STOPALL ST
+    IF NE ST 0
+        SET ERROR ST
+    END
+    IF NE ERROR 0
+        CONSOLE WRITE "SYNTHDEMO ERROR "
+        CONSOLE PRINT ERROR 10
+        CONSOLE WRITE " REMOTE "
+        CONSOLE PRINT REMOTE 10
+        CONSOLE NL
+        IF EQ ERROR 302
+            CONSOLE LINE "CHECK ABILITA AUDIO IN CLIENT AND SYNTH SUPPORT"
+        END
+    ELSE
+        IF EQ CANCELLED 1
+            CONSOLE LINE "SYNTHDEMO CANCELLED"
+        ELSE
+            CONSOLE LINE "SYNTHDEMO OK"
+        END
+    END
+    RETURN
+END
+
+DEFINE RUN
+    CALL EXECUTE 0
+    RETURN
+END
+DEFINE HOLD
+    CALL EXECUTE 1
+    RETURN
+END

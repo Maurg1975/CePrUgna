@@ -1,0 +1,240 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "PCM",
+  "version": "0.1.0",
+  "uses": [],
+  "functions": {
+    "RESET": {
+      "name": "RESET",
+      "args": [],
+      "ret": "VOID",
+      "symbol": "cepl_pcm_fn_reset",
+      "inline": false
+    },
+    "REQUEST": {
+      "name": "REQUEST",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_request",
+      "inline": false
+    },
+    "CONFIG": {
+      "name": "CONFIG",
+      "args": [
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_config",
+      "inline": false
+    },
+    "SEND": {
+      "name": "SEND",
+      "args": [
+        "U32",
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_send",
+      "inline": false
+    },
+    "START": {
+      "name": "START",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_start",
+      "inline": false
+    },
+    "STOP": {
+      "name": "STOP",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_stop",
+      "inline": false
+    },
+    "FLUSH": {
+      "name": "FLUSH",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_flush",
+      "inline": false
+    },
+    "DECODE": {
+      "name": "DECODE",
+      "args": [
+        "U16",
+        "U16",
+        "U32",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_decode",
+      "inline": false
+    },
+    "OUTSTANDING": {
+      "name": "OUTSTANDING",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_outstanding",
+      "inline": false
+    },
+    "DRAINED": {
+      "name": "DRAINED",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_drained",
+      "inline": false
+    },
+    "READY": {
+      "name": "READY",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_ready",
+      "inline": false
+    },
+    "STATE": {
+      "name": "STATE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_state",
+      "inline": false
+    },
+    "MAJOR": {
+      "name": "MAJOR",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_major",
+      "inline": false
+    },
+    "MINOR": {
+      "name": "MINOR",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_minor",
+      "inline": false
+    },
+    "CLASSES": {
+      "name": "CLASSES",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_classes",
+      "inline": false
+    },
+    "FORMATS": {
+      "name": "FORMATS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_formats",
+      "inline": false
+    },
+    "CHANNELS": {
+      "name": "CHANNELS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_channels",
+      "inline": false
+    },
+    "MAXDATA": {
+      "name": "MAXDATA",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_maxdata",
+      "inline": false
+    },
+    "MINRATE": {
+      "name": "MINRATE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_minrate",
+      "inline": false
+    },
+    "MAXRATE": {
+      "name": "MAXRATE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_maxrate",
+      "inline": false
+    },
+    "RECOMMENDED": {
+      "name": "RECOMMENDED",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_recommended",
+      "inline": false
+    },
+    "MAXBUFFER": {
+      "name": "MAXBUFFER",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_maxbuffer",
+      "inline": false
+    },
+    "RATE": {
+      "name": "RATE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_rate",
+      "inline": false
+    },
+    "BUFFER": {
+      "name": "BUFFER",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_buffer",
+      "inline": false
+    },
+    "BLOCKMAX": {
+      "name": "BLOCKMAX",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_blockmax",
+      "inline": false
+    },
+    "CREDIT": {
+      "name": "CREDIT",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_credit",
+      "inline": false
+    },
+    "SEQUENCE": {
+      "name": "SEQUENCE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_sequence",
+      "inline": false
+    },
+    "KIND": {
+      "name": "KIND",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_kind",
+      "inline": false
+    },
+    "STATUS": {
+      "name": "STATUS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_status",
+      "inline": false
+    },
+    "DELTA": {
+      "name": "DELTA",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_pcm_fn_delta",
+      "inline": false
+    }
+  },
+  "source": "cepl_pcm_fn_clear_stream:\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_phase\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cfg_rate\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cfg_buffer\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cfg_data\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_available\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_next_seq\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_request_min\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_request_max\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_request_buffer\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_request_data\n    MOV [A1],R0\ncepl_pcm_fn_clear_stream_return_0:\n    RET A2\ncepl_pcm_fn_reset:\n    ADD A3,#-4\n    MOV [A3],A2\n    CALL A2,cepl_pcm_fn_clear_stream\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_has_cap\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_major\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_minor\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_classes\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_formats\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_channels\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_data\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_min\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_max\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_bps\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_cap_buffer\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_delta\n    MOV [A1],R0\ncepl_pcm_fn_reset_return_1:\n    MOV A2,[A3]\n    ADD A3,#4\n    RET A2\ncepl_pcm_fn_request:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#1\n    MOV R2,#0\n    MOV R3,#255\n    LT R3,R2\n    JZ R3,cepl_pcm_event_bounded_31\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_pcm_event_done_32\ncepl_pcm_event_bounded_31:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_pcm_abi_after_33\n    JMP A1\ncepl_pcm_abi_after_33:\ncepl_pcm_event_done_32:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_pcm_fn_request_return_2:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_pcm_fn_config:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+20],R0\n    LEA A0,cepl_pcm_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_pcm_eq_zero_true_35\n    JMP cepl_pcm_if_end_34\ncepl_pcm_eq_zero_true_35:\n    MOV R0,#258\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_34:\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    JZ R0,cepl_pcm_if_end_36\n    MOV R0,#270\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_36:\n    MOV R0,[A3+4]\n    LEA A1,cepl_pcm_data_cap_min\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_37\n    MOV R0,#262\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_37:\n    LEA A0,cepl_pcm_data_cap_max\n    MOV R0,[A0]\n    MOV R1,[A3+4]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_38\n    MOV R0,#262\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_38:\n    MOV R0,[A3+8]\n    JZ R0,cepl_pcm_eq_zero_true_40\n    JMP cepl_pcm_if_end_39\ncepl_pcm_eq_zero_true_40:\n    MOV R0,#263\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_39:\n    LEA A0,cepl_pcm_data_cap_buffer\n    MOV R0,[A0]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_41\n    MOV R0,#263\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_41:\n    LEA A0,cepl_pcm_array_tx\n    MOV R0,#1\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    LEA A0,cepl_pcm_array_tx\n    ADD A0,#1\n    MOV R0,#1\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A3+4]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A3+8]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A3+20]\n    MOV [A0],R0\n    MOV R0,#7\n    MOV R1,#3\n    MOV R2,#8\n    MOV R3,#255\n    LT R3,R2\n    JZ R3,cepl_pcm_event_bounded_42\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_pcm_event_done_43\ncepl_pcm_event_bounded_42:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_pcm_abi_after_44\n    JMP A1\ncepl_pcm_abi_after_44:\ncepl_pcm_event_done_43:\n    MOV [A3+12],R2\n    MOV R0,[A3+12]\n    JZ R0,cepl_pcm_if_end_45\n    MOV R0,[A3+12]\n    JMP cepl_pcm_fn_config_return_3\ncepl_pcm_if_end_45:\n    CALL A2,cepl_pcm_fn_clear_stream\n    MOV R0,#1\n    LEA A1,cepl_pcm_data_phase\n    MOV [A1],R0\n    LEA A0,cepl_pcm_data_cap_min\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_request_min\n    MOV [A1],R0\n    LEA A0,cepl_pcm_data_cap_max\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_request_max\n    MOV [A1],R0\n    LEA A0,cepl_pcm_data_cap_buffer\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_request_buffer\n    MOV [A1],R0\n    LEA A0,cepl_pcm_data_cap_data\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_request_data\n    MOV [A1],R0\n    MOV R0,#0\ncepl_pcm_fn_config_return_3:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_pcm_fn_send:\n    ADD A3,#-40\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#20\n    MOV [A1],A0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#24\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#2\n    MOV [A3+32],R0\n    MOV R0,#0\n    MOV [A3+36],R0\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#3\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_46\n    MOV R0,#267\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_46:\n    MOV R0,[A3+8]\n    JZ R0,cepl_pcm_eq_zero_true_48\n    JMP cepl_pcm_if_end_47\ncepl_pcm_eq_zero_true_48:\n    MOV R0,#264\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_47:\n    LEA A0,cepl_pcm_data_cfg_data\n    MOV R0,[A0]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_49\n    MOV R0,#264\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_49:\n    MOV R0,[A3+12]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_50\n    MOV R0,#265\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_50:\n    MOV R0,[A3+4]\n    MOV R1,[A3+6]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_pcm_u32_eq_zero_52\n    MOV R0,#0\n    JMP cepl_pcm_u32_eq_done_53\ncepl_pcm_u32_eq_zero_52:\n    MOV R0,#1\ncepl_pcm_u32_eq_done_53:\n    JZ R0,cepl_pcm_if_end_51\n    MOV R0,#260\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_51:\n    LEA A0,cepl_pcm_data_available\n    MOV R0,[A0]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_54\n    MOV R0,#266\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_54:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,A3\n    ADD A1,#20\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#20\n    MOV A0,[A1]\n    LEA A1,cepl_pcm_data_next_seq\n    MOV R0,[A1]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    MOV A1,A3\n    ADD A1,#24\n    MOV [A1],A0\ncepl_pcm_while_begin_55:\n    MOV R0,[A3+28]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_pcm_while_end_56\n    MOV A1,A3\n    ADD A1,#24\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+36],R0\n    LEA A0,cepl_pcm_array_tx\n    MOV R1,[A3+32]\n    ADD A0,R1\n    MOV R0,[A3+36]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    MOV A1,A3\n    ADD A1,#24\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV [A1],A0\n    MOV A0,A3\n    ADD A0,#28\n    MOV R0,[A0]\n    ADD R0,#1\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#32\n    MOV R0,[A0]\n    ADD R0,#1\n    MOV [A0],R0\n    JMP cepl_pcm_while_begin_55\ncepl_pcm_while_end_56:\n    MOV R0,#7\n    MOV R1,#5\n    MOV R2,[A3+32]\n    MOV R3,#255\n    LT R3,R2\n    JZ R3,cepl_pcm_event_bounded_57\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_pcm_event_done_58\ncepl_pcm_event_bounded_57:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_pcm_abi_after_59\n    JMP A1\ncepl_pcm_abi_after_59:\ncepl_pcm_event_done_58:\n    MOV [A3+16],R2\n    MOV R0,[A3+16]\n    JZ R0,cepl_pcm_if_end_60\n    MOV R0,[A3+16]\n    JMP cepl_pcm_fn_send_return_4\ncepl_pcm_if_end_60:\n    LEA A0,cepl_pcm_data_available\n    MOV R0,[A0]\n    MOV R1,[A3+8]\n    SUB R0,R1\n    MOV [A0],R0\n    LEA A0,cepl_pcm_data_next_seq\n    MOV R0,[A0]\n    ADD R0,#1\n    MOV [A0],R0\n    MOV R0,#0\ncepl_pcm_fn_send_return_4:\n    MOV A2,[A3]\n    ADD A3,#40\n    RET A2\ncepl_pcm_fn_start:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#3\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_61\n    MOV R0,#267\n    JMP cepl_pcm_fn_start_return_5\ncepl_pcm_if_end_61:\n    MOV R0,#7\n    MOV R1,#7\n    MOV R2,#0\n    MOV R3,#255\n    LT R3,R2\n    JZ R3,cepl_pcm_event_bounded_62\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_pcm_event_done_63\ncepl_pcm_event_bounded_62:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_pcm_abi_after_64\n    JMP A1\ncepl_pcm_abi_after_64:\ncepl_pcm_event_done_63:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\n    JZ R0,cepl_pcm_eq_zero_true_66\n    JMP cepl_pcm_if_end_65\ncepl_pcm_eq_zero_true_66:\n    MOV R0,#4\n    LEA A1,cepl_pcm_data_phase\n    MOV [A1],R0\ncepl_pcm_if_end_65:\n    MOV R0,[A3+4]\ncepl_pcm_fn_start_return_5:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_pcm_fn_stop:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#8\n    MOV R2,#0\n    MOV R3,#255\n    LT R3,R2\n    JZ R3,cepl_pcm_event_bounded_67\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_pcm_event_done_68\ncepl_pcm_event_bounded_67:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_pcm_abi_after_69\n    JMP A1\ncepl_pcm_abi_after_69:\ncepl_pcm_event_done_68:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\n    JZ R0,cepl_pcm_eq_zero_true_71\n    JMP cepl_pcm_if_end_70\ncepl_pcm_eq_zero_true_71:\n    CALL A2,cepl_pcm_fn_clear_stream\ncepl_pcm_if_end_70:\n    MOV R0,[A3+4]\ncepl_pcm_fn_stop_return_6:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_pcm_fn_flush:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#9\n    MOV R2,#0\n    MOV R3,#255\n    LT R3,R2\n    JZ R3,cepl_pcm_event_bounded_72\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_pcm_event_done_73\ncepl_pcm_event_bounded_72:\n    LEA A0,cepl_pcm_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_pcm_abi_after_74\n    JMP A1\ncepl_pcm_abi_after_74:\ncepl_pcm_event_done_73:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\n    JZ R0,cepl_pcm_eq_zero_true_76\n    JMP cepl_pcm_if_end_75\ncepl_pcm_eq_zero_true_76:\n    CALL A2,cepl_pcm_fn_clear_stream\ncepl_pcm_if_end_75:\n    MOV R0,[A3+4]\ncepl_pcm_fn_flush_return_7:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_pcm_fn_decode:\n    ADD A3,#-88\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV [A3+16],R2\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#0\n    MOV [A3+32],R0\n    MOV R0,#0\n    MOV [A3+36],R0\n    MOV R0,#0\n    MOV [A3+40],R0\n    MOV R0,#0\n    MOV [A3+44],R0\n    MOV R0,#0\n    MOV [A3+48],R0\n    MOV R0,#0\n    MOV [A3+52],R0\n    MOV R0,#0\n    MOV [A3+56],R0\n    MOV R0,#0\n    MOV [A3+60],R0\n    MOV R0,#0\n    MOV [A3+64],R0\n    MOV R0,#0\n    MOV [A3+68],R0\n    MOV R0,#0\n    MOV [A3+72],R0\n    MOV R0,#0\n    MOV [A3+76],R0\n    MOV R0,#0\n    MOV [A3+80],R0\n    MOV R0,#0\n    MOV [A3+84],R0\n    MOV R0,[A3+4]\n    MOV R1,#7\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_77\n    MOV R0,#256\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_77:\n    MOV R0,[A3+8]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_78\n    MOV R0,[A3+8]\n    MOV R1,#4\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_79\n    MOV R0,[A3+8]\n    MOV R1,#6\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_80\n    MOV R0,#256\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_80:\ncepl_pcm_if_end_79:\ncepl_pcm_if_end_78:\n    MOV R0,[A3+8]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_pcm_eq_true_83\n    JMP cepl_pcm_if_else_81\ncepl_pcm_eq_true_83:\n    MOV R0,[A3+16]\n    MOV R1,#16\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_84\n    MOV R0,#257\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_84:\n    JMP cepl_pcm_if_end_82\ncepl_pcm_if_else_81:\n    MOV R0,[A3+8]\n    MOV R1,#4\n    SUB R0,R1\n    JZ R0,cepl_pcm_eq_true_87\n    JMP cepl_pcm_if_else_85\ncepl_pcm_eq_true_87:\n    MOV R0,[A3+16]\n    MOV R1,#8\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_88\n    MOV R0,#257\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_88:\n    JMP cepl_pcm_if_end_86\ncepl_pcm_if_else_85:\n    MOV R0,[A3+16]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_89\n    MOV R0,#257\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_89:\ncepl_pcm_if_end_86:\ncepl_pcm_if_end_82:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_pcm_u32_eq_zero_91\n    MOV R0,#0\n    JMP cepl_pcm_u32_eq_done_92\ncepl_pcm_u32_eq_zero_91:\n    MOV R0,#1\ncepl_pcm_u32_eq_done_92:\n    JZ R0,cepl_pcm_if_end_90\n    MOV R0,#260\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_90:\n    MOV R0,[A3+8]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_pcm_eq_true_94\n    JMP cepl_pcm_if_end_93\ncepl_pcm_eq_true_94:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV [A3+28],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+32],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+36],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#7\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+40],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#8\n    MOV R0,[A0]\n    MOV [A3+44],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#10\n    MOV R0,[A0]\n    MOV [A3+48],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#12\n    MOV R0,[A0]\n    MOV [A3+52],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#14\n    MOV R0,[A0]\n    MOV [A3+56],R0\n    MOV R0,[A3+20]\n    JZ R0,cepl_pcm_if_end_95\n    MOV R0,#259\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_95:\n    MOV R0,[A3+24]\n    JZ R0,cepl_pcm_eq_zero_true_97\n    JMP cepl_pcm_if_end_96\ncepl_pcm_eq_zero_true_97:\n    MOV R0,#259\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_96:\n    MOV R0,[A3+28]\n    MOV [A3+60],R0\n    MOV A0,A3\n    ADD A0,#60\n    MOV R0,[A0]\n    MOV R1,#1\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+60]\n    JZ R0,cepl_pcm_eq_zero_true_99\n    JMP cepl_pcm_if_end_98\ncepl_pcm_eq_zero_true_99:\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_98:\n    MOV R0,[A3+32]\n    MOV [A3+60],R0\n    MOV A0,A3\n    ADD A0,#60\n    MOV R0,[A0]\n    MOV R1,#1\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+60]\n    JZ R0,cepl_pcm_eq_zero_true_101\n    JMP cepl_pcm_if_end_100\ncepl_pcm_eq_zero_true_101:\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_100:\n    MOV R0,[A3+36]\n    MOV [A3+60],R0\n    MOV A0,A3\n    ADD A0,#60\n    MOV R0,[A0]\n    MOV R1,#1\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+60]\n    JZ R0,cepl_pcm_eq_zero_true_103\n    JMP cepl_pcm_if_end_102\ncepl_pcm_eq_zero_true_103:\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_102:\n    MOV R0,[A3+40]\n    JZ R0,cepl_pcm_eq_zero_true_105\n    JMP cepl_pcm_if_end_104\ncepl_pcm_eq_zero_true_105:\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_104:\n    MOV R0,#253\n    MOV R1,[A3+40]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_106\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_106:\n    MOV R0,[A3+44]\n    JZ R0,cepl_pcm_eq_zero_true_108\n    JMP cepl_pcm_if_end_107\ncepl_pcm_eq_zero_true_108:\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_107:\n    MOV R0,[A3+48]\n    MOV R1,[A3+44]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_109\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_109:\n    MOV R0,[A3+56]\n    JZ R0,cepl_pcm_eq_zero_true_111\n    JMP cepl_pcm_if_end_110\ncepl_pcm_eq_zero_true_111:\n    MOV R0,#261\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_110:\n    MOV R0,[A3+20]\n    LEA A1,cepl_pcm_data_cap_major\n    MOV [A1],R0\n    MOV R0,[A3+24]\n    LEA A1,cepl_pcm_data_cap_minor\n    MOV [A1],R0\n    MOV R0,[A3+28]\n    LEA A1,cepl_pcm_data_cap_classes\n    MOV [A1],R0\n    MOV R0,[A3+32]\n    LEA A1,cepl_pcm_data_cap_formats\n    MOV [A1],R0\n    MOV R0,[A3+36]\n    LEA A1,cepl_pcm_data_cap_channels\n    MOV [A1],R0\n    MOV R0,[A3+40]\n    LEA A1,cepl_pcm_data_cap_data\n    MOV [A1],R0\n    MOV R0,[A3+44]\n    LEA A1,cepl_pcm_data_cap_min\n    MOV [A1],R0\n    MOV R0,[A3+48]\n    LEA A1,cepl_pcm_data_cap_max\n    MOV [A1],R0\n    MOV R0,[A3+52]\n    LEA A1,cepl_pcm_data_cap_bps\n    MOV [A1],R0\n    MOV R0,[A3+56]\n    LEA A1,cepl_pcm_data_cap_buffer\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_pcm_data_has_cap\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_pcm_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_delta\n    MOV [A1],R0\n    MOV R0,#0\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_93:\n    MOV R0,[A3+8]\n    MOV R1,#4\n    SUB R0,R1\n    JZ R0,cepl_pcm_eq_true_113\n    JMP cepl_pcm_if_end_112\ncepl_pcm_eq_true_113:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+64],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+68],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+36],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+72],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+76],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A0]\n    MOV [A3+56],R0\n    MOV R0,[A3+72]\n    JZ R0,cepl_pcm_if_end_114\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_114:\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#1\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_115\n    MOV R0,#269\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_115:\n    MOV R0,[A3+64]\n    JZ R0,cepl_pcm_eq_zero_true_118\n    JMP cepl_pcm_if_else_116\ncepl_pcm_eq_zero_true_118:\n    MOV R0,[A3+68]\n    MOV R1,#1\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_119\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_119:\n    MOV R0,[A3+36]\n    MOV R1,#1\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_120\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_120:\n    MOV R0,[A3+76]\n    LEA A1,cepl_pcm_data_request_min\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_121\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_121:\n    LEA A0,cepl_pcm_data_request_max\n    MOV R0,[A0]\n    MOV R1,[A3+76]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_122\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_122:\n    MOV R0,[A3+56]\n    JZ R0,cepl_pcm_eq_zero_true_124\n    JMP cepl_pcm_if_end_123\ncepl_pcm_eq_zero_true_124:\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_123:\n    LEA A0,cepl_pcm_data_request_buffer\n    MOV R0,[A0]\n    MOV R1,[A3+56]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_125\n    MOV R0,#268\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_125:\n    MOV R0,[A3+76]\n    LEA A1,cepl_pcm_data_cfg_rate\n    MOV [A1],R0\n    MOV R0,[A3+56]\n    LEA A1,cepl_pcm_data_cfg_buffer\n    MOV [A1],R0\n    LEA A0,cepl_pcm_data_request_data\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_cfg_data\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_available\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_next_seq\n    MOV [A1],R0\n    MOV R0,#2\n    LEA A1,cepl_pcm_data_phase\n    MOV [A1],R0\n    JMP cepl_pcm_if_end_117\ncepl_pcm_if_else_116:\n    CALL A2,cepl_pcm_fn_clear_stream\ncepl_pcm_if_end_117:\n    MOV R0,#2\n    LEA A1,cepl_pcm_data_last_kind\n    MOV [A1],R0\n    MOV R0,[A3+64]\n    LEA A1,cepl_pcm_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_delta\n    MOV [A1],R0\n    MOV R0,#0\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_112:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV [A3+80],R0\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#2\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_126\n    MOV R0,#269\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_126:\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_pcm_eq_true_129\n    JMP cepl_pcm_if_else_127\ncepl_pcm_eq_true_129:\n    MOV R0,[A3+80]\n    LEA A1,cepl_pcm_data_cfg_buffer\n    MOV R1,[A1]\n    SUB R0,R1\n    JZ R0,cepl_pcm_if_end_130\n    MOV R0,#271\n    JMP cepl_pcm_fn_decode_return_8\ncepl_pcm_if_end_130:\n    MOV R0,[A3+80]\n    LEA A1,cepl_pcm_data_available\n    MOV [A1],R0\n    MOV R0,#3\n    LEA A1,cepl_pcm_data_phase\n    MOV [A1],R0\n    JMP cepl_pcm_if_end_128\ncepl_pcm_if_else_127:\n    LEA A0,cepl_pcm_data_cfg_buffer\n    MOV R0,[A0]\n    MOV [A3+84],R0\n    MOV A0,A3\n    ADD A0,#84\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_available\n    MOV R1,[A1]\n    SUB R0,R1\n    MOV [A0],R0\n    MOV R0,[A3+80]\n    MOV R1,[A3+84]\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_131\n    MOV R0,[A3+80]\n    MOV [A3+84],R0\ncepl_pcm_if_end_131:\n    LEA A0,cepl_pcm_data_available\n    MOV R0,[A0]\n    MOV R1,[A3+84]\n    ADD R0,R1\n    MOV [A0],R0\ncepl_pcm_if_end_128:\n    MOV R0,#3\n    LEA A1,cepl_pcm_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_pcm_data_last_status\n    MOV [A1],R0\n    MOV R0,[A3+80]\n    LEA A1,cepl_pcm_data_last_delta\n    MOV [A1],R0\n    MOV R0,#0\ncepl_pcm_fn_decode_return_8:\n    MOV A2,[A3]\n    ADD A3,#88\n    RET A2\ncepl_pcm_fn_outstanding:\n    ADD A3,#-4\n    MOV R0,#0\n    MOV [A3],R0\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#3\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_132\n    MOV R0,#0\n    JMP cepl_pcm_fn_outstanding_return_9\ncepl_pcm_if_end_132:\n    LEA A0,cepl_pcm_data_cfg_buffer\n    MOV R0,[A0]\n    MOV [A3],R0\n    MOV A0,A3\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_available\n    MOV R1,[A1]\n    SUB R0,R1\n    MOV [A0],R0\n    MOV R0,[A3]\ncepl_pcm_fn_outstanding_return_9:\n    ADD A3,#4\n    RET A2\ncepl_pcm_fn_drained:\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\n    MOV R1,#3\n    LT R0,R1\n    JZ R0,cepl_pcm_if_end_133\n    MOV R0,#0\n    JMP cepl_pcm_fn_drained_return_10\ncepl_pcm_if_end_133:\n    LEA A0,cepl_pcm_data_available\n    MOV R0,[A0]\n    LEA A1,cepl_pcm_data_cfg_buffer\n    MOV R1,[A1]\n    SUB R0,R1\n    JZ R0,cepl_pcm_eq_true_135\n    JMP cepl_pcm_if_end_134\ncepl_pcm_eq_true_135:\n    MOV R0,#1\n    JMP cepl_pcm_fn_drained_return_10\ncepl_pcm_if_end_134:\n    MOV R0,#0\ncepl_pcm_fn_drained_return_10:\n    RET A2\ncepl_pcm_fn_ready:\n    LEA A0,cepl_pcm_data_has_cap\n    MOV R0,[A0]\ncepl_pcm_fn_ready_return_11:\n    RET A2\ncepl_pcm_fn_state:\n    LEA A0,cepl_pcm_data_phase\n    MOV R0,[A0]\ncepl_pcm_fn_state_return_12:\n    RET A2\ncepl_pcm_fn_major:\n    LEA A0,cepl_pcm_data_cap_major\n    MOV R0,[A0]\ncepl_pcm_fn_major_return_13:\n    RET A2\ncepl_pcm_fn_minor:\n    LEA A0,cepl_pcm_data_cap_minor\n    MOV R0,[A0]\ncepl_pcm_fn_minor_return_14:\n    RET A2\ncepl_pcm_fn_classes:\n    LEA A0,cepl_pcm_data_cap_classes\n    MOV R0,[A0]\ncepl_pcm_fn_classes_return_15:\n    RET A2\ncepl_pcm_fn_formats:\n    LEA A0,cepl_pcm_data_cap_formats\n    MOV R0,[A0]\ncepl_pcm_fn_formats_return_16:\n    RET A2\ncepl_pcm_fn_channels:\n    LEA A0,cepl_pcm_data_cap_channels\n    MOV R0,[A0]\ncepl_pcm_fn_channels_return_17:\n    RET A2\ncepl_pcm_fn_maxdata:\n    LEA A0,cepl_pcm_data_cap_data\n    MOV R0,[A0]\ncepl_pcm_fn_maxdata_return_18:\n    RET A2\ncepl_pcm_fn_minrate:\n    LEA A0,cepl_pcm_data_cap_min\n    MOV R0,[A0]\ncepl_pcm_fn_minrate_return_19:\n    RET A2\ncepl_pcm_fn_maxrate:\n    LEA A0,cepl_pcm_data_cap_max\n    MOV R0,[A0]\ncepl_pcm_fn_maxrate_return_20:\n    RET A2\ncepl_pcm_fn_recommended:\n    LEA A0,cepl_pcm_data_cap_bps\n    MOV R0,[A0]\ncepl_pcm_fn_recommended_return_21:\n    RET A2\ncepl_pcm_fn_maxbuffer:\n    LEA A0,cepl_pcm_data_cap_buffer\n    MOV R0,[A0]\ncepl_pcm_fn_maxbuffer_return_22:\n    RET A2\ncepl_pcm_fn_rate:\n    LEA A0,cepl_pcm_data_cfg_rate\n    MOV R0,[A0]\ncepl_pcm_fn_rate_return_23:\n    RET A2\ncepl_pcm_fn_buffer:\n    LEA A0,cepl_pcm_data_cfg_buffer\n    MOV R0,[A0]\ncepl_pcm_fn_buffer_return_24:\n    RET A2\ncepl_pcm_fn_blockmax:\n    LEA A0,cepl_pcm_data_cfg_data\n    MOV R0,[A0]\ncepl_pcm_fn_blockmax_return_25:\n    RET A2\ncepl_pcm_fn_credit:\n    LEA A0,cepl_pcm_data_available\n    MOV R0,[A0]\ncepl_pcm_fn_credit_return_26:\n    RET A2\ncepl_pcm_fn_sequence:\n    LEA A0,cepl_pcm_data_next_seq\n    MOV R0,[A0]\ncepl_pcm_fn_sequence_return_27:\n    RET A2\ncepl_pcm_fn_kind:\n    LEA A0,cepl_pcm_data_last_kind\n    MOV R0,[A0]\ncepl_pcm_fn_kind_return_28:\n    RET A2\ncepl_pcm_fn_status:\n    LEA A0,cepl_pcm_data_last_status\n    MOV R0,[A0]\ncepl_pcm_fn_status_return_29:\n    RET A2\ncepl_pcm_fn_delta:\n    LEA A0,cepl_pcm_data_last_delta\n    MOV R0,[A0]\ncepl_pcm_fn_delta_return_30:\n    RET A2\n; ---- language scalar data ----\ncepl_pcm_data_has_cap: .word 0\ncepl_pcm_data_cap_major: .word 0\ncepl_pcm_data_cap_minor: .word 0\ncepl_pcm_data_cap_classes: .word 0\ncepl_pcm_data_cap_formats: .word 0\ncepl_pcm_data_cap_channels: .word 0\ncepl_pcm_data_cap_data: .word 0\ncepl_pcm_data_cap_min: .word 0\ncepl_pcm_data_cap_max: .word 0\ncepl_pcm_data_cap_bps: .word 0\ncepl_pcm_data_cap_buffer: .word 0\ncepl_pcm_data_phase: .word 0\ncepl_pcm_data_cfg_rate: .word 0\ncepl_pcm_data_cfg_buffer: .word 0\ncepl_pcm_data_cfg_data: .word 0\ncepl_pcm_data_available: .word 0\ncepl_pcm_data_next_seq: .word 0\ncepl_pcm_data_request_min: .word 0\ncepl_pcm_data_request_max: .word 0\ncepl_pcm_data_request_buffer: .word 0\ncepl_pcm_data_request_data: .word 0\ncepl_pcm_data_last_kind: .word 0\ncepl_pcm_data_last_status: .word 0\ncepl_pcm_data_last_delta: .word 0\n; ---- language arrays ----\ncepl_pcm_array_tx: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    0,
+    1,
+    0
+  ]
+}

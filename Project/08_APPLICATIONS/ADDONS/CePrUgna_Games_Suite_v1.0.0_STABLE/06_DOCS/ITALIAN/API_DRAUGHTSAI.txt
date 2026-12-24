@@ -1,0 +1,50 @@
+DRAUGHTSAI 0.2.1 RC1 API
+=========================
+
+Dependencies
+------------
+GRID 0.2.2 exact
+DRAUGHTS 0.1.0 exact
+
+Public operations
+-----------------
+DRAUGHTSAI THINK DEST G PLAYER LEVEL
+  Choose a complete legal Italian-draughts move for PLAYER without changing G.
+  PLAYER: 1 White, 2 Black.
+  LEVEL:
+    1 Easy   - one-ply positional search
+    2 Medium - two-ply negamax with alpha-beta pruning (unchanged from 0.2.0)
+    3 Hard   - adaptive depth 2/3 plus selective tactical capture extension.
+               At nominal depth 2, root candidates that immediately concede a
+               mandatory capture receive one extra ply; when the horizon itself
+               contains a mandatory capture, the search continues through forced
+               capture turns until a quiet position is reached.
+  Returns path length (>=2), or 0 if no move can be chosen.
+
+DRAUGHTSAI PATH DEST INDEX
+  Read one square from the path produced by THINK.
+
+DRAUGHTSAI RESET
+  Clear recent-position history used by the anti-loop heuristic.
+
+DRAUGHTSAI NOTE G TURN
+  Add the exact public board position plus side-to-move to recent history.
+
+0.2.1 tactical change
+---------------------
+Easy and Medium retain the 0.2.0 search horizon. Hard alone receives a selective
+capture extension. This is aimed at quiet-move -> forced-capture combinations
+without making the whole midgame depth 3.
+
+Regression that motivated the change
+-------------------------------------
+In the real-browser Hard-vs-Medium game, White Hard played 24-20 at 11-11.
+Black Medium answered 15-24; the later line 22-19 / 10-17 / 19-10 / 6-13-22-29
+left White at 6 pieces versus 10 plus a Black king. Reconstructing the exact
+11-11 position, 0.2.1 keeps Medium on 24-20 but Hard selects 21-17.
+
+Known AI limitation
+-------------------
+When multiple continuations have identical official Italian capture priority,
+this RC still deterministically follows the first legal continuation instead of
+searching all tied continuation branches.

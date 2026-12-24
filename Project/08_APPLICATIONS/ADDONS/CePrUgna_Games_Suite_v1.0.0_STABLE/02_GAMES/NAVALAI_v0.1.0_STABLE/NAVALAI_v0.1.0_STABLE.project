@@ -1,0 +1,5 @@
+REM "CePrUgna NAVAL hunt-target and probability-density computer player"
+LIBRARY NAVALAI
+VERSION 0 1 0
+USE GRID 0.2.2
+PUBLIC AUTO AUTO

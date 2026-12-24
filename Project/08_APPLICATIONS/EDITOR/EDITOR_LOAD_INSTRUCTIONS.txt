@@ -1,0 +1,1 @@
+Choose Editor for a new document or All modules → Editor to browse resources. The shell commands are EDITOR NEW, EDITOR BROWSE and EDITOR OPEN <ID>.

@@ -1,0 +1,18 @@
+RUSSIAN 0.1.0 STABLE public API
+============================
+START G DATA              initialize standard 8x8 Russian Draughts position
+NEXT PLAYER               return the other player (1 White, 2 Black)
+PIECE G S                 public piece value at active square S (1..32)
+PLAY G FROM TO PLAYER     execute a legal first step; 0 invalid, 1 complete, 2 continuation required
+CONT G FROM TO PLAYER     execute required continuation with same piece; 0 invalid, 1 complete, 2 continue
+HASCAP G PLAYER           nonzero if PLAYER has a mandatory capture
+HASMOVE G PLAYER          nonzero if PLAYER has any legal move
+COUNT G PLAYER            number of pieces owned by PLAYER
+KINGCOUNT G PLAYER        number of kings owned by PLAYER
+STATE G PLAYER            game-state helper used by game/AI
+MOVELEGAL G FROM TO PLAYER legal quiet-move helper
+CAPTURED G S              captured-marker inspection helper
+
+Piece values exposed through PIECE:
+0 empty; 1 White man; 2 Black man; 3 White king; 4 Black king.
+Internal captured markers are hidden from normal board display.

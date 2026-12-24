@@ -1,0 +1,77 @@
+FOURAI 0.3.0 STABLE - gravity-aware / efficiency revision
+=======================================================
+
+Core family
+-----------
+Negamax with alpha-beta pruning, center-first move ordering, a direct-mapped
+transposition table and tactical forced-line quiescence. Public API remains
+THINK/AUTO and public columns remain zero-based (0..6).
+
+What remains unchanged from FOURAI 0.2.0 RC1
+--------------------------------------------
+- 69-window positional evaluator as the base static score.
+- Immediate-win detection without mutating/hash-updating the private board.
+- Tactical horizon stabilization: immediate wins, unique forced blocks and
+  double immediate threats.
+- Root immediate-win / unique-block shortcuts.
+- Search depth schedule: 4 initially, 5 after 18 occupied cells, 6 after 26,
+  and 8 after 32.
+- 256-entry direct-mapped transposition table.
+
+Gravity-aware static refinement
+-------------------------------
+The old evaluator gave every open three-cell window the same base value even if
+the missing square was suspended well above the current legal drop row.
+
+0.3.0 keeps that proven base score intact, but AIGROUP now exposes the mask of
+open-three windows to AIFEATURES. For horizontal and diagonal threes, the single
+missing square receives an additional score according to its real support
+height:
+
+  missing square one support cell above playability  +8
+  missing square two support cells above playability +4
+  farther suspended square                            +0 extra
+
+Immediate (zero-support) wins are not statically rewarded here because
+AISEARCH recognizes them as tactical terminal positions before AIEVAL.
+
+The gravity test does not scan the public GRID. The compact private column masks
+are gapless by construction, so for a column:
+
+  current playable bit = (X-mask OR O-mask) + 1
+
+Doubling that bit once/twice identifies the rows one/two support levels above the
+current drop row. The masks are then aligned with the same horizontal/diagonal
+window representation already used by AIGROUP.
+
+Efficiency changes
+------------------
+1. Preweighted popcount tables
+   AIGROUP previously formed the pair and triple contributions repeatedly during
+   every static evaluation. FOURAI 0.3.0 initializes two 64-entry weighted
+   tables once and then evaluates a group with three lookups plus additions.
+   The search-time evaluator contains no general ABI multiply calls.
+
+2. Cheaper high-level immediate-win handling
+   Near the horizon, the complete tactical classification is preserved. At
+   depth >= 3, however, the current side's win probe is folded into the actual
+   alpha-beta branch expansion. Columns skipped by a cutoff therefore do not
+   receive needless win probes.
+
+3. Bounded opponent-win counting
+   AIWINMOVES stops as soon as two winning columns are found because all callers
+   only need the states 0, 1 and 2-or-more. AIHASWIN returns on the first winning
+   column when only an existence test is needed.
+
+Strength intent
+---------------
+The new score is deliberately conservative. It does not replace the old
+three-cell heuristic and does not enlarge every search tree. It only breaks ties
+and close evaluations in favor of threats whose completion square is closer to
+becoming legally playable under gravity.
+
+Provenance
+----------
+This is an original CePrUgna implementation. It contains no external Connect
+Four engine, opening book, solved-position table or copied solver code. It is a
+bounded heuristic search and is not presented as perfect play.

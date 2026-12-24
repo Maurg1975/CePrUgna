@@ -1,0 +1,39 @@
+INTERNATIONALAI 0.1.2 RC1 - public API
+======================================
+
+RESET() -> VOID
+  Clear AI move path and bounded exact-position history.
+
+THINK(G, PLAYER, LEVEL) -> U16
+  Compute a complete legal move and store it in AIPATH.
+  LEVEL: 1 Easy, 2 Medium, 3 Hard.
+  Return path length N (0 when no legal move).
+
+PATH(INDEX) -> U16
+  Return one official square from the most recent THINK result:
+  PATH(0) is the starting square; PATH(1..N-1) are landing squares, including
+  every continuation of a multiple capture.
+
+NOTE(G, TURN) -> VOID
+  Record exact public position plus side to move in the bounded root history.
+
+REPCOUNT(G, TURN) -> U16
+  Return how many matching snapshots are present in the stored history.
+  INTERNATIONALGAME uses this for threefold repetition adjudication and the AI
+  uses it as a root anti-loop heuristic.
+
+Search profile
+--------------
+- Deterministic choice for reproducible tests.
+- Difficulty depth approximately 1 / 2 / adaptive 2-3.
+- Every legal continuation of a maximum multiple capture is branched.
+- INTERNATIONAL remains authoritative for rule legality.
+- Hard includes a limited tactical extension for immediately conceded captures.
+- Evaluation uses material, promotion progress, king activity, central control,
+  capture pressure and a sparse-endgame pursuit term.
+
+0.1.2 Hard-strength policy
+--------------------------
+Medium remains depth 2. Hard adds selective depth 3 in constrained/tactical
+positions, root maximum-capture exposure analysis, targeted tactical extensions,
+and deeper search only in low-branching sparse endings. Public API is unchanged.

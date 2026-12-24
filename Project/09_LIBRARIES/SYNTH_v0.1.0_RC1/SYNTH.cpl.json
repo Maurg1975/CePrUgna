@@ -1,0 +1,221 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "SYNTH",
+  "version": "0.1.0",
+  "uses": [],
+  "functions": {
+    "RESET": {
+      "name": "RESET",
+      "args": [],
+      "ret": "VOID",
+      "symbol": "cepl_synth_fn_reset",
+      "inline": false
+    },
+    "REQUEST": {
+      "name": "REQUEST",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_request",
+      "inline": false
+    },
+    "ENVELOPE": {
+      "name": "ENVELOPE",
+      "args": [
+        "U32",
+        "U16",
+        "U16",
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_envelope",
+      "inline": false
+    },
+    "CONFIG": {
+      "name": "CONFIG",
+      "args": [
+        "U16",
+        "U16",
+        "U32",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_config",
+      "inline": false
+    },
+    "NOTEON": {
+      "name": "NOTEON",
+      "args": [
+        "U16",
+        "U32",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_noteon",
+      "inline": false
+    },
+    "NOTEOFF": {
+      "name": "NOTEOFF",
+      "args": [
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_noteoff",
+      "inline": false
+    },
+    "BEND": {
+      "name": "BEND",
+      "args": [
+        "U16",
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_bend",
+      "inline": false
+    },
+    "STOPALL": {
+      "name": "STOPALL",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_stopall",
+      "inline": false
+    },
+    "DECODE": {
+      "name": "DECODE",
+      "args": [
+        "U16",
+        "U16",
+        "U32",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_decode",
+      "inline": false
+    },
+    "STATE": {
+      "name": "STATE",
+      "args": [
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_state",
+      "inline": false
+    },
+    "READY": {
+      "name": "READY",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_ready",
+      "inline": false
+    },
+    "MAJOR": {
+      "name": "MAJOR",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_major",
+      "inline": false
+    },
+    "MINOR": {
+      "name": "MINOR",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_minor",
+      "inline": false
+    },
+    "SOURCES": {
+      "name": "SOURCES",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_sources",
+      "inline": false
+    },
+    "VOICES": {
+      "name": "VOICES",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_voices",
+      "inline": false
+    },
+    "FEATURES": {
+      "name": "FEATURES",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_features",
+      "inline": false
+    },
+    "MINFREQ": {
+      "name": "MINFREQ",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_synth_fn_minfreq",
+      "inline": false
+    },
+    "MAXFREQ": {
+      "name": "MAXFREQ",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_synth_fn_maxfreq",
+      "inline": false
+    },
+    "MAXENVELOPE": {
+      "name": "MAXENVELOPE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_maxenvelope",
+      "inline": false
+    },
+    "MAXBEND": {
+      "name": "MAXBEND",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_maxbend",
+      "inline": false
+    },
+    "MAXRAMP": {
+      "name": "MAXRAMP",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_maxramp",
+      "inline": false
+    },
+    "KIND": {
+      "name": "KIND",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_kind",
+      "inline": false
+    },
+    "VOICE": {
+      "name": "VOICE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_voice",
+      "inline": false
+    },
+    "EVENT": {
+      "name": "EVENT",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_event",
+      "inline": false
+    },
+    "STATUS": {
+      "name": "STATUS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_synth_fn_status",
+      "inline": false
+    }
+  },
+  "source": "cepl_synth_fn_reset:\n    MOV R0,#0\n    LEA A1,cepl_synth_data_has_cap\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_major\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_minor\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_sources\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_voices\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_flags\n    MOV [A1],R0\n    MOV A0,#0\n    LEA A1,cepl_synth_data_cap_min\n    MOV [A1],A0\n    MOV A0,#0\n    LEA A1,cepl_synth_data_cap_max\n    MOV [A1],A0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_envelope\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_bend\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_cap_ramp\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_voice\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_event\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_status\n    MOV [A1],R0\n    LEA A0,cepl_synth_array_observed\n    MOV R1,#255\n    MOV R2,#0\ncepl_synth_mem_fill_27:\n    JZ R1,cepl_synth_mem_fill_done_28\n    MOV [A0],R2\n    ADD A0,#2\n    ADD R1,#-1\n    JMP cepl_synth_mem_fill_27\ncepl_synth_mem_fill_done_28:\ncepl_synth_fn_reset_return_0:\n    RET A2\ncepl_synth_fn_pack8:\n    ADD A3,#-20\n    MOV [A3],R0\n    MOV [A3+4],R1\n    MOV A0,A3\n    ADD A0,#8\n    MOV R1,#1\n    MOV R2,#0\ncepl_synth_local_fill_29:\n    JZ R1,cepl_synth_local_fill_done_30\n    MOV [A0],R2\n    ADD A0,#2\n    ADD R1,#-1\n    JMP cepl_synth_local_fill_29\ncepl_synth_local_fill_done_30:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV R0,[A3+4]\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_synth_array_tx\n    MOV R1,[A3]\n    ADD A0,R1\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\ncepl_synth_fn_pack8_return_1:\n    ADD A3,#20\n    RET A2\ncepl_synth_fn_request:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#48\n    MOV R2,#0\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_synth_event_bounded_31\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_synth_event_done_32\ncepl_synth_event_bounded_31:\n    LEA A0,cepl_synth_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_synth_abi_after_33\n    JMP A1\ncepl_synth_abi_after_33:\ncepl_synth_event_done_32:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_synth_fn_request_return_2:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_synth_fn_check_id:\n    ADD A3,#-4\n    MOV [A3],R0\n    LEA A0,cepl_synth_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_synth_eq_zero_true_35\n    JMP cepl_synth_if_end_34\ncepl_synth_eq_zero_true_35:\n    MOV R0,#258\n    JMP cepl_synth_fn_check_id_return_3\ncepl_synth_if_end_34:\n    MOV R0,[A3]\n    LEA A1,cepl_synth_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_36\n    MOV R0,#0\n    JMP cepl_synth_fn_check_id_return_3\ncepl_synth_if_end_36:\n    MOV R0,#262\ncepl_synth_fn_check_id_return_3:\n    ADD A3,#4\n    RET A2\ncepl_synth_fn_envelope:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV [A3+16],R2\n    MOV [A3+20],R3\n    MOV R0,[A3+4]\n    MOV R1,[A3+6]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_synth_u32_eq_zero_38\n    MOV R0,#0\n    JMP cepl_synth_u32_eq_done_39\ncepl_synth_u32_eq_zero_38:\n    MOV R0,#1\ncepl_synth_u32_eq_done_39:\n    JZ R0,cepl_synth_if_end_37\n    MOV R0,#260\n    JMP cepl_synth_fn_envelope_return_4\ncepl_synth_if_end_37:\n    MOV R0,#255\n    MOV R1,[A3+16]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_40\n    MOV R0,#265\n    JMP cepl_synth_fn_envelope_return_4\ncepl_synth_if_end_40:\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    MOV R0,[A3+8]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A3+12]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A3+16]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A3+20]\n    MOV [A0],R0\n    MOV R0,#0\ncepl_synth_fn_envelope_return_4:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_synth_fn_config:\n    ADD A3,#-56\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV [A3+16],R2\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#0\n    MOV [A3+32],R0\n    MOV R0,#0\n    MOV [A3+36],R0\n    MOV R0,#1\n    MOV [A3+40],R0\n    MOV R0,#1\n    MOV [A3+44],R0\n    MOV R0,#0\n    MOV [A3+48],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#52\n    MOV [A1],A0\n    MOV R0,[A3+4]\n    CALL A2,cepl_synth_fn_check_id\n    MOV [A3+36],R0\n    MOV R0,[A3+36]\n    JZ R0,cepl_synth_if_end_41\n    MOV R0,[A3+36]\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_41:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_synth_u32_eq_zero_43\n    MOV R0,#0\n    JMP cepl_synth_u32_eq_done_44\ncepl_synth_u32_eq_zero_43:\n    MOV R0,#1\ncepl_synth_u32_eq_done_44:\n    JZ R0,cepl_synth_if_end_42\n    MOV R0,#260\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_42:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+28],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A0]\n    MOV [A3+32],R0\n    MOV R0,[A3+8]\n    JZ R0,cepl_synth_eq_zero_true_46\n    JMP cepl_synth_if_end_45\ncepl_synth_eq_zero_true_46:\n    MOV R0,#263\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_45:\n    MOV R0,#5\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_47\n    MOV R0,#263\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_47:\ncepl_synth_while_begin_48:\n    MOV R0,[A3+44]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_synth_while_end_49\n    MOV A0,A3\n    ADD A0,#40\n    MOV R0,[A0]\n    ADD R0,R0\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#44\n    MOV R0,[A0]\n    ADD R0,#1\n    MOV [A0],R0\n    JMP cepl_synth_while_begin_48\ncepl_synth_while_end_49:\n    MOV A0,A3\n    ADD A0,#40\n    MOV R0,[A0]\n    LEA A1,cepl_synth_data_cap_sources\n    MOV R1,[A1]\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+40]\n    JZ R0,cepl_synth_eq_zero_true_51\n    JMP cepl_synth_if_end_50\ncepl_synth_eq_zero_true_51:\n    MOV R0,#263\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_50:\n    LEA A0,cepl_synth_data_cap_flags\n    MOV R0,[A0]\n    MOV [A3+48],R0\n    MOV A0,A3\n    ADD A0,#48\n    MOV R0,[A0]\n    MOV R1,#1\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+48]\n    JZ R0,cepl_synth_eq_zero_true_53\n    JMP cepl_synth_if_end_52\ncepl_synth_eq_zero_true_53:\n    MOV R0,#267\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_52:\n    MOV R0,[A3+8]\n    MOV R1,#5\n    SUB R0,R1\n    JZ R0,cepl_synth_eq_true_55\n    JMP cepl_synth_if_end_54\ncepl_synth_eq_true_55:\n    LEA A0,cepl_synth_data_cap_flags\n    MOV R0,[A0]\n    MOV [A3+48],R0\n    MOV A0,A3\n    ADD A0,#48\n    MOV R0,[A0]\n    MOV R1,#16\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+48]\n    JZ R0,cepl_synth_eq_zero_true_57\n    JMP cepl_synth_if_end_56\ncepl_synth_eq_zero_true_57:\n    MOV R0,#267\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_56:\ncepl_synth_if_end_54:\n    LEA A0,cepl_synth_data_cap_envelope\n    MOV R0,[A0]\n    MOV R1,[A3+20]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_58\n    MOV R0,#266\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_58:\n    LEA A0,cepl_synth_data_cap_envelope\n    MOV R0,[A0]\n    MOV R1,[A3+24]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_59\n    MOV R0,#266\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_59:\n    LEA A0,cepl_synth_data_cap_envelope\n    MOV R0,[A0]\n    MOV R1,[A3+32]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_60\n    MOV R0,#266\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_60:\n    MOV R0,#255\n    MOV R1,[A3+28]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_61\n    MOV R0,#265\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_61:\n    MOV R0,#127\n    MOV R1,[A3+16]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_62\n    MOV R0,[A3+16]\n    MOV R1,#65409\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_63\n    MOV R0,#269\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_63:\ncepl_synth_if_end_62:\n    MOV R0,[A3+16]\n    JZ R0,cepl_synth_if_end_64\n    LEA A0,cepl_synth_data_cap_flags\n    MOV R0,[A0]\n    MOV [A3+48],R0\n    MOV A0,A3\n    ADD A0,#48\n    MOV R0,[A0]\n    MOV R1,#2\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+48]\n    JZ R0,cepl_synth_eq_zero_true_66\n    JMP cepl_synth_if_end_65\ncepl_synth_eq_zero_true_66:\n    MOV R0,#267\n    JMP cepl_synth_fn_config_return_5\ncepl_synth_if_end_65:\ncepl_synth_if_end_64:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_synth_fn_pack8\n    MOV R0,#1\n    MOV R1,[A3+8]\n    CALL A2,cepl_synth_fn_pack8\n    LEA A0,cepl_synth_array_tx\n    MOV A1,A3\n    ADD A1,#52\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#52\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A3+20]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#52\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A3+24]\n    MOV [A0],R0\n    MOV R0,#6\n    MOV R1,[A3+28]\n    CALL A2,cepl_synth_fn_pack8\n    MOV A1,A3\n    ADD A1,#52\n    MOV A0,[A1]\n    ADD A0,#7\n    MOV R0,[A3+32]\n    MOV [A0],R0\n    MOV R0,#9\n    MOV R1,[A3+16]\n    CALL A2,cepl_synth_fn_pack8\n    MOV R0,#7\n    MOV R1,#50\n    MOV R2,#10\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_synth_event_bounded_67\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_synth_event_done_68\ncepl_synth_event_bounded_67:\n    LEA A0,cepl_synth_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_synth_abi_after_69\n    JMP A1\ncepl_synth_abi_after_69:\ncepl_synth_event_done_68:\n    MOV [A3+36],R2\n    MOV R0,[A3+36]\ncepl_synth_fn_config_return_5:\n    MOV A2,[A3]\n    ADD A3,#56\n    RET A2\ncepl_synth_fn_noteon:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV A2,A3\n    ADD A2,#8\n    MOV [A2],A0\n    MOV [A3+12],R1\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#20\n    MOV [A1],A0\n    MOV R0,[A3+4]\n    CALL A2,cepl_synth_fn_check_id\n    MOV [A3+16],R0\n    MOV R0,[A3+16]\n    JZ R0,cepl_synth_if_end_70\n    MOV R0,[A3+16]\n    JMP cepl_synth_fn_noteon_return_6\ncepl_synth_if_end_70:\n    MOV R0,[A3+8]\n    MOV R1,[A3+10]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_synth_u32_eq_zero_72\n    MOV R0,#1\n    JMP cepl_synth_u32_eq_done_73\ncepl_synth_u32_eq_zero_72:\n    MOV R0,#0\ncepl_synth_u32_eq_done_73:\n    JZ R0,cepl_synth_if_end_71\n    MOV R0,[A3+8]\n    MOV R1,[A3+10]\n    LEA A1,cepl_synth_data_cap_min\n    MOV R2,[A1]\n    MOV R3,[A1+2]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_synth_u32_lt_heq_75\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_synth_u32_lt_done_76\ncepl_synth_u32_lt_heq_75:\n    LEA A1,cepl_synth_data_cap_min\n    MOV R2,[A1]\n    MOV R3,[A1+2]\n    LT R0,R2\ncepl_synth_u32_lt_done_76:\n    JZ R0,cepl_synth_if_end_74\n    MOV R0,#264\n    JMP cepl_synth_fn_noteon_return_6\ncepl_synth_if_end_74:\n    LEA A0,cepl_synth_data_cap_max\n    MOV R0,[A0]\n    MOV R1,[A0+2]\n    MOV R2,[A3+8]\n    MOV R3,[A3+10]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_synth_u32_lt_heq_78\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_synth_u32_lt_done_79\ncepl_synth_u32_lt_heq_78:\n    MOV R2,[A3+8]\n    MOV R3,[A3+10]\n    LT R0,R2\ncepl_synth_u32_lt_done_79:\n    JZ R0,cepl_synth_if_end_77\n    MOV R0,#264\n    JMP cepl_synth_fn_noteon_return_6\ncepl_synth_if_end_77:\ncepl_synth_if_end_71:\n    MOV R0,#255\n    MOV R1,[A3+12]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_80\n    MOV R0,#265\n    JMP cepl_synth_fn_noteon_return_6\ncepl_synth_if_end_80:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_synth_fn_pack8\n    LEA A0,cepl_synth_array_tx\n    MOV A1,A3\n    ADD A1,#20\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#20\n    MOV A0,[A1]\n    ADD A0,#1\n    ADD A3,#-4\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#12\n    MOV A1,[A0]\n    MOV A0,[A3]\n    ADD A3,#4\n    MOV [A0],A1\n    MOV R0,#5\n    MOV R1,[A3+12]\n    CALL A2,cepl_synth_fn_pack8\n    MOV R0,#7\n    MOV R1,#51\n    MOV R2,#6\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_synth_event_bounded_81\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_synth_event_done_82\ncepl_synth_event_bounded_81:\n    LEA A0,cepl_synth_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_synth_abi_after_83\n    JMP A1\ncepl_synth_abi_after_83:\ncepl_synth_event_done_82:\n    MOV [A3+16],R2\n    MOV R0,[A3+16]\ncepl_synth_fn_noteon_return_6:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_synth_fn_noteoff:\n    ADD A3,#-12\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV R0,#255\n    MOV R1,[A3+4]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_84\n    MOV R0,#262\n    JMP cepl_synth_fn_noteoff_return_7\ncepl_synth_if_end_84:\n    LEA A0,cepl_synth_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_synth_if_end_85\n    MOV R0,[A3+4]\n    LEA A1,cepl_synth_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_synth_if_else_86\n    JMP cepl_synth_if_end_87\ncepl_synth_if_else_86:\n    MOV R0,#262\n    JMP cepl_synth_fn_noteoff_return_7\ncepl_synth_if_end_87:\ncepl_synth_if_end_85:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_synth_fn_pack8\n    MOV R0,#7\n    MOV R1,#52\n    MOV R2,#1\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_synth_event_bounded_88\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_synth_event_done_89\ncepl_synth_event_bounded_88:\n    LEA A0,cepl_synth_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_synth_abi_after_90\n    JMP A1\ncepl_synth_abi_after_90:\ncepl_synth_event_done_89:\n    MOV [A3+8],R2\n    MOV R0,[A3+8]\ncepl_synth_fn_noteoff_return_7:\n    MOV A2,[A3]\n    ADD A3,#12\n    RET A2\ncepl_synth_fn_bend:\n    ADD A3,#-32\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV [A3+12],R2\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#28\n    MOV [A1],A0\n    MOV R0,[A3+4]\n    CALL A2,cepl_synth_fn_check_id\n    MOV [A3+16],R0\n    MOV R0,[A3+16]\n    JZ R0,cepl_synth_if_end_91\n    MOV R0,[A3+16]\n    JMP cepl_synth_fn_bend_return_8\ncepl_synth_if_end_91:\n    LEA A0,cepl_synth_data_cap_flags\n    MOV R0,[A0]\n    MOV [A3+20],R0\n    MOV A0,A3\n    ADD A0,#20\n    MOV R0,[A0]\n    MOV R1,#4\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+20]\n    JZ R0,cepl_synth_eq_zero_true_93\n    JMP cepl_synth_if_end_92\ncepl_synth_eq_zero_true_93:\n    MOV R0,#267\n    JMP cepl_synth_fn_bend_return_8\ncepl_synth_if_end_92:\n    MOV R0,[A3+8]\n    MOV [A3+24],R0\n    MOV R0,#32767\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_94\n    MOV A0,A3\n    ADD A0,#24\n    MOV R0,[A0]\n    NAND R0,R0\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#24\n    MOV R0,[A0]\n    ADD R0,#1\n    MOV [A0],R0\ncepl_synth_if_end_94:\n    LEA A0,cepl_synth_data_cap_bend\n    MOV R0,[A0]\n    MOV R1,[A3+24]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_95\n    MOV R0,#270\n    JMP cepl_synth_fn_bend_return_8\ncepl_synth_if_end_95:\n    LEA A0,cepl_synth_data_cap_ramp\n    MOV R0,[A0]\n    MOV R1,[A3+12]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_96\n    MOV R0,#271\n    JMP cepl_synth_fn_bend_return_8\ncepl_synth_if_end_96:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_synth_fn_pack8\n    LEA A0,cepl_synth_array_tx\n    MOV A1,A3\n    ADD A1,#28\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#28\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A3+8]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#28\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A3+12]\n    MOV [A0],R0\n    MOV R0,#7\n    MOV R1,#53\n    MOV R2,#5\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_synth_event_bounded_97\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_synth_event_done_98\ncepl_synth_event_bounded_97:\n    LEA A0,cepl_synth_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_synth_abi_after_99\n    JMP A1\ncepl_synth_abi_after_99:\ncepl_synth_event_done_98:\n    MOV [A3+16],R2\n    MOV R0,[A3+16]\ncepl_synth_fn_bend_return_8:\n    MOV A2,[A3]\n    ADD A3,#32\n    RET A2\ncepl_synth_fn_stopall:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#55\n    MOV R2,#0\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_synth_event_bounded_100\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_synth_event_done_101\ncepl_synth_event_bounded_100:\n    LEA A0,cepl_synth_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_synth_abi_after_102\n    JMP A1\ncepl_synth_abi_after_102:\ncepl_synth_event_done_101:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_synth_fn_stopall_return_9:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_synth_fn_decode:\n    ADD A3,#-88\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV [A3+16],R2\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#0\n    MOV [A3+32],R0\n    MOV R0,#0\n    MOV [A3+36],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#40\n    MOV [A1],A0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#44\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+48],R0\n    MOV R0,#0\n    MOV [A3+52],R0\n    MOV R0,#0\n    MOV [A3+56],R0\n    MOV R0,#0\n    MOV [A3+60],R0\n    MOV R0,#0\n    MOV [A3+64],R0\n    MOV R0,#0\n    MOV [A3+68],R0\n    MOV R0,#0\n    MOV [A3+72],R0\n    MOV R0,#0\n    MOV [A3+76],R0\n    MOV R0,#0\n    MOV [A3+80],R0\n    MOV R0,#0\n    MOV [A3+84],R0\n    MOV R0,[A3+4]\n    MOV R1,#7\n    SUB R0,R1\n    JZ R0,cepl_synth_if_end_103\n    MOV R0,#256\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_103:\n    MOV R0,[A3+8]\n    MOV R1,#49\n    SUB R0,R1\n    JZ R0,cepl_synth_if_end_104\n    MOV R0,[A3+8]\n    MOV R1,#54\n    SUB R0,R1\n    JZ R0,cepl_synth_if_end_105\n    MOV R0,#256\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_105:\ncepl_synth_if_end_104:\n    MOV R0,[A3+8]\n    MOV R1,#49\n    SUB R0,R1\n    JZ R0,cepl_synth_eq_true_108\n    JMP cepl_synth_if_else_106\ncepl_synth_eq_true_108:\n    MOV R0,[A3+16]\n    MOV R1,#20\n    SUB R0,R1\n    JZ R0,cepl_synth_if_end_109\n    MOV R0,#257\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_109:\n    JMP cepl_synth_if_end_107\ncepl_synth_if_else_106:\n    MOV R0,[A3+16]\n    MOV R1,#4\n    SUB R0,R1\n    JZ R0,cepl_synth_if_end_110\n    MOV R0,#257\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_110:\ncepl_synth_if_end_107:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_synth_u32_eq_zero_112\n    MOV R0,#0\n    JMP cepl_synth_u32_eq_done_113\ncepl_synth_u32_eq_zero_112:\n    MOV R0,#1\ncepl_synth_u32_eq_done_113:\n    JZ R0,cepl_synth_if_end_111\n    MOV R0,#260\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_111:\n    MOV R0,[A3+8]\n    MOV R1,#49\n    SUB R0,R1\n    JZ R0,cepl_synth_eq_true_115\n    JMP cepl_synth_if_end_114\ncepl_synth_eq_true_115:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV [A3+28],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+32],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#5\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+36],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#40\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#10\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#44\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#14\n    MOV R0,[A0]\n    MOV [A3+48],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#16\n    MOV R0,[A0]\n    MOV [A3+52],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#18\n    MOV R0,[A0]\n    MOV [A3+56],R0\n    MOV R0,[A3+20]\n    JZ R0,cepl_synth_if_end_116\n    MOV R0,#259\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_116:\n    MOV R0,[A3+24]\n    MOV R1,#1\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_117\n    MOV R0,#259\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_117:\n    MOV R0,[A3+28]\n    MOV [A3+60],R0\n    MOV A0,A3\n    ADD A0,#60\n    MOV R0,[A0]\n    MOV R1,#31\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+60]\n    JZ R0,cepl_synth_eq_zero_true_119\n    JMP cepl_synth_if_end_118\ncepl_synth_eq_zero_true_119:\n    MOV R0,#261\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_118:\n    MOV R0,[A3+32]\n    JZ R0,cepl_synth_eq_zero_true_121\n    JMP cepl_synth_if_end_120\ncepl_synth_eq_zero_true_121:\n    MOV R0,#261\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_120:\n    MOV R0,[A3+44]\n    MOV R1,[A3+46]\n    MOV R2,[A3+40]\n    MOV R3,[A3+42]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_synth_u32_lt_heq_123\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_synth_u32_lt_done_124\ncepl_synth_u32_lt_heq_123:\n    MOV R2,[A3+40]\n    MOV R3,[A3+42]\n    LT R0,R2\ncepl_synth_u32_lt_done_124:\n    JZ R0,cepl_synth_if_end_122\n    MOV R0,#261\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_122:\n    MOV R0,[A3+20]\n    LEA A1,cepl_synth_data_cap_major\n    MOV [A1],R0\n    MOV R0,[A3+24]\n    LEA A1,cepl_synth_data_cap_minor\n    MOV [A1],R0\n    MOV R0,[A3+28]\n    LEA A1,cepl_synth_data_cap_sources\n    MOV [A1],R0\n    MOV R0,[A3+32]\n    LEA A1,cepl_synth_data_cap_voices\n    MOV [A1],R0\n    MOV R0,[A3+36]\n    LEA A1,cepl_synth_data_cap_flags\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#40\n    MOV A0,[A1]\n    LEA A1,cepl_synth_data_cap_min\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#44\n    MOV A0,[A1]\n    LEA A1,cepl_synth_data_cap_max\n    MOV [A1],A0\n    MOV R0,[A3+48]\n    LEA A1,cepl_synth_data_cap_envelope\n    MOV [A1],R0\n    MOV R0,[A3+52]\n    LEA A1,cepl_synth_data_cap_bend\n    MOV [A1],R0\n    MOV R0,[A3+56]\n    LEA A1,cepl_synth_data_cap_ramp\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_synth_data_has_cap\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_synth_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_voice\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_event\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_synth_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_114:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+64],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+68],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+72],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+76],R0\n    MOV R0,[A3+76]\n    JZ R0,cepl_synth_if_end_125\n    MOV R0,#268\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_125:\n    MOV R0,#7\n    MOV R1,[A3+68]\n    LT R0,R1\n    JZ R0,cepl_synth_if_end_126\n    MOV R0,#268\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_126:\n    MOV R0,[A3+68]\n    JZ R0,cepl_synth_eq_zero_true_129\n    JMP cepl_synth_if_else_127\ncepl_synth_eq_zero_true_129:\n    MOV R0,[A3+72]\n    JZ R0,cepl_synth_eq_zero_true_131\n    JMP cepl_synth_if_end_130\ncepl_synth_eq_zero_true_131:\n    MOV R0,#268\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_130:\n    JMP cepl_synth_if_end_128\ncepl_synth_if_else_127:\n    MOV R0,[A3+72]\n    JZ R0,cepl_synth_if_end_132\n    MOV R0,#268\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_132:\n    MOV R0,[A3+64]\n    MOV R1,#255\n    SUB R0,R1\n    JZ R0,cepl_synth_eq_true_134\n    JMP cepl_synth_if_end_133\ncepl_synth_eq_true_134:\n    MOV R0,#262\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_133:\n    LEA A0,cepl_synth_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_synth_if_end_135\n    MOV R0,[A3+64]\n    LEA A1,cepl_synth_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_synth_if_else_136\n    JMP cepl_synth_if_end_137\ncepl_synth_if_else_136:\n    MOV R0,#262\n    JMP cepl_synth_fn_decode_return_10\ncepl_synth_if_end_137:\ncepl_synth_if_end_135:\n    MOV R0,[A3+64]\n    MOV [A3+80],R0\n    MOV R0,[A3+68]\n    MOV [A3+84],R0\n    LEA A0,cepl_synth_array_observed\n    MOV R1,[A3+80]\n    ADD A0,R1\n    ADD A0,R1\n    MOV R0,[A3+84]\n    MOV [A0],R0\ncepl_synth_if_end_128:\n    MOV R0,#2\n    LEA A1,cepl_synth_data_last_kind\n    MOV [A1],R0\n    MOV R0,[A3+64]\n    LEA A1,cepl_synth_data_last_voice\n    MOV [A1],R0\n    MOV R0,[A3+68]\n    LEA A1,cepl_synth_data_last_event\n    MOV [A1],R0\n    MOV R0,[A3+72]\n    LEA A1,cepl_synth_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\ncepl_synth_fn_decode_return_10:\n    MOV A2,[A3]\n    ADD A3,#88\n    RET A2\ncepl_synth_fn_state:\n    ADD A3,#-8\n    MOV [A3],R0\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,[A3]\n    MOV R1,#255\n    LT R0,R1\n    JZ R0,cepl_synth_if_else_138\n    JMP cepl_synth_if_end_139\ncepl_synth_if_else_138:\n    MOV R0,#65535\n    JMP cepl_synth_fn_state_return_11\ncepl_synth_if_end_139:\n    LEA A0,cepl_synth_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_synth_if_end_140\n    MOV R0,[A3]\n    LEA A1,cepl_synth_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_synth_if_else_141\n    JMP cepl_synth_if_end_142\ncepl_synth_if_else_141:\n    MOV R0,#65535\n    JMP cepl_synth_fn_state_return_11\ncepl_synth_if_end_142:\ncepl_synth_if_end_140:\n    LEA A0,cepl_synth_array_observed\n    MOV R1,[A3]\n    ADD A0,R1\n    ADD A0,R1\n    MOV R0,[A0]\n    MOV [A3+4],R0\n    MOV R0,[A3+4]\ncepl_synth_fn_state_return_11:\n    ADD A3,#8\n    RET A2\ncepl_synth_fn_ready:\n    LEA A0,cepl_synth_data_has_cap\n    MOV R0,[A0]\ncepl_synth_fn_ready_return_12:\n    RET A2\ncepl_synth_fn_major:\n    LEA A0,cepl_synth_data_cap_major\n    MOV R0,[A0]\ncepl_synth_fn_major_return_13:\n    RET A2\ncepl_synth_fn_minor:\n    LEA A0,cepl_synth_data_cap_minor\n    MOV R0,[A0]\ncepl_synth_fn_minor_return_14:\n    RET A2\ncepl_synth_fn_sources:\n    LEA A0,cepl_synth_data_cap_sources\n    MOV R0,[A0]\ncepl_synth_fn_sources_return_15:\n    RET A2\ncepl_synth_fn_voices:\n    LEA A0,cepl_synth_data_cap_voices\n    MOV R0,[A0]\ncepl_synth_fn_voices_return_16:\n    RET A2\ncepl_synth_fn_features:\n    LEA A0,cepl_synth_data_cap_flags\n    MOV R0,[A0]\ncepl_synth_fn_features_return_17:\n    RET A2\ncepl_synth_fn_minfreq:\n    LEA A1,cepl_synth_data_cap_min\n    MOV A0,[A1]\ncepl_synth_fn_minfreq_return_18:\n    RET A2\ncepl_synth_fn_maxfreq:\n    LEA A1,cepl_synth_data_cap_max\n    MOV A0,[A1]\ncepl_synth_fn_maxfreq_return_19:\n    RET A2\ncepl_synth_fn_maxenvelope:\n    LEA A0,cepl_synth_data_cap_envelope\n    MOV R0,[A0]\ncepl_synth_fn_maxenvelope_return_20:\n    RET A2\ncepl_synth_fn_kind:\n    LEA A0,cepl_synth_data_last_kind\n    MOV R0,[A0]\ncepl_synth_fn_kind_return_21:\n    RET A2\ncepl_synth_fn_voice:\n    LEA A0,cepl_synth_data_last_voice\n    MOV R0,[A0]\ncepl_synth_fn_voice_return_22:\n    RET A2\ncepl_synth_fn_event:\n    LEA A0,cepl_synth_data_last_event\n    MOV R0,[A0]\ncepl_synth_fn_event_return_23:\n    RET A2\ncepl_synth_fn_status:\n    LEA A0,cepl_synth_data_last_status\n    MOV R0,[A0]\ncepl_synth_fn_status_return_24:\n    RET A2\ncepl_synth_fn_maxbend:\n    LEA A0,cepl_synth_data_cap_bend\n    MOV R0,[A0]\ncepl_synth_fn_maxbend_return_25:\n    RET A2\ncepl_synth_fn_maxramp:\n    LEA A0,cepl_synth_data_cap_ramp\n    MOV R0,[A0]\ncepl_synth_fn_maxramp_return_26:\n    RET A2\n; ---- language scalar data ----\ncepl_synth_data_has_cap: .word 0\ncepl_synth_data_cap_major: .word 0\ncepl_synth_data_cap_minor: .word 0\ncepl_synth_data_cap_sources: .word 0\ncepl_synth_data_cap_voices: .word 0\ncepl_synth_data_cap_flags: .word 0\ncepl_synth_data_cap_min: .word 0,0\ncepl_synth_data_cap_max: .word 0,0\ncepl_synth_data_cap_envelope: .word 0\ncepl_synth_data_cap_bend: .word 0\ncepl_synth_data_cap_ramp: .word 0\ncepl_synth_data_last_kind: .word 0\ncepl_synth_data_last_voice: .word 0\ncepl_synth_data_last_event: .word 0\ncepl_synth_data_last_status: .word 0\n; ---- language arrays ----\ncepl_synth_array_tx: .byte 0,0,0,0,0,0,0,0,0,0\ncepl_synth_array_observed: .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    0,
+    1,
+    0
+  ]
+}

@@ -1,0 +1,140 @@
+; VECTIME RC2: autonomous Tang timebase driving progressive VECTOR frames.
+; Video display stays browser-side, but no TIMER endpoint or browser scheduler.
+; 2s start delay; 133ms logical period; maximum 60 vector steps.
+VAR STATUSV U16 0
+VAR STATUSM U16 0
+VAR RUNNING U16 0
+VAR SEQ32 U32 0
+VAR EVENT_ID U16 0
+VAR FRAME U16 0
+
+DEFINE SEGMENT U16 STEP U16
+    VAR SIDE U16 0
+    VAR POS U16 0
+    VAR INV U16 0
+    VAR X0 U16 0
+    VAR Y0 U16 0
+    VAR X1 U16 0
+    VAR Y1 U16 0
+    VAR S U16 0
+    SET SIDE STEP
+    DIV SIDE 15 S
+    SET POS STEP
+    MOD POS 15 S
+    MUL POS 4369
+    SET INV 65535
+    SUB INV POS
+    IF EQ SIDE 0
+        SET X0 POS
+        SET Y0 0
+        SET X1 65535
+        SET Y1 POS
+    END
+    IF EQ SIDE 1
+        SET X0 65535
+        SET Y0 POS
+        SET X1 INV
+        SET Y1 65535
+    END
+    IF EQ SIDE 2
+        SET X0 INV
+        SET Y0 65535
+        SET X1 0
+        SET Y1 INV
+    END
+    IF EQ SIDE 3
+        SET X0 0
+        SET Y0 INV
+        SET X1 POS
+        SET Y1 0
+    END
+    VECTOR MOVE STATUSV X0 Y0
+    IF NE STATUSV 0
+        SET RUNNING 0
+        RETURN 0
+    END
+    VECTOR LINE STATUSV X1 Y1
+    IF NE STATUSV 0
+        SET RUNNING 0
+    END
+    RETURN 0
+END
+
+DEFINE DRAW_FRAME
+    VAR N U16 0
+    VAR S U16 0
+    VECTOR BEGIN STATUSV
+    IF NE STATUSV 0
+        SET RUNNING 0
+        RETURN
+    END
+    VECTOR COLOR STATUSV 0xEFEFEF
+    IF NE STATUSV 0
+        SET RUNNING 0
+        RETURN
+    END
+    SET N 0
+    WHILE LT N 60
+        IF LT N FRAME
+            CALL S SEGMENT N
+            IF EQ RUNNING 0
+                RETURN
+            END
+        END
+        ADD N 1
+    END
+    VECTOR END STATUSV
+    IF NE STATUSV 0
+        SET RUNNING 0
+    END
+    RETURN
+END
+
+DEFINE RUN
+    LOCTIMER RESET
+    VECTOR QUERY STATUSV
+    IF NE STATUSV 0
+        CONSOLE LINE "VECTIME: LINK VECTOR endpoint unavailable"
+        RETURN
+    END
+    VECTOR CLEAR STATUSV 0x000000
+    IF NE STATUSV 0
+        CONSOLE LINE "VECTIME: VECTOR CLEAR error"
+        RETURN
+    END
+    CONSOLE LINE "VECTIME RC2 - Tang-local timing / VECTOR remote output"
+    CONSOLE LINE "Starts after 2 s; 60 stages at 133 ms; no browser TIMER"
+    LOCTIMER ARM STATUSV 0 0 2000 0
+    IF NE STATUSV 0
+        CONSOLE LINE "VECTIME: local timer ARM error"
+        RETURN
+    END
+    SET RUNNING 1
+    SET SEQ32 0
+    WHILE NE RUNNING 0
+        LOCTIMER POLL EVENT_ID
+        IF EQ EVENT_ID 1
+            LOCTIMER ARM STATUSV 1 1 133 133
+            IF NE STATUSV 0
+                SET RUNNING 0
+            END
+        END
+        IF EQ EVENT_ID 2
+            LOCTIMER SEQUENCE SEQ32
+            LOCTIMER SEQUENCE16 FRAME
+            CALL DRAW_FRAME
+            IF LT 59 FRAME
+                SET RUNNING 0
+            END
+        END
+    END
+    LOCTIMER CANCELALL
+    IF NE STATUSV 0
+        CONSOLE WRITE "VECTIME: error "
+        CONSOLE PRINT STATUSV 10
+        CONSOLE NL
+    ELSE
+        CONSOLE LINE "VECTIME COMPLETE - TARGET CLOCK OK"
+    END
+    RETURN
+END

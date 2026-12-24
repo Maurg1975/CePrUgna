@@ -1,0 +1,21 @@
+; STREAM 1.0.0 end-to-end regression.
+; SEND emits bytes 00 01 0A 0D 7F 80 FF exactly.
+; RECV then consumes four raw bytes supplied by the host.
+DEFINE RUN
+    ARRAY OUT BYTE 7 0
+    ARRAY IN BYTE 4 0
+    VAR STATUS U16 0
+    VAR RECEIVED U16 0
+
+    STORE OUT 0 0
+    STORE OUT 1 1
+    STORE OUT 2 10
+    STORE OUT 3 13
+    STORE OUT 4 127
+    STORE OUT 5 128
+    STORE OUT 6 255
+
+    SEND OUT 7 STATUS
+    RECV IN 4 RECEIVED STATUS
+    RETURN
+END

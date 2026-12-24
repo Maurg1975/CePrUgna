@@ -1,0 +1,76 @@
+; CePr Games Suite - GRID 0.2.2 STABLE
+; General rectangular grid descriptor and U16 cell access.
+;
+; Descriptor layout (8 bytes, caller-owned):
+;   +0  DATA    U32   address of first cell
+;   +4  WIDTH   U16
+;   +6  HEIGHT  U16
+;
+; The cell store is caller-owned and contains WIDTH*HEIGHT U16 cells.
+
+DEFINE INIT G U32 DATA U32 WIDTH U16 HEIGHT U16
+    STORE G 0 DATA
+    STORE G 4 WIDTH
+    STORE G 6 HEIGHT
+    RETURN
+END
+
+DEFINE INDEX U16 G U32 X U16 Y U16
+    VAR WIDTH U16 0
+    VAR R U16 0
+
+    LOAD WIDTH G 4
+    SET R WIDTH
+    MUL R Y
+    ADD R X
+
+    RETURN R
+END
+
+DEFINE VALID U16 G U32 X U16 Y U16
+    VAR WIDTH U16 0
+    VAR HEIGHT U16 0
+    VAR R U16 0
+
+    LOAD WIDTH G 4
+    LOAD HEIGHT G 6
+
+    IF LT X WIDTH
+        IF LT Y HEIGHT
+            SET R 1
+        END
+    END
+
+    RETURN R
+END
+
+DEFINE ADDRESS U32 G U32 X U16 Y U16
+    VAR DATA U32 0
+    VAR I U16 0
+
+    LOAD DATA G 0
+    CALL I INDEX G X Y
+    MUL I 2
+    ADD DATA I
+
+    RETURN DATA
+END
+
+DEFINE FETCH U16 G U32 X U16 Y U16
+    VAR P U32 0
+    VAR V U16 0
+
+    CALL P ADDRESS G X Y
+    LOAD V P 0
+
+    RETURN V
+END
+
+DEFINE PLACE G U32 X U16 Y U16 VALUE U16
+    VAR P U32 0
+
+    CALL P ADDRESS G X Y
+    STORE P 0 VALUE
+
+    RETURN
+END

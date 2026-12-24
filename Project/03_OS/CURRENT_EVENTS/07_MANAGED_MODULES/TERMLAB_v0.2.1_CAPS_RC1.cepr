@@ -1,0 +1,380 @@
+; TERMLAB v0.2.1 CAPABILITIES RC1 - Base ABI 0.8, same shell LINK session.
+; No raw bytes, framing, OPEN, CLOSE, SUSPEND or RESUME in this module.
+ARRAY TX BYTE 22 0
+ARRAY RESP BYTE 64 0
+VAR STATUS U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR B BYTE 0
+
+DEFINE TX_GET_CAPS
+    ENDPOINT TRANSMIT 3 10 TX 0 STATUS
+    RETURN
+END
+
+DEFINE TX_CLEAR
+    ENDPOINT TRANSMIT 3 8 TX 0 STATUS
+    RETURN
+END
+
+DEFINE TX_CUR_VISIBLE
+    STORE TX 0 1
+    ENDPOINT TRANSMIT 3 7 TX 1 STATUS
+    RETURN
+END
+
+DEFINE TX_SET_COLORS
+    STORE TX 0 14
+    STORE TX 1 0
+    STORE TX 2 0
+    STORE TX 3 0
+    ENDPOINT TRANSMIT 3 12 TX 4 STATUS
+    RETURN
+END
+
+DEFINE TX_SET_POS1
+    STORE TX 0 5
+    STORE TX 1 0
+    STORE TX 2 10
+    STORE TX 3 0
+    ENDPOINT TRANSMIT 3 2 TX 4 STATUS
+    RETURN
+END
+
+DEFINE TX_TEXT1
+    STORE TX 0 67
+    STORE TX 1 101
+    STORE TX 2 80
+    STORE TX 3 114
+    STORE TX 4 85
+    STORE TX 5 103
+    STORE TX 6 110
+    STORE TX 7 97
+    STORE TX 8 32
+    STORE TX 9 76
+    STORE TX 10 73
+    STORE TX 11 78
+    STORE TX 12 75
+    STORE TX 13 32
+    STORE TX 14 84
+    STORE TX 15 69
+    STORE TX 16 82
+    STORE TX 17 77
+    STORE TX 18 73
+    STORE TX 19 78
+    STORE TX 20 65
+    STORE TX 21 76
+    ENDPOINT TRANSMIT 3 1 TX 22 STATUS
+    RETURN
+END
+
+DEFINE TX_CUR_DOWN2
+    STORE TX 0 2
+    STORE TX 1 0
+    ENDPOINT TRANSMIT 3 4 TX 2 STATUS
+    RETURN
+END
+
+DEFINE TX_CUR_RIGHT5
+    STORE TX 0 5
+    STORE TX 1 0
+    ENDPOINT TRANSMIT 3 6 TX 2 STATUS
+    RETURN
+END
+
+DEFINE TX_TEXT2
+    STORE TX 0 67
+    STORE TX 1 85
+    STORE TX 2 82
+    STORE TX 3 83
+    STORE TX 4 79
+    STORE TX 5 82
+    STORE TX 6 32
+    STORE TX 7 77
+    STORE TX 8 79
+    STORE TX 9 86
+    STORE TX 10 69
+    STORE TX 11 83
+    STORE TX 12 33
+    ENDPOINT TRANSMIT 3 1 TX 13 STATUS
+    RETURN
+END
+
+DEFINE TX_CUR_LEFT13
+    STORE TX 0 13
+    STORE TX 1 0
+    ENDPOINT TRANSMIT 3 5 TX 2 STATUS
+    RETURN
+END
+
+DEFINE TX_CUR_DOWN2B
+    STORE TX 0 2
+    STORE TX 1 0
+    ENDPOINT TRANSMIT 3 4 TX 2 STATUS
+    RETURN
+END
+
+DEFINE TX_TEXT3
+    STORE TX 0 49
+    STORE TX 1 57
+    STORE TX 2 56
+    STORE TX 3 48
+    STORE TX 4 115
+    STORE TX 5 32
+    STORE TX 6 77
+    STORE TX 7 79
+    STORE TX 8 68
+    STORE TX 9 69
+    ENDPOINT TRANSMIT 3 1 TX 10 STATUS
+    RETURN
+END
+
+DEFINE TX_DEF_GLYPH
+    STORE TX 0 1
+    STORE TX 1 0
+    STORE TX 2 64
+    STORE TX 3 1
+    STORE TX 4 24
+    STORE TX 5 60
+    STORE TX 6 126
+    STORE TX 7 219
+    STORE TX 8 219
+    STORE TX 9 126
+    STORE TX 10 60
+    STORE TX 11 24
+    ENDPOINT TRANSMIT 3 15 TX 12 STATUS
+    RETURN
+END
+
+DEFINE TX_SET_CHARSET
+    STORE TX 0 1
+    STORE TX 1 0
+    ENDPOINT TRANSMIT 3 13 TX 2 STATUS
+    RETURN
+END
+
+DEFINE TX_SET_POS2
+    STORE TX 0 12
+    STORE TX 1 0
+    STORE TX 2 10
+    STORE TX 3 0
+    ENDPOINT TRANSMIT 3 2 TX 4 STATUS
+    RETURN
+END
+
+DEFINE TX_NATIVE
+    STORE TX 0 64
+    STORE TX 1 64
+    STORE TX 2 64
+    ENDPOINT TRANSMIT 3 14 TX 3 STATUS
+    RETURN
+END
+
+; TERMINAL CAPABILITIES v0.3: header (12 bytes), 7 bytes per charset.
+; Return 1 = compatible; 2 = incompatible; 0 = I/O or incomplete payload.
+DEFINE RECEIVE_CAPS U16
+    VAR COUNT U16 0
+    VAR POS U16 12
+    VAR BASE U16 0
+    VAR CHECKPOS U16 0
+    VAR N U16 0
+    VAR EXPECT U16 12
+    VAR FOUND U16 0
+    VAR CODESOK U16 0
+    ENDPOINT RECEIVE 3 11 RESP 64 GOT IO
+    IF NE IO 0
+        RETURN 0
+    END
+    IF LT GOT 12
+        RETURN 0
+    END
+    ; Minimum usable area for this demo: 40 columns by 16 rows.
+    ; Any nonzero high byte means the dimension is >=256.
+    LOAD B RESP 0
+    IF LT B 40
+        LOAD B RESP 1
+        IF EQ B 0
+            RETURN 2
+        END
+    END
+    LOAD B RESP 2
+    IF LT B 16
+        LOAD B RESP 3
+        IF EQ B 0
+            RETURN 2
+        END
+    END
+    ; CEPR_BASIC_16 palette with color index 14 available.
+    LOAD B RESP 4
+    IF NE B 1
+        RETURN 2
+    END
+    LOAD B RESP 5
+    IF LT B 15
+        LOAD B RESP 6
+        IF EQ B 0
+            RETURN 2
+        END
+    END
+    LOAD B RESP 7
+    IF NE B 1
+        RETURN 2
+    END
+    LOAD B RESP 8
+    IF NE B 0
+        RETURN 2
+    END
+    LOAD B RESP 11
+    SET COUNT B
+    IF EQ COUNT 0
+        RETURN 2
+    END
+    WHILE LT N COUNT
+        ADD EXPECT 7
+        ADD N 1
+    END
+    IF LT GOT EXPECT
+        RETURN 0
+    END
+    SET N 0
+    WHILE LT N COUNT
+        ; Search descriptors by format, not by descriptor count/order.
+        SET BASE POS
+        LOAD B RESP POS
+        IF EQ B 1
+            ADD POS 1
+            LOAD B RESP POS
+            IF EQ B 0
+                ADD POS 1
+                LOAD B RESP POS
+                IF EQ B 8
+                    ADD POS 1
+                    LOAD B RESP POS
+                    IF EQ B 8
+                        ADD POS 1
+                        ; The demo writes native code 64: at least 65 codes.
+                        LOAD B RESP POS
+                        SET CODESOK 0
+                        IF LT 64 B
+                            SET CODESOK 1
+                        END
+                        ADD POS 1
+                        LOAD B RESP POS
+                        IF NE B 0
+                            SET CODESOK 1
+                        END
+                        IF EQ CODESOK 1
+                            ADD POS 1
+                            LOAD B RESP POS
+                            IF EQ B 1
+                                SET FOUND 1
+                            END
+                        END
+                    END
+                END
+            END
+        END
+        SET POS BASE
+        ADD POS 7
+        ADD N 1
+    END
+    IF EQ FOUND 0
+        RETURN 2
+    END
+    RETURN 1
+END
+
+DEFINE RUN
+    VAR OK U16 0
+    CALL TX_GET_CAPS
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL OK RECEIVE_CAPS
+    IF EQ OK 0
+        LINE "ERR TERMLAB CAPABILITIES INPUT"
+        RETURN
+    END
+    IF EQ OK 2
+        LINE "ERR TERMLAB UNSUPPORTED TERMINAL"
+        RETURN
+    END
+    CALL TX_CLEAR
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_CUR_VISIBLE
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_SET_COLORS
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_SET_POS1
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_TEXT1
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_CUR_DOWN2
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_CUR_RIGHT5
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_TEXT2
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_CUR_LEFT13
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_CUR_DOWN2B
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_TEXT3
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_DEF_GLYPH
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_SET_CHARSET
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_SET_POS2
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    CALL TX_NATIVE
+    IF NE STATUS 0
+        LINE "ERR ENDPOINT SEND"
+        RETURN
+    END
+    NL
+    RETURN
+END

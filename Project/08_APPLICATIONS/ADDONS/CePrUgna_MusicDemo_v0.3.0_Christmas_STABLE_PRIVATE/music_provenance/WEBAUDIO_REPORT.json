@@ -1,0 +1,97 @@
+{
+  "status": "PASS",
+  "scope": "Actual Chromium OfflineAudioContext per onset segment; actual MusicWaveCore; gain/envelopes reproduced from receiver, no live receiver scheduling, audio device or subjective listening",
+  "browser": "144.0.7559.96",
+  "segments": [
+    {
+      "start_ms": 0,
+      "notes": 73,
+      "samples": 559365
+    },
+    {
+      "start_ms": 12000,
+      "notes": 73,
+      "samples": 584899
+    },
+    {
+      "start_ms": 24000,
+      "notes": 51,
+      "samples": 567788
+    },
+    {
+      "start_ms": 36000,
+      "notes": 76,
+      "samples": 550765
+    },
+    {
+      "start_ms": 48000,
+      "notes": 71,
+      "samples": 533743
+    },
+    {
+      "start_ms": 60000,
+      "notes": 61,
+      "samples": 559365
+    },
+    {
+      "start_ms": 72000,
+      "notes": 65,
+      "samples": 542298
+    },
+    {
+      "start_ms": 84000,
+      "notes": 75,
+      "samples": 567876
+    },
+    {
+      "start_ms": 96000,
+      "notes": 72,
+      "samples": 550809
+    },
+    {
+      "start_ms": 108000,
+      "notes": 75,
+      "samples": 555043
+    },
+    {
+      "start_ms": 120000,
+      "notes": 71,
+      "samples": 559321
+    },
+    {
+      "start_ms": 132000,
+      "notes": 67,
+      "samples": 542298
+    },
+    {
+      "start_ms": 144000,
+      "notes": 75,
+      "samples": 567832
+    },
+    {
+      "start_ms": 156000,
+      "notes": 74,
+      "samples": 550809
+    },
+    {
+      "start_ms": 168000,
+      "notes": 66,
+      "samples": 704454
+    },
+    {
+      "start_ms": 180000,
+      "notes": 75,
+      "samples": 559321
+    },
+    {
+      "start_ms": 192000,
+      "notes": 71,
+      "samples": 627632
+    }
+  ],
+  "notes": 1191,
+  "peak": 0.28059643507003784,
+  "clips": 0,
+  "nonfinite": 0,
+  "pcm_sha256": "e2b7b52c85778360bc867a4bd2344ba5bf525357c7a2fa69d9514b69c5ddb000"
+}

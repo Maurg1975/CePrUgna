@@ -1,0 +1,47 @@
+CePrUgna BRAZIL v0.1.2 RC1 - IDF Brazilian Draughts rule profile
+=================================================================
+
+Authoritative base-game reference
+---------------------------------
+International Draughts Federation (IDF), Official Rules of the game in draughts-64:
+https://idf64.org/wp-content/uploads/2016/09/Official-Rules-of-the-game.pdf
+Rules/regulations index:
+https://idf64.org/rulesregulations/
+
+Movement/capture mapping
+------------------------
+IDF 2.2.2 / 3.3:
+12 men per side on 8x8; White moves first.
+
+IDF 3.5 / 3.8:
+men move one diagonal step forward; kings are flying kings and may move any clear diagonal distance forward or backward.
+
+IDF 4.1-4.8:
+capture works forward and backward; kings may capture at distance and choose an empty landing square beyond the captured piece; multiple capture may turn; a captured piece may not be jumped twice and captured pieces remain present until completion of the sequence. BRAZIL uses transient markers 5..8 to model this property.
+
+Brazilian-specific IDF 4.16.1:
+the sequence capturing the greatest number of pieces is compulsory; piece quality does not break ties.
+
+Brazilian-specific IDF 4.16.2-4.16.3:
+a man reaching the last row during a capture continues as a man when another man capture exists. If continuation would exist only as a newly crowned king, the move stops and the king may capture only on a later turn.
+
+Automatic draw mapping
+----------------------
+IDF 7.2.3: threefold repetition, same side to move -> BRAZILAI history / BRAZILGAME.
+IDF 7.2.4: 3+ kings, no men, versus one enemy king -> stronger side gets 15 own moves.
+IDF 7.2.5: 15 full moves in which only kings move and no capture occurs.
+IDF 7.2.6: with kings on both sides and unchanged material balance: 30 full moves for 4-5 total pieces, 60 full moves for 6-7 total pieces.
+IDF 7.2.7: 3K, 2K+1M, or 1K+2M versus one enemy king on the long diagonal -> five-move regulation ending.
+IDF 7.2.8: 2K, 1K+1M, or 1K versus one enemy king -> five-move regulation ending.
+
+Counting convention in BRAZILDRAW
+---------------------------------
+Rules stated as moves by both players are counted as full moves (two plies): 15/30/60 full moves = 30/60/120 plies. Material-specific 7.2.4 and five-move profiles count the stronger side's own moves from establishment of that material relation.
+
+Not automatically adjudicated
+------------------------------
+IDF 7.2.1 mutual agreement; generic/referee-level 7.2.2 'cannot win'; clock-dependent 7.2.9. Separate current IDF tournament Tables of Draw for Brazilian draughts are outside this base-game engine.
+
+Notation
+--------
+IDF 8.2-8.5 uses a-h / 1-8 coordinates. BRAZILGAME therefore uses this as its default view; internal active-square indices 1..32 remain an optional compact engineering view only.

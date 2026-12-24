@@ -1,0 +1,2 @@
+# Catalog Automation 0.1.0 STABLE — 26 November 2026
+User confirmed RC2 worked on the Tang, then confirmed RC3 with “funziona, procedi”. Suite-level physical acceptance; no per-case hardware logs supplied. RC3 runtime sources, compiler, CPLs, binaries and Browser Client retained byte-for-byte, including internal RC labels and paths. Prior simulated tests and limitations remain historical evidence. No new physical test was performed by the assistant. Unified 2.5.44 remains unchanged.

@@ -1,0 +1,15 @@
+{
+  "release": "0.8.0 STABLE",
+  "baseRelease": "0.7.1 STABLE",
+  "applicationCount": 11,
+  "stableApplicationCount": 11,
+  "newApplications": 1,
+  "newApplication": "CHESSGAME 0.1.4 STABLE",
+  "existingApplicationBinaryChanges": 0,
+  "chessBinaryBytes": 30102,
+  "chessBinarySum16": "0x0628",
+  "chessBinarySha256": "5c383639f222c938dac1eef39c95e1f41a57c017b6849f182f1510feb6d6b6e9",
+  "chessPayloadRebuildsDuringConsolidation": 0,
+  "laterChessCandidatesImported": 0,
+  "requiredCompleteSuite": "1.1.19 STABLE"
+}

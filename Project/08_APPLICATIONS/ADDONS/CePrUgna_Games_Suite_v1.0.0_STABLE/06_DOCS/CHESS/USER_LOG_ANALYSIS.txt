@@ -1,0 +1,15 @@
+HISTORICAL RC4 CONTEXT - retained from the supplied baseline.
+
+RC3 final-position finding
+==========================
+The user's late RC3 log was legal: the apparent pawn was Black, not White. The real problem was AI quality: Black had queen plus four pawns against a bare king yet kept issuing checks without a conversion plan.
+
+RC4 response
+============
+When the opponent is a bare king and the moving side owns a queen or rook, CHESSAI switches to a geometric conversion mode. It rewards bringing the own king closer, restricting legal king destinations with quiet moves, and making irreversible pawn progress. A non-mating check receives a small penalty instead of the old generic check bonus. Stalemate and an immediate 50-move draw are strongly rejected.
+
+Exact regression
+================
+Start: White Kd1; Black Kc8 Qc4, pawns b7 c6 f7 g4; Black to move.
+Black Medium vs White Hard: Black checkmates in 19 plies.
+Sequence: b7-b5, Ke1, Qd4, Kf1, f7-f5, Ke2, b5-b4, Ke1, Qd3, Kf2, b4-b3, Kg1, Qf3, Kh2, b3-b2, Kg1, b2-b1=Q, Kh2, Qf2#.

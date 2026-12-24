@@ -1,0 +1,6 @@
+Two clean compiler invocations: 3/3 outputs identical
+{
+  "DEV.bin": "9e8af5ccc30b6681d1330ee57738b756328ee3d325a987e0d5c6272678a0e6af",
+  "DEV.asm": "64cc8ab5cadf7755ec9b6ffbab9b2d9e2d5d06a85cdee7b6c67badc750d8dbe8",
+  "DEV.sdk-project": "27ebee110669b598a32cacdd7565690f4b92b24b29ed313473bd46c09f590e65"
+}

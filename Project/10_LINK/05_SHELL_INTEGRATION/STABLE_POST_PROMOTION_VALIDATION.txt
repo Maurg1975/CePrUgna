@@ -1,0 +1,30 @@
+CePrUgna LINK Shell Integration v0.2.0 STABLE - Post-promotion validation
+============================================================================
+
+Mode: promotion-only from v0.2.0 RC5.
+
+The package-level validation runner was started on the STABLE tree. The monolithic
+shell invocation exceeded the execution wrapper wall-clock after completing the
+compiler checks; this was not a test failure. The remaining components were then
+executed individually from the same STABLE tree.
+
+Completed PASS components include:
+- LINKTERM/session/capability/UTF-8/close behavior
+- LINK/DATA module loading, CRC32, RESUME, ABORT and SEND/RECV guards
+- UART/backward-compatibility regression and fresh assembly identity
+- TERMINAL core and WebSerial runtime
+- Memory ABI / Dynamic Memory / pool behavior
+- compiler S16 PRINT lowering and Base ABI 0.7 + feature bit8 propagation
+- output instruction batching: WRITE, PRINT16 signed/unsigned, PRINT32, PUTC
+- BATCHTEST Module Format 5 LOAD/RUN and exact instruction payload boundaries
+- extended LINK receive lengths and RX overrun handling
+- complete unmodified FOURGAME LOAD/RUN/Players->Mark regression
+- FIFO transport functional timing model
+- browser session/upload/controller checks
+- zero-delay TERMINAL burst progressive animation-frame rendering with order preserved
+- JavaScript syntax checks for data_core.js, module_paste_core.js, link_shell_terminal.js
+
+Package checksum verification: PASS for all entries in SHA256SUMS.txt before final
+archive creation; checksums are regenerated after this record is added.
+
+Result: PASS. No functional payload change introduced by STABLE promotion.

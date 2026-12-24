@@ -1,0 +1,6 @@
+# Preserve exact file bytes across platforms for VERIFY.py and offline cache digests.
+* -text
+*.png binary
+*.bin binary
+*.docx binary
+*.pdf binary

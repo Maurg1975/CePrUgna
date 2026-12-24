@@ -1,0 +1,187 @@
+[
+  {
+    "file": "serial_loader.bin",
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/02_PLATFORM_COMMON/firmware/serial_loader.bin",
+    "sha256": "7da51ea75408914ebfb42ccbf82508193d4f9ea7911234d8233d8bd508818118"
+  },
+  {
+    "file": "serial_loader.asm",
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/02_PLATFORM_COMMON/firmware/serial_loader.asm",
+    "sha256": "2d21c7556565a91977da5c997440754c3b646e6b400ac10c4a4a6a7eab45ee46"
+  },
+  {
+    "file": "VECTORLAB_v0.2.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/03_VECTORLAB/02_TARGET/VECTORLAB_v0.2.0_RC1.bin",
+    "sha256": "d25b488f6394732a115a35a95a9d4fff31cb7e99117d9ba627ce015189a17300"
+  },
+  {
+    "file": "RASTERLAB_v0.2.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/03_RASTERLAB/02_TARGET/RASTERLAB_v0.2.0_RC1.bin",
+    "sha256": "8e5a40c71ff8404538b0cddc4c57d78913131933e86d7f1fba5adfdf8c28704f"
+  },
+  {
+    "file": "TERMLAB_v0.1.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_TERMINAL_v0.1.0_STABLE_package/CePrUgna_LINK_TERMINAL_v0.1.0_STABLE_package/03_TERMLAB/02_TARGET/TERMLAB_v0.1.0_RC1.bin",
+    "sha256": "02f64a97182b57ed7692ff5824c05b50a6d9005c4689e91e3168d181cbf2efac"
+  },
+  {
+    "file": "LINK_v0.1.1_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_v0.1.1_STABLE_package/CePrUgna_LINK_v0.1.1_STABLE/02_TARGET/LINK_v0.1.1_RC1.bin",
+    "sha256": "3361cbc45ddecc7333b6ef4de4f845f1d52e12eff3ecf49c0e8b3219a7d69347"
+  },
+  {
+    "file": "DATALAB_v0.1.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_DATA_v0.1.0_STABLE_package/CePrUgna_LINK_DATA_v0.1.0_STABLE_package/03_DATALAB/02_TARGET/DATALAB_v0.1.0_RC1.bin",
+    "sha256": "ccd4602158d0b61762e61d5c33be0e308167bfcb0b87805014c117fc9b5a4bda"
+  },
+  {
+    "file": "POINTERLAB_v0.1.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_INPUT_POINTER_v0.1.0_STABLE_package/CePrUgna_LINK_INPUT_POINTER_v0.1.0_STABLE_package/03_POINTERLAB/02_TARGET/POINTERLAB_v0.1.0_RC1.bin",
+    "sha256": "645c5bbfd03125a77d34447fa6ae25d5a0a99c7e15de3454977e5fabdd5fa03f"
+  },
+  {
+    "file": "GAMEPADLAB_v0.1.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_INPUT_GAMEPAD_v0.1.0_STABLE_package/CePrUgna_LINK_INPUT_GAMEPAD_v0.1.0_STABLE_package/03_GAMEPADLAB/02_TARGET/GAMEPADLAB_v0.1.0_RC1.bin",
+    "sha256": "67ca3ea0cad6a5be2f96a26fae45a2555dcba12be30f3e4a8814347b38808cb7"
+  },
+  {
+    "file": "AUDIOLAB_v0.1.0_RC2.bin",
+    "source_path": "work_reference/CePrUgna_LINK_AUDIO_v0.1.0_STABLE_package/CePrUgna_LINK_AUDIO_v0.1.0_STABLE_package/03_AUDIOLAB/02_TARGET/AUDIOLAB_v0.1.0_RC2.bin",
+    "sha256": "0cd14851fb29f98d2a1241fabff17d21fb692739f6a4f7bb418e83bf1fa50bf8"
+  },
+  {
+    "file": "SOUNDLAB_v0.1.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_SOUND_v0.1.0_STABLE_package/CePrUgna_LINK_SOUND_v0.1.0_STABLE_package/03_SOUNDLAB/02_TARGET/SOUNDLAB_v0.1.0_RC1.bin",
+    "sha256": "39511595db3afdb7732ec3f85e3bd64593c1ddc6a5eee943e61b03a245696a06"
+  },
+  {
+    "file": "SYNTHLAB_v0.1.0_RC1.bin",
+    "source_path": "work_reference/CePrUgna_LINK_SYNTH_v0.1.1_STABLE_package/CePrUgna_LINK_SYNTH_v0.1.1_STABLE_package/03_SYNTHLAB/02_TARGET/SYNTHLAB_v0.1.0_RC1.bin",
+    "sha256": "64210086b472ec4b70621b9e1a40a56e826072248e1a0d72be7417c3edf84455"
+  },
+  {
+    "file": "STREAMTEST_v0.1.0.bin",
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/03_MODULES/STREAMTEST_v0.1.0.bin",
+    "sha256": "0c1b36286af0935daf1429d0a7c2affbc2788af893affc47e91f9f18cc2c2fed"
+  },
+  {
+    "file": "U32ADDTEST_v0.1.0.bin",
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/03_MODULES/U32ADDTEST_v0.1.0.bin",
+    "sha256": "10ea691b2d84f0c0e2568737bf528224d40ffadded35fcd1c7adf7ef4d43f546"
+  },
+  {
+    "file": "DYNMEMCEPR_v0.1.0_STABLE.bin",
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/03_MODULES/DYNMEMCEPR_v0.1.0_STABLE.bin",
+    "sha256": "fd85fae3b71d38f810d8cdbfd2a19c334472502631990f319d734cc90bad629a"
+  },
+  {
+    "file": "BATCHTEST_v0.1.0_OUTPUT_BATCH_RC1.bin",
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/05_PHYSICAL_REGRESSION/BATCHTEST_v0.1.0_OUTPUT_BATCH_RC1.bin",
+    "sha256": "5540b08600a0e52639c4e9df7fff4d9472fb2f03c46ea7293d7733ba3176905c"
+  },
+  {
+    "file": "MON_v0.1.0_STABLE.bin",
+    "source_path": "work_reference/CePrUgna_MON_v0.1.0_STABLE_package/CePrUgna_MON_v0.1.0_STABLE_package/02_BIN/MON_v0.1.0_STABLE.bin",
+    "sha256": "897651cfba1bfe3dab4f757c7c68be4b22f6e2795a242fbbad4faafc384cd8b4"
+  },
+  {
+    "file": "terminal_core.js",
+    "source_path": "work_reference/CePrUgna_LINK_Shell_Integration_v0.2.0_STABLE_package/CePrUgna_LINK_Shell_Integration_v0.2.0_STABLE/02_WEB/terminal_core.js",
+    "sha256": "788aa4110b52e603dd7bbe8375ad5614b03a37695dec0dd916ed5c67d9d58951"
+  },
+  {
+    "file": "vector_core.js",
+    "source_path": "work_reference/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/02_TESTER/01_WEB/vector_core.js",
+    "sha256": "50bce5b66b24a7629d70ad85d78d8f0d8610874c8491c77e597d4988353af695"
+  },
+  {
+    "file": "raster_core.js",
+    "source_path": "work_reference/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/02_TESTER/01_WEB/raster_core.js",
+    "sha256": "5f82fa00ab04d49b84b5d2971dbee188e4976375d339ee05cd6b90e52bce78b8"
+  },
+  {
+    "file": "VECTORLAB_v0.2.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/03_VECTORLAB/02_TARGET/VECTORLAB_v0.2.0_RC1.cepr",
+    "sha256": "2fc653036e875c5254264d5e086c101f468be1f62a076a14b49608d2d7924358"
+  },
+  {
+    "file": "RASTERLAB_v0.2.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/03_RASTERLAB/02_TARGET/RASTERLAB_v0.2.0_RC1.cepr",
+    "sha256": "2eae57d034426a0ae108db949da5ea32415cfc0f8bd50277db1a6ad385cdcb89"
+  },
+  {
+    "file": "TERMLAB_v0.1.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_TERMINAL_v0.1.0_STABLE_package/CePrUgna_LINK_TERMINAL_v0.1.0_STABLE_package/03_TERMLAB/02_TARGET/TERMLAB_v0.1.0_RC1.cepr",
+    "sha256": "ee205e8262c38ab9db82c0c71af597ff3b546a91c870869e9cf39985acbdefea"
+  },
+  {
+    "file": "LINK_v0.1.1_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_v0.1.1_STABLE_package/CePrUgna_LINK_v0.1.1_STABLE/02_TARGET/LINK_v0.1.1_RC1.cepr",
+    "sha256": "b30564769525a163fe041fbf31682c04814556802830973c7fd366ac70d28c46"
+  },
+  {
+    "file": "DATALAB_v0.1.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_DATA_v0.1.0_STABLE_package/CePrUgna_LINK_DATA_v0.1.0_STABLE_package/03_DATALAB/02_TARGET/DATALAB_v0.1.0_RC1.cepr",
+    "sha256": "6d975316c008d36af5358dcd17e0508ca4146394257cff899bed98381593993e"
+  },
+  {
+    "file": "POINTERLAB_v0.1.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_INPUT_POINTER_v0.1.0_STABLE_package/CePrUgna_LINK_INPUT_POINTER_v0.1.0_STABLE_package/03_POINTERLAB/02_TARGET/POINTERLAB_v0.1.0_RC1.cepr",
+    "sha256": "2fdd2f9be9a1fd8766e708639fb81e6206d87d508345df452bd1c4ca1f64f3e2"
+  },
+  {
+    "file": "GAMEPADLAB_v0.1.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_INPUT_GAMEPAD_v0.1.0_STABLE_package/CePrUgna_LINK_INPUT_GAMEPAD_v0.1.0_STABLE_package/03_GAMEPADLAB/02_TARGET/GAMEPADLAB_v0.1.0_RC1.cepr",
+    "sha256": "38329c96bc2ac6d0f25c9d8a63b71e81f1aba9a200386320cb4217e03151ffa5"
+  },
+  {
+    "file": "AUDIOLAB_v0.1.0_RC2.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_AUDIO_v0.1.0_STABLE_package/CePrUgna_LINK_AUDIO_v0.1.0_STABLE_package/03_AUDIOLAB/02_TARGET/AUDIOLAB_v0.1.0_RC2.cepr",
+    "sha256": "10dfcd4b84999cd482335bb135b8b0dcd699b0048e0271ddf0120d2ee14f0679"
+  },
+  {
+    "file": "SOUNDLAB_v0.1.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_SOUND_v0.1.0_STABLE_package/CePrUgna_LINK_SOUND_v0.1.0_STABLE_package/03_SOUNDLAB/02_TARGET/SOUNDLAB_v0.1.0_RC1.cepr",
+    "sha256": "9399b2e7d0955d665b76c3e18e259a273722e85deee52a5222602cefad63a00d"
+  },
+  {
+    "file": "SYNTHLAB_v0.1.0_RC1.cepr",
+    "source_path": "work_reference/CePrUgna_LINK_SYNTH_v0.1.1_STABLE_package/CePrUgna_LINK_SYNTH_v0.1.1_STABLE_package/03_SYNTHLAB/02_TARGET/SYNTHLAB_v0.1.0_RC1.cepr",
+    "sha256": "114d2ad47166564c03561c231d00720d916cf8134052f9361727582d5821e2ca"
+  },
+  {
+    "file": "MON_v0.1.0_STABLE.asm",
+    "source_path": "work_reference/CePrUgna_MON_v0.1.0_STABLE_package/CePrUgna_MON_v0.1.0_STABLE_package/01_SOURCE/MON_v0.1.0_STABLE.asm",
+    "sha256": "e0c03276bfbdee8bf5a111bc77cec54daccebc0d10f66d7b5fd72497fc132e29"
+  },
+  {
+    "file": "CONSOLEFIX.project",
+    "source_path": "RC4 synthetic fixture; fixtures/CONSOLEFIX.cepr (CePr 0.17.7)",
+    "sha256": "c7e47de113de13465e6b947d77cad2a29b8ea6213f7899a768777f221dd23b17"
+  },
+  {
+    "file": "CONSOLEFIX.cepr",
+    "source_path": "RC4 synthetic fixture; fixtures/CONSOLEFIX.cepr (CePr 0.17.7)",
+    "sha256": "733ae6af017240298a94e75920302d7ce069e03ce8329aa629ba0122e33a1939"
+  },
+  {
+    "file": "CONSOLEFIX_v0.1.0.bin",
+    "source_path": "RC4 synthetic fixture; fixtures/CONSOLEFIX.cepr (CePr 0.17.7)",
+    "sha256": "80c2c3822a26681db919df8c5f59cdb9d69aa8110a08388fef0ddb4fc4efaf85"
+  },
+  {
+    "file": "LARGEFIX.project",
+    "source_path": "RC4 synthetic fixture; fixtures/LARGEFIX.cepr (CePr 0.17.7)",
+    "sha256": "50cc31139725f97c6bd2371598d54a68a47a8df453df277b75d12a3d583aafa5"
+  },
+  {
+    "file": "LARGEFIX.cepr",
+    "source_path": "RC4 synthetic fixture; fixtures/LARGEFIX.cepr (CePr 0.17.7)",
+    "sha256": "c71ccece78e858528eb7c17afacb9dc40378d39f0e08607a6f9c2351c3aed6f2"
+  },
+  {
+    "file": "LARGEFIX_v0.1.0.bin",
+    "source_path": "RC4 synthetic fixture; fixtures/LARGEFIX.cepr (CePr 0.17.7)",
+    "sha256": "7e4c9117ad70528684cd68211acf82689469b247e050d8b8779a72d016ffc120"
+  }
+]

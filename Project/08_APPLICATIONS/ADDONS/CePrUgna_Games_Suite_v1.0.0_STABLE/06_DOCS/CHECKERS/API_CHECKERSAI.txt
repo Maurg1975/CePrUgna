@@ -1,0 +1,51 @@
+CHECKERSAI 0.1.0 STABLE API
+===========================
+
+Dependencies
+------------
+GRID 0.2.2 exact
+CHECKERS 0.1.0 exact
+
+Public operations
+-----------------
+CHECKERSAI THINK DEST G PLAYER LEVEL
+  Choose a complete legal English-draughts/checkers move for PLAYER without
+  modifying G. PLAYER: 1 White, 2 Red.
+  LEVEL:
+    1 Easy   - one-ply positional search
+    2 Medium - two-ply negamax with alpha-beta pruning
+    3 Hard   - adaptive depth 2/3 plus selective tactical capture extension
+  Returns path length >=2, or 0 if no move can be chosen.
+
+CHECKERSAI PATH DEST INDEX
+  Read one active-square number from the complete path produced by THINK.
+  Multiple captures include every landing square in order.
+
+CHECKERSAI RESET
+  Clear recent exact-position history.
+
+CHECKERSAI NOTE G TURN
+  Record public board position plus side-to-move in recent history.
+
+CHECKERSAI REPCOUNT DEST G TURN
+  Return how many matching exact public positions with TURN are currently in the
+  retained history. CHECKERSGAME uses this for its automatic threefold draw.
+
+RC2 multiple-capture search
+---------------------------
+RC2 removes the RC1 strength limitation. After a first jump returns PLAY=2, all
+legal CHECKERS CONT alternatives are explored recursively on independent copied
+boards. The turn changes only after a complete capture sequence has terminated.
+The same exhaustive continuation search is used both at THINK root and inside
+negamax/alpha-beta plies.
+
+Legality remains authoritative in CHECKERS PLAY/CONT. CHECKERSAI does not
+reimplement the rules engine and does not mutate the caller's board while
+searching.
+
+Implementation note
+-------------------
+The recursive continuation search naturally needs more state than CePr Language
+0.15.4 can pass as U16 parameters (maximum four). RC2 keeps the extra recursion
+context in private AI state and snapshots/restores the internal jump context
+across child searches. No compiler, ABI or public API change is required.

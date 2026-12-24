@@ -1,0 +1,200 @@
+; CePrUgna INTERNATIONALDRAW 0.1.1 STABLE
+; Automatic no-clock draw adjudicator for International Draughts.
+; Threefold repetition is intentionally handled by INTERNATIONALAI NOTE/REPCOUNT,
+; because the game frontend already keeps exact position history there.
+;
+; AFTERMOVE return codes:
+; 0 = no automatic draw
+; 2 = FMJD 6.2: 25 successive moves for each player with kings only,
+;     without a man move and without capture (50 plies)
+; 3 = FMJD 6.3: 3-piece side (at least one king) versus one king,
+;     not won in another 16 moves by each player (32 plies)
+; 4 = FMJD 6.4: two pieces with at least one king versus one king,
+;     or king versus king, not won in another 5 moves by each player (10 plies)
+;
+; A terminal win/block is checked by INTERNATIONAL STATE before AFTERMOVE,
+; so the article 6.3 last-move win exception has precedence.
+
+VAR CURW U16 0
+VAR CURB U16 0
+VAR CURWK U16 0
+VAR CURBK U16 0
+VAR PREVW U16 0
+VAR PREVB U16 0
+VAR KINGONLYPLIES U16 0
+VAR ENDPROFILE U16 0
+VAR ENDPLIES U16 0
+
+DEFINE SCAN G U32
+    VAR S U16 1
+    VAR P U16 0
+    SET CURW 0
+    SET CURB 0
+    SET CURWK 0
+    SET CURBK 0
+    SET S 1
+    WHILE LT S 51
+        INTERNATIONAL PIECE P G S
+        IF EQ P 1
+            ADD CURW 1
+        ELSE
+            IF EQ P 2
+                ADD CURB 1
+            ELSE
+                IF EQ P 3
+                    ADD CURW 1
+                    ADD CURWK 1
+                ELSE
+                    IF EQ P 4
+                        ADD CURB 1
+                        ADD CURBK 1
+                    END
+                END
+            END
+        END
+        ADD S 1
+    END
+    RETURN
+END
+
+; 5 = FMJD 6.4 profile, 16 = FMJD 6.3 profile, 0 = neither.
+DEFINE PROFILE U16
+    VAR TOTAL U16 0
+    SET TOTAL CURW
+    ADD TOTAL CURB
+
+    ; king versus king
+    IF EQ TOTAL 2
+        IF EQ CURW 1
+            IF EQ CURB 1
+                IF EQ CURWK 1
+                    IF EQ CURBK 1
+                        RETURN 5
+                    END
+                END
+            END
+        END
+    END
+
+    ; two kings OR one king+one man against one king.
+    IF EQ TOTAL 3
+        IF EQ CURW 2
+            IF EQ CURB 1
+                IF LT 0 CURWK
+                    IF EQ CURBK 1
+                        RETURN 5
+                    END
+                END
+            END
+        END
+        IF EQ CURB 2
+            IF EQ CURW 1
+                IF LT 0 CURBK
+                    IF EQ CURWK 1
+                        RETURN 5
+                    END
+                END
+            END
+        END
+    END
+
+    ; three pieces, with at least one king, against one king.
+    IF EQ TOTAL 4
+        IF EQ CURW 3
+            IF EQ CURB 1
+                IF LT 0 CURWK
+                    IF EQ CURBK 1
+                        RETURN 16
+                    END
+                END
+            END
+        END
+        IF EQ CURB 3
+            IF EQ CURW 1
+                IF LT 0 CURBK
+                    IF EQ CURWK 1
+                        RETURN 16
+                    END
+                END
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE RESET G U32
+    VAR P U16 0
+    CALL SCAN G
+    SET PREVW CURW
+    SET PREVB CURB
+    SET KINGONLYPLIES 0
+    CALL P PROFILE
+    SET ENDPROFILE P
+    SET ENDPLIES 0
+    RETURN
+END
+
+DEFINE AFTERMOVE U16 G U32 MOVER U16 STARTPIECE U16
+    VAR TOTALNOW U16 0
+    VAR TOTALPREV U16 0
+    VAR CAPTURED U16 0
+    VAR P U16 0
+
+    CALL SCAN G
+    SET TOTALNOW CURW
+    ADD TOTALNOW CURB
+    SET TOTALPREV PREVW
+    ADD TOTALPREV PREVB
+    SET CAPTURED 0
+    IF LT TOTALNOW TOTALPREV
+        SET CAPTURED 1
+    END
+
+    ; FMJD 6.2. Any capture or any man move restarts the 50-ply clock.
+    IF NZ CAPTURED
+        SET KINGONLYPLIES 0
+    ELSE
+        IF LT STARTPIECE 3
+            SET KINGONLYPLIES 0
+        ELSE
+            ADD KINGONLYPLIES 1
+        END
+    END
+
+    ; FMJD 6.3/6.4. The clock starts when the material profile first appears.
+    ; A capture inside the 16-move profile does not restart that profile unless
+    ; it changes the material into another regulated profile.
+    CALL P PROFILE
+    IF EQ P 0
+        SET ENDPROFILE 0
+        SET ENDPLIES 0
+    ELSE
+        IF EQ P ENDPROFILE
+            ADD ENDPLIES 1
+        ELSE
+            SET ENDPROFILE P
+            SET ENDPLIES 0
+        END
+    END
+
+    SET PREVW CURW
+    SET PREVB CURB
+
+    IF EQ ENDPROFILE 5
+        IF LT ENDPLIES 10
+        ELSE
+            RETURN 4
+        END
+    END
+    IF EQ ENDPROFILE 16
+        IF LT ENDPLIES 32
+        ELSE
+            RETURN 3
+        END
+    END
+    IF LT KINGONLYPLIES 50
+    ELSE
+        RETURN 2
+    END
+    RETURN 0
+END

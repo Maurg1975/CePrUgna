@@ -1,0 +1,245 @@
+; SOUNDDEMO: four 400 ms tones; HOLD: sine 440 Hz until Escape.
+; One application-owned EVENT AWAIT; cleanup stops SOUND voices only.
+ARRAY FRAME BYTE 255 0
+VAR ACTIVE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR MODE U16 0
+VAR STEP U16 0
+VAR PHASE U16 0
+VAR OTHER U16 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR KIND U16 0
+VAR VOICE U16 0
+VAR EVT U16 0
+VAR REMOTE U16 0
+
+DEFINE CHECK_CAP U16
+    VAR V U16 0
+    VAR F U32 0
+    SOUND WAVES V
+    BIT AND V 15
+    IF NE V 15
+        RETURN 300
+    END
+    SOUND FEATURES V
+    BIT AND V 7
+    IF NE V 7
+        RETURN 300
+    END
+    SOUND MINFREQ F
+    IF LT 261626 F
+        RETURN 300
+    END
+    SOUND MAXFREQ F
+    IF LT F 523251
+        RETURN 300
+    END
+    SOUND MAXDURATION V
+    IF LT V 400
+        RETURN 300
+    END
+    RETURN 0
+END
+
+DEFINE PLAY_STEP
+    VAR WAVE U16 1
+    VAR FREQ U32 261626
+    VAR DURATION U16 400
+    VAR VOLUME U16 64
+    IF EQ MODE 1
+        SET WAVE 4
+        SET FREQ 440000
+        SET DURATION 0
+        SET VOLUME 192
+    ELSE
+        IF EQ STEP 1
+            SET WAVE 2
+            SET FREQ 329628
+        END
+        IF EQ STEP 2
+            SET WAVE 3
+            SET FREQ 391995
+        END
+        IF EQ STEP 3
+            SET WAVE 4
+            SET FREQ 523251
+        END
+    END
+    SOUND PLAY ST 0 WAVE FREQ VOLUME DURATION
+    IF EQ ST 0
+        SET PHASE 1
+    ELSE
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE ON_SOUND
+    SOUND KIND KIND
+    IF EQ KIND 1
+        IF EQ PHASE 0
+            CALL ST CHECK_CAP
+            IF NE ST 0
+                SET ERROR ST
+                SET ACTIVE 0
+            ELSE
+                CALL PLAY_STEP
+            END
+        END
+        RETURN
+    END
+    ; Old cleanup STATUS can precede the new capability reply.
+    IF EQ PHASE 0
+        ADD OTHER 1
+        RETURN
+    END
+    SOUND VOICE VOICE
+    IF NE VOICE 0
+        ADD OTHER 1
+        RETURN
+    END
+    SOUND STATUS REMOTE
+    IF NE REMOTE 0
+        SET ERROR 302
+        SET ACTIVE 0
+        RETURN
+    END
+    SOUND EVENT EVT
+    IF EQ EVT 1
+        SET PHASE 2
+    END
+    IF EQ EVT 2
+        IF EQ PHASE 2
+            IF EQ MODE 1
+                SET ERROR 303
+                SET ACTIVE 0
+            ELSE
+                ADD STEP 1
+                IF EQ STEP 4
+                    SET ACTIVE 0
+                ELSE
+                    CALL PLAY_STEP
+                END
+            END
+        ELSE
+            ADD OTHER 1
+        END
+    END
+    IF EQ EVT 3
+        IF EQ PHASE 2
+            SET ERROR 303
+            SET ACTIVE 0
+        ELSE
+            ADD OTHER 1
+        END
+    END
+    RETURN
+END
+
+DEFINE EXECUTE CHOICE U16
+    VAR P U32 0
+    VAR KEY U16 0
+    SET MODE CHOICE
+    SET ACTIVE 1
+    SET ERROR 0
+    SET CANCELLED 0
+    SET STEP 0
+    SET PHASE 0
+    SET OTHER 0
+    SET REMOTE 0
+    SOUND RESET
+    SOUND STOPALL ST
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    IF EQ ACTIVE 1
+        SOUND REQUEST ST
+        IF NE ST 0
+            SET ERROR ST
+            SET ACTIVE 0
+        END
+    END
+    IF EQ MODE 1
+        CONSOLE LINE "SOUNDDEMO HOLD - 440 HZ; VOLUME 192; ESC STOPS"
+    ELSE
+        CONSOLE LINE "SOUNDDEMO RUN - FOUR TONES; ESC STOPS"
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT FRAME 255 EP OP LENGTH IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LENGTH 2
+                        SET P FRAME
+                        LOAD KEY P 0
+                        IF EQ KEY 41
+                            SET CANCELLED 1
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET ERROR 301
+                        SET ACTIVE 0
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                SOUND DECODE ST EP OP FRAME LENGTH
+                IF EQ ST 256
+                    ADD OTHER 1
+                ELSE
+                    IF NE ST 0
+                        SET ERROR ST
+                        SET ACTIVE 0
+                    ELSE
+                        CALL ON_SOUND
+                    END
+                END
+            END
+        END
+    END
+    SOUND STOPALL ST
+    IF NE ST 0
+        SET ERROR ST
+    END
+    IF NE ERROR 0
+        CONSOLE WRITE "SOUNDDEMO ERROR "
+        CONSOLE PRINT ERROR 10
+        CONSOLE WRITE " REMOTE "
+        CONSOLE PRINT REMOTE 10
+        CONSOLE NL
+        IF EQ ERROR 302
+            CONSOLE LINE "CHECK ABILITA AUDIO IN CLIENT AND WAVEFORM SUPPORT"
+        END
+    ELSE
+        IF EQ CANCELLED 1
+            CONSOLE LINE "SOUNDDEMO CANCELLED"
+        ELSE
+            CONSOLE LINE "SOUNDDEMO OK"
+        END
+    END
+    RETURN
+END
+
+DEFINE RUN
+    CALL EXECUTE 0
+    RETURN
+END
+DEFINE HOLD
+    CALL EXECUTE 1
+    RETURN
+END

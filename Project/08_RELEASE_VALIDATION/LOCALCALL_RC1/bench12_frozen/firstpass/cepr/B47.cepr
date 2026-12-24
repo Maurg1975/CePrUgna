@@ -1,0 +1,133 @@
+ARRAY DATA BYTE 32 0
+VAR RESULT U16 0
+VAR SUM U16 0
+VAR HI U16 0
+VAR ODD U16 0
+DEFINE FEED U16 VALUE U16
+    VAR WORD U16 0
+    IF EQ ODD 0
+        SET HI VALUE
+        SET ODD 1
+    ELSE
+        SET WORD HI
+        MUL WORD 256
+        ADD WORD VALUE
+        NET16 ADDWORD SUM SUM WORD
+        SET ODD 0
+    END
+    RETURN 0
+END
+DEFINE FINISH U16
+    VAR WORD U16 0
+    IF EQ ODD 1
+        SET WORD HI
+        MUL WORD 256
+        NET16 ADDWORD SUM SUM WORD
+    END
+    NOT SUM
+    RETURN SUM
+END
+DEFINE RUN
+    VAR N U16 0
+    VAR I U16 1
+    VAR LAST U16 0
+    VAR A U16 0
+    VAR B U16 0
+    VAR C U16 0
+    VAR D U16 0
+    VAR X U16 0
+    VAR TMP U16 0
+    LOAD N DATA 0
+    IF GT N 28
+        SET RESULT 65535
+        RETURN
+    END
+    SET TMP N
+    MOD TMP 4
+    IF GT TMP 0
+        SET RESULT 65535
+        RETURN
+    END
+    WHILE LE I N
+        SET LAST I
+        ADD LAST 3
+        LOAD A DATA I
+        ADD I 1
+        LOAD B DATA I
+        ADD I 1
+        LOAD C DATA I
+        ADD I 1
+        LOAD D DATA I
+        ADD I 1
+        B64UTIL SYMBOL A A
+        B64UTIL SYMBOL B B
+        IF GT A 63
+            SET RESULT 65535
+            RETURN
+        END
+        IF GT B 63
+            SET RESULT 65535
+            RETURN
+        END
+        SET X A
+        MUL X 4
+        SET TMP B
+        DIV TMP 16
+        ADD X TMP
+        FEED X X
+        IF EQ C 61
+            IF NE D 61
+                SET RESULT 65535
+                RETURN
+            END
+            SET TMP B
+            MOD TMP 16
+            IF NE TMP 0
+                SET RESULT 65535
+                RETURN
+            END
+            IF LT LAST N
+                SET RESULT 65535
+                RETURN
+            END
+        ELSE
+            B64UTIL SYMBOL C C
+            IF GT C 63
+                SET RESULT 65535
+                RETURN
+            END
+            SET X B
+            MOD X 16
+            MUL X 16
+            SET TMP C
+            DIV TMP 4
+            ADD X TMP
+            FEED X X
+            IF EQ D 61
+                SET TMP C
+                MOD TMP 4
+                IF NE TMP 0
+                    SET RESULT 65535
+                    RETURN
+                END
+                IF LT LAST N
+                    SET RESULT 65535
+                    RETURN
+                END
+            ELSE
+                B64UTIL SYMBOL D D
+                IF GT D 63
+                    SET RESULT 65535
+                    RETURN
+                END
+                SET X C
+                MOD X 4
+                MUL X 64
+                ADD X D
+                FEED X X
+            END
+        END
+    END
+    FINISH RESULT
+    RETURN
+END

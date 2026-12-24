@@ -1,0 +1,20 @@
+CePrUgna SUDOKU 0.2.0 STABLE promotion
+======================================
+Date: 2026-09-15
+Promoted from: SUDOKU/SUDOKUGAME 0.2.0 RC1 randomized package
+Promotion mode: identity-preserving (no code or binary rebuild)
+
+User acceptance after delivery of the randomized 0.2.0 package: "funziona".
+The accepted RC artifact labels are intentionally retained in filenames/directories
+inside Games Suite 0.7.0 so provenance remains exact.
+
+SUDOKUGAME binary:
+  bytes: 10163
+  SUM16: 0x5A31
+  SHA-256: ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20
+
+Prior validation retained:
+- 3000 independently checked randomized puzzles (1000 per difficulty), all unique-solution;
+- runtime randomized tests PASS;
+- Browser SDK 0.3.18 build byte-identical to packaged BIN;
+- PIC/build validation PASS.

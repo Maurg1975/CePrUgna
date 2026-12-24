@@ -1,0 +1,19 @@
+{
+  "status": "PASS within stated scope",
+  "approved_binary_sha256": "6ec3f1c95c3cafeede4a71631c69f38f7a4c1805c619a6a76a984ac74d623915",
+  "approved_preview_sha256": "be353f40af5330056eb45189df595dec82a05bd4f0cf1d262b6192076cc7e6b2",
+  "unified_sha256": "28dcf8f89056423ca335f21055a7d230089a8748904c3d7ebb7dddc759d9d686",
+  "source_pdf_sha256": "94461451aae248a6872bbe1ef9b6af887f64ebb9c0d4fe3680c72ba11120b865",
+  "web_files_changed": [
+    "SHA256SUMS.txt",
+    "bundled/MUSICDEMO.bin",
+    "bundled_modules.js",
+    "music_rolling_ext.js",
+    "precache.js"
+  ],
+  "web_precache_count": 95,
+  "web_catalog_count": 33,
+  "browser_live": "BLOCKED",
+  "hardware": "NOT TESTED",
+  "legal": "OPEN"
+}

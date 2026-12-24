@@ -1,0 +1,3 @@
+Read-only diagnostics retained as source, not distributed modules. FILETEST is now the real DB write regression. To build both on demand: python 08_RELEASE_VALIDATION/FILE_DIAGNOSTICS/build.py /path/to/output (outside the suite). Load generated binaries, run FILEAPIDIAG CHECK or FILEAPILAB SCAN. These are not equivalent to the write test; no new hardware validation.
+
+Current FILE hardware regression: `08_RELEASE_VALIDATION/FILETEST_0.1.0_STABLE/TEST/FILETEST.bin`, FILETEST RUN, log FILETEST_0.1.0_RC1.log. FILELAB, FILEID and FILEAPITEST original executables archived; source/project pairs retained under FILETEST original/. The persistence host runner rebuilds FILELAB and FILEID in a temporary directory. NOTE and SLOTLEDGER unchanged.

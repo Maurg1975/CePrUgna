@@ -1,0 +1,5 @@
+DEFINE RUN
+    CONSOLE WRITE "CePrUgna Diagnostics OK"
+    CONSOLE NL
+    RETURN
+END

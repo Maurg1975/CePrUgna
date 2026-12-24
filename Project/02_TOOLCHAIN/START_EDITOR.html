@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CePrUgna · Editor CePr</title>
+  <link rel="icon" type="image/png" sizes="16x16" href="../WEB/icons/tab-16.png"><link rel="icon" type="image/png" sizes="32x32" href="../WEB/icons/tab-32.png"><link rel="icon" type="image/svg+xml" sizes="any" href="../WEB/icons/mascot.svg"><link rel="apple-touch-icon" sizes="180x180" href="../WEB/icons/apple-180.png">
+  <link rel="stylesheet" href="editor.css">
+  <script defer src="CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js"></script>
+  <script defer src="CORE/cepr_lang_core_v0.17.7_STABLE.js"></script>
+  <script defer src="editor_core.js"></script>
+  <script defer src="examples_catalog.js"></script>
+  <script defer src="editor.js"></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark">C</span><div><strong>CePrUgna</strong><span class="eyebrow">EDITOR CEPR · 1.8.1 STABLE</span></div></div>
+  <nav><span class="badge">Unified 2.5.41 · CLEANUP RC3 · offline</span><a href="../11_GUIDE/MANUALE_CEPR.html" target="_blank" rel="noopener">Manuale ↗</a></nav></header>
+<main>
+  <div class="intro"><div><h1>Dal sorgente al Tang.</h1><p>Modifica, compila e porta il PASTE nel client CePrUgna.</p></div><div class="versions">Language 0.17.7 STABLE · Editor 1.8.1 · SDK 0.5.0<br><span>Target: Unified Suite · OS 0.16.0</span></div></div>
+  <div id="restoreBar" class="notice" hidden>È disponibile una bozza locale. <button id="restoreDraft">Ripristina</button> <button id="discardDraft">Scarta bozza</button></div>
+  <div class="toolbar">
+    <button id="openWorkspace">Apri lavoro</button><button id="saveWorkspace">Salva lavoro</button>
+    <span class="separator"></span><label for="example">Esempi</label><select id="example" aria-label="Esempio CePr"></select><button id="loadExample">Carica esempio</button>
+    <span class="spacer"></span><button id="compile" class="primary">Compila <kbd>Ctrl ↵</kbd></button>
+  </div>
+  <div id="message" role="status" aria-live="polite">Apri un lavoro o parti da un esempio.</div>
+  <div class="workspace">
+    <aside>
+      <section class="panel"><div class="panel-title"><h2>Progetto</h2><span>.project</span></div>
+        <textarea id="project" aria-label="Progetto CePr" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <p class="hint">Progetti precedenti: apri anche il file .project. Sorgenti auto-descrittivi: basta il .cepr.</p>
+        <div class="small-actions"><button id="openProject">Apri progetto</button><button id="saveProject">Scarica progetto</button></div>
+      </section>
+      <section class="panel libraries"><div class="panel-title"><h2>Librerie</h2><span>.cpl.json</span></div>
+        <p class="hint">Importa i pacchetti richiesti da <code>USE</code>, comprese le dipendenze.</p>
+        <ul id="libraries"></ul><button id="addLibraries">Importa librerie</button>
+      </section>
+      <section class="panel instructions"><h2>Prova sul Tang</h2><ol><li>Apri il Browser Client della Unified Suite.</li><li>Collegati ed entra in LINKTERM.</li><li>Carica il file PASTE compilato.</li><li>Esegui il comando del modulo.</li></ol><p id="exampleNote" class="hint"></p></section>
+    </aside>
+    <div class="editor-column">
+      <section class="panel source-panel"><div class="panel-title"><h2>Sorgente</h2><span id="sourceInfo">.cepr</span><div class="spacer"></div><button id="openSource">Apri sorgente</button><button id="saveSource">Scarica sorgente</button></div>
+        <textarea id="source" aria-label="Sorgente CePr" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <div class="editor-footer"><span>Tab: indentazione · Ctrl/Cmd + Invio: compila</span><span id="draftStatus">Usa Salva lavoro per conservare progetto, sorgente e librerie.</span></div>
+      </section>
+      <section class="panel result-panel"><div class="panel-title"><h2>Risultato</h2><span id="resultKind">Da compilare</span></div>
+        <p id="resultSummary">Il risultato comparirà qui dopo la compilazione.</p>
+        <div class="output-actions"><button id="copyPaste" disabled>Copia PASTE</button><button id="downloadPaste" disabled>Scarica PASTE</button><button id="downloadBin" disabled>BIN</button><button id="downloadAsm" disabled>ASM</button><button id="downloadSdk" disabled>Progetto SDK</button><button id="downloadLibrary" disabled>Libreria .cpl.json</button></div>
+        <label class="output-label" for="output">PASTE / pacchetto libreria</label><textarea id="output" readonly aria-label="Output compilato" spellcheck="false" wrap="off"></textarea>
+        <pre id="diagnostics" aria-label="Diagnostica compilazione"></pre>
+      </section>
+    </div>
+  </div>
+  <footer>Un solo compilatore, nel browser e nella CLI. I sorgenti restano sul tuo computer.<br>L’editor genera file; il caricamento e l’esecuzione avvengono nel client della Unified Suite.</footer>
+</main>
+<input id="sourceFile" type="file" accept=".cepr,.txt" hidden>
+<input id="projectFile" type="file" accept=".project,.txt" hidden>
+<input id="libraryFiles" type="file" accept=".json" multiple hidden>
+<input id="workspaceFile" type="file" accept=".json" hidden>
+<noscript>Per usare l’editor occorre abilitare JavaScript.</noscript>
+</body></html>

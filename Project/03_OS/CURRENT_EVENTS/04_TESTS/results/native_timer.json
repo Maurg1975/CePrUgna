@@ -1,0 +1,57 @@
+[
+  {
+    "test": "arithmetic",
+    "result": "PASS",
+    "seconds": 0.38
+  },
+  {
+    "test": "capabilities",
+    "result": "PASS",
+    "seconds": 0.061
+  },
+  {
+    "test": "validation",
+    "result": "PASS",
+    "seconds": 0.04
+  },
+  {
+    "test": "oneshot_rollover",
+    "result": "PASS",
+    "seconds": 0.088
+  },
+  {
+    "test": "periodic",
+    "result": "PASS",
+    "seconds": 0.057
+  },
+  {
+    "test": "retained_and_cancel",
+    "result": "PASS",
+    "seconds": 0.031
+  },
+  {
+    "test": "queue_backpressure",
+    "result": "PASS",
+    "seconds": 0.046
+  },
+  {
+    "test": "fairness",
+    "result": "PASS",
+    "seconds": 0.073
+  },
+  {
+    "test": "raw_and_typed",
+    "result": "PASS",
+    "seconds": 0.047
+  },
+  {
+    "test": "lifecycle",
+    "result": "PASS",
+    "seconds": 0.074
+  },
+  {
+    "test": "compiled_modules",
+    "result": "PASS",
+    "seconds": 12.223
+  }
+]

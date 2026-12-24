@@ -1,0 +1,161 @@
+; Same scene and wire payloads as the accepted VECTORLAB 0.3.0.
+; All payload packing belongs to VECTOR; the OS owns the LINK session.
+DEFINE RUN
+    VAR ST U16 0
+    VAR FLAGS U16 0
+    VECTOR QUERY ST
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR QUERY status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR FLAGS FLAGS
+    BIT AND FLAGS 3
+    IF NE FLAGS 3
+        CONSOLE LINE "VECTOR requires COLOR and CLEAR"
+        RETURN
+    END
+    VECTOR CLEAR ST 0x000000
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR CLEAR status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR BEGIN ST
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR BEGIN status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR COLOR ST 0x00FFFF
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR COLOR status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR MOVE ST 4096 4096
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR MOVE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 61439 4096
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 61439 61439
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 4096 61439
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 4096 4096
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR COLOR ST 0xFF40A0
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR COLOR status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR MOVE ST 20480 16384
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR MOVE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 45056 16384
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 45056 49152
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 20480 49152
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 20480 16384
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR COLOR ST 0xFFE000
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR COLOR status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR MOVE ST 20480 16384
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR MOVE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 45056 49152
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR MOVE ST 45056 16384
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR MOVE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR LINE ST 20480 49152
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR LINE status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    VECTOR END ST
+    IF NE ST 0
+        CONSOLE WRITE "VECTOR END status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    CONSOLE LINE "VECDEMO OK"
+    RETURN
+END

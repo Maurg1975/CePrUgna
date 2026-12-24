@@ -1,0 +1,499 @@
+; CePrUgna LINK SYNTH Lab v0.1.0 RC1
+; Tang Nano 20K producer for SYNTH companion profile on AUDIO endpoint 0x07.
+; Tests configuration, two simultaneous ADSR voices, pan, pitch bend and white noise.
+
+ARRAY RX1 BYTE 1 0
+ARRAY RX2 BYTE 2 0
+ARRAY PAYLOAD BYTE 255 0
+ARRAY TX BYTE 64 0
+VAR TXPTR U32 0
+VAR STATE U16 0
+VAR OLDSTATE U16 0
+VAR ACTIVE U16 0
+VAR BYTEV BYTE 0
+VAR ENDPOINT BYTE 0
+VAR OPCODE BYTE 0
+VAR CONTROL BYTE 0
+VAR LENGTHV BYTE 0
+VAR LENGTH_INV BYTE 0
+VAR CHECKSUM U16 0
+VAR WIRESUM U16 0
+VAR I U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR B BYTE 0
+VAR TMP U16 0
+VAR OUTSUM U16 0
+VAR PHASE U16 0
+VAR STARTMASK U16 0
+VAR SUSTAINMASK U16 0
+VAR ENDMASK U16 0
+VAR EVENT BYTE 0
+VAR RESULT BYTE 0
+VAR VOICE BYTE 0
+VAR FREQ U32 0
+VAR V16 U16 0
+
+DEFINE RAWBYTE
+    SET GOT 0
+    SET IO 0
+    RECV RX1 1 GOT IO
+    IF EQ IO 0
+        LOAD BYTEV RX1 0
+    END
+    RETURN
+END
+
+DEFINE RESYNC_FROM U16 V U16
+    IF EQ V 206
+        SET STATE 1
+    ELSE
+        SET STATE 0
+    END
+    RETURN 0
+END
+
+DEFINE SENDTX U16 N U16
+    SEND TX N STATUS
+    RETURN 0
+END
+
+DEFINE CALCSUM U16 N U16
+    SET OUTSUM 0
+    SET I 2
+    WHILE LT I N
+        LOAD B TX I
+        ADD OUTSUM B
+        ADD I 1
+    END
+    RETURN 0
+END
+
+DEFINE TX_GET_SYNTH_CAP
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 48
+    STORE TX 5 0
+    STORE TX 6 0
+    STORE TX 7 255
+    STORE TX 8 55
+    STORE TX 9 1
+    SEND TX 10 STATUS
+    RETURN
+END
+
+DEFINE TX_CLOSE
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 0
+    STORE TX 4 1
+    STORE TX 5 0
+    STORE TX 6 0
+    STORE TX 7 255
+    STORE TX 8 1
+    STORE TX 9 1
+    SEND TX 10 STATUS
+    RETURN
+END
+
+DEFINE TX_CONFIG U16 VC BYTE SRC BYTE ATT U16 DEC U16 SUS BYTE REL U16 PAN BYTE
+    ; CONFIG_VOICE payload = voice, source, A16, D16, sustain, R16, pan S8.
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 50
+    STORE TX 5 0
+    STORE TX 6 10
+    STORE TX 7 245
+    STORE TX 8 VC
+    STORE TX 9 SRC
+    SET TXPTR TX
+    STORE TXPTR 10 ATT
+    STORE TXPTR 12 DEC
+    STORE TX 14 SUS
+    STORE TXPTR 15 REL
+    STORE TX 17 PAN
+    CALL TMP CALCSUM 18
+    SET TXPTR TX
+    STORE TXPTR 18 OUTSUM
+    SEND TX 20 STATUS
+    RETURN 0
+END
+
+DEFINE TX_NOTE_ON U16 VC BYTE FV U32 VEL BYTE
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 51
+    STORE TX 5 0
+    STORE TX 6 6
+    STORE TX 7 249
+    STORE TX 8 VC
+    SET FREQ FV
+    SET TXPTR TX
+    STORE TXPTR 9 FREQ
+    STORE TX 13 VEL
+    CALL TMP CALCSUM 14
+    SET TXPTR TX
+    STORE TXPTR 14 OUTSUM
+    SEND TX 16 STATUS
+    RETURN 0
+END
+
+DEFINE TX_NOTE_OFF U16 VC BYTE
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 52
+    STORE TX 5 0
+    STORE TX 6 1
+    STORE TX 7 254
+    STORE TX 8 VC
+    CALL TMP CALCSUM 9
+    SET TXPTR TX
+    STORE TXPTR 9 OUTSUM
+    SEND TX 11 STATUS
+    RETURN 0
+END
+
+DEFINE TX_BEND U16 VC BYTE CENTS U16 RAMP U16
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 53
+    STORE TX 5 0
+    STORE TX 6 5
+    STORE TX 7 250
+    STORE TX 8 VC
+    SET TXPTR TX
+    STORE TXPTR 9 CENTS
+    STORE TXPTR 11 RAMP
+    CALL TMP CALCSUM 13
+    SET TXPTR TX
+    STORE TXPTR 13 OUTSUM
+    SEND TX 15 STATUS
+    RETURN 0
+END
+
+DEFINE START_CHORD
+    SET STARTMASK 0
+    SET SUSTAINMASK 0
+    SET ENDMASK 0
+    CALL TMP TX_NOTE_ON 0 261626 180
+    CALL TMP TX_NOTE_ON 1 391995 150
+    SET PHASE 3
+    RETURN
+END
+
+DEFINE START_NOISE
+    ; White noise requires frequency_mHz = 0.
+    CALL TMP TX_NOTE_ON 0 0 90
+    SET PHASE 7
+    RETURN
+END
+
+DEFINE HANDLE_SYNTH_CAP
+    IF NE LENGTHV 20
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    ; Require profile 0.1, all five v0.1 sources, >=2 voices, all five feature bits.
+    LOAD B PAYLOAD 0
+    IF NE B 0
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 1
+    IF LT B 1
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 2
+    AND B 31
+    IF NE B 31
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 4
+    IF LT B 2
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 5
+    AND B 31
+    IF NE B 31
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    ; voice0: saw, ADSR 80/120/160/250 ms, pan -64 encoded as 192.
+    CALL TMP TX_CONFIG 0 3 80 120 160 250 192
+    SET PHASE 1
+    RETURN
+END
+
+DEFINE HANDLE_SYNTH_STATUS
+    IF NE LENGTHV 4
+        RETURN
+    END
+    LOAD VOICE PAYLOAD 0
+    LOAD EVENT PAYLOAD 1
+    LOAD RESULT PAYLOAD 2
+    IF NE RESULT 0
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+    IF EQ EVENT 0
+        CALL TX_CLOSE
+        SET PHASE 9
+        RETURN
+    END
+
+    ; CONFIGURED
+    IF EQ EVENT 1
+        IF EQ PHASE 1
+            IF EQ VOICE 0
+                ; voice1: sine, same ADSR, pan +64.
+                CALL TMP TX_CONFIG 1 4 80 120 160 250 64
+                SET PHASE 2
+            END
+            RETURN
+        END
+        IF EQ PHASE 2
+            IF EQ VOICE 1
+                CALL START_CHORD
+            END
+            RETURN
+        END
+        IF EQ PHASE 6
+            IF EQ VOICE 0
+                CALL START_NOISE
+            END
+            RETURN
+        END
+    END
+
+    ; STARTED
+    IF EQ EVENT 2
+        IF EQ PHASE 3
+            IF EQ VOICE 0
+                OR STARTMASK 1
+            END
+            IF EQ VOICE 1
+                OR STARTMASK 2
+            END
+        END
+        RETURN
+    END
+
+    ; SUSTAIN
+    IF EQ EVENT 3
+        IF EQ PHASE 3
+            IF EQ VOICE 0
+                OR SUSTAINMASK 1
+            END
+            IF EQ VOICE 1
+                OR SUSTAINMASK 2
+            END
+            IF EQ STARTMASK 3
+                IF EQ SUSTAINMASK 3
+                    CALL TMP TX_BEND 0 700 350
+                    SET PHASE 4
+                END
+            END
+            RETURN
+        END
+        IF EQ PHASE 7
+            IF EQ VOICE 0
+                CALL TMP TX_NOTE_OFF 0
+                SET PHASE 8
+            END
+            RETURN
+        END
+    END
+
+    ; BEND_DONE
+    IF EQ EVENT 4
+        IF EQ PHASE 4
+            IF EQ VOICE 0
+                SET ENDMASK 0
+                CALL TMP TX_NOTE_OFF 0
+                CALL TMP TX_NOTE_OFF 1
+                SET PHASE 5
+            END
+        END
+        RETURN
+    END
+
+    ; ENDED
+    IF EQ EVENT 6
+        IF EQ PHASE 5
+            IF EQ VOICE 0
+                OR ENDMASK 1
+            END
+            IF EQ VOICE 1
+                OR ENDMASK 2
+            END
+            IF EQ ENDMASK 3
+                ; Reconfigure voice0 as white noise: 5/50/70/100 ms, centered.
+                CALL TMP TX_CONFIG 0 5 5 50 70 100 0
+                SET PHASE 6
+            END
+            RETURN
+        END
+        IF EQ PHASE 8
+            IF EQ VOICE 0
+                CALL TX_CLOSE
+                SET PHASE 9
+            END
+            RETURN
+        END
+    END
+    RETURN
+END
+
+DEFINE DISPATCH_FRAME
+    IF EQ ENDPOINT 0
+        IF EQ OPCODE 2
+            IF EQ LENGTHV 0
+                SET ACTIVE 0
+            END
+        END
+        RETURN
+    END
+    IF NE ENDPOINT 7
+        RETURN
+    END
+    IF EQ OPCODE 49
+        CALL HANDLE_SYNTH_CAP
+        RETURN
+    END
+    IF EQ OPCODE 54
+        CALL HANDLE_SYNTH_STATUS
+        RETURN
+    END
+    RETURN
+END
+
+DEFINE RECEIVE_BODY
+    VAR SUMLO BYTE 0
+    VAR SUMHI BYTE 0
+    SET GOT 0
+    SET IO 0
+    RECV PAYLOAD LENGTHV GOT IO
+    IF NE IO 0
+        SET STATE 0
+        RETURN
+    END
+    SET I 0
+    WHILE LT I LENGTHV
+        LOAD B PAYLOAD I
+        ADD CHECKSUM B
+        ADD I 1
+    END
+    SET GOT 0
+    SET IO 0
+    RECV RX2 2 GOT IO
+    IF NE IO 0
+        SET STATE 0
+        RETURN
+    END
+    LOAD SUMLO RX2 0
+    LOAD SUMHI RX2 1
+    SET WIRESUM SUMHI
+    MUL WIRESUM 256
+    ADD WIRESUM SUMLO
+    IF EQ WIRESUM CHECKSUM
+        CALL DISPATCH_FRAME
+    END
+    SET STATE 0
+    RETURN
+END
+
+DEFINE RUN
+    LINE "OK SYNTH LINK 1"
+    SET STATE 0
+    SET ACTIVE 1
+    SET PHASE 0
+    SET STARTMASK 0
+    SET SUSTAINMASK 0
+    SET ENDMASK 0
+    CALL TX_GET_SYNTH_CAP
+    WHILE EQ ACTIVE 1
+        CALL RAWBYTE
+        IF EQ IO 0
+            SET OLDSTATE STATE
+            IF EQ OLDSTATE 0
+                IF EQ BYTEV 206
+                    SET STATE 1
+                END
+            END
+            IF EQ OLDSTATE 1
+                IF EQ BYTEV 80
+                    SET CHECKSUM 0
+                    SET STATE 2
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 2
+                IF EQ BYTEV 1
+                    ADD CHECKSUM BYTEV
+                    SET STATE 3
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 3
+                SET ENDPOINT BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 4
+            END
+            IF EQ OLDSTATE 4
+                SET OPCODE BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 5
+            END
+            IF EQ OLDSTATE 5
+                SET CONTROL BYTEV
+                IF EQ CONTROL 0
+                    ADD CHECKSUM BYTEV
+                    SET STATE 6
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 6
+                SET LENGTHV BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 7
+            END
+            IF EQ OLDSTATE 7
+                SET LENGTH_INV BYTEV
+                SET TMP LENGTHV
+                XOR TMP LENGTH_INV
+                IF EQ TMP 255
+                    ADD CHECKSUM BYTEV
+                    CALL RECEIVE_BODY
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+        END
+    END
+    RETURN
+END

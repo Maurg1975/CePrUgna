@@ -1,0 +1,14 @@
+CePrUgna CHESS 0.1.4 RC2 validation
+=================================
+Scope: frontend display-only delta from RC1.
+- 01_CHESS byte-identical to RC1: PASS.
+- 02_CHESSAI byte-identical to RC1: PASS.
+- CHESSGAME source: Black pawn rendering p -> o: PASS.
+- Startup legend documents o = Black pawn: PASS.
+- Rebuild: 30102 bytes, SUM16 0x0628, PIC PASS, warnings empty.
+- Browser scripts parse; embedded Browser build equals delivered .bin byte-for-byte: PASS.
+- Generated PASTE equals compiler output: PASS.
+- Emulator OS LOAD + CHESSGAME RUN: initial rank 7 is 'o o o o o o o o';
+  rank 2 remains 'P P P P P P P P': PASS.
+- No rules, evaluation, search or AI source changes; RC1 algorithmic validation is inherited.
+- No physical Tang test in this session.

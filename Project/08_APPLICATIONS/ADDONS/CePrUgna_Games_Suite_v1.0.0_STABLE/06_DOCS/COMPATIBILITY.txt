@@ -1,0 +1,16 @@
+Compatibility baseline
+======================
+Games Suite:          0.8.0 STABLE
+Base Games Suite:     0.7.1 STABLE
+Required Complete:    1.1.19 STABLE
+CePr Language:        0.15.5 STABLE
+OS Shell:             0.9.0 STABLE
+Browser SDK:          0.3.18 STABLE
+Base ABI:             0.5
+Module Format:        5
+R4A32 ISA:            3.0
+Tang Nano firmware:   0.4.0
+
+All v0.7.1 application binaries are preserved byte-for-byte. CHESSGAME 0.1.4
+STABLE is the exact selected RC2 payload and was originally built/validated on
+this same Complete Suite 1.1.19 / CePr 0.15.5 / Browser SDK 0.3.18 baseline.

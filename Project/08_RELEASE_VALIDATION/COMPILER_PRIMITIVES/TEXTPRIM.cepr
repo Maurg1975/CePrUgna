@@ -1,0 +1,59 @@
+; General-purpose regression: local variables/arrays, packed BYTE text, ELSE and TEXT.
+; Type e.g. 42 followed by LF. The browser input field understands \n and \r escapes.
+
+DEFINE RUN
+    ARRAY BUFFER BYTE 16 0
+    ARRAY COPYBUF BYTE 16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    VAR IO U16 0
+    VAR STATUS U16 0
+    VAR N U16 0
+    VAR CMP U16 0
+    VAR VALUE U16 0
+
+    LINE "Type decimal then Enter:"
+    SET I 0
+    WHILE LT I 15
+        GETC CH IO
+        IF NE IO 0
+            LINE "ERR IO"
+            RETURN
+        END
+        IF EQ CH 10
+            STORE BUFFER I 0
+            SET I 15
+        ELSE
+            STORE BUFFER I CH
+            ADD I 1
+        END
+    END
+    STORE BUFFER 15 0
+
+    LENGTH N BUFFER
+    WRITE "len="
+    PRINT N 10
+    NL
+
+    TEXTCOPY COPYBUF BUFFER STATUS
+    WRITE "copy="
+    WRITE COPYBUF
+    WRITE " status="
+    PRINT STATUS 10
+    NL
+
+    COMPARE CMP COPYBUF "42"
+    WRITE "compare42="
+    PRINT CMP 10
+    NL
+
+    PARSE VALUE COPYBUF 10 STATUS
+    IF EQ STATUS 0
+        WRITE "value="
+        PRINT VALUE 10
+        NL
+    ELSE
+        LINE "ERR NUMBER"
+    END
+    RETURN
+END

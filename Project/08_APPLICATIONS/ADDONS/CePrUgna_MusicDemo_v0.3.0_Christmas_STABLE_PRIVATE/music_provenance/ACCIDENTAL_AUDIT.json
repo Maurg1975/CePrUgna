@@ -1,0 +1,467 @@
+{
+  "status": "PASS",
+  "scope": "geometric explicit accidental association and measure-local pitch consistency; shared clef calibration; cross-bar ties not checked",
+  "key_signature_glyphs": 80,
+  "explicit_accidentals": 57,
+  "notes_checked": 1683,
+  "unmatched": [],
+  "errors": [],
+  "details": [
+    {
+      "page": 3,
+      "part": "continuo",
+      "measure": 7,
+      "x": 749.735,
+      "alteration": 1,
+      "midi": 49
+    },
+    {
+      "page": 6,
+      "part": "continuo",
+      "measure": 23,
+      "x": 94.942,
+      "alteration": 1,
+      "midi": 49
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 39,
+      "x": 274.716,
+      "alteration": 1,
+      "midi": 73
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 40,
+      "x": 362.47,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 40,
+      "x": 380.055,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 42,
+      "x": 549.756,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 42,
+      "x": 623.733,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 42,
+      "x": 656.76,
+      "alteration": 1,
+      "midi": 66
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 42,
+      "x": 670.416,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "violin1",
+      "measure": 43,
+      "x": 786.384,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 8,
+      "part": "violin2",
+      "measure": 42,
+      "x": 590.71,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 8,
+      "part": "violin2",
+      "measure": 43,
+      "x": 764.586,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "viola",
+      "measure": 42,
+      "x": 643.104,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "viola",
+      "measure": 43,
+      "x": 774.511,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 8,
+      "part": "alto",
+      "measure": 40,
+      "x": 380.055,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "alto",
+      "measure": 42,
+      "x": 643.104,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 8,
+      "part": "tenor",
+      "measure": 41,
+      "x": 498.789,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 8,
+      "part": "tenor",
+      "measure": 42,
+      "x": 549.756,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 8,
+      "part": "bass",
+      "measure": 41,
+      "x": 498.789,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 8,
+      "part": "continuo",
+      "measure": 38,
+      "x": 99.154,
+      "alteration": 1,
+      "midi": 49
+    },
+    {
+      "page": 8,
+      "part": "continuo",
+      "measure": 41,
+      "x": 498.789,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 8,
+      "part": "continuo",
+      "measure": 43,
+      "x": 734.332,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 44,
+      "x": 89.031,
+      "alteration": 1,
+      "midi": 80
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 45,
+      "x": 184.885,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 45,
+      "x": 294.991,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 47,
+      "x": 479.275,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 47,
+      "x": 508.467,
+      "alteration": -1,
+      "midi": 82
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 48,
+      "x": 577.178,
+      "alteration": 0,
+      "midi": 83
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 48,
+      "x": 626.671,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 48,
+      "x": 670.253,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 49,
+      "x": 722.723,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 9,
+      "part": "violin1",
+      "measure": 49,
+      "x": 797.683,
+      "alteration": -1,
+      "midi": 70
+    },
+    {
+      "page": 9,
+      "part": "violin2",
+      "measure": 44,
+      "x": 141.467,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 9,
+      "part": "violin2",
+      "measure": 45,
+      "x": 216.586,
+      "alteration": 1,
+      "midi": 68
+    },
+    {
+      "page": 9,
+      "part": "violin2",
+      "measure": 45,
+      "x": 258.854,
+      "alteration": 1,
+      "midi": 66
+    },
+    {
+      "page": 9,
+      "part": "violin2",
+      "measure": 48,
+      "x": 551.809,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 9,
+      "part": "viola",
+      "measure": 44,
+      "x": 103.365,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 9,
+      "part": "viola",
+      "measure": 45,
+      "x": 227.152,
+      "alteration": 1,
+      "midi": 66
+    },
+    {
+      "page": 9,
+      "part": "viola",
+      "measure": 48,
+      "x": 594.103,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 9,
+      "part": "soprano",
+      "measure": 48,
+      "x": 633.638,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 9,
+      "part": "alto",
+      "measure": 48,
+      "x": 551.809,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 9,
+      "part": "bass",
+      "measure": 48,
+      "x": 551.809,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 9,
+      "part": "continuo",
+      "measure": 44,
+      "x": 103.365,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 9,
+      "part": "continuo",
+      "measure": 45,
+      "x": 227.152,
+      "alteration": 1,
+      "midi": 51
+    },
+    {
+      "page": 9,
+      "part": "continuo",
+      "measure": 48,
+      "x": 551.809,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 10,
+      "part": "violin1",
+      "measure": 50,
+      "x": 91.458,
+      "alteration": 0,
+      "midi": 71
+    },
+    {
+      "page": 10,
+      "part": "violin1",
+      "measure": 50,
+      "x": 129.612,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 10,
+      "part": "violin1",
+      "measure": 50,
+      "x": 164.679,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 10,
+      "part": "violin1",
+      "measure": 51,
+      "x": 245.027,
+      "alteration": 1,
+      "midi": 66
+    },
+    {
+      "page": 10,
+      "part": "violin2",
+      "measure": 50,
+      "x": 107.833,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 10,
+      "part": "violin2",
+      "measure": 51,
+      "x": 287.053,
+      "alteration": 1,
+      "midi": 66
+    },
+    {
+      "page": 10,
+      "part": "violin2",
+      "measure": 55,
+      "x": 640.746,
+      "alteration": 1,
+      "midi": 61
+    },
+    {
+      "page": 10,
+      "part": "viola",
+      "measure": 50,
+      "x": 69.679,
+      "alteration": 0,
+      "midi": 65
+    },
+    {
+      "page": 10,
+      "part": "continuo",
+      "measure": 50,
+      "x": 69.679,
+      "alteration": 0,
+      "midi": 53
+    },
+    {
+      "page": 11,
+      "part": "violin1",
+      "measure": 61,
+      "x": 510.441,
+      "alteration": 0,
+      "midi": 77
+    },
+    {
+      "page": 11,
+      "part": "violin1",
+      "measure": 62,
+      "x": 615.361,
+      "alteration": 1,
+      "midi": 66
+    },
+    {
+      "page": 12,
+      "part": "continuo",
+      "measure": 70,
+      "x": 697.883,
+      "alteration": 1,
+      "midi": 49
+    }
+  ]
+}

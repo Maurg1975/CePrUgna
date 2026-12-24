@@ -1,0 +1,382 @@
+; Caller fixture: owns one TEXTINPUT context and its own terminal state.
+ARRAY POOLS U16 1 0
+ARRAY DATA BYTE 16 0
+ARRAY OUTBUF BYTE 16 0
+ARRAY GUARD U32 4 0
+VAR POOL U16 0xFFFF
+VAR BOUND U16 0
+VAR OPENED U16 0
+VAR ST U16 0
+VAR COLS U16 0
+VAR ROWS U16 0
+VAR GOT U16 0
+VAR RID U32 0
+VAR PREVIOUS U32 777
+VAR STATUSV U16 0
+VAR CHECKID U32 0
+VAR FAILS U16 0
+VAR CHECKS U16 0
+VAR MENUTEST U16 0
+DEFINE CHECK GOOD U16
+    ADD CHECKS 1
+    IF EQ GOOD 0
+        ADD FAILS 1
+        CONSOLE WRITE "RSCALL CHECK FAIL "
+        CONSOLE PRINT CHECKS 10
+        NL
+    END
+    RETURN
+END
+DEFINE CHECK_STATUS
+    IF EQ ST 0
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    RETURN
+END
+DEFINE VERIFY_DOC
+    VAR N U32 0
+    VAR P U32 0
+    VAR I U16 0
+    VAR A BYTE 0
+    VAR B BYTE 0
+    VAR G U32 0
+    TEXTINPUT LENGTH N 0
+    IF EQ N 12
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    TEXTINPUT CURSOR P 0
+    IF EQ P 4
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    TEXTINPUT READ ST 0 OUTBUF 0 12
+    CALL CHECK_STATUS
+    SET I 0
+    WHILE LT I 12
+        LOAD A DATA I
+        LOAD B OUTBUF I
+        IF EQ A B
+            CALL CHECK 1
+        ELSE
+            CALL CHECK 0
+        END
+        ADD I 1
+    END
+    SET I 0
+    WHILE LT I 4
+        LOAD G GUARD I
+        IF EQ G 0xA55A1234
+            CALL CHECK 1
+        ELSE
+            CALL CHECK 0
+        END
+        ADD I 1
+    END
+    TERMINAL COLUMNS GOT
+    IF EQ GOT COLS
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    TERMINAL ROWS GOT
+    IF EQ GOT ROWS
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    RETURN
+END
+DEFINE CLEANUP
+    IF EQ OPENED 1
+        TEXTINPUT CLOSE ST 0
+        CALL CHECK_STATUS
+        IF NE ST 0
+            RETURN
+        END
+        SET OPENED 0
+    END
+    IF EQ BOUND 1
+        TEXTINPUT CONFIGURE ST POOLS 0
+        CALL CHECK_STATUS
+        IF NE ST 0
+            RETURN
+        END
+        SET BOUND 0
+    END
+    IF NE POOL 0xFFFF
+        MEMORY POOL_DESTROY ST POOL
+        CALL CHECK_STATUS
+        IF EQ ST 0
+            SET POOL 0xFFFF
+        END
+    END
+    RETURN
+END
+DEFINE PICK FILTER STR MODE U16 EXPECT U16
+    IF EQ MODE 9
+        RESOURCESELECT CHOOSE_NAV_HOST RID FILTER COLS ROWS
+    ELSE
+    IF EQ MODE 8
+        RESOURCESELECT CHOOSE_MENU_HOST RID FILTER COLS ROWS
+    ELSE
+        RESOURCESELECT CHOOSE_HOST RID FILTER MODE COLS ROWS
+    END
+    END
+    RESOURCESELECT LAST_ID CHECKID
+    RESOURCESELECT LAST_STATUS STATUSV
+    IF EQ CHECKID RID
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    IF EQ STATUSV EXPECT
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    IF EQ STATUSV 1
+        IF NE RID 0
+            CALL CHECK 1
+            SET PREVIOUS RID
+        ELSE
+            CALL CHECK 0
+        END
+    ELSE
+        IF EQ RID 0
+            CALL CHECK 1
+        ELSE
+            CALL CHECK 0
+        END
+    END
+    CALL VERIFY_DOC
+    ; Redraw belongs to host: restore visibility and redraw a known host line.
+    TERMINAL VISIBLE ST 1
+    CALL CHECK_STATUS
+    LINE "RSCALL HOST REDRAW: document intact if checks passed"
+    CONSOLE WRITE "RSCALL ID="
+    CONSOLE PRINT RID 10
+    CONSOLE WRITE " STATUS="
+    CONSOLE PRINT STATUSV 10
+    CONSOLE WRITE " PREVIOUS="
+    CONSOLE PRINT PREVIOUS 10
+    NL
+    RETURN
+END
+DEFINE RUN_CORE
+    VAR I U16 0
+    VAR BEFORE U32 0
+    IF NE POOL 0xFFFF
+        LINE "RSCALL unresolved pool; reload module"
+        RETURN
+    END
+    SET CHECKS 0
+    SET FAILS 0
+    SET PREVIOUS 777
+    LINE "CePrUgna RSCALL v0.11.0 CRM RC1"
+    TERMINAL FORGET
+    TERMINAL QUERY ST
+    IF NE ST 0
+        LINE "RSCALL SETUP FAIL terminal"
+        RETURN
+    END
+    TERMINAL COLUMNS COLS
+    TERMINAL ROWS ROWS
+    MEMORY POOL_CREATE POOL 16384 2
+    IF EQ POOL 0xFFFF
+        LINE "RSCALL SETUP FAIL pool"
+        RETURN
+    END
+    STORE POOLS 0 POOL
+    TEXTINPUT CONFIGURE ST POOLS 1
+    IF NE ST 0
+        LINE "RSCALL SETUP FAIL configure"
+        CALL CLEANUP
+        RETURN
+    END
+    SET BOUND 1
+    TEXTINPUT OPEN ST 0 1024 0 1
+    IF NE ST 0
+        LINE "RSCALL SETUP FAIL open"
+        CALL CLEANUP
+        RETURN
+    END
+    SET OPENED 1
+    TEXTCOPY DATA "host text 42" ST
+    TEXTINPUT INSERT ST 0 DATA 12
+    CALL CHECK_STATUS
+    TEXTINPUT SET_CURSOR ST 0 4
+    CALL CHECK_STATUS
+    WHILE LT I 4
+        STORE GUARD I 0xA55A1234
+        ADD I 1
+    END
+    CALL VERIFY_DOC
+    LINE "STEP 1: enter existing name or empty, select displayed ID"
+    IF EQ MENUTEST 2
+        CALL PICK "" 9 1
+    ELSE
+        IF EQ MENUTEST 1
+            CALL PICK "" 8 1
+        ELSE
+            CALL PICK "" 0 1
+        END
+    END
+    SET BEFORE PREVIOUS
+    LINE "STEP 2: enter empty name, then Q"
+    CALL PICK "" 0 2
+    IF EQ BEFORE PREVIOUS
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    LINE "STEP 3: enter absent name, then Z"
+    CALL PICK "" 0 4
+    IF EQ BEFORE PREVIOUS
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    LINE "STEP 4: local invalid mode (no input)"
+    CALL PICK "" 7 3
+    IF EQ BEFORE PREVIOUS
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    LINE "STEP 5: enter existing ID, then select that ID"
+    CALL PICK "" 4 1
+    CALL CLEANUP
+    CONSOLE WRITE "RSCALL CHECKS="
+    CONSOLE PRINT CHECKS 10
+    CONSOLE WRITE " FAILED="
+    CONSOLE PRINT FAILS 10
+    NL
+    IF EQ FAILS 0
+        LINE "RSCALL PASS"
+    ELSE
+        LINE "RSCALL FAIL"
+    END
+    RETURN
+END
+DEFINE RUN
+    SET MENUTEST 0
+    CALL RUN_CORE
+    RETURN
+END
+DEFINE RUN_MENU
+    SET MENUTEST 1
+    CALL RUN_CORE
+    SET MENUTEST 0
+    RETURN
+END
+; Independently verify refusal to consume another caller's pending response.
+ARRAY HOSTEVENT BYTE 255 0
+DEFINE BUSY_CASE KIND U16
+    VAR EP U16 0
+    VAR OP U16 0
+    VAR N U16 0
+    VAR ACCEPTED U16 0
+    VAR PENDING U16 0
+    VAR E U16 0
+    IF EQ KIND 1
+        SEARCH QUERY ST "id:1" 0 1
+    ELSE
+        FILE NAME_GET ST 1
+    END
+    CALL CHECK_STATUS
+    IF NE ST 0
+        RETURN
+    END
+    RESOURCESELECT CHOOSE_HOST RID "" 0 80 30
+    RESOURCESELECT LAST_STATUS STATUSV
+    RESOURCESELECT LAST_ERROR E
+    IF EQ RID 0
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    IF EQ STATUSV 3
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    IF EQ E 2
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    IF EQ KIND 1
+        SEARCH INFLIGHT PENDING
+    ELSE
+        FILE INFLIGHT PENDING
+    END
+    IF NE PENDING 0
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+        RETURN
+    END
+    WHILE EQ ACCEPTED 0
+        EVENT AWAIT HOSTEVENT 255 EP OP N ST
+        CALL CHECK_STATUS
+        IF NE ST 0
+            RETURN
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                CALL CHECK 0
+                RETURN
+            END
+        END
+        IF EQ KIND 1
+            SEARCH ACCEPT ACCEPTED HOSTEVENT EP OP N
+        ELSE
+            FILE ACCEPT ACCEPTED HOSTEVENT EP OP N
+        END
+    END
+    IF EQ ACCEPTED 1
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    IF EQ KIND 1
+        SEARCH INFLIGHT PENDING
+    ELSE
+        FILE INFLIGHT PENDING
+    END
+    IF EQ PENDING 0
+        CALL CHECK 1
+    ELSE
+        CALL CHECK 0
+    END
+    RETURN
+END
+DEFINE BUSY
+    SET CHECKS 0
+    SET FAILS 0
+    CALL BUSY_CASE 1
+    CALL BUSY_CASE 2
+    CONSOLE WRITE "RSCALL BUSY CHECKS="
+    CONSOLE PRINT CHECKS 10
+    CONSOLE WRITE " FAILED="
+    CONSOLE PRINT FAILS 10
+    NL
+    IF EQ FAILS 0
+        LINE "RSCALL BUSY PASS"
+    ELSE
+        LINE "RSCALL BUSY FAIL"
+    END
+    RETURN
+END
+
+DEFINE RUN_NAV
+    SET MENUTEST 2
+    CALL RUN_CORE
+    SET MENUTEST 0
+    RETURN
+END

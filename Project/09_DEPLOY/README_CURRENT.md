@@ -1,0 +1,1 @@
+Physical deployment content is inherited from 2.9.0 for future CRM porting. No CRM hardware deployment or compatibility is claimed. Use the original separate 2.9.0 suite for existing hardware operation.

@@ -1,0 +1,8 @@
+; Importare DOUBLELIB.cpl.json prima della compilazione.
+DEFINE RUN
+    VAR RESULT U16 0
+    DOUBLELIB TWICE RESULT 21
+    CONSOLE PRINT RESULT 10
+    CONSOLE NL
+    RETURN
+END

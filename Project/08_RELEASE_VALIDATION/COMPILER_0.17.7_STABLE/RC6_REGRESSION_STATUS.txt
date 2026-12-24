@@ -1,0 +1,6 @@
+copy 0
+fallback 0
+fill 0
+seq 0
+shared 0
+text 0

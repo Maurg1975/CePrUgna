@@ -1,0 +1,13 @@
+; Fase 2: vero sorgente CePr, un modulo CPM6 >128 KiB.
+; I cinque array sono una fixture per provare i riferimenti PIC lontani.
+ARRAY PAD0 BYTE 30000 0
+ARRAY PAD1 BYTE 30000 0
+ARRAY PAD2 BYTE 30000 0
+ARRAY PAD3 BYTE 30000 0
+ARRAY PAD4 BYTE 30000 0
+
+DEFINE RUN
+    STORE PAD4 0 77
+    CONSOLE LINE "CEPR CPM6 150KB OK"
+    RETURN
+END

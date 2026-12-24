@@ -1,0 +1,162 @@
+CePrUgna Dynamic Memory Extension ABI v0.1 STABLE
+================================================
+
+Status
+------
+STABLE ABI for CePrUgna Dynamic Memory v0.3.0 STABLE.
+Base ABI 0.6 is unchanged. Complete Suite v1.2.2 STABLE is unchanged.
+This ABI exposes the arena and fixed-size pool mechanisms already validated in
+Dynamic Memory v0.2.0 STABLE to machine-code Module Format 5 applications.
+
+Discovery
+---------
+A client MUST verify the 4-byte ASCII magic "DMA1" at absolute address
+0x000100D4 before executing any Dynamic Memory ABI gateway.
+
+Little-endian words at 0x000100D4:
+  0x4D44, 0x3141     ; bytes "DMA1"
+
+If the magic is absent, the client MUST NOT call any Memory ABI gateway.
+MEMABITEST demonstrates this rule and safely reports FAIL MAGIC on v0.2.0 STABLE.
+
+Calling convention
+------------------
+Calls use the same absolute-gateway style as Base ABI:
+  MOV A1,#ABI_xxx
+  LEA A2,return_label
+  JMP A1
+
+A2 is the return link. A3 is the stack pointer and is restored on return.
+Unless explicitly documented as an output, R0-R3 and A0-A1 are caller-saved.
+No operation is re-entrant or multi-task safe in ABI v0.1; CePrUgna remains a
+single-task resident environment.
+
+Fixed address map
+-----------------
+0x000100D0  BRK1 firmware BREAK magic (unchanged)
+0x000100D4  DMA1 Memory ABI presence magic
+0x000100D8  ABI_MEM_ALLOC
+0x000100DC  ABI_MEM_MARK
+0x000100E0  BREAK resume vector (unchanged)
+0x000100E4  ABI_MEM_RELEASE
+0x000100E8  ABI_MEM_RESET
+0x000100EC  ABI_POOL_CREATE
+0x000100F0  ABI_POOL_GET
+0x000100F4  ABI_POOL_FREE
+0x000100F8  ABI_POOL_DESTROY
+0x000100FC  ABI_MEM_GET_INFO
+
+ABI_MEM_GET_INFO
+----------------
+Input: none.
+Output:
+  R0 = major version = 0
+  R1 = minor version = 1
+  R2 = feature flags = 0x001F
+  R3 = packed limits = 0x0840 (8 pools, 64 blocks/pool)
+
+Feature flags:
+  bit0  arena ALLOC
+  bit1  arena MARK/RELEASE
+  bit2  arena RESET
+  bit3  fixed-size pools
+  bit4  individual pool FREE with pointer/double-free validation
+
+ABI_MEM_ALLOC
+-------------
+Input:  R0=requested byte count, 1..65532.
+The request is rounded up to 4-byte alignment.
+Success: A0=allocated base address, R2=0.
+Error:   A0=0; R2=1 invalid size, R2=2 insufficient contiguous space.
+Allocation grows downward and never crosses module_next_addr.
+
+ABI_MEM_MARK
+------------
+Input: none.
+Success: A0=current arena frontier/token, R2=0.
+Error:   A0=0, R2=1 mark stack full.
+The current implementation supports 16 nested marks.
+
+ABI_MEM_RELEASE
+---------------
+Strict LIFO release of the latest mark. No token argument is accepted.
+Success: A0=restored arena frontier, R2=0.
+Error:   A0=0; R2=1 no active mark, R2=2 internal mark-state corruption.
+On internal corruption the routine fails closed: mark state is reset and the
+arena frontier is not moved.
+
+ABI_MEM_RESET
+-------------
+Input: none.
+Output: R2=0. Other result registers are unspecified.
+Resets only transient arena allocations and marks to the current arena limit.
+Persistent pools are NOT destroyed or cleared.
+
+ABI_POOL_CREATE
+---------------
+Input: R0=requested block size, R1=block count.
+Block size is rounded up to 4 bytes. Count must be 1..64.
+CREATE is allowed only when the transient arena is idle and no mark is active.
+Success: R0=pool id, A0=pool base, R2=0.
+Errors:
+  R2=1 invalid block size
+  R2=2 invalid block count
+  R2=3 no pool descriptor slots (maximum 8)
+  R2=4 transient arena/mark active
+  R2=5 insufficient contiguous memory
+A failed CREATE is atomic and rolls back its reservation.
+
+ABI_POOL_GET
+------------
+Input: R0=pool id.
+Success: A0=block base, R2=0.
+Errors: A0=0; R2=1 invalid id, R2=2 pool empty, R2=3 internal state error.
+Selection is deterministic first-free. User blocks contain no allocator metadata.
+
+ABI_POOL_FREE
+-------------
+Input: R0=pool id, A0=exact block base previously returned by POOL_GET.
+Success: A0=freed block address, R2=0.
+Errors: A0=0;
+  R2=1 invalid id
+  R2=2 invalid/interior pointer
+  R2=3 double free
+  R2=4 internal metadata inconsistency
+The routine validates metadata before mutation and fails closed on inconsistency.
+
+ABI_POOL_DESTROY
+----------------
+Input: R0=pool id.
+Only the most recently created pool may be destroyed.
+Success: A0=restored arena limit, R2=0.
+Errors: A0=0;
+  R2=1 invalid id
+  R2=2 pool is not the last-created pool
+  R2=3 transient arena/mark active
+  R2=4 pool still has live blocks
+
+Lifetime and safety rules
+-------------------------
+- Static/module memory remains preferred when size/lifetime is known.
+- Arena memory is temporary and released in LIFO regions or by RESET.
+- Pool blocks have independent lifetimes but fixed per-pool size.
+- Pool CREATE/DESTROY and transient arena use share one collision-checked region.
+- LOAD also respects the pool/arena memory frontier.
+- BREAK preserves module registry, pools, pool block state, arena frontier and marks.
+- Memory returned by ALLOC/GET is not automatically initialized or scrubbed.
+- No general-purpose heap, arbitrary-size FREE, compaction or garbage collection
+  is part of ABI v0.1.
+
+Compatibility
+-------------
+Base ABI 0.6 addresses 0x00010080..0x000100CC remain unchanged.
+BRK1 remains at 0x000100D0 and the BREAK vector remains at 0x000100E0.
+Older programs that use only Base ABI 0.6 require no rebuild.
+New Memory-ABI-aware programs must perform the DMA1 discovery check.
+
+STABLE status
+-------------
+The address map and semantics above are STABLE for Dynamic Memory Extension ABI
+v0.1. New Memory-ABI-aware programs MUST still perform the DMA1 discovery check.
+The runtime payload remains byte-identical to the physically validated v0.3.0 RC1;
+therefore its banner intentionally retains the RC1 provenance string.

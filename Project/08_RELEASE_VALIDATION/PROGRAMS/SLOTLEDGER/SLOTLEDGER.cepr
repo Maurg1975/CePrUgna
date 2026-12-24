@@ -1,0 +1,978 @@
+; SLOTLEDGER - durable A/B snapshots using the existing FILE v2 protocol.
+; Each FILE resource contains a complete 12-byte snapshot, not half a transaction.
+; The committed snapshot with the highest valid sequence is authoritative.
+; No guarantees of atomic multi-resource COMMIT are assumed.
+;
+; Commands:
+; INIT   create the first durable snapshot with balances 100/100 (only if empty)
+; SHOW   re-read both resources after module load or LINK reconnection
+; MOVE   transfer 1 unit account A -> B, committing to inactive slot
+; BACK   transfer 1 unit account B -> A, committing to inactive slot
+; STAGE  stage the next MOVE without COMMIT: disconnect LINK to simulate crash.
+;        RC2+: subsequent SHOW/MOVE/BACK recovers stale handles automatically.
+;        While still connected, the command closes and discards the staged write.
+;
+; RC4 CRASHINIT/CRASHMOVE/CRASHSHOW use two other isolated resources;
+; only the accompanying test lab injects failures at COMMIT in a disposable backend.
+; CORRUPTTEST: one-shot corruption of TWO ISOLATED diagnostic resources
+;   cepr_slotdiag3_a.bin / cepr_slotdiag3_b.bin only; never production data.
+;   Test refuses when diagnostic resources already exist. Do not run on
+;   data-bearing deployments; reserved test resource names are deliberate.
+;
+; Snapshot format (little-endian, 12 bytes):
+; magic U16=0xC351, sequence U16, A U16, B U16,
+; additive checksum U16=(magic+sequence+A+B) modulo 65536,
+; complement U16=65535-checksum.
+
+ARRAY EVENTS BYTE 255 0
+ARRAY RECORD BYTE 12 0
+VAR EP U16 0
+VAR RO U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR OK U16 0
+VAR HAVE_REPLY U16 0
+VAR ALLOW_MISSING U16 0
+VAR ALLOW_BAD_HANDLE U16 0
+VAR REMOTE U16 0
+VAR SEND_STATUS U16 0
+VAR FH U16 0
+VAR RESOURCE_ID U32 0
+VAR FILE_SIZE U32 0
+VAR N U16 0
+VAR P U32 0
+VAR MAGIC U16 0xC351
+VAR MAXWORD U16 65535
+VAR SEQLIMIT U16 60000
+VAR SEQ U16 0
+VAR BAL_A U16 0
+VAR BAL_B U16 0
+VAR CHECKSUM U16 0
+VAR INVERSE U16 0
+VAR READ_SEQ U16 0
+VAR READ_A U16 0
+VAR READ_B U16 0
+VAR READ_CHECK U16 0
+VAR READ_INV U16 0
+VAR SLOT U16 0
+VAR WINNER U16 2
+VAR VALID_A U16 0
+VAR VALID_B U16 0
+VAR BAD_SLOT U16 0
+VAR FAILED U16 0
+VAR TARGET U16 0
+VAR PREP_SEQ U16 0
+VAR PREP_A U16 0
+VAR PREP_B U16 0
+VAR PREP_VALID U16 0
+VAR STAGED U16 0
+VAR TEST_MODE U16 0
+ARRAY DAMAGE BYTE 2 0
+VAR DIAG_OK U16 0
+
+DEFINE WAITFILE
+    SET OK 0
+    SET HAVE_REPLY 0
+    SET REMOTE 0
+    FILE INFLIGHT N
+    IF EQ N 0
+        LINE "FILE: NO PENDING REQUEST"
+        RETURN
+    END
+    SET N 1
+    WHILE EQ N 1
+        EVENT AWAIT EVENTS 255 EP RO LEN IO
+        IF NE IO 0
+            LINE "FILE: LINK IO ERROR"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP RO LEN
+        IF EQ ACCEPTED 2
+            LINE "FILE: BAD RESPONSE"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET N 0
+        END
+    END
+    SET HAVE_REPLY 1
+    FILE STATUS REMOTE
+    IF NE REMOTE 0
+        IF EQ ALLOW_MISSING 1
+            IF EQ REMOTE 2
+                RETURN
+            END
+        END
+        IF EQ ALLOW_BAD_HANDLE 1
+            IF EQ REMOTE 6
+                RETURN
+            END
+        END
+        CONSOLE WRITE "FILE: STATUS="
+        CONSOLE PRINT REMOTE 10
+        NL
+        RETURN
+    END
+    SET OK 1
+    RETURN
+END
+
+; Close a known handle only when a request is not in flight.
+; On an unknown remote state, reconnecting LINK resets all volatile handles.
+DEFINE CLEANUP
+    VAR BUSY U16 0
+    VAR C U16 0
+    IF EQ FH 0
+        RETURN
+    END
+    FILE INFLIGHT BUSY
+    IF NE BUSY 0
+        LINE "FILE: RECONNECT REQUIRED FOR UNCERTAIN HANDLE"
+        RETURN
+    END
+    FILE CLOSE C FH
+    IF NE C 0
+        LINE "FILE: CLOSE SEND ERROR"
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 1
+        SET FH 0
+    END
+    RETURN
+END
+
+DEFINE FETCH_ONE
+    ; SLOT=0 for A, 1 for B. A missing slot is normal.
+    ; TEST_MODE uses isolated diagnostic resource names only.
+    SET OK 0
+    SET HAVE_REPLY 0
+    SET ALLOW_MISSING 1
+    IF EQ TEST_MODE 1
+        IF EQ SLOT 0
+            FILE FIND SEND_STATUS "cepr_slotdiag3_a.bin"
+        ELSE
+            FILE FIND SEND_STATUS "cepr_slotdiag3_b.bin"
+        END
+    ELSE
+        IF EQ TEST_MODE 2
+            IF EQ SLOT 0
+                FILE FIND SEND_STATUS "cepr_slotcrash4_a.bin"
+            ELSE
+                FILE FIND SEND_STATUS "cepr_slotcrash4_b.bin"
+            END
+        ELSE
+            IF EQ SLOT 0
+                FILE FIND SEND_STATUS "ceprbench15_a.bin"
+            ELSE
+                FILE FIND SEND_STATUS "ceprbench15_b.bin"
+            END
+        END
+    END
+    IF NE SEND_STATUS 0
+        SET FAILED 1
+        LINE "FILE: FIND SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    SET ALLOW_MISSING 0
+    IF NE HAVE_REPLY 1
+        SET FAILED 1
+        RETURN
+    END
+    IF EQ REMOTE 2
+        RETURN
+    END
+    IF NE OK 1
+        SET FAILED 1
+        RETURN
+    END
+    FILE ENTRYID RESOURCE_ID
+    IF EQ RESOURCE_ID 0
+        SET FAILED 1
+        RETURN
+    END
+    FILE OPENREAD SEND_STATUS RESOURCE_ID
+    IF NE SEND_STATUS 0
+        SET FAILED 1
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        SET FAILED 1
+        RETURN
+    END
+    FILE HANDLE FH
+    FILE SIZE FILE_SIZE
+    IF NE FILE_SIZE 12
+        SET BAD_SLOT 1
+        CALL CLEANUP
+        RETURN
+    END
+    FILE READ SEND_STATUS FH 0 12
+    IF NE SEND_STATUS 0
+        SET FAILED 1
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        SET FAILED 1
+        RETURN
+    END
+    FILE DATA N RECORD 12
+    IF NE N 12
+        SET BAD_SLOT 1
+        CALL CLEANUP
+        RETURN
+    END
+    CALL CLEANUP
+    IF NE FH 0
+        SET FAILED 1
+        RETURN
+    END
+    SET P RECORD
+    LOAD READ_CHECK P 8
+    LOAD READ_INV P 10
+    LOAD READ_SEQ P 2
+    LOAD READ_A P 4
+    LOAD READ_B P 6
+    LOAD N P 0
+    IF NE N MAGIC
+        SET BAD_SLOT 1
+        RETURN
+    END
+    IF EQ READ_SEQ 0
+        SET BAD_SLOT 1
+        RETURN
+    END
+    SET N MAGIC
+    ADD N READ_SEQ
+    ADD N READ_A
+    ADD N READ_B
+    IF NE N READ_CHECK
+        SET BAD_SLOT 1
+        RETURN
+    END
+    ADD N READ_INV
+    IF NE N MAXWORD
+        SET BAD_SLOT 1
+        RETURN
+    END
+    ; Invariant: balances sum to 200; no rollover of sequence in demo.
+    SET N READ_A
+    ADD N READ_B
+    IF NE N 200
+        SET BAD_SLOT 1
+        RETURN
+    END
+    IF EQ SLOT 0
+        SET VALID_A 1
+    ELSE
+        SET VALID_B 1
+    END
+    IF EQ WINNER 2
+        SET WINNER SLOT
+        SET SEQ READ_SEQ
+        SET BAL_A READ_A
+        SET BAL_B READ_B
+        RETURN
+    END
+    IF GT READ_SEQ SEQ
+        SET WINNER SLOT
+        SET SEQ READ_SEQ
+        SET BAL_A READ_A
+        SET BAL_B READ_B
+    ELSE
+        IF EQ READ_SEQ SEQ
+            ; Conflicting equal sequence snapshots are not safely ordered.
+            SET FAILED 1
+            LINE "FILE: DUPLICATE SEQUENCE; MANUAL REVIEW"
+        END
+    END
+    RETURN
+END
+
+; Reconcile a staged handle before loading state. FILE v2 CLOSE returns
+; OK if it still belongs to this session or BAD_HANDLE (6) after LINK reset.
+; Never retry a pending request, never presume uncertain COMMIT succeeded.
+; This recovery is safe for the single-writer SLOTLEDGER test environment;
+; FILE v2 has no session generation token, so handle IDs could theoretically
+; be reused by another concurrent module after reconnect.
+DEFINE RECOVER_HANDLE
+    VAR BUSY U16 0
+    IF EQ FH 0
+        RETURN
+    END
+    FILE INFLIGHT BUSY
+    IF NE BUSY 0
+        SET FAILED 1
+        LINE "FILE: PENDING REQUEST; RECOVERY UNSAFE"
+        RETURN
+    END
+    FILE CLOSE SEND_STATUS FH
+    IF NE SEND_STATUS 0
+        SET FAILED 1
+        LINE "FILE: RECOVERY CLOSE SEND FAILED"
+        RETURN
+    END
+    SET ALLOW_BAD_HANDLE 1
+    CALL WAITFILE
+    SET ALLOW_BAD_HANDLE 0
+    IF NE HAVE_REPLY 1
+        SET FAILED 1
+        LINE "FILE: RECOVERY UNCERTAIN; NO WRITE"
+        RETURN
+    END
+    IF EQ REMOTE 0
+        ; Same session: CLOSE discards the abandoned, uncommitted stage.
+        SET FH 0
+        SET PREP_VALID 0
+        LINE "FILE: STAGED WRITE ABORTED"
+        RETURN
+    END
+    IF EQ REMOTE 6
+        ; LINK was reset or handle otherwise invalidated: no stale handle.
+        SET FH 0
+        SET PREP_VALID 0
+        LINE "FILE: STALE HANDLE CLEARED"
+        RETURN
+    END
+    SET FAILED 1
+    LINE "FILE: RECOVERY DENIED; NO WRITE"
+    RETURN
+END
+
+DEFINE LOADSTATE
+    SET FAILED 0
+    CALL RECOVER_HANDLE
+    IF NE FAILED 0
+        RETURN
+    END
+    SET WINNER 2
+    SET VALID_A 0
+    SET VALID_B 0
+    SET BAD_SLOT 0
+    SET FAILED 0
+    SET SEQ 0
+    SET BAL_A 0
+    SET BAL_B 0
+    SET SLOT 0
+    CALL FETCH_ONE
+    IF NE FAILED 0
+        RETURN
+    END
+    SET SLOT 1
+    CALL FETCH_ONE
+    RETURN
+END
+
+DEFINE PACK_RECORD
+    SET P RECORD
+    STORE P 0 MAGIC
+    STORE P 2 PREP_SEQ
+    STORE P 4 PREP_A
+    STORE P 6 PREP_B
+    SET CHECKSUM MAGIC
+    ADD CHECKSUM PREP_SEQ
+    ADD CHECKSUM PREP_A
+    ADD CHECKSUM PREP_B
+    SET INVERSE 65535
+    SUB INVERSE CHECKSUM
+    STORE P 8 CHECKSUM
+    STORE P 10 INVERSE
+    RETURN
+END
+
+DEFINE SAVE_INACTIVE
+    SET PREP_VALID 0
+    IF EQ TEST_MODE 1
+        IF EQ TARGET 0
+            FILE FIND SEND_STATUS "cepr_slotdiag3_a.bin"
+        ELSE
+            FILE FIND SEND_STATUS "cepr_slotdiag3_b.bin"
+        END
+    ELSE
+        IF EQ TEST_MODE 2
+            IF EQ TARGET 0
+                FILE FIND SEND_STATUS "cepr_slotcrash4_a.bin"
+            ELSE
+                FILE FIND SEND_STATUS "cepr_slotcrash4_b.bin"
+            END
+        ELSE
+            IF EQ TARGET 0
+                FILE FIND SEND_STATUS "ceprbench15_a.bin"
+            ELSE
+                FILE FIND SEND_STATUS "ceprbench15_b.bin"
+            END
+        END
+    END
+    IF NE SEND_STATUS 0
+        LINE "FILE: FIND TARGET FAILED"
+        RETURN
+    END
+    SET ALLOW_MISSING 1
+    CALL WAITFILE
+    SET ALLOW_MISSING 0
+    IF NE HAVE_REPLY 1
+        RETURN
+    END
+    IF EQ REMOTE 2
+        IF EQ TEST_MODE 1
+            IF EQ TARGET 0
+                FILE CREATE SEND_STATUS "cepr_slotdiag3_a.bin"
+            ELSE
+                FILE CREATE SEND_STATUS "cepr_slotdiag3_b.bin"
+            END
+        ELSE
+            IF EQ TEST_MODE 2
+                IF EQ TARGET 0
+                    FILE CREATE SEND_STATUS "cepr_slotcrash4_a.bin"
+                ELSE
+                    FILE CREATE SEND_STATUS "cepr_slotcrash4_b.bin"
+                END
+            ELSE
+                IF EQ TARGET 0
+                    FILE CREATE SEND_STATUS "ceprbench15_a.bin"
+                ELSE
+                    FILE CREATE SEND_STATUS "ceprbench15_b.bin"
+                END
+            END
+        END
+        IF NE SEND_STATUS 0
+            LINE "FILE: CREATE SEND FAILED"
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+        FILE HANDLE FH
+    ELSE
+        IF NE OK 1
+            RETURN
+        END
+        FILE ENTRYID RESOURCE_ID
+        FILE OPENEDIT SEND_STATUS RESOURCE_ID
+        IF NE SEND_STATUS 0
+            LINE "FILE: OPENEDIT SEND FAILED"
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+        FILE HANDLE FH
+        ; Truncate staged edit first: a previously invalid oversized slot
+        ; must not leave trailing bytes after a new 12-byte snapshot.
+        FILE TRUNCATE SEND_STATUS FH 0
+        IF NE SEND_STATUS 0
+            LINE "FILE: TRUNCATE SEND FAILED"
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+    END
+    IF EQ FH 0
+        LINE "FILE: NO WRITE HANDLE"
+        RETURN
+    END
+    CALL PACK_RECORD
+    FILE WRITE SEND_STATUS FH 0 RECORD 12
+    IF NE SEND_STATUS 0
+        LINE "FILE: WRITE SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    FILE WRITTEN N
+    IF NE N 12
+        LINE "FILE: PARTIAL WRITE"
+        RETURN
+    END
+    IF EQ STAGED 1
+        LINE "STAGED ONLY: DISCONNECT LINK, THEN RECONNECT"
+        SET PREP_VALID 1
+        RETURN
+    END
+    FILE COMMIT SEND_STATUS FH
+    IF NE SEND_STATUS 0
+        LINE "FILE: COMMIT SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "FILE: COMMIT UNCERTAIN - RUN SHOW AFTER RECONNECT"
+        RETURN
+    END
+    FILE ENTRYID RESOURCE_ID
+    IF EQ RESOURCE_ID 0
+        LINE "FILE: COMMIT RETURNED NO ID"
+        RETURN
+    END
+    SET PREP_VALID 1
+    CALL CLEANUP
+    RETURN
+END
+
+DEFINE PRINTSTATE
+    CONSOLE WRITE "SEQ="
+    CONSOLE PRINT SEQ 10
+    CONSOLE WRITE " A="
+    CONSOLE PRINT BAL_A 10
+    CONSOLE WRITE " B="
+    CONSOLE PRINT BAL_B 10
+    NL
+    IF EQ WINNER 0
+        LINE "ACTIVE SLOT A"
+    ELSE
+        LINE "ACTIVE SLOT B"
+    END
+    IF EQ BAD_SLOT 1
+        LINE "WARNING: INVALID SLOT (RECOVERY DEGRADED)"
+    END
+    RETURN
+END
+
+DEFINE SHOW
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "SHOW FAILED (DO NOT WRITE)"
+        RETURN
+    END
+    IF EQ WINNER 2
+        LINE "NO COMMITTED STATE; RUN SLOTLEDGER INIT"
+        RETURN
+    END
+    CALL PRINTSTATE
+    RETURN
+END
+
+DEFINE INIT
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "INIT CANCELLED: FILE ERROR"
+        RETURN
+    END
+    IF NE WINNER 2
+        LINE "ALREADY INITIALIZED; NOT OVERWRITING"
+        RETURN
+    END
+    IF NE BAD_SLOT 0
+        LINE "INIT CANCELLED: CORRUPT RESOURCE PRESENT"
+        RETURN
+    END
+    SET TARGET 0
+    SET PREP_SEQ 1
+    SET PREP_A 100
+    SET PREP_B 100
+    SET STAGED 0
+    CALL SAVE_INACTIVE
+    IF EQ PREP_VALID 1
+        LINE "INIT COMMITTED"
+    ELSE
+        LINE "INIT FAILED OR UNCERTAIN"
+    END
+    CALL CLEANUP
+    RETURN
+END
+
+DEFINE UPDATE
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "UPDATE CANCELLED: FILE ERROR"
+        RETURN
+    END
+    IF EQ WINNER 2
+        LINE "UPDATE CANCELLED: RUN INIT FIRST"
+        RETURN
+    END
+    IF NE BAD_SLOT 0
+        LINE "UPDATE CANCELLED: INVALID SLOT (READ ONLY)"
+        RETURN
+    END
+    IF GE SEQ SEQLIMIT
+        LINE "UPDATE CANCELLED: SEQUENCE LIMIT"
+        RETURN
+    END
+    SET PREP_A BAL_A
+    SET PREP_B BAL_B
+    IF EQ TARGET 3
+        IF EQ BAL_A 0
+            LINE "UPDATE CANCELLED: ACCOUNT A EMPTY"
+            RETURN
+        END
+        SUB PREP_A 1
+        ADD PREP_B 1
+    ELSE
+        IF EQ TARGET 4
+            IF EQ BAL_B 0
+                LINE "UPDATE CANCELLED: ACCOUNT B EMPTY"
+                RETURN
+            END
+            ADD PREP_A 1
+            SUB PREP_B 1
+        ELSE
+            LINE "UPDATE CANCELLED: BAD DIRECTION"
+            RETURN
+        END
+    END
+    SET PREP_SEQ SEQ
+    ADD PREP_SEQ 1
+    IF EQ WINNER 0
+        SET TARGET 1
+    ELSE
+        SET TARGET 0
+    END
+    CALL SAVE_INACTIVE
+    IF EQ STAGED 1
+        ; Keep the handle for recovery on next command; never COMMIT staged bytes.
+        RETURN
+    END
+    IF EQ PREP_VALID 1
+        LINE "UPDATE COMMITTED"
+    ELSE
+        LINE "UPDATE FAILED OR UNCERTAIN"
+    END
+    CALL CLEANUP
+    RETURN
+END
+
+DEFINE MOVE
+    SET STAGED 0
+    SET TARGET 3
+    CALL UPDATE
+    RETURN
+END
+
+DEFINE BACK
+    SET STAGED 0
+    SET TARGET 4
+    CALL UPDATE
+    RETURN
+END
+
+DEFINE STAGE
+    SET STAGED 1
+    SET TARGET 3
+    CALL UPDATE
+    RETURN
+END
+
+
+; One-shot isolated corruption diagnostic. The only resource intentionally
+; modified after commit is cepr_slotdiag3_b.bin, NEVER ceprbench15_[ab].bin.
+; Existing diagnostic resources cause a no-write refusal.
+DEFINE CORRUPT_DIAG_B
+    SET DIAG_OK 0
+    IF NE TEST_MODE 1
+        LINE "DIAG: INTERNAL MODE ERROR"
+        RETURN
+    END
+    SET OK 0
+    FILE FIND SEND_STATUS "cepr_slotdiag3_b.bin"
+    IF NE SEND_STATUS 0
+        LINE "DIAG: FIND B FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    FILE ENTRYID RESOURCE_ID
+    IF EQ RESOURCE_ID 0
+        LINE "DIAG: B HAS NO ID"
+        RETURN
+    END
+    FILE OPENEDIT SEND_STATUS RESOURCE_ID
+    IF NE SEND_STATUS 0
+        LINE "DIAG: OPENEDIT B FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    FILE HANDLE FH
+    FILE SIZE FILE_SIZE
+    IF NE FILE_SIZE 12
+        LINE "DIAG: B SIZE MISMATCH"
+        CALL CLEANUP
+        RETURN
+    END
+    ; Deliberately change ONLY the 2-byte checksum at offset 8.
+    SET CHECKSUM MAGIC
+    ADD CHECKSUM 2
+    ADD CHECKSUM 99
+    ADD CHECKSUM 101
+    ADD CHECKSUM 1
+    SET P DAMAGE
+    STORE P 0 CHECKSUM
+    FILE WRITE SEND_STATUS FH 8 DAMAGE 2
+    IF NE SEND_STATUS 0
+        LINE "DIAG: WRITE FAILED"
+        CALL CLEANUP
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        CALL CLEANUP
+        RETURN
+    END
+    FILE WRITTEN N
+    IF NE N 2
+        LINE "DIAG: PARTIAL WRITE"
+        CALL CLEANUP
+        RETURN
+    END
+    FILE COMMIT SEND_STATUS FH
+    IF NE SEND_STATUS 0
+        LINE "DIAG: COMMIT SEND FAILED"
+        CALL CLEANUP
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "DIAG: COMMIT UNCERTAIN - ABORT"
+        CALL CLEANUP
+        RETURN
+    END
+    FILE ENTRYID RESOURCE_ID
+    IF EQ RESOURCE_ID 0
+        LINE "DIAG: NO COMMIT ID"
+        CALL CLEANUP
+        RETURN
+    END
+    CALL CLEANUP
+    IF NE FH 0
+        LINE "DIAG: HANDLE NOT CLOSED"
+        RETURN
+    END
+    SET DIAG_OK 1
+    RETURN
+END
+
+DEFINE CORRUPTTEST
+    VAR BUSY U16 0
+    IF NE TEST_MODE 0
+        LINE "CORRUPTTEST: BUSY"
+        RETURN
+    END
+    IF NE FH 0
+        LINE "CORRUPTTEST: CLOSE STAGED HANDLE VIA SHOW FIRST"
+        RETURN
+    END
+    FILE INFLIGHT BUSY
+    IF NE BUSY 0
+        LINE "CORRUPTTEST: FILE REQUEST PENDING"
+        RETURN
+    END
+    SET TEST_MODE 1
+    SET DIAG_OK 0
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "CORRUPTTEST: FILE ERROR - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE WINNER 2
+        LINE "CORRUPTTEST: TEST RESOURCES EXIST - NO WRITE"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE BAD_SLOT 0
+        LINE "CORRUPTTEST: CORRUPT TEST RESOURCES EXIST - NO WRITE"
+        SET TEST_MODE 0
+        RETURN
+    END
+    LINE "CEPRUGNA SLOTLEDGER CORRUPTTEST RC3"
+    LINE "ISOLATED TEST RESOURCES ONLY"
+    SET TARGET 0
+    SET PREP_SEQ 1
+    SET PREP_A 100
+    SET PREP_B 100
+    SET STAGED 0
+    CALL SAVE_INACTIVE
+    IF NE PREP_VALID 1
+        LINE "CORRUPTTEST: CREATE A FAILED - FAIL"
+        CALL CLEANUP
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE FH 0
+        LINE "CORRUPTTEST: CLOSE A FAILED - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    LINE "DIAG SLOT A COMMITTED"
+    CALL MOVE
+    IF NE PREP_VALID 1
+        LINE "CORRUPTTEST: CREATE B FAILED - FAIL"
+        CALL CLEANUP
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE FH 0
+        LINE "CORRUPTTEST: CLOSE B FAILED - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "CORRUPTTEST: RELOAD ERROR - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE SEQ 2
+        LINE "CORRUPTTEST: NEWEST SEQ ERROR - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE WINNER 1
+        LINE "CORRUPTTEST: NEWEST SLOT ERROR - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    LINE "DIAG SLOT B COMMITTED"
+    CALL CORRUPT_DIAG_B
+    IF NE DIAG_OK 1
+        LINE "CORRUPTTEST: CORRUPTION FAILED - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    LINE "DIAG SLOT B CHECKSUM CORRUPTED"
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "CORRUPTTEST: RECOVERY READ ERROR - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE VALID_A 1
+        LINE "CORRUPTTEST: A INVALID - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE VALID_B 0
+        LINE "CORRUPTTEST: B ACCEPTED - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE BAD_SLOT 1
+        LINE "CORRUPTTEST: CORRUPTION MISSED - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE WINNER 0
+        LINE "CORRUPTTEST: WRONG WINNER - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE SEQ 1
+        LINE "CORRUPTTEST: WRONG SEQUENCE - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE BAL_A 100
+        LINE "CORRUPTTEST: WRONG A BALANCE - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE BAL_B 100
+        LINE "CORRUPTTEST: WRONG B BALANCE - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    LINE "DIAG FALLBACK SEQ=1 A=100 B=100 - PASS"
+    CALL MOVE
+    IF NE BAD_SLOT 1
+        LINE "CORRUPTTEST: LOST WRITE GUARD - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE SEQ 1
+        LINE "CORRUPTTEST: WRITE WAS ALLOWED - FAIL"
+        SET TEST_MODE 0
+        RETURN
+    END
+    LINE "DIAG WRITE REJECTED - PASS"
+    LINE "CORRUPTTEST COMPLETE - PASS"
+    SET TEST_MODE 0
+    RETURN
+END
+
+; RC4 harmless, isolated namespace for repeatable link-stage tests on Tang.
+; Actual fault injection DURING IDB COMMIT is performed ONLY by the separate
+; disposable Browser FILE Crash Lab; this command does not crash any hardware.
+DEFINE CRASHINIT
+    VAR BUSY U16 0
+    IF NE TEST_MODE 0
+        LINE "CRASHINIT: BUSY"
+        RETURN
+    END
+    IF NE FH 0
+        LINE "CRASHINIT: CLOSE EXISTING HANDLE VIA SHOW"
+        RETURN
+    END
+    FILE INFLIGHT BUSY
+    IF NE BUSY 0
+        LINE "CRASHINIT: FILE REQUEST PENDING"
+        RETURN
+    END
+    SET TEST_MODE 2
+    CALL LOADSTATE
+    IF NE FAILED 0
+        LINE "CRASHINIT: FILE ERROR - NO WRITE"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE WINNER 2
+        LINE "CRASHINIT: EXISTS - NO WRITE"
+        SET TEST_MODE 0
+        RETURN
+    END
+    IF NE BAD_SLOT 0
+        LINE "CRASHINIT: INVALID RESOURCE - NO WRITE"
+        SET TEST_MODE 0
+        RETURN
+    END
+    SET TARGET 0
+    SET PREP_SEQ 1
+    SET PREP_A 100
+    SET PREP_B 100
+    SET STAGED 0
+    CALL SAVE_INACTIVE
+    IF EQ PREP_VALID 1
+        LINE "CRASHINIT: DIAG SEQ=1 COMMITTED"
+    ELSE
+        LINE "CRASHINIT: COMMIT FAILED OR UNCERTAIN"
+    END
+    CALL CLEANUP
+    SET TEST_MODE 0
+    RETURN
+END
+
+DEFINE CRASHSHOW
+    IF NE TEST_MODE 0
+        LINE "CRASHSHOW: BUSY"
+        RETURN
+    END
+    SET TEST_MODE 2
+    CALL SHOW
+    SET TEST_MODE 0
+    RETURN
+END
+
+DEFINE CRASHMOVE
+    IF NE TEST_MODE 0
+        LINE "CRASHMOVE: BUSY"
+        RETURN
+    END
+    SET TEST_MODE 2
+    CALL MOVE
+    SET TEST_MODE 0
+    RETURN
+END

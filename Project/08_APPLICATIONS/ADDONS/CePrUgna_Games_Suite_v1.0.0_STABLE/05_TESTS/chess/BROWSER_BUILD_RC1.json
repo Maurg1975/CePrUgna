@@ -1,0 +1,13 @@
+{
+  "syntaxScripts": 5,
+  "embeddedBuild": "byte-identical to .bin",
+  "embeddedRules": "unchanged",
+  "sdkLanguageEmulatorOsAndHostScript": "unchanged",
+  "metrics": {
+    "bytes": 30085,
+    "sum16": "0x0217",
+    "sha256": "8e46d81537c85ce890a219dcf68c0590eaa0bd6248827576f768041b4c7a0b61",
+    "picAudit": "PASS",
+    "warnings": []
+  }
+}

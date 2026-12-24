@@ -1,0 +1,1290 @@
+; CePrUgna BRAZILAI 0.1.1 STABLE
+; Original Brazilian Draughts computer player written entirely in CePr.
+; Depends on GRID 0.2.2 STABLE and BRAZIL 0.1.0 STABLE.
+;
+; Design goals for the optimized AI release:
+; - all move legality remains authoritative in BRAZIL PLAY/CONT;
+; - search works on copied GRID boards, never mutating the real game board;
+; - complete mandatory multiple captures are exhaustively branched before the turn changes;
+; - every legal continuation of a multiple capture is searched on an independent board copy;
+; - deterministic move choice, suitable for reproducible emulator/browser tests;
+; - adaptive difficulty: depth 1 / depth 2 / depth 2-3;
+; - maximum-capture value is computed once per search node and reused across candidates;
+; - existence-only capture probes avoid recursive MAXCAP/MAXSEQ work;
+; - Hard-only tactical extension: root candidates that immediately concede a
+;   mandatory capture get one extra ply; horizon capture sequences continue
+;   until a quiet position is reached;
+; - exact recent-position history at root as an AI anti-loop heuristic:
+;   repetition is progressively suppressed when ahead (moderate first warning,
+;   strong second warning, near-exclusion from the third), while a losing side
+;   may still use repetition defensively. This does not adjudicate a draw;
+;   BRAZILGAME applies the WCDF repetition/40-move draw logic separately.
+;
+; THINK stores a complete legal move in private AIPATH:
+;   AIPATH[0] = starting square
+;   AIPATH[1..N-1] = landing squares, including multiple-capture continuations.
+; PATH returns an entry from the last successful THINK.
+
+ARRAY AIPATH U16 16 0
+ARRAY AITMPPATH U16 16 0
+VAR AIPATHCOUNT U16 0
+VAR AITMPCOUNT U16 0
+
+; Exact position history used only at the root of THINK. 81 positions are
+; sufficient between irreversible moves because the WCDF 40-move window ends
+; the reversible phase after at most 80 plies. Each slot stores 32 public
+; piece values plus the side to move.
+ARRAY AIHISTORY U16 2673 0
+VAR AIHISTCOUNT U16 0
+VAR AITACTICAL U16 0
+
+DEFINE RESET
+    SET AIHISTCOUNT 0
+    RETURN
+END
+
+DEFINE NOTE G U32 TURN U16
+    VAR BASE U16 0
+    VAR IDX U16 0
+    VAR S U16 1
+    VAR P U16 0
+    IF LT AIHISTCOUNT 81
+    ELSE
+        RETURN
+    END
+    SET BASE AIHISTCOUNT
+    MUL BASE 33
+    SET S 1
+    WHILE LT S 33
+        SET IDX BASE
+        ADD IDX S
+        SUB IDX 1
+        BRAZIL PIECE P G S
+        STORE AIHISTORY IDX P
+        ADD S 1
+    END
+    SET IDX BASE
+    ADD IDX 32
+    STORE AIHISTORY IDX TURN
+    ADD AIHISTCOUNT 1
+    RETURN
+END
+
+DEFINE AIREPCOUNT U16 G U32 TURN U16
+    VAR SLOT U16 0
+    VAR BASE U16 0
+    VAR IDX U16 0
+    VAR S U16 1
+    VAR P U16 0
+    VAR H U16 0
+    VAR HTURN U16 0
+    VAR SAME U16 0
+    VAR C U16 0
+    SET SLOT 0
+    SET C 0
+    WHILE LT SLOT AIHISTCOUNT
+        SET BASE SLOT
+        MUL BASE 33
+        SET IDX BASE
+        ADD IDX 32
+        LOAD HTURN AIHISTORY IDX
+        SET SAME 0
+        IF EQ HTURN TURN
+            SET SAME 1
+            SET S 1
+            WHILE LT S 33
+                IF NZ SAME
+                    SET IDX BASE
+                    ADD IDX S
+                    SUB IDX 1
+                    LOAD H AIHISTORY IDX
+                    BRAZIL PIECE P G S
+                    IF NE H P
+                        SET SAME 0
+                    END
+                END
+                ADD S 1
+            END
+        END
+        IF NZ SAME
+            ADD C 1
+        END
+        ADD SLOT 1
+    END
+    RETURN C
+END
+
+DEFINE AINEXT U16 PLAYER U16
+    IF EQ PLAYER 1
+        RETURN 2
+    END
+    IF EQ PLAYER 2
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE AIOWNER U16 P U16
+    IF EQ P 1
+        RETURN 1
+    END
+    IF EQ P 3
+        RETURN 1
+    END
+    IF EQ P 2
+        RETURN 2
+    END
+    IF EQ P 4
+        RETURN 2
+    END
+    RETURN 0
+END
+
+DEFINE AISQY U16 S U16
+    VAR V U16 0
+    VAR STATUS U16 0
+    IF LT S 1
+        RETURN 99
+    END
+    IF LT 32 S
+        RETURN 99
+    END
+    SET V S
+    SUB V 1
+    DIV V 4 STATUS
+    RETURN V
+END
+
+DEFINE AISQX U16 S U16
+    VAR V U16 0
+    VAR Y U16 0
+    VAR K U16 0
+    VAR STATUS U16 0
+    IF LT S 1
+        RETURN 99
+    END
+    IF LT 32 S
+        RETURN 99
+    END
+    SET V S
+    SUB V 1
+    SET Y V
+    DIV Y 4 STATUS
+    SET K V
+    MOD K 4 STATUS
+    MUL K 2
+    SET V Y
+    MOD V 2 STATUS
+    ADD K V
+    RETURN K
+END
+
+DEFINE AITOSQ U16 X U16 Y U16
+    VAR P U16 0
+    VAR K U16 0
+    VAR R U16 0
+    VAR STATUS U16 0
+    IF LT X 8
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 8
+    ELSE
+        RETURN 0
+    END
+    SET P X
+    ADD P Y
+    MOD P 2 STATUS
+    IF NZ P
+        RETURN 0
+    END
+    SET K X
+    DIV K 2 STATUS
+    SET R Y
+    MUL R 4
+    ADD R K
+    ADD R 1
+    RETURN R
+END
+
+; DIR: 0 up-left, 1 up-right, 2 down-left, 3 down-right.
+; DIST: 1 ordinary step, 2 capture landing.
+DEFINE AIDEST U16 S U16 DIR U16 DIST U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR R U16 0
+
+    CALL X AISQX S
+    CALL Y AISQY S
+    IF LT X 8
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 8
+    ELSE
+        RETURN 0
+    END
+
+    IF EQ DIR 0
+        IF LT X DIST
+            RETURN 0
+        END
+        IF LT Y DIST
+            RETURN 0
+        END
+        SUB X DIST
+        SUB Y DIST
+    ELSE
+        IF EQ DIR 1
+            ADD X DIST
+            IF LT X 8
+            ELSE
+                RETURN 0
+            END
+            IF LT Y DIST
+                RETURN 0
+            END
+            SUB Y DIST
+        ELSE
+            IF EQ DIR 2
+                IF LT X DIST
+                    RETURN 0
+                END
+                ADD Y DIST
+                IF LT Y 8
+                ELSE
+                    RETURN 0
+                END
+                SUB X DIST
+            ELSE
+                IF EQ DIR 3
+                    ADD X DIST
+                    ADD Y DIST
+                    IF LT X 8
+                    ELSE
+                        RETURN 0
+                    END
+                    IF LT Y 8
+                    ELSE
+                        RETURN 0
+                    END
+                ELSE
+                    RETURN 0
+                END
+            END
+        END
+    END
+
+    CALL R AITOSQ X Y
+    RETURN R
+END
+
+
+; Return a geometrically plausible destination for a root turn candidate.
+; CAP=0 selects ordinary one-step moves; CAP=1 selects captures.  This fast
+; prefilter removes impossible calls before the authoritative BRAZIL PLAY.
+DEFINE AICAND U16 G U32 FROM U16 TO U16 PLAYER U16 CAP U16
+    VAR P U16 0
+    VAR O U16 0
+    VAR L U16 0
+    BRAZIL PIECE P G FROM
+    CALL O AIOWNER P
+    IF NE O PLAYER
+        RETURN 0
+    END
+    IF NZ CAP
+        BRAZIL CAPTURED L G FROM TO
+        IF NZ L
+            RETURN TO
+        END
+        RETURN 0
+    END
+    BRAZIL MOVELEGAL L G FROM TO
+    IF NZ L
+        RETURN TO
+    END
+    RETURN 0
+END
+
+DEFINE AICOPY DSTG U32 SRCG U32
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    SET Y 0
+    WHILE LT Y 8
+        SET X 0
+        WHILE LT X 8
+            GRID FETCH V SRCG X Y
+            GRID PLACE DSTG X Y V
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN
+END
+
+
+; Raw-board helpers local to BRAZILAI. They reproduce the board mutation used by
+; BRAZIL PLAY/CONT without requiring additional public rule-engine operations.
+DEFINE AIRAWPIECE U16 G U32 S U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR P U16 0
+    IF LT S 1
+        RETURN 0
+    END
+    IF LT 32 S
+        RETURN 0
+    END
+    CALL X AISQX S
+    CALL Y AISQY S
+    GRID FETCH P G X Y
+    RETURN P
+END
+
+DEFINE AIPUTSQ G U32 S U16 P U16
+    VAR X U16 0
+    VAR Y U16 0
+    IF LT S 1
+        RETURN
+    END
+    IF LT 32 S
+        RETURN
+    END
+    CALL X AISQX S
+    CALL Y AISQY S
+    GRID PLACE G X Y P
+    RETURN
+END
+
+DEFINE AIRAWJUMP U16 G U32 FROM U16 TO U16
+    VAR C U16 0
+    VAR P U16 0
+    VAR CP U16 0
+    VAR MARK U16 0
+    BRAZIL CAPTURED C G FROM TO
+    IF EQ C 0
+        RETURN 0
+    END
+    CALL P AIRAWPIECE G FROM
+    CALL CP AIRAWPIECE G C
+    SET MARK CP
+    ADD MARK 4
+    CALL AIPUTSQ G FROM 0
+    CALL AIPUTSQ G C MARK
+    CALL AIPUTSQ G TO P
+    RETURN TO
+END
+
+DEFINE AICLEAN G U32
+    VAR S U16 1
+    VAR P U16 0
+    SET S 1
+    WHILE LT S 33
+        CALL P AIRAWPIECE G S
+        IF LT P 5
+        ELSE
+            CALL AIPUTSQ G S 0
+        END
+        ADD S 1
+    END
+    RETURN
+END
+
+DEFINE AIPROMOTE G U32 S U16
+    VAR P U16 0
+    VAR Y U16 0
+    CALL P AIRAWPIECE G S
+    CALL Y AISQY S
+    IF EQ P 1
+        IF EQ Y 0
+            CALL AIPUTSQ G S 3
+        END
+    END
+    IF EQ P 2
+        IF EQ Y 7
+            CALL AIPUTSQ G S 4
+        END
+    END
+    RETURN
+END
+
+; Fast existence-only capture probe. BRAZIL HASCAP is intentionally exact and
+; therefore computes the full maximum sequence; evaluation and selective
+; extensions only need to know whether at least one capture exists.
+DEFINE AIHASCAPFAST U16 G U32 PLAYER U16
+    VAR S U16 1
+    VAR TO U16 1
+    VAR P U16 0
+    VAR O U16 0
+    VAR C U16 0
+    SET S 1
+    WHILE LT S 33
+        BRAZIL PIECE P G S
+        CALL O AIOWNER P
+        IF EQ O PLAYER
+            SET TO 1
+            WHILE LT TO 33
+                BRAZIL CAPTURED C G S TO
+                IF NZ C
+                    RETURN 1
+                END
+                ADD TO 1
+            END
+        END
+        ADD S 1
+    END
+    RETURN 0
+END
+
+; Terminal-state check using a MAXCAP value already computed by the caller.
+; This avoids BRAZIL STATE -> HASMOVE -> HASCAP recomputing the same maximum
+; capture tree a second time at every search node.
+DEFINE AISTATEFAST U16 G U32 TURN U16 CAPMAX U16
+    VAR C U16 0
+    VAR W U16 0
+    VAR S U16 1
+    VAR TO U16 1
+    VAR P U16 0
+    VAR O U16 0
+    VAR L U16 0
+    BRAZIL COUNT C G TURN
+    IF EQ C 0
+        CALL W AINEXT TURN
+        RETURN W
+    END
+    IF NZ CAPMAX
+        RETURN 0
+    END
+    SET S 1
+    WHILE LT S 33
+        BRAZIL PIECE P G S
+        CALL O AIOWNER P
+        IF EQ O TURN
+            SET TO 1
+            WHILE LT TO 33
+                BRAZIL MOVELEGAL L G S TO
+                IF NZ L
+                    RETURN 0
+                END
+                ADD TO 1
+            END
+        END
+        ADD S 1
+    END
+    CALL W AINEXT TURN
+    RETURN W
+END
+
+; Apply one root/ordinary candidate on a copied board. CAPMAX is the exact
+; maximum capture count for this node, computed once by AISEARCH/THINK.
+; Return convention matches BRAZIL PLAY: 0 illegal, 1 complete, 2 continue.
+DEFINE AIPLAYFAST U16 G U32 FROM U16 TO U16 CAPMAX U16
+    VAR C U16 0
+    VAR D U16 0
+    VAR REM U16 0
+    VAR TOTAL U16 0
+    VAR L U16 0
+    VAR P U16 0
+    IF NZ CAPMAX
+        BRAZIL CAPTURED C G FROM TO
+        IF EQ C 0
+            RETURN 0
+        END
+        CALL D AIRAWJUMP G FROM TO
+        IF EQ D 0
+            RETURN 0
+        END
+        BRAZIL MAXSEQ REM G TO
+        SET TOTAL REM
+        ADD TOTAL 1
+        IF NE TOTAL CAPMAX
+            RETURN 0
+        END
+        IF NZ REM
+            RETURN 2
+        END
+        CALL AICLEAN G
+        CALL AIPROMOTE G TO
+        RETURN 1
+    END
+    BRAZIL MOVELEGAL L G FROM TO
+    IF EQ L 0
+        RETURN 0
+    END
+    CALL P AIRAWPIECE G FROM
+    CALL AIPUTSQ G FROM 0
+    CALL AIPUTSQ G TO P
+    CALL AIPROMOTE G TO
+    RETURN 1
+END
+
+; Apply one continuation on a copied partial-capture board. REQUIRED is the
+; exact remaining capture count at the parent node, computed once per node.
+DEFINE AICONTFAST U16 G U32 FROM U16 TO U16 REQUIRED U16
+    VAR C U16 0
+    VAR D U16 0
+    VAR REM U16 0
+    VAR TOTAL U16 0
+    BRAZIL CAPTURED C G FROM TO
+    IF EQ C 0
+        RETURN 0
+    END
+    CALL D AIRAWJUMP G FROM TO
+    IF EQ D 0
+        RETURN 0
+    END
+    BRAZIL MAXSEQ REM G TO
+    SET TOTAL REM
+    ADD TOTAL 1
+    IF NE TOTAL REQUIRED
+        RETURN 0
+    END
+    IF NZ REM
+        RETURN 2
+    END
+    CALL AICLEAN G
+    CALL AIPROMOTE G TO
+    RETURN 1
+END
+
+; Multiple-capture continuations are deliberately NOT completed greedily here.
+; AISEARCH and THINK branch every legal BRAZIL CONT result on an independent
+; copied board, so a full capture sequence is treated as one move while all
+; choices inside that sequence remain searchable.
+
+; Improved positional evaluation from PLAYER's point of view.
+; Evaluator inherited from the CePrUgna DRAUGHTSAI 0.2.x line remains deliberately cheap: material remains
+; dominant, but promotion progress, king activity, central control and
+; immediate capture pressure carry more useful weight than in 0.1.x.
+DEFINE AIEVAL S16 G U32 PLAYER U16
+    VAR S U16 1
+    VAR P U16 0
+    VAR O U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V S16 0
+    VAR SCORE S16 0
+    VAR OTHER U16 0
+    VAR CAP U16 0
+    VAR OCAP U16 0
+
+    CALL OTHER AINEXT PLAYER
+    SET S 1
+    WHILE LT S 33
+        BRAZIL PIECE P G S
+        IF NZ P
+            CALL O AIOWNER P
+            CALL X AISQX S
+            CALL Y AISQY S
+            SET V 0
+
+            IF LT P 3
+                SET V 100
+                ; Reward real promotion progress more clearly than 0.1.x.
+                ; The home row keeps a small guard bonus.
+                IF EQ P 1
+                    IF EQ Y 0
+                        ADD V 36
+                    END
+                    IF EQ Y 1
+                        ADD V 30
+                    END
+                    IF EQ Y 2
+                        ADD V 24
+                    END
+                    IF EQ Y 3
+                        ADD V 18
+                    END
+                    IF EQ Y 4
+                        ADD V 12
+                    END
+                    IF EQ Y 5
+                        ADD V 7
+                    END
+                    IF EQ Y 6
+                        ADD V 3
+                    END
+                    IF EQ Y 7
+                        ADD V 9
+                    END
+                ELSE
+                    IF EQ Y 0
+                        ADD V 9
+                    END
+                    IF EQ Y 1
+                        ADD V 3
+                    END
+                    IF EQ Y 2
+                        ADD V 7
+                    END
+                    IF EQ Y 3
+                        ADD V 12
+                    END
+                    IF EQ Y 4
+                        ADD V 18
+                    END
+                    IF EQ Y 5
+                        ADD V 24
+                    END
+                    IF EQ Y 6
+                        ADD V 30
+                    END
+                    IF EQ Y 7
+                        ADD V 36
+                    END
+                END
+            ELSE
+                ; Kings are more valuable in the open Brazilian-draughts endgame.
+                SET V 285
+            END
+
+            ; Central activity. Kings receive the larger share because their
+            ; ability to reverse direction makes central access especially useful.
+            IF LT 1 X
+                IF LT X 6
+                    ADD V 5
+                    IF LT 2 P
+                        ADD V 3
+                    END
+                END
+            END
+            IF LT 1 Y
+                IF LT Y 6
+                    ADD V 3
+                    IF LT 2 P
+                        ADD V 2
+                    END
+                END
+            END
+
+            ; Men on an edge have slight tactical shelter; kings are encouraged
+            ; to remain active rather than hiding there.
+            IF LT P 3
+                IF EQ X 0
+                    ADD V 2
+                END
+                IF EQ X 7
+                    ADD V 2
+                END
+            END
+
+            IF EQ O PLAYER
+                ADD SCORE V
+            ELSE
+                SUB SCORE V
+            END
+        END
+        ADD S 1
+    END
+
+    ; Cheap horizon hint: a mandatory capture on the next turn matters enough
+    ; to distinguish otherwise similar leaves without performing extra plies.
+    CALL CAP AIHASCAPFAST G PLAYER
+    CALL OCAP AIHASCAPFAST G OTHER
+    IF NZ CAP
+        ADD SCORE 28
+    END
+    IF NZ OCAP
+        SUB SCORE 28
+    END
+    RETURN SCORE
+END
+
+DEFINE AIABSDELTA U16 A U16 B U16
+    VAR D U16 0
+    IF LT A B
+        SET D B
+        SUB D A
+    ELSE
+        SET D A
+        SUB D B
+    END
+    RETURN D
+END
+
+; Root-only, sparse-endgame pursuit bonus. Only the king that actually moved
+; is measured, so this costs one opponent scan per root candidate instead of
+; a mobility scan at every search leaf. It is intentionally modest.
+DEFINE AIPURSUIT S16 G U32 PLAYER U16 FROM U16 DEST U16
+    VAR P U16 0
+    VAR OWN U16 0
+    VAR OPP U16 0
+    VAR TOTAL U16 0
+    VAR S U16 1
+    VAR Q U16 0
+    VAR QO U16 0
+    VAR FX U16 0
+    VAR FY U16 0
+    VAR DX U16 0
+    VAR DY U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR A U16 0
+    VAR B U16 0
+    VAR DB U16 0
+    VAR DA U16 0
+    VAR BESTB U16 99
+    VAR BESTA U16 99
+    VAR DIFF U16 0
+    VAR BONUS S16 0
+
+    BRAZIL PIECE P G DEST
+    IF LT P 3
+        RETURN 0
+    END
+    BRAZIL COUNT OWN G PLAYER
+    IF EQ PLAYER 1
+        BRAZIL COUNT OPP G 2
+    ELSE
+        BRAZIL COUNT OPP G 1
+    END
+    SET TOTAL OWN
+    ADD TOTAL OPP
+    IF LT TOTAL 11
+    ELSE
+        RETURN 0
+    END
+    SET DIFF OWN
+    IF LT OPP DIFF
+        SUB DIFF OPP
+    ELSE
+        RETURN 0
+    END
+    IF LT 1 DIFF
+    ELSE
+        RETURN 0
+    END
+
+    CALL FX AISQX FROM
+    CALL FY AISQY FROM
+    CALL DX AISQX DEST
+    CALL DY AISQY DEST
+    SET S 1
+    WHILE LT S 33
+        BRAZIL PIECE Q G S
+        CALL QO AIOWNER Q
+        IF NZ QO
+            IF NE QO PLAYER
+                CALL X AISQX S
+                CALL Y AISQY S
+                CALL A AIABSDELTA FX X
+                CALL B AIABSDELTA FY Y
+                SET DB A
+                ADD DB B
+                CALL A AIABSDELTA DX X
+                CALL B AIABSDELTA DY Y
+                SET DA A
+                ADD DA B
+                IF LT DB BESTB
+                    SET BESTB DB
+                END
+                IF LT DA BESTA
+                    SET BESTA DA
+                END
+            END
+        END
+        ADD S 1
+    END
+
+    IF LT BESTA BESTB
+        ADD BONUS 18
+        SET DIFF BESTB
+        SUB DIFF BESTA
+        IF LT 1 DIFF
+            ADD BONUS 8
+        END
+    ELSE
+        IF LT BESTB BESTA
+            SUB BONUS 6
+        END
+    END
+    RETURN BONUS
+END
+
+; Recursive capture search needs more state than CePr 0.15.4 can pass as
+; U16 parameters (the language limit is four). Keep that state private here;
+; each helper snapshots what it needs before calling the ordinary recursive search.
+VAR AIJUMPPLAYER U16 0
+VAR AIJUMPDEPTH U16 0
+
+VAR AIROOTPLAYER U16 0
+VAR AIROOTOTHER U16 0
+VAR AIROOTLEVEL U16 0
+VAR AIROOTDEPTH U16 0
+VAR AIROOTFROM U16 0
+VAR AIROOTCURVAL S16 0
+
+ARRAY AIBRANCHPATH U16 16 0
+VAR AIBRANCHCOUNT U16 0
+VAR AIBRANCHBEST S16 -30000
+
+; Score a completed root move. Root context is private global state set once by
+; THINK, so the public API and the stable CePr compiler remain unchanged.
+DEFINE AIROOTLEAF S16 G U32 FINALTO U16 ALPHA S16
+    VAR SCORE S16 0
+    VAR CHILDALPHA S16 -30000
+    VAR CHILDBETA S16 30000
+    VAR CHILDDEPTH U16 0
+    VAR HOTCAP U16 0
+    VAR PURSUIT S16 0
+    VAR REP U16 0
+    VAR DELTA S16 0
+
+    SET CHILDDEPTH AIROOTDEPTH
+    IF LT 0 CHILDDEPTH
+        SUB CHILDDEPTH 1
+    END
+
+    ; Hard-only selective extension at the root.
+    IF EQ AIROOTLEVEL 3
+        IF EQ AIROOTDEPTH 2
+            CALL HOTCAP AIHASCAPFAST G AIROOTOTHER
+            IF NZ HOTCAP
+                SET CHILDDEPTH 2
+            END
+        END
+    END
+
+    SET CHILDALPHA -30000
+    SET CHILDBETA 0
+    SUB CHILDBETA ALPHA
+    CALL SCORE AISEARCH G AIROOTOTHER CHILDDEPTH CHILDALPHA CHILDBETA
+    SET CHILDALPHA 0
+    SUB CHILDALPHA SCORE
+    SET SCORE CHILDALPHA
+
+    CALL PURSUIT AIPURSUIT G AIROOTPLAYER AIROOTFROM FINALTO
+    ADD SCORE PURSUIT
+
+    CALL REP AIREPCOUNT G AIROOTOTHER
+    IF LT 0 AIROOTCURVAL
+        IF EQ REP 1
+            SET DELTA 250
+            SUB SCORE DELTA
+        ELSE
+            IF EQ REP 2
+                IF LT -8000 SCORE
+                    SET SCORE -8000
+                END
+            ELSE
+                IF LT 2 REP
+                    IF LT -20000 SCORE
+                        SET SCORE -20000
+                    END
+                END
+            END
+        END
+    ELSE
+        IF LT AIROOTCURVAL 0
+            SET DELTA 0
+            IF EQ REP 1
+                SET DELTA 80
+            END
+            IF EQ REP 2
+                SET DELTA 240
+            END
+            IF NZ DELTA
+                ADD SCORE DELTA
+            ELSE
+                IF LT 2 REP
+                    IF LT SCORE 0
+                        SET SCORE 0
+                    END
+                END
+            END
+        END
+    END
+    RETURN SCORE
+END
+
+; Search every legal continuation of an already-started multiple capture.
+; AIJUMPPLAYER/AIJUMPDEPTH are restored after every recursive child search, so
+; deeper ordinary plies may safely reuse the same private context.
+
+DEFINE AIJUMPSEARCH S16 G U32 FROM U16 ALPHA S16 BETA S16
+    VAR TO U16 1
+    VAR RAW U16 0
+    VAR RESULT U16 0
+    VAR FOUND U16 0
+    VAR SCORE S16 0
+    VAR BEST S16 -30000
+    VAR CHILDALPHA S16 0
+    VAR CHILDBETA S16 0
+    VAR PLAYER U16 0
+    VAR OTHER U16 0
+    VAR NEXTDEPTH U16 0
+    VAR REQUIRED U16 0
+    ARRAY WG U16 4 0
+    ARRAY WBOARD U16 64 0
+
+    SET PLAYER AIJUMPPLAYER
+    SET NEXTDEPTH AIJUMPDEPTH
+    CALL OTHER AINEXT PLAYER
+    BRAZIL MAXSEQ REQUIRED G FROM
+
+    SET TO 1
+    WHILE LT TO 33
+        BRAZIL CAPTURED RAW G FROM TO
+        IF NZ RAW
+            GRID INIT WG WBOARD 8 8
+            CALL AICOPY WG G
+            CALL RESULT AICONTFAST WG FROM TO REQUIRED
+            IF NZ RESULT
+                SET FOUND 1
+                IF EQ RESULT 2
+                    SET AIJUMPPLAYER PLAYER
+                    SET AIJUMPDEPTH NEXTDEPTH
+                    CALL SCORE AIJUMPSEARCH WG TO ALPHA BETA
+                ELSE
+                    SET CHILDALPHA 0
+                    SUB CHILDALPHA BETA
+                    SET CHILDBETA 0
+                    SUB CHILDBETA ALPHA
+                    CALL SCORE AISEARCH WG OTHER NEXTDEPTH CHILDALPHA CHILDBETA
+                    SET CHILDALPHA 0
+                    SUB CHILDALPHA SCORE
+                    SET SCORE CHILDALPHA
+                END
+                SET AIJUMPPLAYER PLAYER
+                SET AIJUMPDEPTH NEXTDEPTH
+                IF LT BEST SCORE
+                    SET BEST SCORE
+                END
+                IF LT ALPHA SCORE
+                    SET ALPHA SCORE
+                END
+                IF LT BETA ALPHA
+                    RETURN BEST
+                END
+                IF EQ ALPHA BETA
+                    RETURN BEST
+                END
+            END
+        END
+        ADD TO 1
+    END
+    IF EQ FOUND 0
+        RETURN -30000
+    END
+    RETURN BEST
+END
+
+
+DEFINE AIJUMPROOT S16 G U32 FROM U16 ALPHA S16 BETA S16
+    VAR TO U16 1
+    VAR RAW U16 0
+    VAR RESULT U16 0
+    VAR FOUND U16 0
+    VAR SCORE S16 0
+    VAR BEST S16 -30000
+    VAR BASECOUNT U16 0
+    VAR I U16 0
+    VAR V U16 0
+    VAR REQUIRED U16 0
+    ARRAY WG U16 4 0
+    ARRAY WBOARD U16 64 0
+
+    SET BASECOUNT AITMPCOUNT
+    BRAZIL MAXSEQ REQUIRED G FROM
+    SET TO 1
+    WHILE LT TO 33
+        SET AITMPCOUNT BASECOUNT
+        BRAZIL CAPTURED RAW G FROM TO
+        IF NZ RAW
+            GRID INIT WG WBOARD 8 8
+            CALL AICOPY WG G
+            CALL RESULT AICONTFAST WG FROM TO REQUIRED
+            IF NZ RESULT
+                SET FOUND 1
+                IF LT AITMPCOUNT 16
+                    STORE AITMPPATH AITMPCOUNT TO
+                    ADD AITMPCOUNT 1
+                END
+                IF EQ RESULT 2
+                    CALL SCORE AIJUMPROOT WG TO ALPHA BETA
+                ELSE
+                    CALL SCORE AIROOTLEAF WG TO ALPHA
+                    IF LT AIBRANCHBEST SCORE
+                        SET AIBRANCHBEST SCORE
+                        SET AIBRANCHCOUNT AITMPCOUNT
+                        SET I 0
+                        WHILE LT I AITMPCOUNT
+                            LOAD V AITMPPATH I
+                            STORE AIBRANCHPATH I V
+                            ADD I 1
+                        END
+                    END
+                END
+                IF LT BEST SCORE
+                    SET BEST SCORE
+                END
+                IF LT ALPHA SCORE
+                    SET ALPHA SCORE
+                END
+                IF LT BETA ALPHA
+                    SET AITMPCOUNT BASECOUNT
+                    RETURN BEST
+                END
+                IF EQ ALPHA BETA
+                    SET AITMPCOUNT BASECOUNT
+                    RETURN BEST
+                END
+            END
+        END
+        ADD TO 1
+    END
+    SET AITMPCOUNT BASECOUNT
+    IF EQ FOUND 0
+        RETURN -30000
+    END
+    RETURN BEST
+END
+
+
+DEFINE AISEARCH S16 G U32 TURN U16 DEPTH U16 ALPHA S16 BETA S16
+    VAR ST U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR FROM U16 1
+    VAR TO U16 1
+    VAR CAND U16 0
+    VAR RESULT U16 0
+    VAR OTHER U16 0
+    VAR FOUND U16 0
+    VAR CAP U16 0
+    VAR CAPMAX U16 0
+    VAR NEXTDEPTH U16 0
+    VAR SCORE S16 0
+    VAR BEST S16 -30000
+    VAR CHILDALPHA S16 0
+    VAR CHILDBETA S16 0
+    ARRAY WG U16 4 0
+    ARRAY WBOARD U16 64 0
+
+    ; Compute the exact maximum capture count once for this node and reuse it
+    ; for terminal detection and every candidate.
+    BRAZIL MAXCAP CAPMAX G TURN
+    CALL ST AISTATEFAST G TURN CAPMAX
+    IF NZ ST
+        RETURN -25000
+    END
+    IF EQ DEPTH 0
+        IF NZ AITACTICAL
+            IF EQ CAPMAX 0
+                CALL SCORE AIEVAL G TURN
+                RETURN SCORE
+            END
+        ELSE
+            CALL SCORE AIEVAL G TURN
+            RETURN SCORE
+        END
+    END
+
+    SET CAP CAPMAX
+    CALL OTHER AINEXT TURN
+    SET FROM 1
+    WHILE LT FROM 33
+        BRAZIL PIECE P G FROM
+        CALL O AIOWNER P
+        IF EQ O TURN
+            SET TO 1
+            WHILE LT TO 33
+                CALL CAND AICAND G FROM TO TURN CAP
+                IF NZ CAND
+                    GRID INIT WG WBOARD 8 8
+                    CALL AICOPY WG G
+                    CALL RESULT AIPLAYFAST WG FROM TO CAPMAX
+                    IF NZ RESULT
+                        SET FOUND 1
+                        SET NEXTDEPTH DEPTH
+                        IF LT 0 NEXTDEPTH
+                            SUB NEXTDEPTH 1
+                        END
+                        IF EQ RESULT 2
+                            SET AIJUMPPLAYER TURN
+                            SET AIJUMPDEPTH NEXTDEPTH
+                            CALL SCORE AIJUMPSEARCH WG TO ALPHA BETA
+                        ELSE
+                            SET CHILDALPHA 0
+                            SUB CHILDALPHA BETA
+                            SET CHILDBETA 0
+                            SUB CHILDBETA ALPHA
+                            CALL SCORE AISEARCH WG OTHER NEXTDEPTH CHILDALPHA CHILDBETA
+                            SET CHILDALPHA 0
+                            SUB CHILDALPHA SCORE
+                            SET SCORE CHILDALPHA
+                        END
+                        IF LT BEST SCORE
+                            SET BEST SCORE
+                        END
+                        IF LT ALPHA SCORE
+                            SET ALPHA SCORE
+                        END
+                        IF LT BETA ALPHA
+                            RETURN BEST
+                        END
+                        IF EQ ALPHA BETA
+                            RETURN BEST
+                        END
+                    END
+                END
+                ADD TO 1
+            END
+        END
+        ADD FROM 1
+    END
+    IF EQ FOUND 0
+        RETURN -25000
+    END
+    RETURN BEST
+END
+
+
+DEFINE THINK U16 G U32 PLAYER U16 LEVEL U16
+    VAR ST U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR FROM U16 1
+    VAR TO U16 1
+    VAR CAND U16 0
+    VAR RESULT U16 0
+    VAR OTHER U16 0
+    VAR SCORE S16 0
+    VAR BEST S16 -30000
+    VAR ALPHA S16 -30000
+    VAR DEPTH U16 1
+    VAR W U16 0
+    VAR B U16 0
+    VAR TOTAL U16 0
+    VAR CAP U16 0
+    VAR CAPMAX U16 0
+    VAR I U16 0
+    VAR V U16 0
+    VAR CURVAL S16 0
+    ARRAY WG U16 4 0
+    ARRAY WBOARD U16 64 0
+
+    SET AIPATHCOUNT 0
+    SET AITACTICAL 0
+    IF EQ LEVEL 3
+        SET AITACTICAL 1
+    END
+    IF EQ PLAYER 1
+    ELSE
+        IF EQ PLAYER 2
+        ELSE
+            RETURN 0
+        END
+    END
+
+    ; One exact maximum-capture computation for the whole root node.
+    BRAZIL MAXCAP CAPMAX G PLAYER
+    CALL ST AISTATEFAST G PLAYER CAPMAX
+    IF NZ ST
+        RETURN 0
+    END
+
+    IF EQ LEVEL 1
+        SET DEPTH 1
+    ELSE
+        IF EQ LEVEL 2
+            SET DEPTH 2
+        ELSE
+            IF EQ LEVEL 3
+                SET DEPTH 2
+                BRAZIL COUNT W G 1
+                BRAZIL COUNT B G 2
+                SET TOTAL W
+                ADD TOTAL B
+                SET CAP CAPMAX
+                ; Flying kings enlarge the branching factor: reserve depth 3
+                ; for sparse positions or forcing captures.
+                IF LT TOTAL 13
+                    SET DEPTH 3
+                ELSE
+                    IF NZ CAP
+                        SET DEPTH 3
+                    END
+                END
+            ELSE
+                RETURN 0
+            END
+        END
+    END
+
+    SET CAP CAPMAX
+    CALL OTHER AINEXT PLAYER
+    CALL CURVAL AIEVAL G PLAYER
+    SET AIROOTPLAYER PLAYER
+    SET AIROOTOTHER OTHER
+    SET AIROOTLEVEL LEVEL
+    SET AIROOTDEPTH DEPTH
+    SET AIROOTCURVAL CURVAL
+    SET FROM 1
+    WHILE LT FROM 33
+        BRAZIL PIECE P G FROM
+        CALL O AIOWNER P
+        IF EQ O PLAYER
+            SET TO 1
+            WHILE LT TO 33
+                CALL CAND AICAND G FROM TO PLAYER CAP
+                IF NZ CAND
+                    GRID INIT WG WBOARD 8 8
+                    CALL AICOPY WG G
+                    CALL RESULT AIPLAYFAST WG FROM TO CAPMAX
+                    IF NZ RESULT
+                        SET AITMPCOUNT 2
+                        STORE AITMPPATH 0 FROM
+                        STORE AITMPPATH 1 TO
+                        IF EQ RESULT 2
+                            SET AIBRANCHCOUNT 0
+                            SET AIBRANCHBEST -30000
+                            SET AIROOTFROM FROM
+                            CALL SCORE AIJUMPROOT WG TO ALPHA 30000
+                            IF LT 1 AIBRANCHCOUNT
+                                SET AITMPCOUNT AIBRANCHCOUNT
+                                SET I 0
+                                WHILE LT I AIBRANCHCOUNT
+                                    LOAD V AIBRANCHPATH I
+                                    STORE AITMPPATH I V
+                                    ADD I 1
+                                END
+                            ELSE
+                                SET SCORE -30000
+                            END
+                        ELSE
+                            SET AIROOTFROM FROM
+                            CALL SCORE AIROOTLEAF WG TO ALPHA
+                        END
+                        IF LT BEST SCORE
+                            SET BEST SCORE
+                            SET AIPATHCOUNT AITMPCOUNT
+                            SET I 0
+                            WHILE LT I AITMPCOUNT
+                                LOAD V AITMPPATH I
+                                STORE AIPATH I V
+                                ADD I 1
+                            END
+                        END
+                        IF LT ALPHA SCORE
+                            SET ALPHA SCORE
+                        END
+                    END
+                END
+                ADD TO 1
+            END
+        END
+        ADD FROM 1
+    END
+    RETURN AIPATHCOUNT
+END
+
+DEFINE PATH U16 INDEX U16
+    VAR V U16 0
+    IF LT INDEX AIPATHCOUNT
+        LOAD V AIPATH INDEX
+        RETURN V
+    END
+    RETURN 0
+END

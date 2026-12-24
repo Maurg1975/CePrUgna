@@ -1,0 +1,1 @@
+2026-11-25: user confirmed "funziona" after requested Tang Nano 20K test. No separate log or per-case results provided. Promotion preserves all source, compiled code, and RC1 banners.

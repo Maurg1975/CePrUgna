@@ -1,0 +1,39 @@
+RC6 compile audit — baseline 2.5.39 / compiler 0.17.6 vs RC5 core
+Total jobs: 204
+BOTH_ERROR: 4
+DEPENDENCY_UNRESOLVED: 6
+NO_PROJECT_DECLARATION: 20
+PASS: 174
+Identical PASS: 159
+Changed PASS: 15
+No candidate-only error or target fit regression in evaluated jobs.
+Same dependency packages used on both sides; audit is not a release rebuild.
+Changed artifacts (module binary bytes or library CPL JSON bytes):
+MODULE 03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/POINTERLAB_v0.2.0_EVENTS_RC1.cepr 3766 -> 4213 (+447)
+LIBRARY 03_OS/CURRENT_EVENTS/08_TERMDEMO/TERMINAL.cepr 59813 -> 60174 (+361)
+MODULE 06_EXAMPLES/LABS/POINTERLAB_v0.2.0_EVENTS_RC1.cepr 3766 -> 4213 (+447)
+MODULE 08_APPLICATIONS/ARITHEDGE/ARITHEDGE_v0.1.0.cepr 3240 -> 4134 (+894)
+MODULE 08_APPLICATIONS/CALCLI2/CALCLI2_v0.2.1.cepr 728 -> 784 (+56)
+MODULE 08_APPLICATIONS/LIFE/LIFE_v0.11.0.cepr 1444 -> 1604 (+160)
+MODULE 08_APPLICATIONS/SIGNAL/SIGNAL_v0.1.0.cepr 750 -> 834 (+84)
+MODULE 08_APPLICATIONS/TEXTTEST/TEXTTEST_v0.1.0.cepr 871 -> 905 (+34)
+MODULE 08_RELEASE_VALIDATION/input_checks/INPPROBE.cepr 7261 -> 7517 (+256)
+MODULE 08_RELEASE_VALIDATION/terminal_checks/TERMPROBE.cepr 18814 -> 19326 (+512)
+LIBRARY 09_LIBRARIES/INPUT_v0.1.0_RC1/INPUT.cepr 36900 -> 45301 (+8401)
+LIBRARY 09_LIBRARIES/SOUND_v0.1.0_RC1/SOUND.cepr 24646 -> 25598 (+952)
+LIBRARY 09_LIBRARIES/SYNTH_v0.1.0_RC1/SYNTH.cepr 35066 -> 36018 (+952)
+LIBRARY 09_LIBRARIES/TERMINAL_v0.1.0_RC1/TERMINAL.cepr 59813 -> 60174 (+361)
+MODULE 08_APPLICATIONS/TEXTTEST/TEXTTEST.cepr 185550 -> 187779 (+2229)
+Unresolved dependencies or baseline errors (including automatic dependency selection limitations):
+DEPENDENCY_UNRESOLVED 03_OS/CURRENT_EVENTS/04_TESTS/current_games/INTERNATIONALGAME_v0.1.3_RC2.cepr: missing GRID 0.2.2
+DEPENDENCY_UNRESOLVED 03_OS/CURRENT_EVENTS/04_TESTS/current_games/TRISGAME_v0.2.1_RC1.cepr: missing GRID 0
+DEPENDENCY_UNRESOLVED 08_RELEASE_VALIDATION/LOCALCALL_RC1/bench12_frozen/firstpass/cepr/B47.cepr: missing NET16 1
+DEPENDENCY_UNRESOLVED 08_RELEASE_VALIDATION/LOCALCALL_RC1/bench12_frozen/firstpass/cepr/B48.cepr: missing NET16 1
+DEPENDENCY_UNRESOLVED 08_RELEASE_VALIDATION/LOCALCALL_RC1/bench12_frozen/revision2/cepr/B47.cepr: missing NET16 1
+DEPENDENCY_UNRESOLVED 08_RELEASE_VALIDATION/LOCALCALL_RC1/bench12_frozen/revision2/cepr/B48.cepr: missing NET16 1
+BOTH_ERROR 08_RELEASE_VALIDATION/STRUCTURAL_RC1/frozen_B25/B25.cepr: conflicting MODULE declaration: project line 1 (MODULE B19) vs source line 55 (MODULE B25)
+BOTH_ERROR 09_LIBRARIES/EDITOR_v0.6.0_STABLE/EDITOR.cepr: conflicting requirements for FILE: selected 0.5.1, requires 0.5.1 & 0.4.0
+BOTH_ERROR 90_DOCUMENTATION/PROVENANCE/EDITOR_0.5.0_MIGRATION/BASELINE_2.5.32/08_APPLICATIONS/DEV/DEV.cepr: unsatisfied library FILE: requires 0.4.0 & 0.5.1; available 0.5.1, 0.4.0
+BOTH_ERROR 90_DOCUMENTATION/PROVENANCE/EDITOR_0.5.0_MIGRATION/BASELINE_2.5.32/09_LIBRARIES/EDITOR_v0.4.1_STABLE/EDITOR.cepr: conflicting requirements for FILE: selected 0.4.0, requires 0.4.0 & 0.5.1
+Standalone sources without declarations are not compiled; listed in JSON.
+All 30 embedded catalog examples compile; 25 byte-identical to baseline.

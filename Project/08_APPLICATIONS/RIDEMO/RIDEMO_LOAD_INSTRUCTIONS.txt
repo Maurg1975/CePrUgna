@@ -1,0 +1,5 @@
+Carica RIDEMO da LOAD INCLUDED MODULE. Usa risorse di prova.
+
+Comandi Shell
+RIDEMO RUN
+RIDEMO VIEW

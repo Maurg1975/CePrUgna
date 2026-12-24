@@ -1,0 +1,7 @@
+REM "CePrUgna FOUR interactive game with gravity-aware tactical computer player"
+MODULE FOURGAME
+VERSION 0 2 3
+USE GRID 0.2.2
+USE FOUR 0.1.0
+USE FOURAI 0.3.0
+COMMAND RUN RUN

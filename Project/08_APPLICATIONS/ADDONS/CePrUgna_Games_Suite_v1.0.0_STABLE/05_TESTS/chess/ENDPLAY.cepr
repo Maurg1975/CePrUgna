@@ -1,0 +1,102 @@
+DEFINE PUT S U32 I U16 V U16
+    VAR P U32 0
+    SET P S
+    MUL I 2
+    ADD P I
+    STORE P 0 V
+    RETURN
+END
+DEFINE POS S U32
+    VAR I U16 0
+    SET I 0
+    WHILE LT I 71
+        CALL PUT S I 0
+        ADD I 1
+    END
+    CALL PUT S 3 6
+    CALL PUT S 58 14
+    CALL PUT S 26 13
+    CALL PUT S 49 9
+    CALL PUT S 42 9
+    CALL PUT S 53 9
+    CALL PUT S 30 9
+    CALL PUT S 68 64
+    CALL PUT S 69 2
+    CALL PUT S 70 60
+    RETURN
+END
+DEFINE RUN
+    ARRAY S U16 71 0
+    VAR OK U16 0
+    VAR F U16 0
+    VAR T U16 0
+    VAR PR U16 5
+    VAR TURN U16 0
+    VAR STATE U16 0
+    VAR REPS U16 0
+    VAR PLY U16 0
+    VAR D U16 0
+    CALL POS S
+    CHESSAI RESET
+    CHESSAI NOTE S
+    SET PLY 0
+    WHILE LT PLY 60
+        CHESS STATE STATE S
+        IF NZ STATE
+            WRITE "STATE="
+            PRINT STATE 10
+            WRITE " PLY="
+            PRINT PLY 10
+            NL
+            RETURN
+        END
+        CHESS TURN TURN S
+        IF EQ TURN 2
+            SET D 2
+        ELSE
+            SET D 3
+        END
+        CHESSAI THINK OK S D
+        IF EQ OK 0
+            LINE "AIERR"
+            RETURN
+        END
+        CHESSAI FROM F
+        CHESSAI TO T
+        CHESSAI PROM PR
+        WRITE "PLY="
+        PRINT PLY 10
+        WRITE " SIDE="
+        PRINT TURN 10
+        WRITE " MOVE="
+        PRINT F 10
+        WRITE "-"
+        PRINT T 10
+        NL
+        CHESS PLAY OK S F T PR
+        IF EQ OK 0
+            LINE "MOVEERR"
+            RETURN
+        END
+        CHESSAI RECORD TURN F T
+        CHESS STATE STATE S
+        IF NZ STATE
+            WRITE "STATE="
+            PRINT STATE 10
+            WRITE " PLY="
+            ADD PLY 1
+            PRINT PLY 10
+            NL
+            RETURN
+        END
+        CHESSAI NOTE S
+        CHESSAI REPCOUNT REPS S
+        IF LT 2 REPS
+            LINE "STATE=6"
+            RETURN
+        END
+        ADD PLY 1
+    END
+    LINE "STATE=99"
+    RETURN
+END

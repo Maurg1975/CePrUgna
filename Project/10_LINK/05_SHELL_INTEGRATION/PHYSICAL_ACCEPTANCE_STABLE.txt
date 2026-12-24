@@ -1,0 +1,34 @@
+CePrUgna LINK Shell Integration v0.2.0 STABLE - Physical Acceptance Record
+===============================================================================
+Promotion basis: v0.2.0 RC5 accepted promotion-only.
+Hardware: Tang Nano 20K real target.
+Host presentation: Chromium/Web Serial browser terminal.
+
+Observed acceptance chain
+-------------------------
+1. LINK session entry/capability negotiation and RC3 boundary hardening were already
+   physically exercised successfully on the real target.
+2. RC4 target/output batching was physically exercised with TRISGAME and BATCHTEST.
+   BATCHTEST confirmed single-instruction payload boundaries including:
+     ciao 123
+     -123
+     -0x007B
+   each emitted in one WRITE_UTF8 payload for the corresponding instruction.
+3. RC5 changed browser rendering only. Physical gate performed with TRISGAME and
+   0 human players at Render delay = 0:
+   PASS - game output became visible progressively while the computers played;
+   it no longer remained visually frozen until the full game completed.
+4. LINK log continued to show distinct ordered WRITE_UTF8 frames, including final
+   score/result output and shell prompt; frame boundaries were not merged/re-written.
+
+Scope statement
+---------------
+No claim is made that every historical physical-plan step was rerun specifically
+under RC5. The RC5 physical acceptance targeted the only changed functional surface
+(browser presentation scheduling). Target OS, Language/SDK, BATCHTEST and games are
+byte-identical to RC4, and full software regressions remained PASS.
+
+Decision
+--------
+PASS for promotion of CePrUgna LINK Shell Integration v0.2.0 RC5 to v0.2.0 STABLE.
+No functional payload change is permitted by this promotion.

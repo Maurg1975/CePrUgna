@@ -1,0 +1,18 @@
+BRAZILAI 0.1.1 STABLE public API
+=============================
+RESET
+NOTE G TURN
+REPCOUNT G TURN -> exact prior occurrences in AI history
+THINK G PLAYER LEVEL -> path length, 0 on failure
+PATH INDEX -> square in last THINK path
+
+THINK path format
+-----------------
+PATH 0 = source square
+PATH 1..N-1 = landing squares, including every continuation of a multiple capture
+
+Difficulty
+----------
+1 Easy   depth 1
+2 Medium depth 2
+3 Hard   adaptive depth 2/3 plus tactical capture extension

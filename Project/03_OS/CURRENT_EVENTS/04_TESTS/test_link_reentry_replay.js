@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('assert');
+const fs=require('fs');
+const T=require(process.argv[2]);
+const info=JSON.parse(fs.readFileSync(0,'utf8'));
+const model=new T.TerminalModel();
+const replay=frames=>{for(const f of frames){if(f.endpoint===3){const r=model.handle(f.endpoint,f.opcode,Uint8Array.from(f.payload));assert(r.accepted,`rejected ep3/op${f.opcode}`)}}};
+const line=(r)=>Array.from({length:model.cols},(_,c)=>{const v=model.cells[model.idx(r,c)];return v.kind==='utf8'?v.value:' '}).join('');
+replay(info.frames[0]);
+const firstBanner=line(1); // new Shell starts at the persistent cursor's next line
+assert(firstBanner.includes('CePrUgna OS Shell'));
+const firstBannerSnapshot=firstBanner;
+replay(info.frames[1]);
+const markerRows=Array.from({length:model.rows},(_,r)=>r).filter(r=>line(r).includes('PRESERVED_SESSION_CONTENT'));
+assert(markerRows.length>0,'expected prior session content');
+const markerRow=markerRows[markerRows.length-1];
+replay(info.frames[2]);
+assert.equal(line(1),firstBannerSnapshot,'old banner must remain intact');
+assert(line(markerRow).includes('PRESERVED_SESSION_CONTENT'),'prior output overwritten on reentry');
+const banners=Array.from({length:model.rows},(_,r)=>r).filter(r=>line(r).includes('CePrUgna OS Shell'));
+assert(banners.length===2,`expected two separate visible banners, got ${banners}`);
+assert(banners[1]>markerRow,'new banner must follow the old session output');
+assert.equal(model.semanticErrors,0,'TerminalModel semantic error');
+console.log(`PASS ${info.lane}: preserved marker row ${markerRow}; distinct banners rows ${banners.join(',')}; no clear/home`);

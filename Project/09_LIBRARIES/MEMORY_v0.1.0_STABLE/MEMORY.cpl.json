@@ -1,0 +1,137 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "MEMORY",
+  "version": "0.1.0",
+  "uses": [],
+  "functions": {
+    "INFO": {
+      "name": "INFO",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_info",
+      "inline": false
+    },
+    "STATUS": {
+      "name": "STATUS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_status",
+      "inline": false
+    },
+    "MAJOR": {
+      "name": "MAJOR",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_major",
+      "inline": false
+    },
+    "MINOR": {
+      "name": "MINOR",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_minor",
+      "inline": false
+    },
+    "FEATURES": {
+      "name": "FEATURES",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_features",
+      "inline": false
+    },
+    "LIMITS": {
+      "name": "LIMITS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_limits",
+      "inline": false
+    },
+    "ALLOC": {
+      "name": "ALLOC",
+      "args": [
+        "U16"
+      ],
+      "ret": "U32",
+      "symbol": "cepl_memory_fn_alloc",
+      "inline": false
+    },
+    "MARK": {
+      "name": "MARK",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_memory_fn_mark",
+      "inline": false
+    },
+    "RELEASE": {
+      "name": "RELEASE",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_release",
+      "inline": false
+    },
+    "RESET": {
+      "name": "RESET",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_reset",
+      "inline": false
+    },
+    "POOL_CREATE": {
+      "name": "POOL_CREATE",
+      "args": [
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_pool_create",
+      "inline": false
+    },
+    "POOL_BASE": {
+      "name": "POOL_BASE",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_memory_fn_pool_base",
+      "inline": false
+    },
+    "POOL_GET": {
+      "name": "POOL_GET",
+      "args": [
+        "U16"
+      ],
+      "ret": "U32",
+      "symbol": "cepl_memory_fn_pool_get",
+      "inline": false
+    },
+    "POOL_FREE": {
+      "name": "POOL_FREE",
+      "args": [
+        "U16",
+        "U32"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_pool_free",
+      "inline": false
+    },
+    "POOL_DESTROY": {
+      "name": "POOL_DESTROY",
+      "args": [
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_memory_fn_pool_destroy",
+      "inline": false
+    }
+  },
+  "source": "cepl_memory_fn_info:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_17\n    JMP cepl_memory_dynmem_info_missing_15\ncepl_memory_dynmem_magic2_17:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_17_ok\n    JMP cepl_memory_dynmem_info_missing_15\ncepl_memory_dynmem_magic2_17_ok:\n    MOV A1,#ABI_MEM_GET_INFO\n    LEA A2,cepl_memory_abi_after_18\n    JMP A1\ncepl_memory_abi_after_18:\n    LEA A0,cepl_memory_data_mem_major\n    MOV [A0],R0\n    LEA A0,cepl_memory_data_mem_minor\n    MOV [A0],R1\n    LEA A0,cepl_memory_data_mem_features\n    MOV [A0],R2\n    LEA A0,cepl_memory_data_mem_limits\n    MOV [A0],R3\n    MOV R0,#0\n    MOV [A3+4],R0\n    JMP cepl_memory_dynmem_info_done_16\ncepl_memory_dynmem_info_missing_15:\n    MOV A0,#0\n    MOV R0,#0\n    LEA A1,cepl_memory_data_mem_major\n    MOV [A1],R0\n    LEA A1,cepl_memory_data_mem_minor\n    MOV [A1],R0\n    LEA A1,cepl_memory_data_mem_features\n    MOV [A1],R0\n    LEA A1,cepl_memory_data_mem_limits\n    MOV [A1],R0\n    MOV R2,#0xFFFF\n    MOV [A3+4],R2\ncepl_memory_dynmem_info_done_16:\n    MOV R0,[A3+4]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV R0,[A3+4]\ncepl_memory_fn_info_return_0:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_memory_fn_status:\n    LEA A0,cepl_memory_data_last_status\n    MOV R0,[A0]\ncepl_memory_fn_status_return_1:\n    RET A2\ncepl_memory_fn_major:\n    LEA A0,cepl_memory_data_mem_major\n    MOV R0,[A0]\ncepl_memory_fn_major_return_2:\n    RET A2\ncepl_memory_fn_minor:\n    LEA A0,cepl_memory_data_mem_minor\n    MOV R0,[A0]\ncepl_memory_fn_minor_return_3:\n    RET A2\ncepl_memory_fn_features:\n    LEA A0,cepl_memory_data_mem_features\n    MOV R0,[A0]\ncepl_memory_fn_features_return_4:\n    RET A2\ncepl_memory_fn_limits:\n    LEA A0,cepl_memory_data_mem_limits\n    MOV R0,[A0]\ncepl_memory_fn_limits_return_5:\n    RET A2\ncepl_memory_fn_alloc:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_21\n    JMP cepl_memory_dynmem_alloc_missing_19\ncepl_memory_dynmem_magic2_21:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_21_ok\n    JMP cepl_memory_dynmem_alloc_missing_19\ncepl_memory_dynmem_magic2_21_ok:\n    MOV R0,[A3+4]\n    MOV A1,#ABI_MEM_ALLOC\n    LEA A2,cepl_memory_abi_after_22\n    JMP A1\ncepl_memory_abi_after_22:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_result_ok_23\n    MOV A0,#0\ncepl_memory_dynmem_result_ok_23:\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV [A3+12],R3\n    JMP cepl_memory_dynmem_alloc_done_20\ncepl_memory_dynmem_alloc_missing_19:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+12],R2\ncepl_memory_dynmem_alloc_done_20:\n    MOV R0,[A3+12]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#8\n    MOV A0,[A1]\ncepl_memory_fn_alloc_return_6:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\ncepl_memory_fn_mark:\n    ADD A3,#-12\n    MOV [A3],A2\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#4\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_26\n    JMP cepl_memory_dynmem_mark_missing_24\ncepl_memory_dynmem_magic2_26:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_26_ok\n    JMP cepl_memory_dynmem_mark_missing_24\ncepl_memory_dynmem_magic2_26_ok:\n    MOV A1,#ABI_MEM_MARK\n    LEA A2,cepl_memory_abi_after_27\n    JMP A1\ncepl_memory_abi_after_27:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_result_ok_28\n    MOV A0,#0\ncepl_memory_dynmem_result_ok_28:\n    MOV A1,A3\n    ADD A1,#4\n    MOV [A1],A0\n    MOV [A3+8],R3\n    JMP cepl_memory_dynmem_mark_done_25\ncepl_memory_dynmem_mark_missing_24:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#4\n    MOV [A1],A0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+8],R2\ncepl_memory_dynmem_mark_done_25:\n    MOV R0,[A3+8]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\ncepl_memory_fn_mark_return_7:\n    MOV A2,[A3]\n    ADD A3,#12\n    RET A2\ncepl_memory_fn_release:\n    ADD A3,#-12\n    MOV [A3],A2\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#4\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_31\n    JMP cepl_memory_dynmem_release_missing_29\ncepl_memory_dynmem_magic2_31:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_31_ok\n    JMP cepl_memory_dynmem_release_missing_29\ncepl_memory_dynmem_magic2_31_ok:\n    MOV A1,#ABI_MEM_RELEASE\n    LEA A2,cepl_memory_abi_after_32\n    JMP A1\ncepl_memory_abi_after_32:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_result_ok_33\n    MOV A0,#0\ncepl_memory_dynmem_result_ok_33:\n    MOV A1,A3\n    ADD A1,#4\n    MOV [A1],A0\n    MOV [A3+8],R3\n    JMP cepl_memory_dynmem_release_done_30\ncepl_memory_dynmem_release_missing_29:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#4\n    MOV [A1],A0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+8],R2\ncepl_memory_dynmem_release_done_30:\n    MOV R0,[A3+8]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV R0,[A3+8]\ncepl_memory_fn_release_return_8:\n    MOV A2,[A3]\n    ADD A3,#12\n    RET A2\ncepl_memory_fn_reset:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_36\n    JMP cepl_memory_dynmem_reset_missing_34\ncepl_memory_dynmem_magic2_36:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_36_ok\n    JMP cepl_memory_dynmem_reset_missing_34\ncepl_memory_dynmem_magic2_36_ok:\n    MOV A1,#ABI_MEM_RESET\n    LEA A2,cepl_memory_abi_after_37\n    JMP A1\ncepl_memory_abi_after_37:\n    MOV [A3+4],R2\n    JMP cepl_memory_dynmem_reset_done_35\ncepl_memory_dynmem_reset_missing_34:\n    MOV A0,#0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+4],R2\ncepl_memory_dynmem_reset_done_35:\n    MOV R0,[A3+4]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV R0,[A3+4]\ncepl_memory_fn_reset_return_9:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_memory_fn_pool_create:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_41\n    JMP cepl_memory_dynmem_pc_missing_38\ncepl_memory_dynmem_magic2_41:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_41_ok\n    JMP cepl_memory_dynmem_pc_missing_38\ncepl_memory_dynmem_magic2_41_ok:\n    MOV R0,[A3+4]\n    MOV R1,[A3+8]\n    MOV A1,#ABI_POOL_CREATE\n    LEA A2,cepl_memory_abi_after_42\n    JMP A1\ncepl_memory_abi_after_42:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_pc_ok_40\n    MOV R0,#0\n    MOV A0,#0\ncepl_memory_dynmem_pc_ok_40:\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV [A3+12],R0\n    MOV [A3+20],R3\n    JMP cepl_memory_dynmem_pc_done_39\ncepl_memory_dynmem_pc_missing_38:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV R2,#0xFFFF\n    MOV [A3+20],R2\ncepl_memory_dynmem_pc_done_39:\n    MOV R0,[A3+20]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\n    LEA A1,cepl_memory_data_last_pool_base\n    MOV [A1],A0\n    MOV R0,[A3+20]\n    JZ R0,cepl_memory_if_end_43\n    MOV R0,#65535\n    JMP cepl_memory_fn_pool_create_return_10\ncepl_memory_if_end_43:\n    MOV R0,[A3+12]\ncepl_memory_fn_pool_create_return_10:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_memory_fn_pool_base:\n    LEA A1,cepl_memory_data_last_pool_base\n    MOV A0,[A1]\ncepl_memory_fn_pool_base_return_11:\n    RET A2\ncepl_memory_fn_pool_get:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_46\n    JMP cepl_memory_dynmem_pg_missing_44\ncepl_memory_dynmem_magic2_46:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_46_ok\n    JMP cepl_memory_dynmem_pg_missing_44\ncepl_memory_dynmem_magic2_46_ok:\n    MOV R0,[A3+4]\n    MOV A1,#ABI_POOL_GET\n    LEA A2,cepl_memory_abi_after_47\n    JMP A1\ncepl_memory_abi_after_47:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_result_ok_48\n    MOV A0,#0\ncepl_memory_dynmem_result_ok_48:\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV [A3+12],R3\n    JMP cepl_memory_dynmem_pg_done_45\ncepl_memory_dynmem_pg_missing_44:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+12],R2\ncepl_memory_dynmem_pg_done_45:\n    MOV R0,[A3+12]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#8\n    MOV A0,[A1]\ncepl_memory_fn_pool_get_return_12:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\ncepl_memory_fn_pool_free:\n    ADD A3,#-20\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV A2,A3\n    ADD A2,#8\n    MOV [A2],A0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_51\n    JMP cepl_memory_dynmem_pf_missing_49\ncepl_memory_dynmem_magic2_51:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_51_ok\n    JMP cepl_memory_dynmem_pf_missing_49\ncepl_memory_dynmem_magic2_51_ok:\n    MOV R0,[A3+4]\n    MOV A1,A3\n    ADD A1,#8\n    MOV A0,[A1]\n    MOV A1,#ABI_POOL_FREE\n    LEA A2,cepl_memory_abi_after_52\n    JMP A1\ncepl_memory_abi_after_52:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_result_ok_53\n    MOV A0,#0\ncepl_memory_dynmem_result_ok_53:\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV [A3+16],R3\n    JMP cepl_memory_dynmem_pf_done_50\ncepl_memory_dynmem_pf_missing_49:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+16],R2\ncepl_memory_dynmem_pf_done_50:\n    MOV R0,[A3+16]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV R0,[A3+16]\ncepl_memory_fn_pool_free_return_13:\n    MOV A2,[A3]\n    ADD A3,#20\n    RET A2\ncepl_memory_fn_pool_destroy:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV A0,#MEMABI_MAGIC_ADDR\n    MOV R0,[A0]\n    MOV R1,#0x4D44\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_56\n    JMP cepl_memory_dynmem_pd_missing_54\ncepl_memory_dynmem_magic2_56:\n    MOV R0,[A0+2]\n    MOV R1,#0x3141\n    SUB R0,R1\n    JZ R0,cepl_memory_dynmem_magic2_56_ok\n    JMP cepl_memory_dynmem_pd_missing_54\ncepl_memory_dynmem_magic2_56_ok:\n    MOV R0,[A3+4]\n    MOV A1,#ABI_POOL_DESTROY\n    LEA A2,cepl_memory_abi_after_57\n    JMP A1\ncepl_memory_abi_after_57:\n    MOV R3,R2\n    JZ R2,cepl_memory_dynmem_result_ok_58\n    MOV A0,#0\ncepl_memory_dynmem_result_ok_58:\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV [A3+12],R3\n    JMP cepl_memory_dynmem_pd_done_55\ncepl_memory_dynmem_pd_missing_54:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#8\n    MOV [A1],A0\n    MOV R0,#0\n    MOV R2,#0xFFFF\n    MOV [A3+12],R2\ncepl_memory_dynmem_pd_done_55:\n    MOV R0,[A3+12]\n    LEA A1,cepl_memory_data_last_status\n    MOV [A1],R0\n    MOV R0,[A3+12]\ncepl_memory_fn_pool_destroy_return_14:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\n; ---- language scalar data ----\ncepl_memory_data_last_status: .word 0\ncepl_memory_data_last_pool_base: .word 0,0\ncepl_memory_data_mem_major: .word 0\ncepl_memory_data_mem_minor: .word 0\ncepl_memory_data_mem_features: .word 0\ncepl_memory_data_mem_limits: .word 0\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [
+    "MEMABI_MAGIC_ADDR"
+  ],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    0,
+    1,
+    0
+  ]
+}

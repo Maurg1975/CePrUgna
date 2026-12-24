@@ -1,0 +1,208 @@
+; SEARCHCLI 0.1.0 RC1 - read only, uses the browser Boolean engine.
+ARRAY EVENTS BYTE 255 0
+ARRAY EXPR BYTE 249 0
+ARRAY ANSWER BYTE 16 0
+ARRAY LABELBUF BYTE 161 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ST U16 0
+VAR ACCEPTED U16 0
+VAR OK U16 0
+VAR REMOTE U16 0
+VAR CNT U16 0
+VAR I U16 0
+VAR N U16 0
+VAR AFTER U32 0
+VAR RID U32 0
+VAR TOKEN U32 0
+VAR CMP U16 0
+VAR GOOD U16 0
+VAR QUERYSTR STR 0
+DEFINE WAITSEARCH
+    SET OK 0
+    SET REMOTE 0xFFFF
+    IF NE ST 0
+        CONSOLE WRITE "SEARCH local status="
+        CONSOLE PRINT ST 10
+        NL
+        RETURN
+    END
+    WHILE EQ OK 0
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            LINE "LINK error; reconnect and reload"
+            RETURN
+        END
+        SEARCH ACCEPT ACCEPTED EVENTS EP OP LEN
+        IF EQ ACCEPTED 2
+            LINE "Malformed SEARCH reply; reconnect and reload"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET OK 1
+        END
+    END
+    SEARCH STATUS REMOTE
+    IF NE REMOTE 0
+        SET OK 0
+    END
+    RETURN
+END
+DEFINE WAITFILE
+    SET OK 0
+    IF NE ST 0
+        RETURN
+    END
+    WHILE EQ OK 0
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        IF EQ ACCEPTED 2
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET OK 1
+        END
+    END
+    FILE STATUS REMOTE
+    IF NE REMOTE 0
+        SET OK 0
+    END
+    RETURN
+END
+DEFINE RUN
+    LINE "CePrUgna SEARCHCLI v0.1.0 RC1"
+    LINE "Boolean expression (248 UTF-8 bytes max):"
+    CONSOLE READ EXPR ST
+    IF NE ST 0
+        LINE "Invalid/truncated input"
+        RETURN
+    END
+    SET AFTER 0
+    SET QUERYSTR EXPR
+    WHILE EQ 1 1
+        SEARCH QUERY ST QUERYSTR AFTER 10
+        CALL WAITSEARCH
+        IF NE OK 1
+            CONSOLE WRITE "SEARCH failed status="
+            CONSOLE PRINT REMOTE 10
+            NL
+            RETURN
+        END
+        SEARCH COUNT CNT
+        SEARCH NEXT TOKEN
+        IF EQ CNT 0
+            LINE "No more results"
+            RETURN
+        END
+        SET I 0
+        WHILE LT I CNT
+            SEARCH ID RID I
+            CONSOLE PRINT RID 10
+            CONSOLE WRITE "  "
+            FILE NAME_GET ST RID
+            CALL WAITFILE
+            IF EQ OK 1
+                FILE NAME_DATA N LABELBUF 161
+                IF NE N 0xFFFF
+                    CONSOLE WRITE LABELBUF
+                ELSE
+                    CONSOLE WRITE "[name unavailable]"
+                END
+            ELSE
+                LINE "[name unavailable]"
+                FILE INFLIGHT ST
+                IF NE ST 0
+                    LINE "Reconnect and reload"
+                    RETURN
+                END
+            END
+            NL
+            ADD I 1
+        END
+        IF EQ TOKEN 0
+            LINE "End of results"
+            RETURN
+        END
+        LINE "More? Y to continue:"
+        CONSOLE READ ANSWER ST
+        IF NE ST 0
+            RETURN
+        END
+        TEXT COMPARE CMP ANSWER "Y"
+        IF NE CMP 0
+            TEXT COMPARE CMP ANSWER "y"
+        END
+        IF NE CMP 0
+            RETURN
+        END
+        SET AFTER TOKEN
+    END
+    RETURN
+END
+DEFINE TEST
+    LINE "CePrUgna SEARCHCLI self-test RC1"
+    ; Contradiction, independent of stored data.
+    SEARCH QUERY ST "id:1 AND NOT id:1" 0 60
+    CALL WAITSEARCH
+    IF NE OK 1
+        LINE "SEARCH TEST FAIL contradiction status"
+        RETURN
+    END
+    SEARCH COUNT CNT
+    SEARCH NEXT TOKEN
+    IF NE CNT 0
+        LINE "SEARCH TEST FAIL contradiction count"
+        RETURN
+    END
+    IF NE TOKEN 0
+        LINE "SEARCH TEST FAIL contradiction token"
+        RETURN
+    END
+    SEARCH QUERY ST "id:0" 0 1
+    CALL WAITSEARCH
+    IF NE REMOTE 1
+        LINE "SEARCH TEST FAIL invalid expression"
+        RETURN
+    END
+    SEARCH QUERY ST "id:1 OR NOT id:1" 0 1
+    CALL WAITSEARCH
+    IF NE OK 1
+        LINE "SEARCH TEST FAIL first page"
+        RETURN
+    END
+    SEARCH COUNT CNT
+    SEARCH NEXT TOKEN
+    IF NE TOKEN 0
+        SEARCH ID RID 0
+        IF NE RID TOKEN
+            LINE "SEARCH TEST FAIL token"
+            RETURN
+        END
+        SEARCH QUERY ST "id:1 OR NOT id:1" TOKEN 1
+        CALL WAITSEARCH
+        IF NE OK 1
+            LINE "SEARCH TEST FAIL next page"
+            RETURN
+        END
+        SEARCH COUNT CNT
+        IF NE CNT 0
+            SEARCH ID AFTER 0
+            IF LE AFTER RID
+                LINE "SEARCH TEST FAIL order"
+                RETURN
+            END
+        END
+    END
+    SEARCH QUERY ST "id:1" 0 0
+    IF NE ST 257
+        LINE "SEARCH TEST FAIL local validation"
+        RETURN
+    END
+    LINE "SEARCH TEST PASS"
+    RETURN
+END

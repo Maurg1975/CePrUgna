@@ -1,0 +1,6 @@
+I pacchetti LINK, profili endpoint e OEC STABLE restano byte-identici alla 1.8.3.
+Il binding applicativo corrente è OS EVENTS ABI 0.9:
+  ../03_OS/CURRENT_EVENTS/05_DOCS/CePrUgna_OS_Base_ABI_0.9_EVENTS_RC1.md
+I moduli gestiti condividono LINK; l'OS possiede SYSTEM e l'interesse input.
+Il framing LINK VERSION 0x01 resta invariato. Le descrizioni storiche dei
+moduli STREAM non sostituiscono il contratto dei nove LAB gestiti correnti.

@@ -1,0 +1,17 @@
+{
+  "release": "0.1.2 STABLE",
+  "rulesRegression": "PASS",
+  "aiRegression": "PASS",
+  "drawRegression": "PASS",
+  "strengthRegression": "PASS",
+  "humanSmoke": "PASS",
+  "aiSmoke": "PASS",
+  "pic": "PASS",
+  "browserStatic": "PASS",
+  "browserRebuild": "PASS",
+  "manualHardVsMedium": "PASS",
+  "additionalManualGames": "PASS",
+  "promotionEquivalence": "PASS",
+  "stablePromotion": "PASS",
+  "gamesSuiteModified": false
+}

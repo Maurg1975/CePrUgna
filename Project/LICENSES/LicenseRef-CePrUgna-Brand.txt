@@ -1,0 +1,27 @@
+CePrUgna · Nome, logo e mascotte
+LicenseRef-CePrUgna-Brand · versione 1 · 24 dicembre 2026
+
+I rispettivi titolari riservano i diritti sulla grafica della mascotte,
+sul logo e sulle loro varianti, comprese le icone e le copie incorporate.
+Nei limiti dei diritti di cui dispongono, concedono a chi riceve la suite
+il permesso gratuito, non esclusivo e mondiale di riprodurre, visualizzare
+e ridistribuire la grafica invariata come parte delle copie inalterate
+di CePrUgna, della Portable, del client WEB e della documentazione.
+È consentito il ridimensionamento tecnico necessario alla visualizzazione.
+Si può mostrare la grafica anche in schermate e materiali che descrivono
+fedelmente il progetto. Conservare questo avviso nelle copie distribuite
+della suite e dei pacchetti che contengono la grafica.
+
+Il nome CePrUgna può essere usato per indicare il progetto, l'origine
+del codice o la compatibilità. Questo permesso non concede il diritto
+di usare il nome, il logo o la mascotte come segno distintivo di altri
+prodotti o servizi, né di suggerire un'approvazione ufficiale.
+Per un proprio prodotto derivato, sostituire la grafica identificativa
+e distinguere il prodotto dall'originale. I riferimenti di attribuzione
+e le schermate descrittive possono essere mantenuti.
+
+Ogni altro uso della grafica, compresi adattamenti e merchandising,
+richiede il permesso dei rispettivi titolari, salvo gli usi già consentiti
+dalla legge. Questa disciplina riguarda soltanto l'identità visiva e
+i segni distintivi. Restano integri i diritti concessi sul codice, sui
+progetti hardware, sulla documentazione e sugli altri contenuti.

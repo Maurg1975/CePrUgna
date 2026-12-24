@@ -1,0 +1,18 @@
+CePrUgna
+Copyright 2026 CePrUgna contributors
+
+CePrUgna is an independent computing project. The project software is
+licensed under the Apache License, Version 2.0. This notice is for
+attribution only. See LICENZE.md for the scope of each licence.
+
+The CePrUgna HTML includes bundled portions of fake-indexeddb 6.2.4
+(Copyright 2017 Jeremy Scheff, Apache-2.0) and @noble/hashes 1.8.0
+(Copyright (c) 2022 Paul Miller, MIT). They were bundled and minified
+for offline use. The original upstream licences accompany the bundle.
+
+MusicDemo Christmas includes musical material based on J. S. Bach,
+BWV 147, chorales 6 and 10. Transcription by Vladimír Váša (2018),
+IMSLP #563034, https://imslp.org/wiki/Special:ImagefromIndex/563034
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+CePrUgna adaptation: digital extraction, four voices, ties, simplified
+second violin rhythm, 62 BPM, synthesis and rendering.

@@ -1,0 +1,17 @@
+CePrUgna RUSSIAN v0.1.2 STABLE - Validation summary
+====================================================
+
+Promotion basis:
+- RC build reproducibility: byte-for-byte PASS.
+- RUSSIAN 0.1.0 STABLE generated assembly identical to accepted RC.
+- RUSSIANAI 0.1.1 STABLE generated assembly identical to accepted RC.
+- RUSSIANDRAW 0.1.0 STABLE generated assembly identical to accepted RC.
+- PROOFCHOICE runtime: PASS.
+- PROOFPROMOTE runtime: PASS.
+- PROOFALL: user-confirmed PASS on Tang Nano 20K and Browser.
+- Browser auto-init / restore include GRID + RUSSIAN + RUSSIANAI + RUSSIANDRAW.
+- Browser canonical rebuild: byte-for-byte PASS.
+- PIC audit: PASS; zero warnings.
+
+The STABLE application differs from the accepted RC executable source only in
+the visible release-status/banner string.

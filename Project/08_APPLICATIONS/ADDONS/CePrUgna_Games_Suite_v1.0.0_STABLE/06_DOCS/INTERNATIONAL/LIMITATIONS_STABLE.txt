@@ -1,0 +1,13 @@
+CePrUgna INTERNATIONAL v0.1.2 STABLE - known scope limits
+==========================================================
+
+- Hard is selectively stronger than Medium; it is not expected to win every game.
+- Hard deliberately spends extra work on tactically dangerous positions while
+  keeping opening cost close to the optimized v0.1.1 line.
+- Unconditional depth 5 in open flying-king endings was tested and rejected as
+  too expensive (>300M instructions for one candidate position).
+- No opening book, tablebase, transposition table, or third-party engine is used.
+- Automatic draw adjudication implements the FMJD no-clock profile documented in
+  RULE_PROFILE_FMJD_INTERNATIONAL.txt; external tournament clock/referee policy is
+  outside this standalone frontend.
+- Games Suite v0.4.0 STABLE remains unchanged by this standalone promotion.

@@ -1,0 +1,92 @@
+Validation summary
+==================
+
+Build / compatibility
+---------------------
+Toolchain baseline:
+  CePrUgna Complete Suite v1.1.17 STABLE
+  Browser SDK 0.3.16 STABLE
+  CePr Language 0.15.4 STABLE
+  OS Shell 0.8.3 / Base ABI 0.5 / Module Format 5
+
+Exact runtime dependencies:
+  GRID   0.2.2
+  FOUR   0.1.0
+  FOURAI 0.3.0
+
+FOURGAME v0.2.2 STABLE reference build:
+  bytes    19928
+  SUM16    0x69CE
+  PIC      PASS
+  warnings 0
+
+OS Shell 0.8.3 loader smoke test:
+  LOADED FOURGAME
+  + FOURGAME RUN
+
+The previous validated FOURGAME v0.2.1 RC1 binary was 18354 bytes. The new
+engine uses 1574 additional bytes, mainly for the gravity logic and two compact
+64-entry weighted-popcount tables.
+
+R4A32 execution benchmarks
+--------------------------
+Each case below runs a single THINK from a freshly loaded benchmark module, so
+both old and new figures include their one-time AI initialization cost. The same
+OS 0.8.3 / R4A32 ISA 3.0 reference emulator and exact board sequence were used.
+All runs completed with ILL=0 and no fault lock.
+
+A) Opening: sequence 4; O to move
+   FOURAI 0.2.0: 5,995,244 instructions; 30,245,989 cycles; move 4
+   FOURAI 0.3.0: 4,694,427 instructions; 23,935,899 cycles; move 4
+   reduction:      21.70% instructions; 20.86% cycles
+
+B) Known vertical-stack pressure: sequence 4,4,4,4,4,4,3; O to move
+   FOURAI 0.2.0: 6,974,860 instructions; 35,153,914 cycles; move 5
+   FOURAI 0.3.0: 5,693,178 instructions; 28,990,066 cycles; move 5
+   reduction:      18.38% instructions; 17.53% cycles
+
+C) Gravity-sensitive middle game:
+   sequence 6,3,4,6,4,7,5,5,1,6,7,3; X to move
+   FOURAI 0.2.0: 3,763,040 instructions; 19,143,879 cycles; move 3
+   FOURAI 0.3.0: 3,631,517 instructions; 18,623,751 cycles; move 5
+   reduction:       3.50% instructions;  2.72% cycles
+
+D) Second gravity-sensitive middle game:
+   sequence 7,2,2,3,5,6,7,7,4,2,6,7,6,1,3,5; X to move
+   FOURAI 0.2.0: 4,537,084 instructions; 23,090,869 cycles; move 5
+   FOURAI 0.3.0: 2,755,165 instructions; 14,177,469 cycles; move 4
+   reduction:      39.27% instructions; 38.60% cycles
+
+Strength-oriented reference checks
+----------------------------------
+An independent Python translation of the same bounded-search family was used to
+exercise evaluator variants before changing the CePr source. With the final
++8/+4 gravity refinement and the same normal depth schedule, deterministic
+cross-play against the previous evaluator won once as X and once as O. This is
+useful regression evidence, not a proof of optimal play.
+
+Two positions where the evaluators select different moves were also rescored by
+a deeper depth-7 reference search using the previous static evaluator:
+
+  sequence 6,3,4,6,4,7,5,5,1,6,7,3
+    old move 3: -61
+    new move 5: -53
+
+  sequence 7,2,2,3,5,6,7,7,4,2,6,7,6,1,3,5
+    old move 5: 121
+    new move 4: 993
+
+These deeper reference scores are sanity checks only; they are not solved-game
+values and do not make FOURAI a perfect Connect Four player.
+
+Status
+------
+Compile, PIC, Shell load and representative R4A32 THINK execution are validated.
+The RC1 was subsequently validated by the user through real Browser SDK play.
+The identical executable code is therefore promoted to STABLE.
+
+Release promotion
+-----------------
+User validation: PASS in the real Browser SDK environment.
+Promotion: FOURGAME 0.2.2 / FOURAI 0.3.0 RC1 -> STABLE.
+Executable code: unchanged from the user-validated RC1 binary.

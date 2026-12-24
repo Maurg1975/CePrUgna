@@ -1,0 +1,308 @@
+[
+  {
+    "id": "HELLO",
+    "kind": "MODULE",
+    "name": "HELLO",
+    "bytes": 192,
+    "sha256": "8cc1cae0e4383938f52b55579cea1fbb987b8071d261ef8d4e47d22eb9e7d4de",
+    "abi": {
+      "major": 0,
+      "minor": 4,
+      "features": 15
+    }
+  },
+  {
+    "id": "HELLOEP",
+    "kind": "MODULE",
+    "name": "HELLOEP",
+    "bytes": 305,
+    "sha256": "7cae2c0b8c3c14857f7deffc08b801f8d2670438cd5f5a66701dbe3a57638341",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "DOUBLE",
+    "kind": "LIBRARY",
+    "name": "DOUBLELIB",
+    "sha256": "536280a65dd355871e65d196ca8d1568617d843cddc7b1e538a533cf46af22a1"
+  },
+  {
+    "id": "USEDOUBLE",
+    "kind": "MODULE",
+    "name": "USEDOUBLE",
+    "bytes": 167,
+    "sha256": "d6efced8d53d707cfceec6a6530dd845c143b7374c684bfc4835b1b60304f5e0",
+    "abi": {
+      "major": 0,
+      "minor": 4,
+      "features": 15
+    }
+  },
+  {
+    "id": "AUDIOLAB_v0.2.0_EVENTS_RC1",
+    "kind": "MODULE",
+    "name": "AUDIOLAB",
+    "bytes": 2829,
+    "sha256": "0b62f0b0ba20225f6a8f2a137db04341df6201eee89909a176bd13969a6c73eb",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "DATALAB_v0.2.0_EVENTS_RC1",
+    "kind": "MODULE",
+    "name": "DATALAB",
+    "bytes": 2050,
+    "sha256": "686674dc4e44aef754bd00d8a252d18aae2eb1447dd8bb1bae640b2fce104094",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "GAMEPADLAB_v0.2.0_EVENTS_RC1",
+    "kind": "MODULE",
+    "name": "GAMEPADLAB",
+    "bytes": 2705,
+    "sha256": "2378b493183d3a784d2d8f034ab5ee64172bee571d932db424b2627d4c6c06b1",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "POINTERLAB_v0.2.0_EVENTS_RC1",
+    "kind": "MODULE",
+    "name": "POINTERLAB",
+    "bytes": 4213,
+    "sha256": "c4871c6b6ed6c964d09c30eadf6bd9699fa3badccf132e669557a70a711ac105",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "RASTERLAB_v0.3.0_ENDPOINT_RC1",
+    "kind": "MODULE",
+    "name": "RASTERLAB",
+    "bytes": 13861,
+    "sha256": "781b174e51c5819246707232a47b910629f64398bc5dedc7b6d3b2d1075e81af",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "SOUNDLAB_v0.2.0_EVENTS_RC1",
+    "kind": "MODULE",
+    "name": "SOUNDLAB",
+    "bytes": 1860,
+    "sha256": "374217a9f098b2b62f43c9dd3306c4f39d41432a1c122f7a6903c7155dcd1078",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "SYNTHLAB_v0.2.0_EVENTS_RC1",
+    "kind": "MODULE",
+    "name": "SYNTHLAB",
+    "bytes": 2966,
+    "sha256": "0c4148f5209dd08d4fb4e7c221219e54ad7d30a8a29bf7bc571857e02eac2341",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "TERMLAB_v0.2.1_CAPS_RC1",
+    "kind": "MODULE",
+    "name": "TERMLAB",
+    "bytes": 4010,
+    "sha256": "4d46213c6bb9ec1459743ff66de73e53ca2f2cbeb366dbf9b05cde551824a824",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "VECTORLAB_v0.3.0_ENDPOINT_RC1",
+    "kind": "MODULE",
+    "name": "VECTORLAB",
+    "bytes": 3481,
+    "sha256": "2c7b512a45a2e83c06578dce9d77dc5c3cd0e61c330eaf7bbb0ba592d8271272",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "STREAMTEST_v0.1.0",
+    "kind": "MODULE",
+    "name": "STREAMTEST",
+    "bytes": 357,
+    "sha256": "665f5504692c2edd3892db73f2a30242715e2b7f666e5643ac769f90fa657063",
+    "abi": {
+      "major": 0,
+      "minor": 5,
+      "features": 31
+    }
+  },
+  {
+    "id": "VECDEMO",
+    "kind": "MODULE",
+    "name": "VECDEMO",
+    "bytes": 3335,
+    "sha256": "6e6a437e92a4a6b2bb938f09d0253c928acc03f211c3138ff1e72c15c2b64966",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "RASDEMO",
+    "kind": "MODULE",
+    "name": "RASDEMO",
+    "bytes": 4726,
+    "sha256": "3972f0f813b57ab0e9bc4c7ff166f941bc1818a4f1d7d064a573c7cadecd11f9",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "TERMDEMO",
+    "kind": "MODULE",
+    "name": "TERMDEMO",
+    "bytes": 8450,
+    "sha256": "45be1678af895725c48f4e9920d70eb4b24c77e965f2157f7c5946216c34f4fc",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "id": "INPUTDEMO",
+    "kind": "MODULE",
+    "name": "INPUTDEMO",
+    "bytes": 7581,
+    "sha256": "cb339b51c74db89dbd47027c6ee60e382d1938d3698a2862d5f3a5f99c54d781",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "DATADEMO",
+    "kind": "MODULE",
+    "name": "DATADEMO",
+    "bytes": 5919,
+    "sha256": "99b764f155d15ff19112fb0966eb95d11594d5807a5904afa67e368c3e6f56db",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "SOUNDDEMO",
+    "kind": "MODULE",
+    "name": "SOUNDDEMO",
+    "bytes": 4741,
+    "sha256": "00d48a143d5c07b2e6ad461ef5b767ec316c93faa6e8502304eb4fd0cf75fbf1",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "SYNTHDEMO",
+    "kind": "MODULE",
+    "name": "SYNTHDEMO",
+    "bytes": 7575,
+    "sha256": "3772c600380537b0f25fffd952c5ebea8017ec14342e151cab5d48ab0892be1a",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "PCMDEMO",
+    "kind": "MODULE",
+    "name": "PCMDEMO",
+    "bytes": 5877,
+    "sha256": "e780c37554310deeebd45fbd4c0d029017ca8e6593ab3583df472f4e35539a0f",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "id": "VECTOR",
+    "kind": "LIBRARY",
+    "name": "VECTOR",
+    "sha256": "b9e56b4b05cacf226aaf80bad2799f0311fead099186c9c63d2aea119f14a7ce"
+  },
+  {
+    "id": "RASTER",
+    "kind": "LIBRARY",
+    "name": "RASTER",
+    "sha256": "938119cd7b9a36d0ef18498a60528d783a3a1eefb008571f0cd405bdb8e220d5"
+  },
+  {
+    "id": "TERMINAL",
+    "kind": "LIBRARY",
+    "name": "TERMINAL",
+    "sha256": "a628c3a35d57cf6f0315c841debf0161855573c33213cbb429326ffc7200067d"
+  },
+  {
+    "id": "INPUT",
+    "kind": "LIBRARY",
+    "name": "INPUT",
+    "sha256": "cedf7bd1eac0e5689ef941811730178fffdbfa53b103c815b484620523c8aa23"
+  },
+  {
+    "id": "DATATX",
+    "kind": "LIBRARY",
+    "name": "DATATX",
+    "sha256": "dcf36f240b3516edaaf5e5335abb4d5e273d960cebc69d7a7bcfef07a827cdda"
+  },
+  {
+    "id": "SOUND",
+    "kind": "LIBRARY",
+    "name": "SOUND",
+    "sha256": "59634c4c309ba230aed33264c5358ea0845f30346c5d2b89ef5dc11f831175b2"
+  },
+  {
+    "id": "SYNTH",
+    "kind": "LIBRARY",
+    "name": "SYNTH",
+    "sha256": "c023b69bc12737e91a37dc47c724f0792967dc538c01a1b1b20496fc775761a9"
+  },
+  {
+    "id": "PCM",
+    "kind": "LIBRARY",
+    "name": "PCM",
+    "sha256": "6d77c591a8b74ad581e4e3c69d49008bf7944ea31e0fa3fd7c8f4a9c9b76c10d"
+  }
+]

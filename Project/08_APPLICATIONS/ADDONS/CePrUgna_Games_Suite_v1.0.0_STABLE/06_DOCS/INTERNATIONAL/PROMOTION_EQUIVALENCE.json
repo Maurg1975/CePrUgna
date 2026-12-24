@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "candidate": "v0.1.2 RC1",
+  "promoted": "v0.1.2 STABLE",
+  "changesAllowed": [
+    "release-status comments",
+    "runtime banner RC1 -> STABLE",
+    "artifact/document names"
+  ],
+  "components": {
+    "rules": {
+      "normalizedSourceIdentical": true,
+      "compiledLibrarySourceIdentical": true
+    },
+    "ai": {
+      "normalizedSourceIdentical": true,
+      "compiledLibrarySourceIdentical": true
+    },
+    "draw": {
+      "normalizedSourceIdentical": true,
+      "compiledLibrarySourceIdentical": true
+    },
+    "game": {
+      "normalizedSourceIdentical": true
+    }
+  }
+}

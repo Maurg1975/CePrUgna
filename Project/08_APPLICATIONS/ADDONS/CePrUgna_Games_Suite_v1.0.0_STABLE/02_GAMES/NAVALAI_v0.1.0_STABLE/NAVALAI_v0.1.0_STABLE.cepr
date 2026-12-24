@@ -1,0 +1,394 @@
+; CePrUgna NAVALAI 0.1.0 STABLE
+; Original CePr computer player for NAVAL.
+;
+; Difficulty 1: rotating pseudo-random unknown-cell scan.
+; Difficulty 2: hunt/target: adjacent to unresolved hits, otherwise checkerboard hunt.
+; Difficulty 3: probability density over all still-compatible placements of the
+;               standard 5,4,3,3,2 fleet. If unresolved hits exist, only candidate
+;               placements touching an unresolved hit contribute.
+;
+; Shot grid encoding expected from NAVAL:
+;   0 unknown, 1 miss, 2 unresolved hit, 3 sunk.
+
+DEFINE POS U16 X U16 Y U16
+    VAR P U16 0
+    SET P Y
+    MUL P 10
+    ADD P X
+    RETURN P
+END
+
+DEFINE STATUSAT U16 S U32 X U16 Y U16
+    VAR V U16 0
+    GRID FETCH V S X Y
+    RETURN V
+END
+
+DEFINE UNKNOWN U16 S U32 X U16 Y U16
+    VAR V U16 0
+    GRID FETCH V S X Y
+    IF EQ V 0
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE ACTIVEHITS U16 S U32
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR N U16 0
+    SET Y 0
+    WHILE LT Y 10
+        SET X 0
+        WHILE LT X 10
+            GRID FETCH V S X Y
+            IF EQ V 2
+                ADD N 1
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN N
+END
+
+DEFINE FIRSTUNKNOWN U16 S U32 SEED U16 PARITY U16
+    VAR P U16 0
+    VAR I U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR K U16 0
+    VAR V U16 0
+    VAR ST U16 0
+
+    SET P SEED
+    MOD P 100 ST
+    SET I 0
+    WHILE LT I 100
+        SET X P
+        MOD X 10 ST
+        SET Y P
+        DIV Y 10 ST
+        GRID FETCH V S X Y
+        IF EQ V 0
+            IF LT PARITY 2
+                SET K X
+                ADD K Y
+                MOD K 2 ST
+                IF EQ K PARITY
+                    RETURN P
+                END
+            ELSE
+                RETURN P
+            END
+        END
+        ADD P 37
+        MOD P 100 ST
+        ADD I 1
+    END
+
+    ; parity fallback
+    SET P 0
+    WHILE LT P 100
+        SET X P
+        MOD X 10 ST
+        SET Y P
+        DIV Y 10 ST
+        GRID FETCH V S X Y
+        IF EQ V 0
+            RETURN P
+        END
+        ADD P 1
+    END
+    RETURN 100
+END
+
+DEFINE TARGETNEIGHBOR U16 S U32 SEED U16
+    VAR START U16 0
+    VAR P U16 0
+    VAR I U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR D U16 0
+    VAR K U16 0
+    VAR NX U16 0
+    VAR NY U16 0
+    VAR OK U16 0
+    VAR ST U16 0
+
+    SET START SEED
+    MOD START 100 ST
+    SET P START
+    SET I 0
+    WHILE LT I 100
+        SET X P
+        MOD X 10 ST
+        SET Y P
+        DIV Y 10 ST
+        GRID FETCH V S X Y
+        IF EQ V 2
+            SET D SEED
+            MOD D 4 ST
+            SET K 0
+            WHILE LT K 4
+                SET NX X
+                SET NY Y
+                SET OK 1
+                IF EQ D 0
+                    IF EQ X 0
+                        SET OK 0
+                    ELSE
+                        SUB NX 1
+                    END
+                ELSE
+                    IF EQ D 1
+                        IF EQ X 9
+                            SET OK 0
+                        ELSE
+                            ADD NX 1
+                        END
+                    ELSE
+                        IF EQ D 2
+                            IF EQ Y 0
+                                SET OK 0
+                            ELSE
+                                SUB NY 1
+                            END
+                        ELSE
+                            IF EQ Y 9
+                                SET OK 0
+                            ELSE
+                                ADD NY 1
+                            END
+                        END
+                    END
+                END
+                IF NZ OK
+                    GRID FETCH V S NX NY
+                    IF EQ V 0
+                        CALL P POS NX NY
+                        RETURN P
+                    END
+                END
+                ADD D 1
+                MOD D 4 ST
+                ADD K 1
+            END
+        END
+        ADD P 37
+        MOD P 100 ST
+        ADD I 1
+    END
+    RETURN 100
+END
+
+DEFINE PLACEMENTOK U16 S U32 X U16 Y U16 LEN U16 MODE U16
+    VAR DIR U16 0
+    VAR TARGET U16 0
+    VAR STATUS U16 0
+    VAR I U16 0
+    VAR CX U16 0
+    VAR CY U16 0
+    VAR ENDV U16 0
+    VAR V U16 0
+    VAR TOUCH U16 0
+
+    SET DIR MODE
+    MOD DIR 2 STATUS
+    SET TARGET MODE
+    DIV TARGET 2 STATUS
+
+    IF EQ DIR 0
+        SET ENDV X
+        ADD ENDV LEN
+        IF LT 10 ENDV
+            RETURN 0
+        END
+    ELSE
+        SET ENDV Y
+        ADD ENDV LEN
+        IF LT 10 ENDV
+            RETURN 0
+        END
+    END
+
+    SET I 0
+    WHILE LT I LEN
+        SET CX X
+        SET CY Y
+        IF EQ DIR 0
+            ADD CX I
+        ELSE
+            ADD CY I
+        END
+        GRID FETCH V S CX CY
+        IF EQ V 1
+            RETURN 0
+        END
+        IF EQ V 3
+            RETURN 0
+        END
+        IF EQ V 2
+            SET TOUCH 1
+        END
+        ADD I 1
+    END
+    IF NZ TARGET
+        RETURN TOUCH
+    END
+    RETURN 1
+END
+
+DEFINE ADDPLACEMENT SCORE U32 S U32 X U16 Y U16 LEN U16 DIR U16
+    VAR I U16 0
+    VAR CX U16 0
+    VAR CY U16 0
+    VAR V U16 0
+    VAR P U16 0
+    VAR OFF U16 0
+    VAR W U16 0
+    VAR A U32 0
+    SET I 0
+    WHILE LT I LEN
+        SET CX X
+        SET CY Y
+        IF EQ DIR 0
+            ADD CX I
+        ELSE
+            ADD CY I
+        END
+        GRID FETCH V S CX CY
+        IF EQ V 0
+            CALL P POS CX CY
+            SET OFF P
+            MUL OFF 2
+            SET A SCORE
+            ADD A OFF
+            LOAD W A 0
+            ADD W 1
+            STORE A 0 W
+        END
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE SCORELENGTH SCORE U32 S U32 LEN U16 TARGET U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR DIR U16 0
+    VAR OK U16 0
+    VAR MODE U16 0
+    SET DIR 0
+    WHILE LT DIR 2
+        SET Y 0
+        WHILE LT Y 10
+            SET X 0
+            WHILE LT X 10
+                SET MODE TARGET
+                MUL MODE 2
+                ADD MODE DIR
+                CALL OK PLACEMENTOK S X Y LEN MODE
+                IF NZ OK
+                    CALL ADDPLACEMENT SCORE S X Y LEN DIR
+                END
+                ADD X 1
+            END
+            ADD Y 1
+        END
+        ADD DIR 1
+    END
+    RETURN
+END
+
+DEFINE HARD U16 S U32 SEED U16
+    ARRAY SCORE U16 100 0
+    VAR HITS U16 0
+    VAR TARGET U16 0
+    VAR P U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR OFF U16 0
+    VAR W U16 0
+    VAR BEST U16 0
+    VAR BESTP U16 100
+    VAR START U16 0
+    VAR I U16 0
+    VAR ST U16 0
+    VAR A U32 0
+
+    CALL HITS ACTIVEHITS S
+    IF NZ HITS
+        SET TARGET 1
+    END
+
+    CALL SCORELENGTH SCORE S 5 TARGET
+    CALL SCORELENGTH SCORE S 4 TARGET
+    CALL SCORELENGTH SCORE S 3 TARGET
+    CALL SCORELENGTH SCORE S 3 TARGET
+    CALL SCORELENGTH SCORE S 2 TARGET
+
+    SET START SEED
+    MOD START 100 ST
+    SET P START
+    SET I 0
+    WHILE LT I 100
+        SET X P
+        MOD X 10 ST
+        SET Y P
+        DIV Y 10 ST
+        GRID FETCH V S X Y
+        IF EQ V 0
+            SET OFF P
+            MUL OFF 2
+            SET A SCORE
+            ADD A OFF
+            LOAD W A 0
+            IF LT BEST W
+                SET BEST W
+                SET BESTP P
+            END
+        END
+        ADD P 37
+        MOD P 100 ST
+        ADD I 1
+    END
+
+    IF LT BESTP 100
+        RETURN BESTP
+    END
+    CALL BESTP FIRSTUNKNOWN S SEED 2
+    RETURN BESTP
+END
+
+DEFINE AUTO U16 S U32 SEED U16 DIFF U16
+    VAR P U16 100
+    VAR H U16 0
+    VAR PARITY U16 0
+    VAR ST U16 0
+
+    IF EQ DIFF 1
+        CALL P FIRSTUNKNOWN S SEED 2
+        RETURN P
+    END
+
+    IF EQ DIFF 2
+        CALL H ACTIVEHITS S
+        IF NZ H
+            CALL P TARGETNEIGHBOR S SEED
+            IF LT P 100
+                RETURN P
+            END
+        END
+        SET PARITY SEED
+        MOD PARITY 2 ST
+        CALL P FIRSTUNKNOWN S SEED PARITY
+        RETURN P
+    END
+
+    CALL P HARD S SEED
+    RETURN P
+END

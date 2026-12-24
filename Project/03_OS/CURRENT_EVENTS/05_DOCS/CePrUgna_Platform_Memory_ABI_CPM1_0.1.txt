@@ -1,0 +1,52 @@
+CePrUgna Platform Memory ABI CPM1 0.1
+====================================
+Status: experimental / OS Shell 0.9.0 STABLE
+Purpose: describe platform-owned RAM regions without making the OS depend on a specific FPGA, emulator or memory technology.
+
+Discovery address
+-----------------
+The platform may publish a read-only descriptor at absolute address 0x00000060.
+If the descriptor is absent or invalid, OS Shell 0.9.0 STABLE uses the legacy Reference Platform 0.4 memory profile.
+
+Header (8 bytes, little-endian)
+-------------------------------
++0  U16  0x5043   bytes "CP"
++2  U16  0x314D   bytes "M1"
++4  U16  version = 1
++6  U16  region_count, 1..8
+
+Region descriptor (12 bytes each)
+---------------------------------
++0  U32  base address, inclusive
++4  U32  limit address, exclusive
++8  U16  flags
++10 U16  reserved = 0
+
+Flags used by CPM1 0.1
+----------------------
+0x0001 MEMF_MODULE  region usable for runtime Module Format 5 images
+0x0002 MEMF_STACK   region usable as the application stack; stack top = limit
+
+A conforming profile used by OS Shell 0.9.0 STABLE provides exactly one MODULE region and one STACK region. Regions may be discontiguous. Base and limit must be even addresses and base < limit.
+
+OS policy
+---------
+Module placement uses absolute U32 addresses.
+When the MODULE region overlaps the resident OS image, the first module address is max(region.base, os_image_end). Otherwise the first module address is region.base.
+The module limit is region.limit.
+UNLOAD is LIFO and restores the previous absolute U32 module base.
+
+Module Format 5 remains unchanged
+---------------------------------
+Module Format 5 continues to use compact U16 offsets internal to one module. Those offsets are relative to that module's U32 base and do not restrict where the module can be placed in the 32-bit address space.
+A single Module Format 5 image therefore remains limited to its existing 16-bit image-size/offset model, while the runtime location of different modules is no longer limited to the first 64 KiB relative to os_base.
+
+Legacy fallback profile
+-----------------------
+MODULE region: 0x00010000 .. 0x0001EFFF (limit 0x0001F000)
+STACK region:  0x0001F000 .. 0x0001FFFF (top 0x00020000)
+This exactly matches the currently deployed Reference Platform / Tang Nano 20K application memory map. It allows OS Shell 0.9.0 STABLE to run on existing firmware and bitstreams without a hardware update.
+
+Future use
+----------
+A future Tang Nano profile may expose a larger BRAM stack region and/or an SDRAM MODULE/data region simply by publishing different CPM1 descriptors. Emulator and other hardware targets can publish their own maps without changing the OS binary.

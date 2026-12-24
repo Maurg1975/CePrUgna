@@ -1,0 +1,166 @@
+{
+  "baseline": "CePrUgna_Unified_Suite_v2.6.0_STABLE_CLEAN.zip",
+  "baseline_sha256": "959580827cf443a07c8d3abb3a74b32f2c49f6ffddbf8f2ac40144b3cbfc5f63",
+  "unchanged_components": {
+    "vm/cpu16r4a32_isa3.py": {
+      "source": "03_OS/CURRENT_EVENTS/03_TOOLS/cpu16r4a32_isa3.py",
+      "sha256": "b4d459c5cfd28b65ed597e150556548a97aa964dabdd7370bb4bbec7b9c19847"
+    },
+    "images/serial_loader.bin": {
+      "source": "02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/02_PLATFORM_COMMON/firmware/serial_loader.bin",
+      "sha256": "75c66d72a780ff3f5f035cd3eb8218de1b75309138780aecf743f92565624887"
+    },
+    "tests/link_protocol.py": {
+      "source": "03_OS/CURRENT_EVENTS/04_TESTS/link_protocol.py",
+      "sha256": "f4b158eecc9d57840cc48ae58a5f0b1fd8938b9ee524f8adbf42e643661d6639"
+    },
+    "modules/HELLO.bin": {
+      "source": "03_OS/CURRENT_EVENTS/04_TESTS/fixtures/HELLO.bin",
+      "sha256": "2ef2dbe7c2b93615f4fc4935c0dce415cada83f588a9aa12797e3a56e166b3f9"
+    },
+    "images/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin": {
+      "source": "03_OS/CURRENT_EVENTS/02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin",
+      "sha256": "0554f29def86106ebc3772eb4d32f2defc8dba9ea4a7bcbebd833d7ec5049b10"
+    },
+    "images/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.sym": {
+      "source": "03_OS/CURRENT_EVENTS/02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.sym",
+      "sha256": "0477acee232229c820c4973938abb28aef6bbbeec9675d91cd2fc38690575937"
+    },
+    "modules/FILES.bin": {
+      "source": "08_APPLICATIONS/FILES/FILES.bin",
+      "sha256": "6096ac46ad2d8f775ff7e7c4faf48b78356b534d060182a8356fed22c782b18d"
+    },
+    "modules/EDITOR.bin": {
+      "source": "08_APPLICATIONS/EDITOR/EDITOR.bin",
+      "sha256": "b5463b7c37415cae4b7cd0388334451fd5f06a3bd4587338e5997b7d1db5277c"
+    },
+    "modules/DEV.bin": {
+      "source": "08_APPLICATIONS/DEV/DEV.bin",
+      "sha256": "f0766f0c5dabada5fcc52a0268d113efe14706f1145955579f4015ecd9c24070"
+    }
+  },
+  "browser_changes": [
+    "README_FIRST.txt",
+    "START_LINUX_MAC.sh",
+    "START_WINDOWS.bat",
+    "client.js",
+    "index.html"
+  ],
+  "checkpoint": "0.1.3 JS DEBUG RC1",
+  "parent": "CePrUgna_Virtual_v0.1.1_VALIDATION_RC1.zip",
+  "parent_sha256": "efc8a1ea31734ebb6835da134381e69fd0ba14bba18b579a68f784dc9a96ab5c",
+  "new_tests": [
+    "tests/apps.py",
+    "tests/peer.js",
+    "tests/test_machine.py",
+    "tests/run_regression.py",
+    "tests/browser_acceptance.py",
+    "tests/test_fast_cpu.py",
+    "tests/games.py",
+    "tests/media.py",
+    "tests/media_peer.js"
+  ],
+  "runtime_change": "New FastCPU subclass and RAM word accessors; original reference file unchanged; optional --reference-cpu; version labels. No changes to guest binaries or wire protocol.",
+  "additional_original_binaries": {
+    "modules/games/BRAZILGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/BRAZILGAME_v0.1.3_RC2/BRAZILGAME_v0.1.3_RC2.bin",
+      "sha256": "08f98a26247ef5fcbc50bffeae8baa0074c86bbe42a26e73cd9f009cefbefe5c"
+    },
+    "modules/games/CHECKERSGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/CHECKERSGAME_v0.1.1_RC1/CHECKERSGAME_v0.1.1_RC1.bin",
+      "sha256": "5087dc76e1f79f596eaa42fce97ff145b4e4858e092ea32d8e07a934da149d75"
+    },
+    "modules/games/CHESSGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/CHESSGAME_v0.1.5_RC1/CHESSGAME_v0.1.5_RC1.bin",
+      "sha256": "2c06c24249f9e159687e10c4c8a41da3e71f8f4d6180c3c6f065bc665272c791"
+    },
+    "modules/games/DAMAGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/DAMAGAME_v0.2.6_RC1/DAMAGAME_v0.2.6_RC1.bin",
+      "sha256": "fcebbfe8b56e4bc60980b437b83df496c3eb6b1e05c14165245bb3657893c04e"
+    },
+    "modules/games/FOURGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/FOURGAME_v0.2.3_RC1/FOURGAME_v0.2.3_RC1.bin",
+      "sha256": "0239fc4e4af1dc4622876de6b6726651ab0b5f9a99e6a905ce5ffca27eea7200"
+    },
+    "modules/games/INTERNATIONALGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/INTERNATIONALGAME_v0.1.3_RC2/INTERNATIONALGAME_v0.1.3_RC2.bin",
+      "sha256": "6596d412e2c34639644e25301107fcaf3db31c2bfb21c573d5f5909d53d34938"
+    },
+    "modules/games/NAVALGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/NAVALGAME_v0.1.4_RC1/NAVALGAME_v0.1.4_RC1.bin",
+      "sha256": "9f88b420ce49826b43d7f190fe88b52b36e41e93efd851a47480ca59d07ba04f"
+    },
+    "modules/games/REVERSIGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/REVERSIGAME_v0.3.1_RC1/REVERSIGAME_v0.3.1_RC1.bin",
+      "sha256": "11d13d74b7b47acfd69b820277b7a3cb582fde65feb96eaa273f7f6a3f689c88"
+    },
+    "modules/games/RUSSIANGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/RUSSIANGAME_v0.1.3_RC2/RUSSIANGAME_v0.1.3_RC2.bin",
+      "sha256": "2ac16a1501880053a84a41874594346aa00a32490fa6c4defa9aae5f396af2c1"
+    },
+    "modules/games/SUDOKUGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/SUDOKUGAME_v0.2.1_RC1/SUDOKUGAME_v0.2.1_RC1.bin",
+      "sha256": "e2df2ae15c1005ad9ca629534280be2a18db740057a10f3c3027ab6930a43ecf"
+    },
+    "modules/games/TRISGAME.bin": {
+      "package": "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/TRISGAME_v0.2.1_RC1/TRISGAME_v0.2.1_RC1.bin",
+      "sha256": "4a39815900c3a6fdad24e2606c00992809969971a637ade78a84bbc3d6d08b41"
+    },
+    "modules/MUSICDEMO.bin": {
+      "package": "CePrUgna_MusicDemo_v0.2.2_STABLE(1).zip",
+      "source": "CePrUgna_MusicDemo_v0.2.2_STABLE/CePrUgna_MUSICDEMO_Tang_v0.2.2_STABLE/MUSICDEMO.bin",
+      "sha256": "5899f0d54b4529f879b5dfebe68345dccec6b51e4b38875b98f4f46dc131127d"
+    },
+    "modules/RASTERLAB.bin": {
+      "package": "CePrUgna_Unified_Suite_v2.6.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Unified_Suite_v2.6.0_STABLE_CLEAN/03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/RASTERLAB_v0.3.0_ENDPOINT_RC1.bin",
+      "sha256": "781b174e51c5819246707232a47b910629f64398bc5dedc7b6d3b2d1075e81af"
+    },
+    "modules/VECTORLAB.bin": {
+      "package": "CePrUgna_Unified_Suite_v2.6.0_STABLE_CLEAN.zip",
+      "source": "CePrUgna_Unified_Suite_v2.6.0_STABLE_CLEAN/03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/VECTORLAB_v0.3.0_ENDPOINT_RC1.bin",
+      "sha256": "2c7b512a45a2e83c06578dce9d77dc5c3cd0e61c330eaf7bbb0ba592d8271272"
+    }
+  },
+  "source_packages_sha256": {
+    "CePrUgna_Games_Suite_v1.0.0_STABLE_CLEAN.zip": "740bc9a23b9ca55282873e25b05672c8d1d9d69849eef9ba3fac72302194b940",
+    "CePrUgna_MusicDemo_v0.2.2_STABLE(1).zip": "9a91ec5759f7525976ac7fb99fb84c43b739fad959ad32baa03ee9d628fe333f",
+    "CePrUgna_Unified_Suite_v2.6.0_STABLE_CLEAN.zip": "959580827cf443a07c8d3abb3a74b32f2c49f6ffddbf8f2ac40144b3cbfc5f63"
+  },
+  "parent_checkpoint": {
+    "file": "CePrUgna_Virtual_v1.0.0_RC1.zip",
+    "sha256": "57f17c1db89dcd14b94dc5631e9ffdaec3b05bcca4be0c18549014d1237875e5"
+  },
+  "new_backend": "JS functional ISA3 Worker; Python reference unchanged; debugger JS only",
+  "release": "1.0.0 RC2",
+  "new_features": "Merge tested mobile SEND LINE and audio activation fixes; preserve both backends in full package",
+  "mobile_patch": {
+    "file": "CePrUgna_Mobile_Test_v1.0.0_RC1_MOBILE_FIX2.zip",
+    "sha256": "2a977c80efed4cc8f212ba3d6f68d82175f7dd623b49afa22e33fdb94bc87a08"
+  },
+  "stable_promotion": {
+    "release": "1.0.0 STABLE",
+    "date": "2026-12-05",
+    "verification": "VIRTUAL VERIFIED",
+    "functional_baseline": "CePrUgna_Virtual_v1.0.0_RC2.zip",
+    "source_archives": {
+      "CePrUgna_Virtual_v1.0.0_RC2.zip": "0095eca2842094fb2b47c598c770b8a5b11a010672a8a51561c8463989ee2885",
+      "CePrUgna_Virtual_v1.0.0_RC2_WEB_ONLY.zip": "570637c2c57f667b41c019a3a0e4ade4ea6a61f3fb5d9c8fbea7f96d5ecf64f2",
+      "CePrUgna_Mobile_Test_v1.0.0_RC2.zip": "4a1ead50aecacf88fd7efce733718be3a31954bef2d13e07f120cec8b84f26be"
+    },
+    "mobile_https_checklist_confirmed": 11,
+    "runtime_changed": false,
+    "acceptance": "user-reported; device/browser versions unspecified"
+  }
+}

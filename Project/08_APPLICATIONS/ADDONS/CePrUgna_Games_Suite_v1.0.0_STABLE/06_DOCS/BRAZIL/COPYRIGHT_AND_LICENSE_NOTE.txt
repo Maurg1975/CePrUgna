@@ -1,0 +1,12 @@
+CePrUgna BRAZIL v0.1.0 RC1 - copyright / licence note
+======================================================
+
+The implementation source and AI in this package were written specifically for
+CePrUgna and do not incorporate third-party draughts-engine source code.
+
+Rules of a traditional board game are used as factual constraints. The package
+references IDF rule descriptions for interoperability and correctness but does
+not reproduce third-party software code or bundle IDF documents.
+
+The names "Brazilian Draughts" / "Damas Brasileiras" identify the traditional
+game variant and are used descriptively.

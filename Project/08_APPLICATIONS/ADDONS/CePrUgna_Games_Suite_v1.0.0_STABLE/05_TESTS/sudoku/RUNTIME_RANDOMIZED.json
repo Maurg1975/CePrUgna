@@ -1,0 +1,17 @@
+{
+  "boot_steps": 6869,
+  "load_steps": 2247416,
+  "generation_session_steps": 1290619,
+  "solver_easy_steps": 930453,
+  "hard_generation_steps": 560404,
+  "first_two_seeds": [
+    "0x2CDE",
+    "0xCF5B"
+  ],
+  "different_visible_boards": true,
+  "new_puzzle_action_pass": true,
+  "random_easy_solver_pass": true,
+  "hard_generation_pass": true,
+  "ill": 0,
+  "fault_lock": false
+}

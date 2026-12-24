@@ -1,0 +1,59 @@
+DEFINE RUN
+    VAR X U32 0x12345678
+    VAR Y U32 0x00FF00FF
+    VAR B BYTE 0
+    VAR S S16 0
+
+    SET X 0x12345678
+    AND X Y
+    WRITE "and="
+    PRINT X 16
+    NL
+    SET X 0x12345678
+    OR X Y
+    WRITE "or="
+    PRINT X 16
+    NL
+    SET X 0x12345678
+    XOR X Y
+    WRITE "xor="
+    PRINT X 16
+    NL
+    SET X 0x12345678
+    NAND X Y
+    WRITE "nand="
+    PRINT X 16
+    NL
+    SET X 0x12345678
+    NOT X
+    WRITE "not="
+    PRINT X 16
+    NL
+    SET X 0x12345678
+    SHL X
+    WRITE "shl="
+    PRINT X 16
+    NL
+    SET X 0x12345678
+    SHR X
+    WRITE "shr="
+    PRINT X 16
+    NL
+
+    SET B 0
+    NOT B
+    WRITE "bnot="
+    PRINT B 10
+    NL
+    SET S 0
+    NOT S
+    WRITE "snot="
+    PRINT S 10
+    NL
+    SET S -2
+    SHR S
+    WRITE "sshr="
+    PRINT S 10
+    NL
+    RETURN
+END

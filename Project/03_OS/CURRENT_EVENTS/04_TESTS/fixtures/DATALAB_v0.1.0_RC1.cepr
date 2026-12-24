@@ -1,0 +1,562 @@
+; CePrUgna LINK DATA Lab v0.1.0 RC1
+; Tang Nano 20K physical sender for DATA Profile v0.1 RC1.
+; Transfers a 1024-byte deterministic object and deliberately corrupts one
+; CHUNK frame at LINK SUM16 level to exercise DATA RESUME/retransmission.
+
+ARRAY TX BYTE 265 0
+ARRAY RESP BYTE 32 0
+VAR STATUS U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR B BYTE 0
+VAR I U16 0
+
+DEFINE TX_BEGIN
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 1
+    STORE TX 5 0
+    STORE TX 6 6
+    STORE TX 7 249
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 0
+    STORE TX 11 4
+    STORE TX 12 0
+    STORE TX 13 0
+    STORE TX 14 10
+    STORE TX 15 1
+    SEND TX 16 STATUS
+    RETURN
+END
+
+DEFINE TX_CHUNK0
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 255
+    STORE TX 7 0
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 0
+    STORE TX 11 0
+    STORE TX 12 0
+    STORE TX 13 0
+    SET I 14
+    WHILE LT I 263
+        STORE TX I 17
+        ADD I 1
+    END
+    STORE TX 263 144
+    STORE TX 264 17
+    SEND TX 265 STATUS
+    RETURN
+END
+
+DEFINE TX_CHUNK249_BAD
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 255
+    STORE TX 7 0
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 249
+    STORE TX 11 0
+    STORE TX 12 0
+    STORE TX 13 0
+    SET I 14
+    WHILE LT I 263
+        STORE TX I 34
+        ADD I 1
+    END
+    ; Correct SUM16 would be 0x2312. Deliberately corrupt low byte.
+    STORE TX 263 19
+    STORE TX 264 35
+    SEND TX 265 STATUS
+    RETURN
+END
+
+DEFINE TX_CHUNK249
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 255
+    STORE TX 7 0
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 249
+    STORE TX 11 0
+    STORE TX 12 0
+    STORE TX 13 0
+    SET I 14
+    WHILE LT I 263
+        STORE TX I 34
+        ADD I 1
+    END
+    STORE TX 263 18
+    STORE TX 264 35
+    SEND TX 265 STATUS
+    RETURN
+END
+
+DEFINE TX_CHUNK498
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 255
+    STORE TX 7 0
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 242
+    STORE TX 11 1
+    STORE TX 12 0
+    STORE TX 13 0
+    SET I 14
+    WHILE LT I 263
+        STORE TX I 51
+        ADD I 1
+    END
+    STORE TX 263 149
+    STORE TX 264 51
+    SEND TX 265 STATUS
+    RETURN
+END
+
+DEFINE TX_CHUNK747
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 255
+    STORE TX 7 0
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 235
+    STORE TX 11 2
+    STORE TX 12 0
+    STORE TX 13 0
+    SET I 14
+    WHILE LT I 263
+        STORE TX I 68
+        ADD I 1
+    END
+    STORE TX 263 24
+    STORE TX 264 68
+    SEND TX 265 STATUS
+    RETURN
+END
+
+DEFINE TX_CHUNK996
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 34
+    STORE TX 7 221
+    STORE TX 8 1
+    STORE TX 9 0
+    STORE TX 10 228
+    STORE TX 11 3
+    STORE TX 12 0
+    STORE TX 13 0
+    SET I 14
+    WHILE LT I 42
+        STORE TX I 85
+        ADD I 1
+    END
+    STORE TX 42 58
+    STORE TX 43 11
+    SEND TX 44 STATUS
+    RETURN
+END
+
+DEFINE TX_COMMIT
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 4
+    STORE TX 4 3
+    STORE TX 5 0
+    STORE TX 6 6
+    STORE TX 7 249
+    STORE TX 8 1
+    STORE TX 9 0
+    ; CRC32/ISO-HDLC of the 1024-byte logical object = 0xE0FF133B.
+    STORE TX 10 59
+    STORE TX 11 19
+    STORE TX 12 255
+    STORE TX 13 224
+    STORE TX 14 53
+    STORE TX 15 3
+    SEND TX 16 STATUS
+    RETURN
+END
+
+DEFINE TX_CLOSE
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 0
+    STORE TX 4 1
+    STORE TX 5 0
+    STORE TX 6 0
+    STORE TX 7 255
+    STORE TX 8 1
+    STORE TX 9 1
+    SEND TX 10 STATUS
+    RETURN
+END
+
+DEFINE RECEIVE_READY U16
+    SET GOT 0
+    SET IO 0
+    RECV RESP 17 GOT IO
+    IF NE IO 0
+        RETURN 0
+    END
+    IF NE GOT 17
+        RETURN 0
+    END
+    LOAD B RESP 0
+    IF NE B 206
+        RETURN 0
+    END
+    LOAD B RESP 1
+    IF NE B 80
+        RETURN 0
+    END
+    LOAD B RESP 2
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 3
+    IF NE B 4
+        RETURN 0
+    END
+    LOAD B RESP 4
+    IF NE B 5
+        RETURN 0
+    END
+    LOAD B RESP 5
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 6
+    IF NE B 7
+        RETURN 0
+    END
+    LOAD B RESP 7
+    IF NE B 248
+        RETURN 0
+    END
+    LOAD B RESP 8
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 9
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 10
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 11
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 12
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 13
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 14
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 15
+    IF NE B 10
+        RETURN 0
+    END
+    LOAD B RESP 16
+    IF NE B 1
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE RECEIVE_RESUME249 U16
+    SET GOT 0
+    SET IO 0
+    RECV RESP 17 GOT IO
+    IF NE IO 0
+        RETURN 0
+    END
+    IF NE GOT 17
+        RETURN 0
+    END
+    LOAD B RESP 0
+    IF NE B 206
+        RETURN 0
+    END
+    LOAD B RESP 1
+    IF NE B 80
+        RETURN 0
+    END
+    LOAD B RESP 2
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 3
+    IF NE B 4
+        RETURN 0
+    END
+    LOAD B RESP 4
+    IF NE B 5
+        RETURN 0
+    END
+    LOAD B RESP 5
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 6
+    IF NE B 7
+        RETURN 0
+    END
+    LOAD B RESP 7
+    IF NE B 248
+        RETURN 0
+    END
+    LOAD B RESP 8
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 9
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 10
+    IF NE B 2
+        RETURN 0
+    END
+    LOAD B RESP 11
+    IF NE B 249
+        RETURN 0
+    END
+    LOAD B RESP 12
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 13
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 14
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 15
+    IF NE B 5
+        RETURN 0
+    END
+    LOAD B RESP 16
+    IF NE B 2
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE RECEIVE_COMPLETE U16
+    SET GOT 0
+    SET IO 0
+    RECV RESP 17 GOT IO
+    IF NE IO 0
+        RETURN 0
+    END
+    IF NE GOT 17
+        RETURN 0
+    END
+    LOAD B RESP 0
+    IF NE B 206
+        RETURN 0
+    END
+    LOAD B RESP 1
+    IF NE B 80
+        RETURN 0
+    END
+    LOAD B RESP 2
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 3
+    IF NE B 4
+        RETURN 0
+    END
+    LOAD B RESP 4
+    IF NE B 5
+        RETURN 0
+    END
+    LOAD B RESP 5
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 6
+    IF NE B 7
+        RETURN 0
+    END
+    LOAD B RESP 7
+    IF NE B 248
+        RETURN 0
+    END
+    LOAD B RESP 8
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 9
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 10
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 11
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 12
+    IF NE B 4
+        RETURN 0
+    END
+    LOAD B RESP 13
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 14
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 15
+    IF NE B 15
+        RETURN 0
+    END
+    LOAD B RESP 16
+    IF NE B 1
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE RECEIVE_CLOSE_ACK U16
+    SET GOT 0
+    SET IO 0
+    RECV RESP 10 GOT IO
+    IF NE IO 0
+        RETURN 0
+    END
+    IF NE GOT 10
+        RETURN 0
+    END
+    LOAD B RESP 0
+    IF NE B 206
+        RETURN 0
+    END
+    LOAD B RESP 1
+    IF NE B 80
+        RETURN 0
+    END
+    LOAD B RESP 2
+    IF NE B 1
+        RETURN 0
+    END
+    LOAD B RESP 3
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 4
+    IF NE B 2
+        RETURN 0
+    END
+    LOAD B RESP 5
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 6
+    IF NE B 0
+        RETURN 0
+    END
+    LOAD B RESP 7
+    IF NE B 255
+        RETURN 0
+    END
+    LOAD B RESP 8
+    IF NE B 2
+        RETURN 0
+    END
+    LOAD B RESP 9
+    IF NE B 1
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE RUN
+    VAR OK U16 0
+
+    ; Human-readable CONSOLE -> LINK boundary used by the browser tester.
+    LINE "OK DATA LINK 1"
+
+    CALL TX_BEGIN
+    CALL OK RECEIVE_READY
+    IF EQ OK 0
+        RETURN
+    END
+
+    ; First chunk is accepted. Second chunk is intentionally LINK-corrupt.
+    CALL TX_CHUNK0
+    CALL TX_CHUNK249_BAD
+
+    ; This valid higher-offset chunk exposes the missing 249..497 range.
+    CALL TX_CHUNK498
+    CALL OK RECEIVE_RESUME249
+    IF EQ OK 0
+        RETURN
+    END
+
+    ; Resume exactly from NEXT_OFFSET=249, then finish the object.
+    CALL TX_CHUNK249
+    CALL TX_CHUNK498
+    CALL TX_CHUNK747
+    CALL TX_CHUNK996
+    CALL TX_COMMIT
+    CALL OK RECEIVE_COMPLETE
+    IF EQ OK 0
+        RETURN
+    END
+
+    CALL TX_CLOSE
+    CALL OK RECEIVE_CLOSE_ACK
+    RETURN
+END

@@ -1,0 +1,19 @@
+INTERNATIONALDRAW 0.1.1 RC1 - public API
+========================================
+
+RESET(G) -> VOID
+  Scan the current board and initialize automatic draw counters/profiles.
+
+AFTERMOVE(G, MOVER, STARTPIECE) -> U16
+  Call after one complete move, after terminal win/block has been checked.
+  STARTPIECE is the public piece code of the moving piece before the move.
+
+Return codes
+------------
+0  no automatic draw
+2  FMJD 25-moves-each condition reached (50 plies)
+3  FMJD three-pieces-including-king vs one king condition reached (32 plies)
+4  FMJD two-pieces-including-king vs one king, or king vs king, reached (10 plies)
+
+Threefold repetition is intentionally outside this library because the game and
+AI already keep exact position history through INTERNATIONALAI NOTE/REPCOUNT.

@@ -1,0 +1,343 @@
+; DATATX 0.1.0 RC1: one outgoing object; no hidden receive, timer or session owner.
+; Caller retains/reproduces immutable object bytes and owns EVENT AWAIT.
+; States: 0 idle, 1 waiting READY, 2 sending, 3 waiting COMPLETE,
+;         4 completed, 5 peer failure, 6 aborted.
+; CRC accumulator is independent from the CRC declared by BEGIN.
+ARRAY TX BYTE 255 0
+VAR PHASE U16 0
+VAR TRANSFER U16 0
+VAR SIZE U32 0
+VAR NEXT U32 0
+VAR ACKED U32 0
+VAR HIGHWATER U32 0
+VAR EXPECTED_CRC U32 0
+VAR CRC_STATE U32 0xFFFFFFFF
+VAR LAST_REMOTE U16 0xFFFF
+VAR RESUMES U16 0
+VAR COMMITTED U16 0
+
+DEFINE RESET
+    SET PHASE 0
+    SET TRANSFER 0
+    SET SIZE 0
+    SET NEXT 0
+    SET ACKED 0
+    SET HIGHWATER 0
+    SET EXPECTED_CRC 0
+    SET CRC_STATE 0xFFFFFFFF
+    SET LAST_REMOTE 0xFFFF
+    SET RESUMES 0
+    SET COMMITTED 0
+    RETURN
+END
+
+DEFINE IS_ACTIVE U16
+    IF EQ PHASE 1
+        RETURN 1
+    END
+    IF EQ PHASE 2
+        RETURN 1
+    END
+    IF EQ PHASE 3
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE BEGIN U16 IDENT U16 LENGTH U32 CHECKSUM U32
+    VAR ACTIVE U16 0
+    VAR P U32 0
+    VAR ST U16 0
+    CALL ACTIVE IS_ACTIVE
+    IF NZ ACTIVE
+        RETURN 258
+    END
+    IF EQ IDENT 0
+        RETURN 259
+    END
+    SET P TX
+    STORE P 0 IDENT
+    STORE P 2 LENGTH
+    EVENT PUBLISH 4 1 TX 6 ST
+    IF NE ST 0
+        RETURN ST
+    END
+    SET TRANSFER IDENT
+    SET SIZE LENGTH
+    SET EXPECTED_CRC CHECKSUM
+    SET NEXT 0
+    SET ACKED 0
+    SET HIGHWATER 0
+    SET LAST_REMOTE 0xFFFF
+    SET RESUMES 0
+    SET COMMITTED 0
+    SET PHASE 1
+    RETURN 0
+END
+
+DEFINE CHUNK U16 SOURCE U32 LENGTH U16
+    VAR LEFT U32 0
+    VAR N U32 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR I U16 0
+    VAR J U16 6
+    VAR B BYTE 0
+    VAR ST U16 0
+    IF NE PHASE 2
+        RETURN 258
+    END
+    IF EQ LENGTH 0
+        RETURN 261
+    END
+    IF LT 249 LENGTH
+        RETURN 261
+    END
+    IF EQ SOURCE 0
+        RETURN 260
+    END
+    SET LEFT SIZE
+    SUB LEFT NEXT
+    SET N 0
+    ADD N LENGTH
+    IF LT LEFT N
+        RETURN 262
+    END
+    SET P TX
+    STORE P 0 TRANSFER
+    STORE P 2 NEXT
+    SET Q SOURCE
+    WHILE LT I LENGTH
+        LOAD B Q 0
+        STORE TX J B
+        ADD Q 1
+        ADD I 1
+        ADD J 1
+    END
+    EVENT PUBLISH 4 2 TX J ST
+    IF NE ST 0
+        RETURN ST
+    END
+    ADD NEXT N
+    IF LT HIGHWATER NEXT
+        SET HIGHWATER NEXT
+    END
+    RETURN 0
+END
+
+DEFINE COMMIT U16
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PHASE 2
+        IF NE PHASE 3
+            RETURN 258
+        END
+    END
+    IF NE NEXT SIZE
+        RETURN 262
+    END
+    SET P TX
+    STORE P 0 TRANSFER
+    STORE P 2 EXPECTED_CRC
+    EVENT PUBLISH 4 3 TX 6 ST
+    IF NE ST 0
+        RETURN ST
+    END
+    SET COMMITTED 1
+    SET PHASE 3
+    RETURN 0
+END
+
+DEFINE ABORT U16
+    VAR ACTIVE U16 0
+    VAR P U32 0
+    VAR ST U16 0
+    CALL ACTIVE IS_ACTIVE
+    IF EQ ACTIVE 0
+        RETURN 0
+    END
+    SET P TX
+    STORE P 0 TRANSFER
+    EVENT PUBLISH 4 4 TX 2 ST
+    IF NE ST 0
+        RETURN ST
+    END
+    SET PHASE 6
+    RETURN 0
+END
+
+DEFINE DECODE U16 EP U16 OP U16 SOURCE U32 LENGTH U16
+    VAR ACTIVE U16 0
+    VAR IDENT U16 0
+    VAR CODE BYTE 0
+    VAR POS U32 0
+    IF NE EP 4
+        RETURN 256
+    END
+    IF NE OP 5
+        RETURN 256
+    END
+    IF NE LENGTH 7
+        RETURN 257
+    END
+    IF EQ SOURCE 0
+        RETURN 260
+    END
+    LOAD IDENT SOURCE 0
+    IF EQ IDENT 0
+        RETURN 259
+    END
+    CALL ACTIVE IS_ACTIVE
+    IF EQ ACTIVE 0
+        RETURN 256
+    END
+    IF NE IDENT TRANSFER
+        RETURN 256
+    END
+    LOAD CODE SOURCE 2
+    LOAD POS SOURCE 3
+    IF LT 7 CODE
+        RETURN 263
+    END
+    ; Validate everything before changing state. Foreign events stay with caller.
+    IF EQ CODE 2
+        IF EQ PHASE 1
+            RETURN 264
+        END
+        IF LT SIZE POS
+            RETURN 262
+        END
+        IF LT HIGHWATER POS
+            RETURN 262
+        END
+        IF LT POS ACKED
+            RETURN 262
+        END
+        SET ACKED POS
+        SET NEXT POS
+        SET PHASE 2
+        SET LAST_REMOTE 2
+        IF LT RESUMES 0xFFFF
+            ADD RESUMES 1
+        END
+        RETURN 0
+    END
+    IF EQ CODE 1
+        IF EQ COMMITTED 0
+            RETURN 264
+        END
+        IF NE POS SIZE
+            RETURN 262
+        END
+        SET ACKED SIZE
+        SET NEXT SIZE
+        SET PHASE 4
+        SET LAST_REMOTE 1
+        RETURN 0
+    END
+    IF EQ CODE 5
+        IF EQ COMMITTED 0
+            RETURN 264
+        END
+        IF NE POS SIZE
+            RETURN 262
+        END
+        SET PHASE 5
+        SET LAST_REMOTE 5
+        RETURN 0
+    END
+    IF NE POS 0
+        RETURN 262
+    END
+    IF EQ CODE 0
+        IF NE PHASE 1
+            RETURN 264
+        END
+        SET PHASE 2
+    ELSE
+        IF EQ CODE 3
+            IF NE PHASE 1
+                RETURN 264
+            END
+        ELSE
+            IF EQ CODE 4
+                IF NE PHASE 1
+                    RETURN 264
+                END
+            ELSE
+                IF EQ PHASE 1
+                    RETURN 264
+                END
+            END
+        END
+        SET PHASE 5
+    END
+    SET LAST_REMOTE CODE
+    RETURN 0
+END
+
+DEFINE STATE U16
+    RETURN PHASE
+END
+DEFINE ID U16
+    RETURN TRANSFER
+END
+DEFINE TOTAL U32
+    RETURN SIZE
+END
+DEFINE OFFSET U32
+    RETURN NEXT
+END
+DEFINE CONFIRMED U32
+    RETURN ACKED
+END
+DEFINE REMOTE U16
+    RETURN LAST_REMOTE
+END
+DEFINE RETRIES U16
+    RETURN RESUMES
+END
+
+DEFINE CRCRESET
+    SET CRC_STATE 0xFFFFFFFF
+    RETURN
+END
+DEFINE CRCUPDATE U16 SOURCE U32 LENGTH U16
+    VAR P U32 0
+    VAR I U16 0
+    VAR K U16 0
+    VAR B BYTE 0
+    VAR WORD U32 0
+    VAR LOW U32 0
+    IF NE LENGTH 0
+        IF EQ SOURCE 0
+            RETURN 260
+        END
+    END
+    SET P SOURCE
+    WHILE LT I LENGTH
+        LOAD B P 0
+        SET WORD 0
+        ADD WORD B
+        BIT XOR CRC_STATE WORD
+        SET K 0
+        WHILE LT K 8
+            SET LOW CRC_STATE
+            BIT AND LOW 0x00000001
+            BIT SHR CRC_STATE
+            IF NZ LOW
+                BIT XOR CRC_STATE 0xEDB88320
+            END
+            ADD K 1
+        END
+        ADD P 1
+        ADD I 1
+    END
+    RETURN 0
+END
+DEFINE CRC U32
+    VAR RESULT U32 0
+    SET RESULT CRC_STATE
+    BIT XOR RESULT 0xFFFFFFFF
+    RETURN RESULT
+END

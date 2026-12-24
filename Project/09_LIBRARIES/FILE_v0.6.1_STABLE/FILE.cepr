@@ -1,0 +1,2357 @@
+; FILE v3 CePr library v0.6.1 RSAVE RC1. OPEN_REVISION stages a new immutable resource.
+; Backwards-compatible opcodes 1..17 and existing application binaries unchanged.
+; Owns no EVENT AWAIT: caller dispatches all events and calls FILE ACCEPT.
+; One outstanding request at a time; array bytes binary-safe.
+; CREATE/FIND accept names; OPENREAD/OPENEDIT/STAT accept U32 resource IDs.
+; Legacy OPENEDIT remains a fail-closed request on FILE v3; use OPEN_REVISION.
+ARRAY SUBJECTBUF BYTE 249 0
+ARRAY TX BYTE 255 0
+ARRAY RX BYTE 255 0
+ARRAY PATHBUF BYTE 161 0
+ARRAY METABUF BYTE 193 0
+ARRAY META_UPDATE_BUF BYTE 129 0
+ARRAY TMPWORD U16 1 0
+ARRAY RELTYPEBUF BYTE 129 0
+ARRAY RANGE_MIN BYTE 193 0
+ARRAY RANGE_MAX BYTE 193 0
+VAR REL_AFTER U32 0
+VAR NEXT_ID U16 0
+VAR PENDING U16 0
+VAR PENDING_ID U16 0
+VAR PENDING_OP U16 0
+VAR LAST_OP U16 0
+VAR LAST_STATUS U16 0
+VAR LAST_LEN U16 0
+VAR TX_LEN U16 0
+VAR META_AFTER U32 0
+
+DEFINE RESET
+    ; Call once at the start of a newly loaded module, never mid session.
+    SET NEXT_ID 0
+    SET PENDING 0
+    SET PENDING_ID 0
+    SET PENDING_OP 0
+    SET LAST_OP 0
+    SET LAST_STATUS 0
+    SET LAST_LEN 0
+    SET META_AFTER 0
+    SET REL_AFTER 0
+    STORE RELTYPEBUF 0 0
+    STORE META_UPDATE_BUF 0 0
+    STORE RANGE_MIN 0 0
+    STORE RANGE_MAX 0 0
+    RETURN
+END
+
+DEFINE SENDREQ U16 CODE U16
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    ADD NEXT_ID 1
+    IF EQ NEXT_ID 0
+        SET NEXT_ID 1
+    END
+    SET P TX
+    STORE P 0 NEXT_ID
+    EVENT PUBLISH 10 CODE TX TX_LEN ST
+    IF NE ST 0
+        RETURN 258
+    END
+    SET PENDING_ID NEXT_ID
+    SET PENDING_OP CODE
+    SET PENDING 1
+    SET LAST_LEN 0
+    SET LAST_STATUS 0
+    RETURN 0
+END
+
+; Names are attributes, never identifiers; no /browser path semantics.
+DEFINE NAMEREQ U16 CODE U16 NAME STR START U16
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR B BYTE 0
+    VAR DONE U16 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    TEXTCOPY PATHBUF NAME ST
+    IF NE ST 0
+        RETURN 257
+    END
+    SET P PATHBUF
+    SET K START
+    WHILE LT N 161
+        LOAD B P 0
+        IF EQ B 0
+            SET DONE 1
+            SET N 161
+        ELSE
+            ; Validate name length independent of TX start (CREATE/FIND/RENAME).
+            IF LT 159 N
+                RETURN 257
+            END
+            STORE TX K B
+            ADD K 1
+            ADD P 1
+            ADD N 1
+        END
+    END
+    IF EQ DONE 0
+        RETURN 257
+    END
+    IF EQ K START
+        RETURN 257
+    END
+    SET TX_LEN K
+    CALL ST SENDREQ CODE
+    RETURN ST
+END
+
+DEFINE IDREQ U16 CODE U16 ID U32
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    SET TX_LEN 6
+    CALL ST SENDREQ CODE
+    RETURN ST
+END
+
+DEFINE CREATE U16 NAME STR
+    VAR ST U16 0
+    CALL ST NAMEREQ 2 NAME 2
+    RETURN ST
+END
+
+DEFINE CREATE_ORIGINAL U16 NAME STR
+    VAR ST U16 0
+    CALL ST NAMEREQ 33 NAME 2
+    RETURN ST
+END
+
+DEFINE OPENREAD U16 ID U32
+    VAR ST U16 0
+    CALL ST IDREQ 5 ID
+    RETURN ST
+END
+
+DEFINE OPENEDIT U16 ID U32
+    VAR ST U16 0
+    CALL ST IDREQ 9 ID
+    RETURN ST
+END
+
+DEFINE OPEN_REVISION U16 ID U32
+    VAR ST U16 0
+    CALL ST IDREQ 35 ID
+    RETURN ST
+END
+
+DEFINE STAT U16 ID U32
+    VAR ST U16 0
+    CALL ST IDREQ 8 ID
+    RETURN ST
+END
+
+DEFINE FIND U16 NAME STR
+    VAR ST U16 0
+    CALL ST NAMEREQ 10 NAME 2
+    RETURN ST
+END
+
+; NAME_GET reads the optional entry.name attribute by stable ID.
+; Reply data is [length:U8, UTF8[length]], with 0 meaning unnamed.
+DEFINE NAMEGET U16 ID U32
+    VAR ST U16 0
+    CALL ST IDREQ 17 ID
+    RETURN ST
+END
+
+DEFINE RENAME U16 ID U32 NAME STR
+    VAR P U32 0
+    VAR ST U16 0
+    IF EQ ID 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    CALL ST NAMEREQ 11 NAME 6
+    RETURN ST
+END
+
+DEFINE DELETEFILE U16 ID U32
+    VAR ST U16 0
+    CALL ST IDREQ 12 ID
+    RETURN ST
+END
+
+DEFINE READREQ U16 FH U16 OFFSET U32 LIMIT U16
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF LT 192 LIMIT
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 FH
+    STORE P 4 OFFSET
+    STORE P 8 LIMIT
+    SET TX_LEN 9
+    CALL ST SENDREQ 6
+    RETURN ST
+END
+
+DEFINE WRITEREQ U16 FH U16 OFFSET U32 SOURCE U32 BYTES U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR I U16 0
+    VAR J U16 9
+    VAR B BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF LT 192 BYTES
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 FH
+    STORE P 4 OFFSET
+    STORE P 8 BYTES
+    SET Q SOURCE
+    WHILE LT I BYTES
+        LOAD B Q 0
+        STORE TX J B
+        ADD Q 1
+        ADD I 1
+        ADD J 1
+    END
+    SET TX_LEN J
+    CALL ST SENDREQ 3
+    RETURN ST
+END
+
+DEFINE COMMIT U16 FH U16
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    SET P TX
+    STORE P 2 FH
+    SET TX_LEN 4
+    CALL ST SENDREQ 4
+    RETURN ST
+END
+
+DEFINE TRUNCATE U16 FH U16 SIZE U32
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    SET P TX
+    STORE P 2 FH
+    STORE P 4 SIZE
+    SET TX_LEN 8
+    CALL ST SENDREQ 13
+    RETURN ST
+END
+
+DEFINE CLOSEFILE U16 FH U16
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    SET P TX
+    STORE P 2 FH
+    SET TX_LEN 4
+    CALL ST SENDREQ 7
+    RETURN ST
+END
+
+; Copy a NUL-terminated STR to TX, returning the number of UTF-8 bytes.
+; 0xFFFF: bad or truncated input. Packed requests must not exceed 255 bytes.
+DEFINE TOBYTE BYTE VALUE U16
+    VAR P U32 0
+    VAR B BYTE 0
+    STORE TMPWORD 0 VALUE
+    SET P TMPWORD
+    LOAD B P 0
+    RETURN B
+END
+
+DEFINE PACKTEXT U16 SOURCE STR START U16 LIMIT U16
+    VAR ST U16 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR B BYTE 0
+    TEXTCOPY METABUF SOURCE ST
+    IF NE ST 0
+        RETURN 0xFFFF
+    END
+    SET P METABUF
+    WHILE LT N 193
+        LOAD B P 0
+        IF EQ B 0
+            RETURN N
+        END
+        IF EQ N LIMIT
+            RETURN 0xFFFF
+        END
+        SET K START
+        ADD K N
+        IF LT 254 K
+            RETURN 0xFFFF
+        END
+        STORE TX K B
+        ADD N 1
+        ADD P 1
+    END
+    RETURN 0xFFFF
+END
+
+; META_GET: resource ID and key -> STATUS 0 + UTF-8 string, or NOT_FOUND (2).
+DEFINE METAGET U16 ID U32 KEY STR
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 7 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    CALL BL TOBYTE N
+    STORE TX 6 BL
+    SET TX_LEN 7
+    ADD TX_LEN N
+    CALL ST SENDREQ 14
+    RETURN ST
+END
+
+; META_SET is staged on the write handle, committed atomically with BLOB.
+DEFINE METASET U16 FH U16 KEY STR VALUE STR
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR M U16 0
+    VAR START U16 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ FH 0
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 6 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET START 6
+    ADD START N
+    CALL M PACKTEXT VALUE START 128
+    IF EQ M 0xFFFF
+        RETURN 257
+    END
+    SET START 6
+    ADD START N
+    ADD START M
+    IF LT 255 START
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 FH
+    CALL BL TOBYTE N
+    STORE TX 4 BL
+    CALL BL TOBYTE M
+    STORE TX 5 BL
+    SET TX_LEN START
+    CALL ST SENDREQ 15
+    RETURN ST
+END
+
+DEFINE SET_META_CURSOR U16 AFTER U32
+    IF NE PENDING 0
+        RETURN 256
+    END
+    SET META_AFTER AFTER
+    RETURN 0
+END
+
+; META_FIND: paginated search by exact text key/value with resource ID cursor.
+DEFINE METAFIND U16 LIMIT U16 KEY STR VALUE STR
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR M U16 0
+    VAR START U16 0
+    VAR ST U16 0
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 32 LIMIT
+        RETURN 257
+    END
+    IF NE PENDING 0
+        RETURN 256
+    END
+    CALL N PACKTEXT KEY 9 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET START 9
+    ADD START N
+    CALL M PACKTEXT VALUE START 128
+    IF EQ M 0xFFFF
+        RETURN 257
+    END
+    SET START 9
+    ADD START N
+    ADD START M
+    IF LT 255 START
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 META_AFTER
+    CALL BL TOBYTE LIMIT
+    STORE TX 6 BL
+    CALL BL TOBYTE N
+    STORE TX 7 BL
+    CALL BL TOBYTE M
+    STORE TX 8 BL
+    SET TX_LEN START
+    CALL ST SENDREQ 16
+    RETURN ST
+END
+
+; LIST: resource catalog [id,size] in ascending numeric ID order.
+; Cursor AFTER=0 starts at first ID; PAGE_NEXT=0 means end.
+DEFINE LIST U16 AFTER U32 LIMIT U16
+    VAR P U32 0
+    VAR BL BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 30 LIMIT
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 AFTER
+    CALL BL TOBYTE LIMIT
+    STORE TX 6 BL
+    SET TX_LEN 7
+    CALL ST SENDREQ 18
+    RETURN ST
+END
+
+; META_LIST: keys only. Obtain each value using META_GET_TYPED.
+; Pass the previous page's LAST KEY as AFTERKEY when MORE=1.
+DEFINE METALIST U16 ID U32 LIMIT U16 AFTERKEY STR
+    VAR N U16 0
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 16 LIMIT
+        RETURN 257
+    END
+    CALL N PACKTEXT AFTERKEY 8 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    CALL BL TOBYTE LIMIT
+    STORE TX 6 BL
+    CALL BL TOBYTE N
+    STORE TX 7 BL
+    SET TX_LEN 8
+    ADD TX_LEN N
+    CALL ST SENDREQ 19
+    RETURN ST
+END
+
+; META_DELETE is STAGED on a write handle and applied by COMMIT.
+DEFINE METADELETE U16 FH U16 KEY STR
+    VAR N U16 0
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ FH 0
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 5 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 FH
+    CALL BL TOBYTE N
+    STORE TX 4 BL
+    SET TX_LEN 5
+    ADD TX_LEN N
+    CALL ST SENDREQ 20
+    RETURN ST
+END
+
+; Select a relation TYPE once, then REL_ADD/REL_REMOVE receive two IDs.
+DEFINE RELTYPESET U16 TYPE STR
+    VAR ST U16 0
+    VAR P U32 0
+    VAR B BYTE 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    TEXTCOPY RELTYPEBUF TYPE ST
+    IF NE ST 0
+        RETURN 257
+    END
+    SET P RELTYPEBUF
+    LOAD B P 0
+    IF EQ B 0
+        RETURN 257
+    END
+    RETURN 0
+END
+
+DEFINE RELCURSOR U16 AFTERID U32
+    IF NE PENDING 0
+        RETURN 256
+    END
+    SET REL_AFTER AFTERID
+    RETURN 0
+END
+
+; Two bounds are stored locally because CePrUgna's ABI permits at most
+; two U32/STR parameters. The query itself supplies the metadata KEY.
+DEFINE RANGEBOUNDS U16 MINVALUE STR MAXVALUE STR
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    TEXTCOPY RANGE_MIN MINVALUE ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXTCOPY RANGE_MAX MAXVALUE ST
+    IF NE ST 0
+        RETURN 257
+    END
+    RETURN 0
+END
+
+DEFINE RELREQUEST U16 CODE U16 FROMID U32 TOID U32
+    VAR P U32 0
+    VAR Q U32 0
+    VAR N U16 0
+    VAR BL BYTE 0
+    VAR B BYTE 0
+    VAR DONE U16 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ FROMID 0
+        RETURN 257
+    END
+    IF EQ TOID 0
+        RETURN 257
+    END
+    SET Q RELTYPEBUF
+    WHILE EQ DONE 0
+        LOAD B Q 0
+        IF EQ B 0
+            SET DONE 1
+        ELSE
+            IF LT 127 N
+                RETURN 257
+            END
+            SET P TX
+            ADD P 11
+            ADD P N
+            STORE P 0 B
+            ADD Q 1
+            ADD N 1
+        END
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 FROMID
+    STORE P 6 TOID
+    CALL BL TOBYTE N
+    STORE TX 10 BL
+    SET TX_LEN 11
+    ADD TX_LEN N
+    CALL ST SENDREQ CODE
+    RETURN ST
+END
+
+DEFINE RELADD U16 FROMID U32 TOID U32
+    VAR ST U16 0
+    CALL ST RELREQUEST 21 FROMID TOID
+    RETURN ST
+END
+
+DEFINE RELREMOVE U16 FROMID U32 TOID U32
+    VAR ST U16 0
+    CALL ST RELREQUEST 22 FROMID TOID
+    RETURN ST
+END
+
+; Relation cursor = (AFTERTYPE,AFTERID), both empty/zero for first page.
+; Outgoing returns target IDs; incoming returns source IDs.
+DEFINE RELPAGE U16 CODE U16 ID U32 LIMIT U16 AFTERTYPE STR
+    VAR P U32 0
+    VAR N U16 0
+    VAR BL BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 16 LIMIT
+        RETURN 257
+    END
+    CALL N PACKTEXT AFTERTYPE 12 128
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        IF NE REL_AFTER 0
+            RETURN 257
+        END
+    ELSE
+        IF EQ REL_AFTER 0
+            RETURN 257
+        END
+    END
+    SET P TX
+    STORE P 2 ID
+    STORE P 7 REL_AFTER
+    CALL BL TOBYTE LIMIT
+    STORE TX 6 BL
+    CALL BL TOBYTE N
+    STORE TX 11 BL
+    SET TX_LEN 12
+    ADD TX_LEN N
+    CALL ST SENDREQ CODE
+    RETURN ST
+END
+
+DEFINE RELFROM U16 ID U32 LIMIT U16 AFTERTYPE STR
+    VAR ST U16 0
+    CALL ST RELPAGE 23 ID LIMIT AFTERTYPE
+    RETURN ST
+END
+
+DEFINE RELTO U16 ID U32 LIMIT U16 AFTERTYPE STR
+    VAR ST U16 0
+    CALL ST RELPAGE 24 ID LIMIT AFTERTYPE
+    RETURN ST
+END
+
+; Typed metadata: TYPE 0=string, 1=number in decimal UTF-8.
+DEFINE METAGETTYPED U16 ID U32 KEY STR
+    VAR N U16 0
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 7 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    CALL BL TOBYTE N
+    STORE TX 6 BL
+    SET TX_LEN 7
+    ADD TX_LEN N
+    CALL ST SENDREQ 25
+    RETURN ST
+END
+
+; Value is a decimal STR for type=1, UTF-8 for type=0. Staged until COMMIT.
+DEFINE METASETTYPED U16 FH U16 KEY STR TYPE U16 VALUE STR
+    VAR P U32 0
+    VAR N U16 0
+    VAR M U16 0
+    VAR START U16 0
+    VAR BL BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ FH 0
+        RETURN 257
+    END
+    IF LT 1 TYPE
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 7 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET START 7
+    ADD START N
+    CALL M PACKTEXT VALUE START 128
+    IF EQ M 0xFFFF
+        RETURN 257
+    END
+    SET START 7
+    ADD START N
+    ADD START M
+    IF LT 255 START
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 FH
+    CALL BL TOBYTE TYPE
+    STORE TX 4 BL
+    CALL BL TOBYTE N
+    STORE TX 5 BL
+    CALL BL TOBYTE M
+    STORE TX 6 BL
+    SET TX_LEN START
+    CALL ST SENDREQ 26
+    RETURN ST
+END
+
+; Direct metadata update by resource ID: 0 text, 1 delete.
+DEFINE METAUPDATEVALUE U16 VALUE STR
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    TEXTCOPY META_UPDATE_BUF VALUE ST
+    IF NE ST 0
+        RETURN 257
+    END
+    RETURN 0
+END
+
+DEFINE METAUPDATE U16 ID U32 KEY STR TYPE U16
+    VAR VALUE STR 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR M U16 0
+    VAR START U16 0
+    VAR BL BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    IF LT 1 TYPE
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 9 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET START 9
+    ADD START N
+    SET M 0
+    IF EQ TYPE 0
+        SET VALUE META_UPDATE_BUF
+        CALL M PACKTEXT VALUE START 128
+        IF EQ M 0xFFFF
+            RETURN 257
+        END
+    END
+    IF EQ TYPE 1
+        IF NE M 0
+            RETURN 257
+        END
+    END
+    SET START 9
+    ADD START N
+    ADD START M
+    IF LT 255 START
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    CALL BL TOBYTE TYPE
+    STORE TX 6 BL
+    CALL BL TOBYTE N
+    STORE TX 7 BL
+    CALL BL TOBYTE M
+    STORE TX 8 BL
+    SET TX_LEN START
+    CALL ST SENDREQ 37
+    RETURN ST
+END
+
+; META_RANGE: paged inclusive [MINVALUE,MAXVALUE], TYPE 0=text/1=number.
+; Uses META_CURSOR and returns the same ID page shape as META_FIND.
+DEFINE METARANGE U16 LIMIT U16 TYPE U16 KEY STR
+    VAR P U32 0
+    VAR Q U32 0
+    VAR N U16 0
+    VAR M U16 0
+    VAR K U16 0
+    VAR START U16 0
+    VAR DONE U16 0
+    VAR BL BYTE 0
+    VAR B BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 32 LIMIT
+        RETURN 257
+    END
+    IF LT 1 TYPE
+        RETURN 257
+    END
+    CALL N PACKTEXT KEY 11 96
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET START 11
+    ADD START N
+    SET Q RANGE_MIN
+    SET DONE 0
+    WHILE EQ DONE 0
+        LOAD B Q 0
+        IF EQ B 0
+            SET DONE 1
+        ELSE
+            IF LT 127 M
+                RETURN 257
+            END
+            IF LT 254 START
+                RETURN 257
+            END
+            SET P TX
+            ADD P START
+            STORE P 0 B
+            ADD Q 1
+            ADD M 1
+            ADD START 1
+        END
+    END
+    SET Q RANGE_MAX
+    SET DONE 0
+    WHILE EQ DONE 0
+        LOAD B Q 0
+        IF EQ B 0
+            SET DONE 1
+        ELSE
+            IF LT 127 K
+                RETURN 257
+            END
+            IF LT 254 START
+                RETURN 257
+            END
+            SET P TX
+            ADD P START
+            STORE P 0 B
+            ADD Q 1
+            ADD K 1
+            ADD START 1
+        END
+    END
+    SET P TX
+    STORE P 2 META_AFTER
+    CALL BL TOBYTE LIMIT
+    STORE TX 6 BL
+    CALL BL TOBYTE TYPE
+    STORE TX 7 BL
+    CALL BL TOBYTE N
+    STORE TX 8 BL
+    CALL BL TOBYTE M
+    STORE TX 9 BL
+    CALL BL TOBYTE K
+    STORE TX 10 BL
+    SET TX_LEN START
+    CALL ST SENDREQ 27
+    RETURN ST
+END
+
+DEFINE SUBPACK U16 SOURCE STR START U16 LIMIT U16
+    VAR ST U16 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR B BYTE 0
+    TEXTCOPY SUBJECTBUF SOURCE ST
+    IF NE ST 0
+        RETURN 0xFFFF
+    END
+    SET P SUBJECTBUF
+    WHILE LT N 249
+        LOAD B P 0
+        IF EQ B 0
+            RETURN N
+        END
+        IF EQ N LIMIT
+            RETURN 0xFFFF
+        END
+        SET K START
+        ADD K N
+        IF LT 254 K
+            RETURN 0xFFFF
+        END
+        STORE TX K B
+        ADD N 1
+        ADD P 1
+    END
+    RETURN 0xFFFF
+END
+
+; Raw subject text is normalized by browser; no silent truncation.
+DEFINE SUBJECTREQ U16 CODE U16 ID U32 SUBJECT STR
+    VAR N U16 0
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    CALL N SUBPACK SUBJECT 6 248
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        IF NE CODE 38
+            RETURN 257
+        END
+    END
+    SET P TX
+    STORE P 2 ID
+    SET TX_LEN N
+    ADD TX_LEN 6
+    CALL ST SENDREQ CODE
+    RETURN ST
+END
+DEFINE SAVECATALOG U16 FH U16 CSV STR
+    VAR ST U16 0
+    VAR ID U32 0
+    SET ID 0
+    ADD ID FH
+    CALL ST SUBJECTREQ 38 ID CSV
+    RETURN ST
+END
+DEFINE SAVELINK U16 FH U16 TARGET U32
+    VAR ST U16 0
+    VAR ID U32 0
+    SET ID 0
+    ADD ID FH
+    CALL ST RELREQUEST 39 ID TARGET
+    RETURN ST
+END
+DEFINE SUBJECTADD U16 ID U32 SUBJECT STR
+    VAR ST U16 0
+    CALL ST SUBJECTREQ 29 ID SUBJECT
+    RETURN ST
+END
+DEFINE SUBJECTREMOVE U16 ID U32 SUBJECT STR
+    VAR ST U16 0
+    CALL ST SUBJECTREQ 30 ID SUBJECT
+    RETURN ST
+END
+DEFINE SUBJECTLIST U16 ID U32 LIMIT U16 AFTERSUBJECT STR
+    VAR N U16 0
+    VAR BL BYTE 0
+    VAR P U32 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ ID 0
+        RETURN 257
+    END
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 16 LIMIT
+        RETURN 257
+    END
+    CALL N PACKTEXT AFTERSUBJECT 8 128
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 ID
+    CALL BL TOBYTE LIMIT
+    STORE TX 6 BL
+    CALL BL TOBYTE N
+    STORE TX 7 BL
+    SET TX_LEN 8
+    ADD TX_LEN N
+    CALL ST SENDREQ 31
+    RETURN ST
+END
+
+DEFINE SUBJECTFIND U16 AFTER U32 LIMIT U16 SUBJECT STR
+    VAR N U16 0
+    VAR P U32 0
+    VAR B BYTE 0
+    VAR ST U16 0
+    IF NE PENDING 0
+        RETURN 256
+    END
+    IF EQ LIMIT 0
+        RETURN 257
+    END
+    IF LT 32 LIMIT
+        RETURN 257
+    END
+    CALL N SUBPACK SUBJECT 7 248
+    IF EQ N 0xFFFF
+        RETURN 257
+    END
+    IF EQ N 0
+        RETURN 257
+    END
+    SET P TX
+    STORE P 2 AFTER
+    CALL B TOBYTE LIMIT
+    STORE TX 6 B
+    SET TX_LEN N
+    ADD TX_LEN 7
+    CALL ST SENDREQ 32
+    RETURN ST
+END
+
+; Check variable-length relation replies (0 valid, 1 malformed).
+DEFINE FILE_REL_VALIDATE U16 SOURCE U32 BYTES U16
+    VAR P U32 0
+    VAR POS U16 6
+    VAR N BYTE 0
+    VAR L BYTE 0
+    VAR I U16 0
+    IF LT BYTES 6
+        RETURN 1
+    END
+    SET P SOURCE
+    LOAD N P 4
+    IF LT 16 N
+        RETURN 1
+    END
+    WHILE LT I N
+        ADD POS 5
+        IF LT BYTES POS
+            RETURN 1
+        END
+        SET P SOURCE
+        SUB POS 1
+        ADD P POS
+        LOAD L P 0
+        IF EQ L 0
+            RETURN 1
+        END
+        IF LT 128 L
+            RETURN 1
+        END
+        ADD POS 1
+        ADD POS L
+        IF LT BYTES POS
+            RETURN 1
+        END
+        ADD I 1
+    END
+    IF NE POS BYTES
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; Return 0 = unrelated event, 1 = accepted RESULT, 2 = malformed matching RESULT.
+; Never consumes other events and never calls AWAIT.
+DEFINE ACCEPT U16 SOURCE U32 ENDPOINT U16 OPCODE U16 BYTES U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR ID U16 0
+    VAR CODE BYTE 0
+    VAR STATUS_BYTE BYTE 0
+    VAR I U16 0
+    VAR CHECKLEN U16 0
+    VAR READN BYTE 0
+    VAR B BYTE 0
+    IF EQ PENDING 0
+        RETURN 0
+    END
+    IF NE ENDPOINT 10
+        RETURN 0
+    END
+    IF NE OPCODE 128
+        RETURN 0
+    END
+    IF LT BYTES 4
+        RETURN 2
+    END
+    IF LT 255 BYTES
+        RETURN 2
+    END
+    SET P SOURCE
+    LOAD ID P 0
+    IF NE ID PENDING_ID
+        RETURN 0
+    END
+    LOAD CODE P 2
+    IF NE CODE PENDING_OP
+        RETURN 2
+    END
+    LOAD STATUS_BYTE P 3
+    ; Check successful reply shapes before giving their data to applications.
+    IF EQ STATUS_BYTE 0
+        IF EQ CODE 2
+            IF LT BYTES 14
+                RETURN 2
+            END
+        END
+        IF EQ CODE 33
+            IF NE BYTES 14
+                RETURN 2
+            END
+        END
+        IF EQ CODE 35
+            IF NE BYTES 14
+                RETURN 2
+            END
+        END
+        IF EQ CODE 9
+            IF LT BYTES 14
+                RETURN 2
+            END
+        END
+        IF EQ CODE 5
+            IF LT BYTES 14
+                RETURN 2
+            END
+        END
+        IF EQ CODE 3
+            IF LT BYTES 6
+                RETURN 2
+            END
+        END
+        IF EQ CODE 4
+            IF LT BYTES 12
+                RETURN 2
+            END
+        END
+        IF EQ CODE 10
+            IF LT BYTES 12
+                RETURN 2
+            END
+        END
+        IF EQ CODE 13
+            IF LT BYTES 8
+                RETURN 2
+            END
+        END
+        IF EQ CODE 8
+            IF LT BYTES 12
+                RETURN 2
+            END
+        END
+        IF EQ CODE 14
+            IF LT BYTES 5
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 192 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            ADD CHECKLEN 5
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 38
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 39
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 37
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 15
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 16
+            IF LT BYTES 9
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 32 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            MUL CHECKLEN 4
+            ADD CHECKLEN 9
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 17
+            IF LT BYTES 5
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 160 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            ADD CHECKLEN 5
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 18
+            IF LT BYTES 9
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 30 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            MUL CHECKLEN 8
+            ADD CHECKLEN 9
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 31
+            IF LT BYTES 6
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 16 READN
+                RETURN 2
+            END
+            LOAD B P 5
+            IF LT 1 B
+                RETURN 2
+            END
+            IF EQ READN 0
+                IF NE B 0
+                    RETURN 2
+                END
+            END
+            SET CHECKLEN 6
+            SET I 0
+            WHILE LT I READN
+                IF LT BYTES CHECKLEN
+                    RETURN 2
+                END
+                IF EQ BYTES CHECKLEN
+                    RETURN 2
+                END
+                SET P SOURCE
+                ADD P CHECKLEN
+                LOAD B P 0
+                IF EQ B 0
+                    RETURN 2
+                END
+                IF LT 128 B
+                    RETURN 2
+                END
+                ADD CHECKLEN 1
+                ADD CHECKLEN B
+                IF LT BYTES CHECKLEN
+                    RETURN 2
+                END
+                ADD I 1
+            END
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 32
+            IF LT BYTES 9
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 32 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            MUL CHECKLEN 4
+            ADD CHECKLEN 9
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 29
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 30
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 19
+            IF LT BYTES 6
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 16 READN
+                RETURN 2
+            END
+            SET CHECKLEN 6
+            SET I 0
+            WHILE LT I READN
+                IF LT BYTES CHECKLEN
+                    RETURN 2
+                END
+                IF EQ BYTES CHECKLEN
+                    RETURN 2
+                END
+                SET P SOURCE
+                ADD P CHECKLEN
+                LOAD B P 0
+                IF EQ B 0
+                    RETURN 2
+                END
+                IF LT 128 B
+                    RETURN 2
+                END
+                ADD CHECKLEN 1
+                ADD CHECKLEN B
+                IF LT BYTES CHECKLEN
+                    RETURN 2
+                END
+                ADD I 1
+            END
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 23
+            IF LT BYTES 6
+                RETURN 2
+            END
+        END
+        IF EQ CODE 24
+            IF LT BYTES 6
+                RETURN 2
+            END
+        END
+        IF EQ CODE 25
+            IF LT BYTES 6
+                RETURN 2
+            END
+            LOAD B P 4
+            IF LT 1 B
+                RETURN 2
+            END
+            LOAD READN P 5
+            IF LT 192 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            ADD CHECKLEN 6
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 27
+            IF LT BYTES 9
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 32 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            MUL CHECKLEN 4
+            ADD CHECKLEN 9
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+        IF EQ CODE 20
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 21
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 22
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 26
+            IF NE BYTES 4
+                RETURN 2
+            END
+        END
+        IF EQ CODE 23
+            CALL CHECKLEN FILE_REL_VALIDATE SOURCE BYTES
+            IF NE CHECKLEN 0
+                RETURN 2
+            END
+        END
+        IF EQ CODE 24
+            CALL CHECKLEN FILE_REL_VALIDATE SOURCE BYTES
+            IF NE CHECKLEN 0
+                RETURN 2
+            END
+        END
+        IF EQ CODE 6
+            IF LT BYTES 6
+                RETURN 2
+            END
+            LOAD READN P 4
+            IF LT 192 READN
+                RETURN 2
+            END
+            SET CHECKLEN READN
+            ADD CHECKLEN 6
+            IF NE BYTES CHECKLEN
+                RETURN 2
+            END
+        END
+    END
+    SET I 0
+    SET Q SOURCE
+    WHILE LT I BYTES
+        LOAD B Q 0
+        STORE RX I B
+        ADD Q 1
+        ADD I 1
+    END
+    SET LAST_LEN BYTES
+    SET LAST_OP CODE
+    SET LAST_STATUS STATUS_BYTE
+    SET PENDING 0
+    RETURN 1
+END
+
+DEFINE STATUS U16
+    RETURN LAST_STATUS
+END
+
+DEFINE LASTOP U16
+    RETURN LAST_OP
+END
+
+DEFINE INFLIGHT_GET U16
+    RETURN PENDING
+END
+
+DEFINE HANDLE U16
+    VAR P U32 0
+    VAR H U16 0
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF LT LAST_LEN 6
+        RETURN 0
+    END
+    IF NE LAST_OP 2
+        IF NE LAST_OP 5
+            IF NE LAST_OP 9
+                IF NE LAST_OP 33
+                    IF NE LAST_OP 35
+                        RETURN 0
+                    END
+                END
+            END
+        END
+    END
+    SET P RX
+    LOAD H P 4
+    RETURN H
+END
+
+DEFINE COUNT U16
+    VAR N BYTE 0
+    IF NE LAST_OP 6
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF LT LAST_LEN 6
+        RETURN 0
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+; Number of bytes actually acknowledged by the provider for WRITE.
+DEFINE WRITTEN U16
+    VAR P U32 0
+    VAR N U16 0
+    IF NE LAST_OP 3
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF LT LAST_LEN 6
+        RETURN 0
+    END
+    SET P RX
+    LOAD N P 4
+    RETURN N
+END
+
+DEFINE EOF_FLAG U16
+    VAR E BYTE 0
+    IF NE LAST_OP 6
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF LT LAST_LEN 6
+        RETURN 0
+    END
+    LOAD E RX 5
+    RETURN E
+END
+
+; Returns 0xFFFF on bad destination capacity / malformed read result.
+DEFINE DATA U16 TARGET U32 CAPACITY U16
+    VAR Q U32 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR B BYTE 0
+    IF NE LAST_OP 6
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    IF LT LAST_LEN 6
+        RETURN 0xFFFF
+    END
+    LOAD B RX 4
+    SET N B
+    IF LT CAPACITY N
+        RETURN 0xFFFF
+    END
+    SET I N
+    ADD I 6
+    IF LT LAST_LEN I
+        RETURN 0xFFFF
+    END
+    SET P RX
+    ADD P 6
+    SET Q TARGET
+    SET I 0
+    WHILE LT I N
+        LOAD B P 0
+        STORE Q 0 B
+        ADD P 1
+        ADD Q 1
+        ADD I 1
+    END
+    RETURN N
+END
+
+; Copy name bytes to caller buffer; append NUL for console/STR use.
+; Return length in bytes, 0 for absent name, 0xFFFF on error/capacity.
+; Capacity includes terminator; valid response is at most 160 bytes.
+DEFINE NAMEDATA U16 TARGET U32 CAPACITY U16
+    VAR Q U32 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR REQUIRED U16 0
+    VAR B BYTE 0
+    IF NE LAST_OP 17
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    IF LT LAST_LEN 5
+        RETURN 0xFFFF
+    END
+    LOAD B RX 4
+    SET N B
+    SET REQUIRED N
+    ADD REQUIRED 1
+    IF LT CAPACITY REQUIRED
+        RETURN 0xFFFF
+    END
+    SET REQUIRED N
+    ADD REQUIRED 5
+    IF NE LAST_LEN REQUIRED
+        RETURN 0xFFFF
+    END
+    SET P RX
+    ADD P 5
+    SET Q TARGET
+    WHILE LT I N
+        LOAD B P 0
+        STORE Q 0 B
+        ADD P 1
+        ADD Q 1
+        ADD I 1
+    END
+    STORE Q 0 0
+    RETURN N
+END
+
+DEFINE SIZEFILE U32
+    VAR P U32 0
+    VAR RESULT U32 0
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF EQ LAST_OP 8
+        SET P RX
+        LOAD RESULT P 8
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 10
+        SET P RX
+        LOAD RESULT P 8
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 4
+        SET P RX
+        LOAD RESULT P 8
+        RETURN RESULT
+    END
+    IF NE LAST_OP 2
+        IF NE LAST_OP 5
+            IF NE LAST_OP 9
+                IF NE LAST_OP 33
+                    IF NE LAST_OP 35
+                        RETURN 0
+                    END
+                END
+            END
+        END
+    END
+    IF LT LAST_LEN 14
+        RETURN 0
+    END
+    SET P RX
+    LOAD RESULT P 10
+    RETURN RESULT
+END
+
+; Entry ID is returned at commit, find, stat, open-read, open-edit.
+; CREATE has no ID until COMMIT (publication), so it returns zero here.
+DEFINE ENTRYID U32
+    VAR P U32 0
+    VAR RESULT U32 0
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    SET P RX
+    IF EQ LAST_OP 4
+        LOAD RESULT P 4
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 8
+        LOAD RESULT P 4
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 10
+        LOAD RESULT P 4
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 5
+        LOAD RESULT P 6
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 9
+        LOAD RESULT P 6
+        RETURN RESULT
+    END
+    IF EQ LAST_OP 35
+        IF NE LAST_LEN 14
+            RETURN 0
+        END
+        LOAD RESULT P 6
+        RETURN RESULT
+    END
+    RETURN 0
+END
+
+; Metadata results are length-prefixed UTF-8, not NUL-terminated on wire.
+; METATEXT copies value into target (with trailing NUL) and returns bytes or 0xFFFF.
+DEFINE METATEXT U16 TARGET U32 CAPACITY U16
+    VAR N U16 0
+    VAR I U16 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR B BYTE 0
+    IF NE LAST_OP 14
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    IF LT LAST_LEN 5
+        RETURN 0xFFFF
+    END
+    LOAD B RX 4
+    SET N B
+    SET I N
+    ADD I 1
+    IF LT CAPACITY I
+        RETURN 0xFFFF
+    END
+    SET P RX
+    ADD P 5
+    SET Q TARGET
+    SET I 0
+    WHILE LT I N
+        LOAD B P 0
+        STORE Q 0 B
+        ADD P 1
+        ADD Q 1
+        ADD I 1
+    END
+    STORE Q 0 0
+    RETURN N
+END
+
+; Test equality with a UTF-8 literal/STR without extra application machinery.
+DEFINE METAEQUALS U16 VALUE STR
+    VAR N U16 0
+    VAR I U16 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR ST U16 0
+    VAR A BYTE 0
+    VAR B BYTE 0
+    IF NE LAST_OP 14
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    TEXTCOPY METABUF VALUE ST
+    IF NE ST 0
+        RETURN 0
+    END
+    SET Q METABUF
+    SET I 0
+    WHILE LT I 193
+        LOAD A Q 0
+        IF EQ A 0
+            SET I 193
+        ELSE
+            ADD N 1
+            ADD Q 1
+            ADD I 1
+        END
+    END
+    LOAD B RX 4
+    IF NE N B
+        RETURN 0
+    END
+    SET P RX
+    ADD P 5
+    SET Q METABUF
+    SET I 0
+    WHILE LT I N
+        LOAD A P 0
+        LOAD B Q 0
+        IF NE A B
+            RETURN 0
+        END
+        ADD I 1
+        ADD P 1
+        ADD Q 1
+    END
+    RETURN 1
+END
+
+DEFINE METACOUNT U16
+    VAR N BYTE 0
+    IF NE LAST_OP 16
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+DEFINE METANEXT U32
+    VAR P U32 0
+    VAR RESULT U32 0
+    IF NE LAST_OP 16
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    SET P RX
+    LOAD RESULT P 5
+    RETURN RESULT
+END
+
+DEFINE METAID U32 INDEX U16
+    VAR P U32 0
+    VAR N BYTE 0
+    VAR OFF U16 0
+    VAR RESULT U32 0
+    IF NE LAST_OP 16
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET OFF INDEX
+        MUL OFF 4
+        ADD OFF 9
+        SET P RX
+        ADD P OFF
+        LOAD RESULT P 0
+        RETURN RESULT
+    END
+    RETURN 0
+END
+
+; Native catalog / range page readers, using existing RESULT buffer.
+DEFINE PAGECOUNT U16
+    VAR N BYTE 0
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF NE LAST_OP 16
+        IF NE LAST_OP 18
+            IF NE LAST_OP 27
+                RETURN 0
+            END
+        END
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+DEFINE PAGENEXT U32
+    VAR P U32 0
+    VAR RESULT U32 0
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF NE LAST_OP 16
+        IF NE LAST_OP 18
+            IF NE LAST_OP 27
+                RETURN 0
+            END
+        END
+    END
+    SET P RX
+    LOAD RESULT P 5
+    RETURN RESULT
+END
+
+DEFINE PAGEID U32 INDEX U16
+    VAR P U32 0
+    VAR N BYTE 0
+    VAR OFF U16 0
+    VAR RESULT U32 0
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    IF NE LAST_OP 16
+        IF NE LAST_OP 18
+            IF NE LAST_OP 27
+                RETURN 0
+            END
+        END
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET OFF INDEX
+        IF EQ LAST_OP 18
+            MUL OFF 8
+        ELSE
+            MUL OFF 4
+        END
+        ADD OFF 9
+        SET P RX
+        ADD P OFF
+        LOAD RESULT P 0
+        RETURN RESULT
+    END
+    RETURN 0
+END
+
+DEFINE PAGESIZE U32 INDEX U16
+    VAR P U32 0
+    VAR N BYTE 0
+    VAR OFF U16 0
+    VAR RESULT U32 0
+    IF NE LAST_OP 18
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET OFF INDEX
+        MUL OFF 8
+        ADD OFF 13
+        SET P RX
+        ADD P OFF
+        LOAD RESULT P 0
+        RETURN RESULT
+    END
+    RETURN 0
+END
+
+DEFINE KEYCOUNT U16
+    VAR N BYTE 0
+    IF NE LAST_OP 19
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+DEFINE KEYMORE U16
+    VAR N BYTE 0
+    IF NE LAST_OP 19
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 5
+    RETURN N
+END
+
+; Copy metadata key INDEX to caller (NUL-terminated), 0xFFFF on error.
+DEFINE KEYDATA U16 INDEX U16 TARGET U32 CAPACITY U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR N BYTE 0
+    VAR L BYTE 0
+    VAR POS U16 6
+    VAR I U16 0
+    VAR J U16 0
+    VAR NEED U16 0
+    VAR B BYTE 0
+    IF NE LAST_OP 19
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET P RX
+        WHILE LT I N
+            SET P RX
+            ADD P POS
+            LOAD L P 0
+            ADD POS 1
+            IF EQ I INDEX
+                SET NEED L
+                ADD NEED 1
+                IF LT CAPACITY NEED
+                    RETURN 0xFFFF
+                END
+                SET P RX
+                ADD P POS
+                SET Q TARGET
+                WHILE LT J L
+                    LOAD B P 0
+                    STORE Q 0 B
+                    ADD P 1
+                    ADD Q 1
+                    ADD J 1
+                END
+                STORE Q 0 0
+                RETURN L
+            END
+            ADD POS L
+            ADD I 1
+        END
+    END
+    RETURN 0xFFFF
+END
+
+DEFINE RELCOUNT U16
+    VAR N BYTE 0
+    IF NE LAST_OP 23
+        IF NE LAST_OP 24
+            RETURN 0
+        END
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+DEFINE RELMORE U16
+    VAR N BYTE 0
+    IF NE LAST_OP 23
+        IF NE LAST_OP 24
+            RETURN 0
+        END
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 5
+    RETURN N
+END
+
+; Walk variable-length relation tuples [other:U32, typeLen:U8, type:UTF8].
+DEFINE RELOFFSET U16 INDEX U16
+    VAR P U32 0
+    VAR N BYTE 0
+    VAR L BYTE 0
+    VAR POS U16 6
+    VAR I U16 0
+    IF NE LAST_OP 23
+        IF NE LAST_OP 24
+            RETURN 0xFFFF
+        END
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET P RX
+        WHILE LT I INDEX
+            ADD POS 4
+            SET P RX
+            ADD P POS
+            LOAD L P 0
+            ADD POS 1
+            ADD POS L
+            ADD I 1
+        END
+        RETURN POS
+    END
+    RETURN 0xFFFF
+END
+
+DEFINE RELID U32 INDEX U16
+    VAR P U32 0
+    VAR POS U16 0
+    VAR ID U32 0
+    CALL POS RELOFFSET INDEX
+    IF EQ POS 0xFFFF
+        RETURN 0
+    END
+    SET P RX
+    ADD P POS
+    LOAD ID P 0
+    RETURN ID
+END
+
+DEFINE RELTEXT U16 INDEX U16 TARGET U32 CAPACITY U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR POS U16 0
+    VAR LEN BYTE 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR B BYTE 0
+    CALL POS RELOFFSET INDEX
+    IF EQ POS 0xFFFF
+        RETURN 0xFFFF
+    END
+    SET P RX
+    ADD POS 4
+    ADD P POS
+    LOAD LEN P 0
+    SET N LEN
+    ADD N 1
+    IF LT CAPACITY N
+        RETURN 0xFFFF
+    END
+    ; P already addresses the type-length byte; advance by one byte only.
+    ; Adding POS again skipped the type and returned TYPE_LEN=8 / empty TYPE.
+    ADD P 1
+    SET Q TARGET
+    WHILE LT I LEN
+        LOAD B P 0
+        STORE Q 0 B
+        ADD P 1
+        ADD Q 1
+        ADD I 1
+    END
+    STORE Q 0 0
+    RETURN LEN
+END
+
+DEFINE METATYPE U16
+    VAR B BYTE 0
+    IF NE LAST_OP 25
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    LOAD B RX 4
+    RETURN B
+END
+
+DEFINE TYPEDTEXT U16 TARGET U32 CAPACITY U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR LEN BYTE 0
+    VAR I U16 0
+    VAR NEED U16 0
+    VAR B BYTE 0
+    IF NE LAST_OP 25
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    LOAD LEN RX 5
+    SET NEED LEN
+    ADD NEED 1
+    IF LT CAPACITY NEED
+        RETURN 0xFFFF
+    END
+    SET P RX
+    ADD P 6
+    SET Q TARGET
+    WHILE LT I LEN
+        LOAD B P 0
+        STORE Q 0 B
+        ADD P 1
+        ADD Q 1
+        ADD I 1
+    END
+    STORE Q 0 0
+    RETURN LEN
+END
+
+DEFINE SUBJECTCOUNT U16
+    VAR N BYTE 0
+    IF NE LAST_OP 31
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+DEFINE SUBJECTMORE U16
+    VAR N BYTE 0
+    IF NE LAST_OP 31
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 5
+    RETURN N
+END
+
+; Copy subject INDEX to caller (NUL-terminated), 0xFFFF on error.
+DEFINE SUBJECTDATA U16 INDEX U16 TARGET U32 CAPACITY U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR N BYTE 0
+    VAR L BYTE 0
+    VAR POS U16 6
+    VAR I U16 0
+    VAR J U16 0
+    VAR NEED U16 0
+    VAR B BYTE 0
+    IF NE LAST_OP 31
+        RETURN 0xFFFF
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0xFFFF
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET P RX
+        WHILE LT I N
+            SET P RX
+            ADD P POS
+            LOAD L P 0
+            ADD POS 1
+            IF EQ I INDEX
+                SET NEED L
+                ADD NEED 1
+                IF LT CAPACITY NEED
+                    RETURN 0xFFFF
+                END
+                SET P RX
+                ADD P POS
+                SET Q TARGET
+                WHILE LT J L
+                    LOAD B P 0
+                    STORE Q 0 B
+                    ADD P 1
+                    ADD Q 1
+                    ADD J 1
+                END
+                STORE Q 0 0
+                RETURN L
+            END
+            ADD POS L
+            ADD I 1
+        END
+    END
+    RETURN 0xFFFF
+END
+
+DEFINE SUBJECTFINDCOUNT U16
+    VAR N BYTE 0
+    IF NE LAST_OP 32
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    RETURN N
+END
+
+DEFINE SUBJECTNEXT U32
+    VAR P U32 0
+    VAR RESULT U32 0
+    IF NE LAST_OP 32
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    SET P RX
+    LOAD RESULT P 5
+    RETURN RESULT
+END
+
+DEFINE SUBJECTID U32 INDEX U16
+    VAR P U32 0
+    VAR N BYTE 0
+    VAR OFF U16 0
+    VAR RESULT U32 0
+    IF NE LAST_OP 32
+        RETURN 0
+    END
+    IF NE LAST_STATUS 0
+        RETURN 0
+    END
+    LOAD N RX 4
+    IF LT INDEX N
+        SET OFF INDEX
+        MUL OFF 4
+        ADD OFF 9
+        SET P RX
+        ADD P OFF
+        LOAD RESULT P 0
+        RETURN RESULT
+    END
+    RETURN 0
+END
+

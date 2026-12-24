@@ -1,0 +1,32 @@
+# CePrUgna 3.5.0 STABLE · Project
+
+The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
+
+## Build and test
+
+Run these commands from the Project directory with Python 3.10 or later.
+
+| Command | Purpose |
+|---|---|
+| `python VERIFY.py` | Check the release hashes, modules, boot images and licenses |
+| `python build.py` | Regenerate the manual, credits page and main HTML file, replacing the three generated files |
+| `python REBUILD_CRM.py` | Recompile supported components and compare the results with the supplied binaries. Requires Node.js |
+| `node 08_RELEASE_VALIDATION/test_toolchain.js` | Check compiler output, the CLI and the 30 examples |
+| `node 08_RELEASE_VALIDATION/compare.js` | Compare the development tools with the command-line compiler |
+| `python -B 02_TOOLCHAIN/API_CATALOG/test_api_catalog.py` | Test the API catalog |
+| `python 11_BUILD/port/test.py` | Run the offline browser test with Python Playwright and Chromium |
+| `python 11_BUILD/port/test.py --ram` | Repeat without IndexedDB, Web Crypto or Web Workers |
+
+Use Playwright’s Chromium installation or set the CHROMIUM environment variable to the browser executable. The tests use temporary profiles. Rebuilding leaves the original release checksums intact.
+
+- [Interface template](11_BUILD/port/ui.html), [styles](11_BUILD/port/ui.css), [actions](11_BUILD/port/app.js) and [generator](11_BUILD/port/make.py).
+- [Runtime and services](WEB/), [source map](catalog_sources.json), [inventory](SOURCE_INVENTORY.md) and [component versions](COMPONENT_VERSIONS.txt).
+- [Test notes](COLLAUDO350.md), [CePr manual](11_GUIDE/MANUALE_CEPR.html), [technical documentation](90_DOCUMENTATION/INDEX.md) and [component licensing](LICENZE.md). The manual and parts of the technical documentation are in Italian.
+
+## Optional HTTP access
+
+To use an existing local HTTP archive, keep the same browser profile, host and port. Run `python start_crm.py` to serve a temporary export at http://127.0.0.1:8769/. Press Ctrl+C to stop the server. Local files and HTTP sites use separate archives. Back up your work before switching.
+
+To export a website, run `python 11_BUILD/export_crm_web.py`. The default destination is CePrUgnaWeb next to the release folder. You can also pass an empty directory as an argument. The exported index.html is byte-for-byte identical to CePrUgna.html. The manifest, icons and service worker support installation and offline access on HTTPS or localhost. Open the site once while connected. The cache is ready when Tools displays “Available offline.”
+
+WEB contains build inputs. The Tang Nano 20K sources and earlier test records remain available for reference. This release covers the virtual computer.

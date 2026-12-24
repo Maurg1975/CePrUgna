@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Icona CePrUgna"><circle cx="128" cy="130" r="108" fill="#FFF18C" clip-path="url(#vita)"/>
+  <defs><clipPath id="vita"><rect width="256" height="200"/></clipPath></defs>
+  <ellipse cx="57" cy="135" rx="13.5" ry="7.5" fill="#FFA6AC"/>
+  <ellipse cx="199" cy="135" rx="13.5" ry="7.5" fill="#FFA6AC"/>
+  <g fill="#000"><circle cx="57" cy="113" r="10"/><circle cx="199" cy="113" r="10"/></g><g stroke="#000" stroke-linecap="round" fill="none" stroke-width="8"><path d="M110 115C108 132 126 132 128 119C130 132 148 132 146 115"/><path d="M94 18l6 17M128 13v17M162 18l-6 17"/></g>  <g id="gonna">
+    <path fill="#FFDA32" d="M31.2 177 Q128 197 224.8 177 L241.7 213 Q243 216 239 220 C230 229 211 234 199 228 C190 240 167 243 153 233 Q128 252 103 233 C89 243 66 240 57 228 C45 234 26 229 17 220 Q13 216 14.3 213Z"/>
+    <path fill="#F4B800" d="M70.5 184.5 L50.8 230.1 Q54 229.5 57 228 L60 231.2Z M109.5 187 L97 236.4 Q100 235.3 103 233 L107 235.8Z M146.5 187 L159 236.4 Q156 235.3 153 233 L149 235.8Z M185.5 184.5 L205.2 230.1 Q202 229.5 199 228 L196 231.2Z"/>
+    <path fill="#F4B800" d="M26.53 167 C75 184 181 184 229.47 167 Q227.5 173 224.75 178 C178 193 78 193 31.25 178 Q28.5 173 26.53 167Z"/>
+  </g>
+</svg>

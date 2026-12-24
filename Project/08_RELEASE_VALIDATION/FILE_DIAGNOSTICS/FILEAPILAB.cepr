@@ -1,0 +1,137 @@
+; CePrUgna FILE native API read-only acceptance sample.
+; Built against FILE.cpl.json v0.5.0; load this CPM6 module normally.
+; Execute: FILEAPILAB SCAN
+ARRAY EVENTS BYTE 255 0
+ARRAY KEYBUF BYTE 129 0
+ARRAY TYPEBUF BYTE 129 0
+VAR EP U16 0
+VAR RO U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR ST U16 0
+VAR READY U16 0
+VAR OK U16 0
+VAR N U16 0
+VAR I U16 0
+VAR K U16 0
+VAR FIRST U32 0
+VAR ID U32 0
+VAR SZ U32 0
+
+DEFINE WAITFILE
+    SET READY 0
+    SET OK 0
+    WHILE EQ READY 0
+        EVENT AWAIT EVENTS 255 EP RO LEN IO
+        IF NE IO 0
+            LINE "FILE LINK ERROR"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP RO LEN
+        IF EQ ACCEPTED 2
+            LINE "MALFORMED FILE RESPONSE"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET READY 1
+        END
+    END
+    FILE STATUS ST
+    IF NE ST 0
+        CONSOLE WRITE "FILE ERROR "
+        CONSOLE PRINT ST 10
+        NL
+        RETURN
+    END
+    SET OK 1
+    RETURN
+END
+
+DEFINE SCAN
+    FILE RESET
+    LINE "FILE API RC2 - READ ONLY SCAN"
+    FILE LIST ST 0 10
+    IF NE ST 0
+        LINE "LIST REQUEST ERROR"
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 0
+        RETURN
+    END
+    FILE PAGE_COUNT N
+    CONSOLE WRITE "RESOURCES IN PAGE: "
+    CONSOLE PRINT N 10
+    NL
+    SET I 0
+    WHILE LT I N
+        FILE PAGE_ID ID I
+        FILE PAGE_SIZE SZ I
+        IF EQ I 0
+            SET FIRST ID
+        END
+        CONSOLE WRITE "ID="
+        CONSOLE PRINT ID 10
+        CONSOLE WRITE " SIZE="
+        CONSOLE PRINT SZ 10
+        NL
+        ADD I 1
+    END
+    IF EQ FIRST 0
+        LINE "DATABASE EMPTY - SCAN DONE"
+        RETURN
+    END
+    FILE META_LIST ST FIRST 8 ""
+    IF NE ST 0
+        LINE "META_LIST REQUEST ERROR"
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 0
+        RETURN
+    END
+    FILE KEY_COUNT N
+    CONSOLE WRITE "META KEYS FOR FIRST RESOURCE: "
+    CONSOLE PRINT N 10
+    NL
+    SET I 0
+    WHILE LT I N
+        FILE KEY_DATA K I KEYBUF 129
+        IF NE K 0xFFFF
+            CONSOLE WRITE "KEY: "
+            CONSOLE WRITE KEYBUF
+            NL
+        END
+        ADD I 1
+    END
+    FILE REL_CURSOR ST 0
+    FILE REL_FROM ST FIRST 8 ""
+    IF NE ST 0
+        LINE "REL_FROM REQUEST ERROR"
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 0
+        RETURN
+    END
+    FILE REL_COUNT N
+    CONSOLE WRITE "OUTGOING RELATIONS: "
+    CONSOLE PRINT N 10
+    NL
+    SET I 0
+    WHILE LT I N
+        FILE REL_ID ID I
+        FILE REL_TYPE K I TYPEBUF 129
+        IF NE K 0xFFFF
+            CONSOLE WRITE "TARGET="
+            CONSOLE PRINT ID 10
+            CONSOLE WRITE " TYPE="
+            CONSOLE WRITE TYPEBUF
+            NL
+        END
+        ADD I 1
+    END
+    LINE "FILE API SCAN DONE"
+    RETURN
+END

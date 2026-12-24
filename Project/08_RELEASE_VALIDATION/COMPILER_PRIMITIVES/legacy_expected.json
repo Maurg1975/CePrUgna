@@ -1,0 +1,6 @@
+{
+  "ARITHEDGE": "ARITHEDGE RUN\nsubu=0xFFFF63C0\nsubsn=105\nsubsp=100\ncarry=0x00000000\nborrow=0xFFFFFFFF\nlt_hi=1\nlt_lo=1\neq=1\nne=1\nnz0=0\nnz1=1\nmulmin=-32768\ndivmin=-32768 st=0\nmodmin=-1\ndiv0st=1\ngs=-4\ngw=0xAABBCCDD\nlw=0xDEADBEEF\nfill32=0xCAFEBABE\nraw32=0x01020304\nfw=34567878\nbw=12123456\n> ",
+  "BITEDGE": "BITEDGE RUN\nand=0x00340078\nor=0x12FF56FF\nxor=0x12CB5687\nnand=0xFFCBFF87\nnot=0xEDCBA987\nshl=0x2468ACF0\nshr=0x091A2B3C\nbnot=255\nsnot=-1\nsshr=32767\n> ",
+  "RECURSE": "RECURSE RUN\nfact6=720\ngcd=21\n> ",
+  "U32ADDTEST": "U32ADDTEST RUN\n40000\n39995\n> "
+}

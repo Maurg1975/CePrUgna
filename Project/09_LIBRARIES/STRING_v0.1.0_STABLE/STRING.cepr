@@ -1,0 +1,390 @@
+; CePrUgna STRING 0.1.0 RC1 - bounded, NUL-terminated, byte-oriented strings.
+; Every buffer pointer MUST designate an allocated region of at least CAP bytes.
+; Caller must not pass pointers into MMIO or outside its own readable/writable memory.
+; CAP is U16; no reads/writes outside [ptr,ptr+CAP) under the caller contract.
+; No implicit truncation; COPY, APPEND and SLICE support overlapping buffers.
+; Status: 0 OK, 1 BAD_INPUT (NULL/zero capacity/unterminated),
+;         2 NO_SPACE, 3 BAD_RANGE, 4 BAD_UTF8.
+; LENGTH returns 0xFFFF on error, otherwise byte length (0..0xFFFE).
+; FIND returns 0xFFFE not found, 0xFFFF error. Needle must be nonempty.
+; COMPARE returns 0 equal, 1 less, 2 greater, 0xFFFF error.
+; UTF8_CHARS returns count or 0xFFFF on error (rejects malformed UTF-8).
+
+; Scan at most CAP bytes and do not dereference a null pointer.
+DEFINE LENGTH U16 SOURCE U32 CAP U16
+    VAR I U16 0
+    VAR P U32 0
+    VAR B BYTE 0
+    IF EQ SOURCE 0
+        RETURN 0xFFFF
+    END
+    IF EQ CAP 0
+        RETURN 0xFFFF
+    END
+    SET P SOURCE
+    WHILE LT I CAP
+        LOAD B P 0
+        IF EQ B 0
+            RETURN I
+        END
+        ADD P 1
+        ADD I 1
+    END
+    RETURN 0xFFFF
+END
+
+; Private memmove of N bytes. Only call after capacity and range validation.
+; Backward whenever destination starts after source; works with all overlaps.
+DEFINE MOVE_BYTES TARGET U32 SOURCE U32 N U16
+    VAR I U16 0
+    VAR T U32 0
+    VAR S U32 0
+    VAR B BYTE 0
+    IF EQ N 0
+        RETURN
+    END
+    IF LT SOURCE TARGET
+        SET I N
+        WHILE LT 0 I
+            SUB I 1
+            SET S SOURCE
+            ADD S I
+            SET T TARGET
+            ADD T I
+            LOAD B S 0
+            STORE T 0 B
+        END
+    ELSE
+        SET S SOURCE
+        SET T TARGET
+        WHILE LT I N
+            LOAD B S 0
+            STORE T 0 B
+            ADD S 1
+            ADD T 1
+            ADD I 1
+        END
+    END
+    RETURN
+END
+
+; All-or-nothing copy; copies the terminating zero and is overlap safe.
+DEFINE COPY U16 TARGET U32 TARGET_CAP U16 SOURCE U32 SOURCE_CAP U16
+    VAR N U16 0
+    IF EQ TARGET 0
+        RETURN 1
+    END
+    IF EQ TARGET_CAP 0
+        RETURN 1
+    END
+    CALL N LENGTH SOURCE SOURCE_CAP
+    IF EQ N 0xFFFF
+        RETURN 1
+    END
+    IF LT TARGET_CAP 1
+        RETURN 2
+    END
+    IF LT N TARGET_CAP
+        ADD N 1
+        CALL MOVE_BYTES TARGET SOURCE N
+        RETURN 0
+    END
+    RETURN 2
+END
+
+; Appends SOURCE, including when SOURCE points inside TARGET.
+; Source and destination must each be NUL-terminated within their CAP.
+DEFINE APPEND U16 TARGET U32 TARGET_CAP U16 SOURCE U32 SOURCE_CAP U16
+    VAR OLD U16 0
+    VAR N U16 0
+    VAR REST U16 0
+    VAR T U32 0
+    IF EQ TARGET 0
+        RETURN 1
+    END
+    CALL OLD LENGTH TARGET TARGET_CAP
+    IF EQ OLD 0xFFFF
+        RETURN 1
+    END
+    CALL N LENGTH SOURCE SOURCE_CAP
+    IF EQ N 0xFFFF
+        RETURN 1
+    END
+    SET REST TARGET_CAP
+    SUB REST OLD
+    IF LT N REST
+        SET T TARGET
+        ADD T OLD
+        ADD N 1
+        CALL MOVE_BYTES T SOURCE N
+        RETURN 0
+    END
+    RETURN 2
+END
+
+; Bytewise lexicographic unsigned comparison. Does not modify either buffer.
+DEFINE COMPARE U16 A U32 A_CAP U16 B U32 B_CAP U16
+    VAR LA U16 0
+    VAR LB U16 0
+    VAR LIM U16 0
+    VAR I U16 0
+    VAR PA U32 0
+    VAR PB U32 0
+    VAR CA BYTE 0
+    VAR CB BYTE 0
+    CALL LA LENGTH A A_CAP
+    CALL LB LENGTH B B_CAP
+    IF EQ LA 0xFFFF
+        RETURN 0xFFFF
+    END
+    IF EQ LB 0xFFFF
+        RETURN 0xFFFF
+    END
+    SET LIM LA
+    IF LT LB LA
+        SET LIM LB
+    END
+    SET PA A
+    SET PB B
+    WHILE LT I LIM
+        LOAD CA PA 0
+        LOAD CB PB 0
+        IF LT CA CB
+            RETURN 1
+        END
+        IF LT CB CA
+            RETURN 2
+        END
+        ADD PA 1
+        ADD PB 1
+        ADD I 1
+    END
+    IF LT LA LB
+        RETURN 1
+    END
+    IF LT LB LA
+        RETURN 2
+    END
+    RETURN 0
+END
+
+; Copy COUNT bytes beginning at START, then a NUL. Bytes, not code points.
+; Fails atomically for invalid range/insufficient target capacity.
+DEFINE SLICE U16 TARGET U32 TARGET_CAP U16 SOURCE U32 SOURCE_CAP U16 START U16 COUNT U16
+    VAR L U16 0
+    VAR REM U16 0
+    VAR P U32 0
+    VAR END_PTR U32 0
+    VAR ZERO_BYTE BYTE 0
+    IF EQ TARGET 0
+        RETURN 1
+    END
+    IF EQ TARGET_CAP 0
+        RETURN 1
+    END
+    CALL L LENGTH SOURCE SOURCE_CAP
+    IF EQ L 0xFFFF
+        RETURN 1
+    END
+    IF LT L START
+        RETURN 3
+    END
+    SET REM L
+    SUB REM START
+    IF LT REM COUNT
+        RETURN 3
+    END
+    IF LT COUNT TARGET_CAP
+        SET P SOURCE
+        ADD P START
+        CALL MOVE_BYTES TARGET P COUNT
+        SET END_PTR TARGET
+        ADD END_PTR COUNT
+        STORE END_PTR 0 ZERO_BYTE
+        RETURN 0
+    END
+    RETURN 2
+END
+
+; Byte index of first nonempty needle. Bounded search; ASCII/UTF-8 bytes.
+DEFINE FIND_TEXT U16 HAY U32 HAY_CAP U16 NEEDLE U32 NEEDLE_CAP U16
+    VAR HL U16 0
+    VAR NL U16 0
+    VAR LIMIT U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR HP U32 0
+    VAR NP U32 0
+    VAR HB BYTE 0
+    VAR NB BYTE 0
+    VAR MATCHED U16 0
+    CALL HL LENGTH HAY HAY_CAP
+    CALL NL LENGTH NEEDLE NEEDLE_CAP
+    IF EQ HL 0xFFFF
+        RETURN 0xFFFF
+    END
+    IF EQ NL 0xFFFF
+        RETURN 0xFFFF
+    END
+    IF EQ NL 0
+        RETURN 0xFFFF
+    END
+    IF LT HL NL
+        RETURN 0xFFFE
+    END
+    SET LIMIT HL
+    SUB LIMIT NL
+    ADD LIMIT 1
+    WHILE LT I LIMIT
+        SET HP HAY
+        ADD HP I
+        SET NP NEEDLE
+        SET J 0
+        SET MATCHED 1
+        WHILE LT J NL
+            LOAD HB HP 0
+            LOAD NB NP 0
+            IF NE HB NB
+                SET MATCHED 0
+                SET J NL
+            ELSE
+                ADD J 1
+                ADD HP 1
+                ADD NP 1
+            END
+        END
+        IF EQ MATCHED 1
+            RETURN I
+        END
+        ADD I 1
+    END
+    RETURN 0xFFFE
+END
+
+; Validate strict RFC 3629 UTF-8: rejects stray continuations, C0/C1,
+; overlong scalars, UTF-16 surrogates, code points beyond U+10FFFF,
+; and incomplete sequences. NUL is the string terminator.
+DEFINE UTF8_VALID U16 SOURCE U32 CAP U16
+    VAR L U16 0
+    VAR I U16 0
+    VAR NEED U16 0
+    VAR REST U16 0
+    VAR J U16 0
+    VAR P U32 0
+    VAR FIRST BYTE 0
+    VAR NEXT BYTE 0
+    VAR LO U16 128
+    VAR HI U16 191
+    CALL L LENGTH SOURCE CAP
+    IF EQ L 0xFFFF
+        RETURN 1
+    END
+    SET P SOURCE
+    WHILE LT I L
+        LOAD FIRST P 0
+        IF LT FIRST 128
+            ADD P 1
+            ADD I 1
+        ELSE
+            SET NEED 0
+            IF LT FIRST 194
+                RETURN 4
+            END
+            IF LT FIRST 224
+                SET NEED 1
+            ELSE
+                IF LT FIRST 240
+                    SET NEED 2
+                ELSE
+                    IF LT FIRST 245
+                        SET NEED 3
+                    ELSE
+                        RETURN 4
+                    END
+                END
+            END
+            SET REST L
+            SUB REST I
+            IF LT REST 2
+                RETURN 4
+            END
+            IF EQ NEED 2
+                IF LT REST 3
+                    RETURN 4
+                END
+            END
+            IF EQ NEED 3
+                IF LT REST 4
+                    RETURN 4
+                END
+            END
+            SET LO 128
+            SET HI 191
+            IF EQ FIRST 224
+                SET LO 160
+            END
+            IF EQ FIRST 237
+                SET HI 159
+            END
+            IF EQ FIRST 240
+                SET LO 144
+            END
+            IF EQ FIRST 244
+                SET HI 143
+            END
+            ADD P 1
+            LOAD NEXT P 0
+            IF LT NEXT LO
+                RETURN 4
+            END
+            IF LT HI NEXT
+                RETURN 4
+            END
+            SET J 1
+            WHILE LT J NEED
+                ADD P 1
+                LOAD NEXT P 0
+                IF LT NEXT 128
+                    RETURN 4
+                END
+                IF LT 191 NEXT
+                    RETURN 4
+                END
+                ADD J 1
+            END
+            ADD P 1
+            ADD I 1
+            ADD I NEED
+        END
+    END
+    RETURN 0
+END
+
+; Number of Unicode scalar values in a validated UTF-8 string.
+DEFINE UTF8_CHARS U16 SOURCE U32 CAP U16
+    VAR STATUS U16 0
+    VAR L U16 0
+    VAR I U16 0
+    VAR CNT U16 0
+    VAR P U32 0
+    VAR B BYTE 0
+    CALL STATUS UTF8_VALID SOURCE CAP
+    IF NE STATUS 0
+        RETURN 0xFFFF
+    END
+    CALL L LENGTH SOURCE CAP
+    SET P SOURCE
+    WHILE LT I L
+        LOAD B P 0
+        IF LT B 128
+            ADD CNT 1
+        ELSE
+            IF LT 191 B
+                ADD CNT 1
+            END
+        END
+        ADD I 1
+        ADD P 1
+    END
+    RETURN CNT
+END

@@ -1,0 +1,186 @@
+{
+  "format": "CeprWorkspace",
+  "version": 1,
+  "project": "MODULE SOUNDDEMO\nVERSION 0 1 1\nUSE SOUND 0\nCOMMAND RUN RUN\nCOMMAND HOLD HOLD\n",
+  "source": "; SOUNDDEMO: four 400 ms tones; HOLD: sine 440 Hz until Escape.\n; One application-owned EVENT AWAIT; cleanup stops SOUND voices only.\nARRAY FRAME BYTE 255 0\nVAR ACTIVE U16 0\nVAR ERROR U16 0\nVAR CANCELLED U16 0\nVAR MODE U16 0\nVAR STEP U16 0\nVAR PHASE U16 0\nVAR OTHER U16 0\nVAR ST U16 0\nVAR EP U16 0\nVAR OP U16 0\nVAR LENGTH U16 0\nVAR IO U16 0\nVAR KIND U16 0\nVAR VOICE U16 0\nVAR EVT U16 0\nVAR REMOTE U16 0\n\nDEFINE CHECK_CAP U16\n    VAR V U16 0\n    VAR F U32 0\n    SOUND WAVES V\n    BIT AND V 15\n    IF NE V 15\n        RETURN 300\n    END\n    SOUND FEATURES V\n    BIT AND V 7\n    IF NE V 7\n        RETURN 300\n    END\n    SOUND MINFREQ F\n    IF LT 261626 F\n        RETURN 300\n    END\n    SOUND MAXFREQ F\n    IF LT F 523251\n        RETURN 300\n    END\n    SOUND MAXDURATION V\n    IF LT V 400\n        RETURN 300\n    END\n    RETURN 0\nEND\n\nDEFINE PLAY_STEP\n    VAR WAVE U16 1\n    VAR FREQ U32 261626\n    VAR DURATION U16 400\n    VAR VOLUME U16 64\n    IF EQ MODE 1\n        SET WAVE 4\n        SET FREQ 440000\n        SET DURATION 0\n        SET VOLUME 192\n    ELSE\n        IF EQ STEP 1\n            SET WAVE 2\n            SET FREQ 329628\n        END\n        IF EQ STEP 2\n            SET WAVE 3\n            SET FREQ 391995\n        END\n        IF EQ STEP 3\n            SET WAVE 4\n            SET FREQ 523251\n        END\n    END\n    SOUND PLAY ST 0 WAVE FREQ VOLUME DURATION\n    IF EQ ST 0\n        SET PHASE 1\n    ELSE\n        SET ERROR ST\n        SET ACTIVE 0\n    END\n    RETURN\nEND\n\nDEFINE ON_SOUND\n    SOUND KIND KIND\n    IF EQ KIND 1\n        IF EQ PHASE 0\n            CALL ST CHECK_CAP\n            IF NE ST 0\n                SET ERROR ST\n                SET ACTIVE 0\n            ELSE\n                CALL PLAY_STEP\n            END\n        END\n        RETURN\n    END\n    ; Old cleanup STATUS can precede the new capability reply.\n    IF EQ PHASE 0\n        ADD OTHER 1\n        RETURN\n    END\n    SOUND VOICE VOICE\n    IF NE VOICE 0\n        ADD OTHER 1\n        RETURN\n    END\n    SOUND STATUS REMOTE\n    IF NE REMOTE 0\n        SET ERROR 302\n        SET ACTIVE 0\n        RETURN\n    END\n    SOUND EVENT EVT\n    IF EQ EVT 1\n        SET PHASE 2\n    END\n    IF EQ EVT 2\n        IF EQ PHASE 2\n            IF EQ MODE 1\n                SET ERROR 303\n                SET ACTIVE 0\n            ELSE\n                ADD STEP 1\n                IF EQ STEP 4\n                    SET ACTIVE 0\n                ELSE\n                    CALL PLAY_STEP\n                END\n            END\n        ELSE\n            ADD OTHER 1\n        END\n    END\n    IF EQ EVT 3\n        IF EQ PHASE 2\n            SET ERROR 303\n            SET ACTIVE 0\n        ELSE\n            ADD OTHER 1\n        END\n    END\n    RETURN\nEND\n\nDEFINE EXECUTE CHOICE U16\n    VAR P U32 0\n    VAR KEY U16 0\n    SET MODE CHOICE\n    SET ACTIVE 1\n    SET ERROR 0\n    SET CANCELLED 0\n    SET STEP 0\n    SET PHASE 0\n    SET OTHER 0\n    SET REMOTE 0\n    SOUND RESET\n    SOUND STOPALL ST\n    IF NE ST 0\n        SET ERROR ST\n        SET ACTIVE 0\n    END\n    IF EQ ACTIVE 1\n        SOUND REQUEST ST\n        IF NE ST 0\n            SET ERROR ST\n            SET ACTIVE 0\n        END\n    END\n    IF EQ MODE 1\n        CONSOLE LINE \"SOUNDDEMO HOLD - 440 HZ; VOLUME 192; ESC STOPS\"\n    ELSE\n        CONSOLE LINE \"SOUNDDEMO RUN - FOUR TONES; ESC STOPS\"\n    END\n    WHILE EQ ACTIVE 1\n        EVENT AWAIT FRAME 255 EP OP LENGTH IO\n        IF NE IO 0\n            SET ERROR IO\n            SET ACTIVE 0\n        ELSE\n            IF EQ EP 1\n                IF EQ OP 1\n                    IF EQ LENGTH 2\n                        SET P FRAME\n                        LOAD KEY P 0\n                        IF EQ KEY 41\n                            SET CANCELLED 1\n                            SET ACTIVE 0\n                        END\n                    END\n                END\n            END\n            IF EQ ACTIVE 1\n                IF EQ EP 0\n                    IF EQ OP 3\n                        SET ERROR 301\n                        SET ACTIVE 0\n                    END\n                END\n            END\n            IF EQ ACTIVE 1\n                SOUND DECODE ST EP OP FRAME LENGTH\n                IF EQ ST 256\n                    ADD OTHER 1\n                ELSE\n                    IF NE ST 0\n                        SET ERROR ST\n                        SET ACTIVE 0\n                    ELSE\n                        CALL ON_SOUND\n                    END\n                END\n            END\n        END\n    END\n    SOUND STOPALL ST\n    IF NE ST 0\n        SET ERROR ST\n    END\n    IF NE ERROR 0\n        CONSOLE WRITE \"SOUNDDEMO ERROR \"\n        CONSOLE PRINT ERROR 10\n        CONSOLE WRITE \" REMOTE \"\n        CONSOLE PRINT REMOTE 10\n        CONSOLE NL\n        IF EQ ERROR 302\n            CONSOLE LINE \"CHECK ABILITA AUDIO IN CLIENT AND WAVEFORM SUPPORT\"\n        END\n    ELSE\n        IF EQ CANCELLED 1\n            CONSOLE LINE \"SOUNDDEMO CANCELLED\"\n        ELSE\n            CONSOLE LINE \"SOUNDDEMO OK\"\n        END\n    END\n    RETURN\nEND\n\nDEFINE RUN\n    CALL EXECUTE 0\n    RETURN\nEND\nDEFINE HOLD\n    CALL EXECUTE 1\n    RETURN\nEND\n",
+  "libraries": [
+    {
+      "format": "CePrUgnaLibrary",
+      "formatVersion": 1,
+      "name": "SOUND",
+      "version": "0.1.0",
+      "uses": [],
+      "functions": {
+        "RESET": {
+          "name": "RESET",
+          "args": [],
+          "ret": "VOID",
+          "symbol": "cepl_sound_fn_reset",
+          "inline": false
+        },
+        "REQUEST": {
+          "name": "REQUEST",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_request",
+          "inline": false
+        },
+        "PLAY": {
+          "name": "PLAY",
+          "args": [
+            "U16",
+            "U16",
+            "U32",
+            "U16",
+            "U16"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_play",
+          "inline": false
+        },
+        "STOP": {
+          "name": "STOP",
+          "args": [
+            "U16"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_stop",
+          "inline": false
+        },
+        "STOPALL": {
+          "name": "STOPALL",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_stopall",
+          "inline": false
+        },
+        "DECODE": {
+          "name": "DECODE",
+          "args": [
+            "U16",
+            "U16",
+            "U32",
+            "U16"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_decode",
+          "inline": false
+        },
+        "STATE": {
+          "name": "STATE",
+          "args": [
+            "U16"
+          ],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_state",
+          "inline": false
+        },
+        "READY": {
+          "name": "READY",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_ready",
+          "inline": false
+        },
+        "MAJOR": {
+          "name": "MAJOR",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_major",
+          "inline": false
+        },
+        "MINOR": {
+          "name": "MINOR",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_minor",
+          "inline": false
+        },
+        "WAVES": {
+          "name": "WAVES",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_waves",
+          "inline": false
+        },
+        "VOICES": {
+          "name": "VOICES",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_voices",
+          "inline": false
+        },
+        "FEATURES": {
+          "name": "FEATURES",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_features",
+          "inline": false
+        },
+        "MINFREQ": {
+          "name": "MINFREQ",
+          "args": [],
+          "ret": "U32",
+          "symbol": "cepl_sound_fn_minfreq",
+          "inline": false
+        },
+        "MAXFREQ": {
+          "name": "MAXFREQ",
+          "args": [],
+          "ret": "U32",
+          "symbol": "cepl_sound_fn_maxfreq",
+          "inline": false
+        },
+        "MAXDURATION": {
+          "name": "MAXDURATION",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_maxduration",
+          "inline": false
+        },
+        "KIND": {
+          "name": "KIND",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_kind",
+          "inline": false
+        },
+        "VOICE": {
+          "name": "VOICE",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_voice",
+          "inline": false
+        },
+        "EVENT": {
+          "name": "EVENT",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_event",
+          "inline": false
+        },
+        "STATUS": {
+          "name": "STATUS",
+          "args": [],
+          "ret": "U16",
+          "symbol": "cepl_sound_fn_status",
+          "inline": false
+        }
+      },
+      "source": "cepl_sound_fn_reset:\n    MOV R0,#0\n    LEA A1,cepl_sound_data_has_cap\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_cap_major\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_cap_minor\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_cap_waves\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_cap_voices\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_cap_flags\n    MOV [A1],R0\n    MOV A0,#0\n    LEA A1,cepl_sound_data_cap_min\n    MOV [A1],A0\n    MOV A0,#0\n    LEA A1,cepl_sound_data_cap_max\n    MOV [A1],A0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_cap_duration\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_voice\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_event\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_status\n    MOV [A1],R0\n    LEA A0,cepl_sound_array_observed\n    MOV R1,#255\n    MOV R2,#0\ncepl_sound_mem_fill_21:\n    JZ R1,cepl_sound_mem_fill_done_22\n    MOV [A0],R2\n    ADD A0,#2\n    ADD R1,#-1\n    JMP cepl_sound_mem_fill_21\ncepl_sound_mem_fill_done_22:\ncepl_sound_fn_reset_return_0:\n    RET A2\ncepl_sound_fn_pack8:\n    ADD A3,#-20\n    MOV [A3],R0\n    MOV [A3+4],R1\n    MOV A0,A3\n    ADD A0,#8\n    MOV R1,#1\n    MOV R2,#0\ncepl_sound_local_fill_23:\n    JZ R1,cepl_sound_local_fill_done_24\n    MOV [A0],R2\n    ADD A0,#2\n    ADD R1,#-1\n    JMP cepl_sound_local_fill_23\ncepl_sound_local_fill_done_24:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV R0,[A3+4]\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_sound_array_tx\n    MOV R1,[A3]\n    ADD A0,R1\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\ncepl_sound_fn_pack8_return_1:\n    ADD A3,#20\n    RET A2\ncepl_sound_fn_request:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#32\n    MOV R2,#0\n    MOV R3,#9\n    LT R3,R2\n    JZ R3,cepl_sound_event_bounded_25\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_sound_event_done_26\ncepl_sound_event_bounded_25:\n    LEA A0,cepl_sound_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_sound_abi_after_27\n    JMP A1\ncepl_sound_abi_after_27:\ncepl_sound_event_done_26:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_sound_fn_request_return_2:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_sound_fn_play:\n    ADD A3,#-44\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV [A3+16],R2\n    MOV [A3+20],R3\n    MOV R0,#1\n    MOV [A3+24],R0\n    MOV R0,#1\n    MOV [A3+28],R0\n    MOV R0,#0\n    MOV [A3+32],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#36\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+40],R0\n    LEA A0,cepl_sound_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_sound_eq_zero_true_29\n    JMP cepl_sound_if_end_28\ncepl_sound_eq_zero_true_29:\n    MOV R0,#258\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_28:\n    MOV R0,[A3+4]\n    LEA A1,cepl_sound_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_sound_if_else_30\n    JMP cepl_sound_if_end_31\ncepl_sound_if_else_30:\n    MOV R0,#262\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_31:\n    MOV R0,[A3+8]\n    JZ R0,cepl_sound_eq_zero_true_33\n    JMP cepl_sound_if_end_32\ncepl_sound_eq_zero_true_33:\n    MOV R0,#263\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_32:\n    MOV R0,#4\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_sound_if_end_34\n    MOV R0,#263\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_34:\ncepl_sound_while_begin_35:\n    MOV R0,[A3+28]\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_sound_while_end_36\n    MOV A0,A3\n    ADD A0,#24\n    MOV R0,[A0]\n    ADD R0,R0\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#28\n    MOV R0,[A0]\n    ADD R0,#1\n    MOV [A0],R0\n    JMP cepl_sound_while_begin_35\ncepl_sound_while_end_36:\n    MOV A0,A3\n    ADD A0,#24\n    MOV R0,[A0]\n    LEA A1,cepl_sound_data_cap_waves\n    MOV R1,[A1]\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+24]\n    JZ R0,cepl_sound_eq_zero_true_38\n    JMP cepl_sound_if_end_37\ncepl_sound_eq_zero_true_38:\n    MOV R0,#263\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_37:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    LEA A1,cepl_sound_data_cap_min\n    MOV R2,[A1]\n    MOV R3,[A1+2]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_sound_u32_lt_heq_40\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_sound_u32_lt_done_41\ncepl_sound_u32_lt_heq_40:\n    LEA A1,cepl_sound_data_cap_min\n    MOV R2,[A1]\n    MOV R3,[A1+2]\n    LT R0,R2\ncepl_sound_u32_lt_done_41:\n    JZ R0,cepl_sound_if_end_39\n    MOV R0,#264\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_39:\n    LEA A0,cepl_sound_data_cap_max\n    MOV R0,[A0]\n    MOV R1,[A0+2]\n    MOV R2,[A3+12]\n    MOV R3,[A3+14]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_sound_u32_lt_heq_43\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_sound_u32_lt_done_44\ncepl_sound_u32_lt_heq_43:\n    MOV R2,[A3+12]\n    MOV R3,[A3+14]\n    LT R0,R2\ncepl_sound_u32_lt_done_44:\n    JZ R0,cepl_sound_if_end_42\n    MOV R0,#264\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_42:\n    MOV R0,#255\n    MOV R1,[A3+16]\n    LT R0,R1\n    JZ R0,cepl_sound_if_end_45\n    MOV R0,#265\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_45:\n    MOV R0,[A3+20]\n    JZ R0,cepl_sound_if_end_46\n    LEA A0,cepl_sound_data_cap_flags\n    MOV R0,[A0]\n    MOV [A3+32],R0\n    MOV A0,A3\n    ADD A0,#32\n    MOV R0,[A0]\n    MOV R1,#1\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+32]\n    JZ R0,cepl_sound_eq_zero_true_48\n    JMP cepl_sound_if_end_47\ncepl_sound_eq_zero_true_48:\n    MOV R0,#267\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_47:\n    LEA A0,cepl_sound_data_cap_duration\n    MOV R0,[A0]\n    MOV R1,[A3+20]\n    LT R0,R1\n    JZ R0,cepl_sound_if_end_49\n    MOV R0,#266\n    JMP cepl_sound_fn_play_return_3\ncepl_sound_if_end_49:\ncepl_sound_if_end_46:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_sound_fn_pack8\n    MOV R0,#1\n    MOV R1,[A3+8]\n    CALL A2,cepl_sound_fn_pack8\n    LEA A0,cepl_sound_array_tx\n    MOV A1,A3\n    ADD A1,#36\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#36\n    MOV A0,[A1]\n    ADD A0,#2\n    ADD A3,#-4\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#16\n    MOV A1,[A0]\n    MOV A0,[A3]\n    ADD A3,#4\n    MOV [A0],A1\n    MOV R0,#6\n    MOV R1,[A3+16]\n    CALL A2,cepl_sound_fn_pack8\n    MOV A1,A3\n    ADD A1,#36\n    MOV A0,[A1]\n    ADD A0,#7\n    MOV R0,[A3+20]\n    MOV [A0],R0\n    MOV R0,#7\n    MOV R1,#34\n    MOV R2,#9\n    MOV R3,#9\n    LT R3,R2\n    JZ R3,cepl_sound_event_bounded_50\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_sound_event_done_51\ncepl_sound_event_bounded_50:\n    LEA A0,cepl_sound_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_sound_abi_after_52\n    JMP A1\ncepl_sound_abi_after_52:\ncepl_sound_event_done_51:\n    MOV [A3+40],R2\n    MOV R0,[A3+40]\ncepl_sound_fn_play_return_3:\n    MOV A2,[A3]\n    ADD A3,#44\n    RET A2\ncepl_sound_fn_stop:\n    ADD A3,#-12\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV R0,#255\n    MOV R1,[A3+4]\n    LT R0,R1\n    JZ R0,cepl_sound_if_end_53\n    MOV R0,#262\n    JMP cepl_sound_fn_stop_return_4\ncepl_sound_if_end_53:\n    LEA A0,cepl_sound_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_sound_if_end_54\n    MOV R0,[A3+4]\n    LEA A1,cepl_sound_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_sound_if_else_55\n    JMP cepl_sound_if_end_56\ncepl_sound_if_else_55:\n    MOV R0,#262\n    JMP cepl_sound_fn_stop_return_4\ncepl_sound_if_end_56:\ncepl_sound_if_end_54:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_sound_fn_pack8\n    MOV R0,#7\n    MOV R1,#36\n    MOV R2,#1\n    MOV R3,#9\n    LT R3,R2\n    JZ R3,cepl_sound_event_bounded_57\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_sound_event_done_58\ncepl_sound_event_bounded_57:\n    LEA A0,cepl_sound_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_sound_abi_after_59\n    JMP A1\ncepl_sound_abi_after_59:\ncepl_sound_event_done_58:\n    MOV [A3+8],R2\n    MOV R0,[A3+8]\ncepl_sound_fn_stop_return_4:\n    MOV A2,[A3]\n    ADD A3,#12\n    RET A2\ncepl_sound_fn_stopall:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#7\n    MOV R1,#37\n    MOV R2,#0\n    MOV R3,#9\n    LT R3,R2\n    JZ R3,cepl_sound_event_bounded_60\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_sound_event_done_61\ncepl_sound_event_bounded_60:\n    LEA A0,cepl_sound_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_sound_abi_after_62\n    JMP A1\ncepl_sound_abi_after_62:\ncepl_sound_event_done_61:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_sound_fn_stopall_return_5:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_sound_fn_decode:\n    ADD A3,#-80\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV [A3+16],R2\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#0\n    MOV [A3+32],R0\n    MOV R0,#0\n    MOV [A3+36],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#40\n    MOV [A1],A0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#44\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+48],R0\n    MOV R0,#0\n    MOV [A3+52],R0\n    MOV R0,#0\n    MOV [A3+56],R0\n    MOV R0,#0\n    MOV [A3+60],R0\n    MOV R0,#0\n    MOV [A3+64],R0\n    MOV R0,#0\n    MOV [A3+68],R0\n    MOV R0,#0\n    MOV [A3+72],R0\n    MOV R0,#0\n    MOV [A3+76],R0\n    MOV R0,[A3+4]\n    MOV R1,#7\n    SUB R0,R1\n    JZ R0,cepl_sound_if_end_63\n    MOV R0,#256\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_63:\n    MOV R0,[A3+8]\n    MOV R1,#33\n    SUB R0,R1\n    JZ R0,cepl_sound_if_end_64\n    MOV R0,[A3+8]\n    MOV R1,#35\n    SUB R0,R1\n    JZ R0,cepl_sound_if_end_65\n    MOV R0,#256\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_65:\ncepl_sound_if_end_64:\n    MOV R0,[A3+8]\n    MOV R1,#33\n    SUB R0,R1\n    JZ R0,cepl_sound_eq_true_68\n    JMP cepl_sound_if_else_66\ncepl_sound_eq_true_68:\n    MOV R0,[A3+16]\n    MOV R1,#16\n    SUB R0,R1\n    JZ R0,cepl_sound_if_end_69\n    MOV R0,#257\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_69:\n    JMP cepl_sound_if_end_67\ncepl_sound_if_else_66:\n    MOV R0,[A3+16]\n    MOV R1,#4\n    SUB R0,R1\n    JZ R0,cepl_sound_if_end_70\n    MOV R0,#257\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_70:\ncepl_sound_if_end_67:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_sound_u32_eq_zero_72\n    MOV R0,#0\n    JMP cepl_sound_u32_eq_done_73\ncepl_sound_u32_eq_zero_72:\n    MOV R0,#1\ncepl_sound_u32_eq_done_73:\n    JZ R0,cepl_sound_if_end_71\n    MOV R0,#260\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_71:\n    MOV R0,[A3+8]\n    MOV R1,#33\n    SUB R0,R1\n    JZ R0,cepl_sound_eq_true_75\n    JMP cepl_sound_if_end_74\ncepl_sound_eq_true_75:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV [A3+28],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+32],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#5\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+36],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#40\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#10\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#44\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#14\n    MOV R0,[A0]\n    MOV [A3+48],R0\n    MOV R0,[A3+20]\n    JZ R0,cepl_sound_if_end_76\n    MOV R0,#259\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_76:\n    MOV R0,[A3+24]\n    MOV R1,#1\n    LT R0,R1\n    JZ R0,cepl_sound_if_end_77\n    MOV R0,#259\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_77:\n    MOV R0,[A3+28]\n    MOV [A3+52],R0\n    MOV A0,A3\n    ADD A0,#52\n    MOV R0,[A0]\n    MOV R1,#15\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A0],R0\n    MOV R0,[A3+52]\n    JZ R0,cepl_sound_eq_zero_true_79\n    JMP cepl_sound_if_end_78\ncepl_sound_eq_zero_true_79:\n    MOV R0,#261\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_78:\n    MOV R0,[A3+32]\n    JZ R0,cepl_sound_eq_zero_true_81\n    JMP cepl_sound_if_end_80\ncepl_sound_eq_zero_true_81:\n    MOV R0,#261\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_80:\n    MOV R0,[A3+44]\n    MOV R1,[A3+46]\n    MOV R2,[A3+40]\n    MOV R3,[A3+42]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_sound_u32_lt_heq_83\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_sound_u32_lt_done_84\ncepl_sound_u32_lt_heq_83:\n    MOV R2,[A3+40]\n    MOV R3,[A3+42]\n    LT R0,R2\ncepl_sound_u32_lt_done_84:\n    JZ R0,cepl_sound_if_end_82\n    MOV R0,#261\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_82:\n    MOV R0,[A3+20]\n    LEA A1,cepl_sound_data_cap_major\n    MOV [A1],R0\n    MOV R0,[A3+24]\n    LEA A1,cepl_sound_data_cap_minor\n    MOV [A1],R0\n    MOV R0,[A3+28]\n    LEA A1,cepl_sound_data_cap_waves\n    MOV [A1],R0\n    MOV R0,[A3+32]\n    LEA A1,cepl_sound_data_cap_voices\n    MOV [A1],R0\n    MOV R0,[A3+36]\n    LEA A1,cepl_sound_data_cap_flags\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#40\n    MOV A0,[A1]\n    LEA A1,cepl_sound_data_cap_min\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#44\n    MOV A0,[A1]\n    LEA A1,cepl_sound_data_cap_max\n    MOV [A1],A0\n    MOV R0,[A3+48]\n    LEA A1,cepl_sound_data_cap_duration\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_sound_data_has_cap\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_sound_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_voice\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_event\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_sound_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_74:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+56],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+60],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+64],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+68],R0\n    MOV R0,[A3+68]\n    JZ R0,cepl_sound_if_end_85\n    MOV R0,#268\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_85:\n    MOV R0,#3\n    MOV R1,[A3+60]\n    LT R0,R1\n    JZ R0,cepl_sound_if_end_86\n    MOV R0,#268\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_86:\n    MOV R0,[A3+60]\n    JZ R0,cepl_sound_eq_zero_true_89\n    JMP cepl_sound_if_else_87\ncepl_sound_eq_zero_true_89:\n    MOV R0,[A3+64]\n    JZ R0,cepl_sound_eq_zero_true_91\n    JMP cepl_sound_if_end_90\ncepl_sound_eq_zero_true_91:\n    MOV R0,#268\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_90:\n    JMP cepl_sound_if_end_88\ncepl_sound_if_else_87:\n    MOV R0,[A3+64]\n    JZ R0,cepl_sound_if_end_92\n    MOV R0,#268\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_92:\n    MOV R0,[A3+56]\n    MOV R1,#255\n    SUB R0,R1\n    JZ R0,cepl_sound_eq_true_94\n    JMP cepl_sound_if_end_93\ncepl_sound_eq_true_94:\n    MOV R0,#262\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_93:\n    LEA A0,cepl_sound_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_sound_if_end_95\n    MOV R0,[A3+56]\n    LEA A1,cepl_sound_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_sound_if_else_96\n    JMP cepl_sound_if_end_97\ncepl_sound_if_else_96:\n    MOV R0,#262\n    JMP cepl_sound_fn_decode_return_6\ncepl_sound_if_end_97:\ncepl_sound_if_end_95:\n    MOV R0,[A3+56]\n    MOV [A3+72],R0\n    MOV R0,[A3+60]\n    MOV [A3+76],R0\n    LEA A0,cepl_sound_array_observed\n    MOV R1,[A3+72]\n    ADD A0,R1\n    ADD A0,R1\n    MOV R0,[A3+76]\n    MOV [A0],R0\ncepl_sound_if_end_88:\n    MOV R0,#2\n    LEA A1,cepl_sound_data_last_kind\n    MOV [A1],R0\n    MOV R0,[A3+56]\n    LEA A1,cepl_sound_data_last_voice\n    MOV [A1],R0\n    MOV R0,[A3+60]\n    LEA A1,cepl_sound_data_last_event\n    MOV [A1],R0\n    MOV R0,[A3+64]\n    LEA A1,cepl_sound_data_last_status\n    MOV [A1],R0\n    MOV R0,#0\ncepl_sound_fn_decode_return_6:\n    MOV A2,[A3]\n    ADD A3,#80\n    RET A2\ncepl_sound_fn_state:\n    ADD A3,#-8\n    MOV [A3],R0\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,[A3]\n    MOV R1,#255\n    LT R0,R1\n    JZ R0,cepl_sound_if_else_98\n    JMP cepl_sound_if_end_99\ncepl_sound_if_else_98:\n    MOV R0,#65535\n    JMP cepl_sound_fn_state_return_7\ncepl_sound_if_end_99:\n    LEA A0,cepl_sound_data_has_cap\n    MOV R0,[A0]\n    JZ R0,cepl_sound_if_end_100\n    MOV R0,[A3]\n    LEA A1,cepl_sound_data_cap_voices\n    MOV R1,[A1]\n    LT R0,R1\n    JZ R0,cepl_sound_if_else_101\n    JMP cepl_sound_if_end_102\ncepl_sound_if_else_101:\n    MOV R0,#65535\n    JMP cepl_sound_fn_state_return_7\ncepl_sound_if_end_102:\ncepl_sound_if_end_100:\n    LEA A0,cepl_sound_array_observed\n    MOV R1,[A3]\n    ADD A0,R1\n    ADD A0,R1\n    MOV R0,[A0]\n    MOV [A3+4],R0\n    MOV R0,[A3+4]\ncepl_sound_fn_state_return_7:\n    ADD A3,#8\n    RET A2\ncepl_sound_fn_ready:\n    LEA A0,cepl_sound_data_has_cap\n    MOV R0,[A0]\ncepl_sound_fn_ready_return_8:\n    RET A2\ncepl_sound_fn_major:\n    LEA A0,cepl_sound_data_cap_major\n    MOV R0,[A0]\ncepl_sound_fn_major_return_9:\n    RET A2\ncepl_sound_fn_minor:\n    LEA A0,cepl_sound_data_cap_minor\n    MOV R0,[A0]\ncepl_sound_fn_minor_return_10:\n    RET A2\ncepl_sound_fn_waves:\n    LEA A0,cepl_sound_data_cap_waves\n    MOV R0,[A0]\ncepl_sound_fn_waves_return_11:\n    RET A2\ncepl_sound_fn_voices:\n    LEA A0,cepl_sound_data_cap_voices\n    MOV R0,[A0]\ncepl_sound_fn_voices_return_12:\n    RET A2\ncepl_sound_fn_features:\n    LEA A0,cepl_sound_data_cap_flags\n    MOV R0,[A0]\ncepl_sound_fn_features_return_13:\n    RET A2\ncepl_sound_fn_minfreq:\n    LEA A1,cepl_sound_data_cap_min\n    MOV A0,[A1]\ncepl_sound_fn_minfreq_return_14:\n    RET A2\ncepl_sound_fn_maxfreq:\n    LEA A1,cepl_sound_data_cap_max\n    MOV A0,[A1]\ncepl_sound_fn_maxfreq_return_15:\n    RET A2\ncepl_sound_fn_maxduration:\n    LEA A0,cepl_sound_data_cap_duration\n    MOV R0,[A0]\ncepl_sound_fn_maxduration_return_16:\n    RET A2\ncepl_sound_fn_kind:\n    LEA A0,cepl_sound_data_last_kind\n    MOV R0,[A0]\ncepl_sound_fn_kind_return_17:\n    RET A2\ncepl_sound_fn_voice:\n    LEA A0,cepl_sound_data_last_voice\n    MOV R0,[A0]\ncepl_sound_fn_voice_return_18:\n    RET A2\ncepl_sound_fn_event:\n    LEA A0,cepl_sound_data_last_event\n    MOV R0,[A0]\ncepl_sound_fn_event_return_19:\n    RET A2\ncepl_sound_fn_status:\n    LEA A0,cepl_sound_data_last_status\n    MOV R0,[A0]\ncepl_sound_fn_status_return_20:\n    RET A2\n; ---- language scalar data ----\ncepl_sound_data_has_cap: .word 0\ncepl_sound_data_cap_major: .word 0\ncepl_sound_data_cap_minor: .word 0\ncepl_sound_data_cap_waves: .word 0\ncepl_sound_data_cap_voices: .word 0\ncepl_sound_data_cap_flags: .word 0\ncepl_sound_data_cap_min: .word 0,0\ncepl_sound_data_cap_max: .word 0,0\ncepl_sound_data_cap_duration: .word 0\ncepl_sound_data_last_kind: .word 0\ncepl_sound_data_last_voice: .word 0\ncepl_sound_data_last_event: .word 0\ncepl_sound_data_last_status: .word 0\n; ---- language arrays ----\ncepl_sound_array_tx: .byte 0,0,0,0,0,0,0,0,0\ncepl_sound_array_observed: .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\n",
+      "suggestedCommands": [],
+      "fixedSymbols": [],
+      "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+      "versionArray": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "toolchain": {
+    "editor": "1.8.0 RC2",
+    "language": "0.17.2 TEXT RC1",
+    "sdk": "0.5.0 EVENTS RC1"
+  }
+}

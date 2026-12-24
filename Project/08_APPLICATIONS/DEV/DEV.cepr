@@ -1,0 +1,707 @@
+; DEV 0.8.0 RC1 - linked to EDITOR 0.9.0 RC1.
+; Uses RESOURCESELECT 0.14.0 and FILE 0.6.1.
+; BUILD requests compilation from the Browser Client over LINK.
+ARRAY MENU_LINE BYTE 12 0
+VAR MENU_STATUS U16 0
+VAR CHOICE U16 0
+VAR DEV_ACTIVE U16 0
+VAR SELECTED U32 0
+VAR CANDIDATE U32 0
+VAR PICK_RESULT U16 0
+VAR EDIT_RESULT U16 0
+VAR LAST_BUILD_STATUS U16 0
+VAR AUTOLOAD_QUEUED U16 0
+
+ARRAY EVENTS BYTE 255 0
+VAR EP U16 0
+VAR OP U16 0
+VAR IO U16 0
+VAR LEN U16 0
+VAR CMD U16 0
+VAR COLS U16 0
+VAR ROWS U16 0
+VAR ROW_ID U16 0
+VAR NOTE STR 0
+VAR LAST_ID U32 0
+VAR LAST_BYTES U32 0
+VAR SETTINGS U16 0
+VAR PROJ U32 0
+VAR MODE_ID U16 0
+VAR PRODUCT U16 0
+VAR CATALOG_ON U16 1
+VAR LIB_COUNT U16 0
+VAR LIB_LAST U32 0
+VAR OUTPUT_KIND U16 0
+VAR MODE_NAME STR 0
+VAR OUT_NAME STR 0
+
+DEFINE OPTIONS_RESET
+    BUILD RESET
+    SET PROJ 0
+    SET MODE_ID 0
+    SET PRODUCT 0
+    SET CATALOG_ON 1
+    RETURN
+END
+
+DEFINE SUMMARY
+    BUILD COUNT LIB_COUNT
+    BUILD LAST_LIB LIB_LAST
+    SET MODE_NAME "CePr"
+    IF EQ MODE_ID 1
+        SET MODE_NAME "SDK"
+    END
+    IF EQ MODE_ID 2
+        SET MODE_NAME "ASM"
+    END
+    IF EQ MODE_ID 3
+        SET MODE_NAME "OS"
+    END
+    IF EQ MODE_ID 4
+        SET MODE_NAME "ROM"
+    END
+    IF EQ MODE_ID 5
+        SET MODE_NAME "Suite"
+    END
+    SET OUT_NAME "Auto"
+    IF EQ PRODUCT 1
+        SET OUT_NAME "ASM"
+    END
+    IF EQ PRODUCT 2
+        SET OUT_NAME "SDK"
+    END
+    IF EQ PRODUCT 3
+        SET OUT_NAME "Paste"
+    END
+    IF EQ PRODUCT 4
+        SET OUT_NAME "Symbols"
+    END
+    TERMINAL TEXT MENU_STATUS MODE_NAME
+    CONSOLE WRITE " / "
+    TERMINAL TEXT MENU_STATUS OUT_NAME
+    CONSOLE WRITE "  Project "
+    CONSOLE PRINT PROJ 10
+    CONSOLE WRITE "  Libs "
+    CONSOLE PRINT LIB_COUNT 10
+    IF EQ CATALOG_ON 1
+        CONSOLE WRITE " + suite"
+    END
+    CONSOLE NL
+    RETURN
+END
+
+DEFINE SETUP_ACTION K U16
+    VAR ST U16 0
+    IF EQ K 80
+        SET CANDIDATE 0
+        RESOURCESELECT CHOOSE_NAV_HOST CANDIDATE "meta:""content.type""=""text/plain""" COLS ROWS
+        RESOURCESELECT LAST_STATUS ST
+        IF EQ ST 1
+            SET PROJ CANDIDATE
+            BUILD PROJECT PROJ
+        ELSE
+            SET NOTE "Project unchanged. Import .project as text."
+        END
+    END
+    IF EQ K 65
+        SET CANDIDATE 0
+        RESOURCESELECT CHOOSE_NAV_HOST CANDIDATE "meta:""content.type""=""application/x-cepr-cpl""" COLS ROWS
+        RESOURCESELECT LAST_STATUS ST
+        IF EQ ST 1
+            BUILD ATTACH ST CANDIDATE
+            IF NE ST 0
+                SET NOTE "Duplicate ID or 60 packages already attached."
+            END
+        ELSE
+            SET NOTE "No library added. Build a LIBRARY or import .cpl.json."
+        END
+    END
+    IF EQ K 85
+        BUILD POP
+    END
+    IF EQ K 82
+        SET PROJ 0
+        BUILD PROJECT PROJ
+    END
+    IF EQ K 84
+        IF EQ CATALOG_ON 1
+            SET CATALOG_ON 0
+        ELSE
+            SET CATALOG_ON 1
+        END
+        BUILD CATALOG CATALOG_ON
+    END
+    IF EQ K 77
+        ADD MODE_ID 1
+        IF EQ MODE_ID 6
+            SET MODE_ID 0
+        END
+        BUILD MODE MODE_ID
+    END
+    IF EQ K 79
+        ADD PRODUCT 1
+        IF EQ PRODUCT 5
+            SET PRODUCT 0
+        END
+        BUILD OUTPUT PRODUCT
+    END
+    IF EQ K 88
+        CALL OPTIONS_RESET
+    END
+    IF EQ K 81
+        SET SETTINGS 0
+        SET ROW_ID 0
+    END
+    RETURN
+END
+
+DEFINE RESULT_LINE
+    BUILD LAST_ID LAST_ID
+    BUILD LAST_SIZE LAST_BYTES
+    BUILD LAST_KIND OUTPUT_KIND
+    CONSOLE WRITE "DEV: BUILD OK, ID "
+    CONSOLE PRINT LAST_ID 10
+    CONSOLE WRITE ", bytes "
+    CONSOLE PRINT LAST_BYTES 10
+    CONSOLE NL
+    BUILD PRINT_DIAG
+    IF EQ OUTPUT_KIND 5
+        LINE "  L Load CPM5 binary"
+    END
+    IF EQ OUTPUT_KIND 6
+        LINE "  L Load CPM6 binary"
+    END
+    RETURN
+END
+
+DEFINE SHOW
+    CALL SUMMARY
+    LINE "P Project and build options"
+    LINE "DEV 0.8.0 RC1 - Native source workspace"
+    IF EQ SELECTED 0
+        SET NOTE "DEV: no document selected"
+        LINE "DEV: no document selected"
+    ELSE
+        CONSOLE WRITE "DEV: selected ID "
+        CONSOLE PRINT SELECTED 10
+        CONSOLE NL
+    END
+    LINE "N New CePr source"
+    LINE "S Select text resource"
+    LINE "C Select CePr source"
+    LINE "E Edit selected resource"
+    LINE "B Build selected resource"
+    LINE "D Show last build diagnostic"
+    LINE "L Load last module (return to Shell)"
+    LINE "Q Quit"
+    LINE "Choice:"
+    RETURN
+END
+
+DEFINE SELECT_SOURCE
+    CALL CHOOSE_SOURCE "meta:""content.type""=""text/plain""" "DEV: no text resources. Use EDITOR NEW."
+    RETURN
+END
+
+DEFINE SELECT_CODE_SOURCE
+    CALL CHOOSE_SOURCE "meta:""content.type""=""text/x-cepr""" "DEV: no CePr sources. Use N to create one."
+    RETURN
+END
+
+; Both filters use the same flow. Only a confirmed ID replaces SELECTED.
+DEFINE CHOOSE_SOURCE FILTER STR EMPTY_NOTE STR
+    SET CANDIDATE 0
+    IF EQ DEV_ACTIVE 1
+        RESOURCESELECT CHOOSE_NAV_HOST CANDIDATE FILTER COLS ROWS
+    ELSE
+        RESOURCESELECT CHOOSE_NAV CANDIDATE FILTER
+    END
+    RESOURCESELECT LAST_STATUS PICK_RESULT
+    IF EQ PICK_RESULT 1
+        IF NE CANDIDATE 0
+            SET SELECTED CANDIDATE
+            SET NOTE "E Edit    B Build"
+            CONSOLE WRITE "DEV: selected ID "
+            CONSOLE PRINT SELECTED 10
+            CONSOLE NL
+            RETURN
+        END
+    END
+    SET NOTE "DEV: Resource selector error"
+    IF EQ PICK_RESULT 4
+        SET NOTE EMPTY_NOTE
+    END
+    IF EQ PICK_RESULT 2
+        SET NOTE "DEV: selection cancelled"
+    END
+    TERMINAL TEXT MENU_STATUS NOTE
+    CONSOLE NL
+    RETURN
+END
+
+DEFINE NEW_CEPR
+    EDITOR NEW_TYPED EDIT_RESULT "text/x-cepr"
+    EDITOR LAST_ID CANDIDATE
+    IF EQ CANDIDATE 0
+        IF EQ EDIT_RESULT 4
+            SET NOTE "DEV: editor error"
+            LINE "DEV: editor error"
+        ELSE
+            SET NOTE "DEV: no new document saved"
+            LINE "DEV: no new document saved"
+        END
+        RETURN
+    END
+    SET SELECTED CANDIDATE
+    CONSOLE WRITE "DEV: selected ID "
+    CONSOLE PRINT SELECTED 10
+    CONSOLE NL
+    RETURN
+END
+
+DEFINE EDIT_SELECTED
+    IF EQ SELECTED 0
+        SET NOTE "DEV: no resource selected; press N, S or C first"
+        LINE "DEV: no resource selected; press N, S or C first"
+        RETURN
+    END
+    EDITOR OPEN_RESOURCE EDIT_RESULT SELECTED
+    ; LAST_ID is valid on successful, unchanged or discarded sessions.
+    ; A discarded buffer may follow an earlier successful save.
+    IF LE 1 EDIT_RESULT
+        IF LE EDIT_RESULT 3
+            EDITOR LAST_ID CANDIDATE
+            IF EQ CANDIDATE 0
+                SET EDIT_RESULT 4
+            ELSE
+                SET SELECTED CANDIDATE
+                CONSOLE WRITE "DEV: selected ID "
+                CONSOLE PRINT SELECTED 10
+                CONSOLE NL
+            END
+        END
+    END
+    IF EQ EDIT_RESULT 1
+        SET NOTE "DEV: document saved"
+        LINE "DEV: document saved"
+    END
+    IF EQ EDIT_RESULT 2
+        SET NOTE "DEV: document unchanged"
+        LINE "DEV: document unchanged"
+    END
+    IF EQ EDIT_RESULT 3
+        SET NOTE "DEV: unsaved changes discarded; last published resource selected"
+        LINE "DEV: unsaved changes discarded; last published resource selected"
+    END
+    IF EQ EDIT_RESULT 4
+        SET NOTE "DEV: editor error"
+        LINE "DEV: editor error"
+        SET SELECTED 0
+    END
+    RETURN
+END
+
+DEFINE BUILD_SELECTED
+    VAR BUILD_STATUS U16 0
+    VAR OUTPUT_ID U32 0
+    VAR OUTPUT_BYTES U32 0
+    IF EQ SELECTED 0
+        SET NOTE "DEV: select a source first (N, S or C)"
+        LINE "DEV: select a source first (N, S or C)"
+        RETURN
+    END
+    LINE "DEV: compiling source through LINK..."
+    BUILD COMPILE BUILD_STATUS SELECTED
+    SET LAST_BUILD_STATUS BUILD_STATUS
+    IF EQ BUILD_STATUS 0
+        CALL RESULT_LINE
+    ELSE
+        CONSOLE WRITE "DEV: BUILD FAILED (status "
+        CONSOLE PRINT BUILD_STATUS 10
+        CONSOLE WRITE "): "
+        BUILD PRINT_DIAG
+    END
+    RETURN
+END
+
+DEFINE SHOW_DIAGNOSTIC
+    IF EQ LAST_BUILD_STATUS 0
+        LINE "DEV: no failed BUILD diagnostic"
+    ELSE
+        CONSOLE WRITE "DEV: last BUILD status "
+        CONSOLE PRINT LAST_BUILD_STATUS 10
+        CONSOLE NL
+        BUILD PRINT_DIAG
+        LINE "DEV: press E to correct source, then B to rebuild"
+    END
+    RETURN
+END
+
+DEFINE LOAD_LAST
+    VAR OUTPUT_ID U32 0
+    VAR LOAD_STATUS U16 0
+    BUILD LAST_ID OUTPUT_ID
+    IF EQ OUTPUT_ID 0
+        SET NOTE "DEV: no successful build to load"
+        LINE "DEV: no successful build to load"
+        RETURN
+    END
+    BUILD LAST_KIND OUTPUT_KIND
+    IF NE OUTPUT_KIND 6
+        IF NE OUTPUT_KIND 5
+            SET NOTE "Only CPM5/6 can use L. Export other products in the client."
+            LINE "DEV: L requires CPM5/6."
+            RETURN
+        END
+    END
+    LINE "DEV: requesting Shell LOAD..."
+    BUILD QUEUE_LOAD LOAD_STATUS OUTPUT_ID
+    IF EQ LOAD_STATUS 0
+        SET NOTE "DEV: LOAD queued; returning to Shell for DATA transfer"
+        LINE "DEV: LOAD queued; returning to Shell for DATA transfer"
+        SET AUTOLOAD_QUEUED 1
+        SET DEV_ACTIVE 0
+    ELSE
+        IF EQ LOAD_STATUS 6
+            SET NOTE "DEV: Browser LOAD unsupported; restart updated Browser, Ctrl+F5"
+            LINE "DEV: Browser LOAD unsupported; restart updated Browser, Ctrl+F5"
+        ELSE
+            IF EQ LOAD_STATUS 9
+                SET NOTE "DEV: LOAD request timed out; check Browser log"
+                LINE "DEV: LOAD request timed out; check Browser log"
+            ELSE
+                SET NOTE "DEV: LOAD request failed"
+                CONSOLE WRITE "DEV: LOAD request failed (status "
+                CONSOLE PRINT LOAD_STATUS 10
+                LINE ")"
+            END
+        END
+    END
+    RETURN
+END
+
+DEFINE RUN_LEGACY
+    SET SELECTED 0
+    SET AUTOLOAD_QUEUED 0
+    SET DEV_ACTIVE 1
+    WHILE EQ DEV_ACTIVE 1
+        CALL SHOW
+        CONSOLE READ MENU_LINE MENU_STATUS
+        IF NE MENU_STATUS 0
+            SET NOTE "DEV: input error"
+            LINE "DEV: input error"
+            SET DEV_ACTIVE 0
+        ELSE
+            LOAD CHOICE MENU_LINE 0
+            IF LE 97 CHOICE
+                IF LE CHOICE 122
+                    SUB CHOICE 32
+                END
+            END
+            IF EQ CHOICE 80
+                SET SETTINGS 1
+                WHILE EQ SETTINGS 1
+                    CALL SUMMARY
+                    LINE "P Project  R Remove project  A Add CPL  U Undo CPL"
+                    LINE "M Mode  O Output  T Suite  X Reset  Q Back"
+                    CONSOLE READ MENU_LINE MENU_STATUS
+                    LOAD CHOICE MENU_LINE 0
+                    IF LE 97 CHOICE
+                        SUB CHOICE 32
+                    END
+                    CALL SETUP_ACTION CHOICE
+                    IF NE MENU_STATUS 0
+                        SET SETTINGS 0
+                    END
+                END
+                SET CHOICE 0
+            END
+            IF EQ CHOICE 78
+                CALL NEW_CEPR
+                SET CHOICE 0
+            END
+            IF EQ CHOICE 110
+                CALL NEW_CEPR
+                SET CHOICE 0
+            END
+            IF EQ CHOICE 67
+                CALL SELECT_CODE_SOURCE
+                SET CHOICE 0
+            END
+            IF EQ CHOICE 99
+                CALL SELECT_CODE_SOURCE
+                SET CHOICE 0
+            END
+            IF EQ CHOICE 83
+                CALL SELECT_SOURCE
+            ELSE
+                IF EQ CHOICE 115
+                    CALL SELECT_SOURCE
+                ELSE
+                    IF EQ CHOICE 69
+                        CALL EDIT_SELECTED
+                    ELSE
+                        IF EQ CHOICE 101
+                            CALL EDIT_SELECTED
+                        ELSE
+                            IF EQ CHOICE 66
+                                CALL BUILD_SELECTED
+                            ELSE
+                                IF EQ CHOICE 98
+                                    CALL BUILD_SELECTED
+                                ELSE
+                                    IF EQ CHOICE 68
+                                        CALL SHOW_DIAGNOSTIC
+                                    ELSE
+                                        IF EQ CHOICE 100
+                                            CALL SHOW_DIAGNOSTIC
+                                        ELSE
+                                            IF EQ CHOICE 76
+                                                CALL LOAD_LAST
+                                            ELSE
+                                                IF EQ CHOICE 108
+                                                    CALL LOAD_LAST
+                                                ELSE
+                                                    IF EQ CHOICE 81
+                                                        SET DEV_ACTIVE 0
+                                                    ELSE
+                                                        IF EQ CHOICE 113
+                                                            SET DEV_ACTIVE 0
+                                                        ELSE
+                                                            IF NE CHOICE 0
+                                                                SET NOTE "DEV: use N, S, C, E, B, D, L or Q"
+                                                                LINE "DEV: use N, S, C, E, B, D, L or Q"
+                                                            END
+                                                        END
+                                                    END
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    SET NOTE "DEV: closed"
+    LINE "DEV: closed"
+    RETURN
+END
+
+; Convenience command: invoke one selection/edit cycle without menu.
+DEFINE EDIT
+    SET SELECTED 0
+    CALL SELECT_SOURCE
+    IF NE SELECTED 0
+        CALL EDIT_SELECTED
+    END
+    RETURN
+END
+
+; Convenience entry: choose text source and compile it on the PC host.
+DEFINE BUILD
+    CALL OPTIONS_RESET
+    SET SELECTED 0
+    CALL SELECT_SOURCE
+    IF NE SELECTED 0
+        CALL BUILD_SELECTED
+    END
+    RETURN
+END
+
+; Direct command for the last compiled resource, if this module has kept its state.
+DEFINE LOAD
+    SET AUTOLOAD_QUEUED 0
+    CALL LOAD_LAST
+    RETURN
+END
+
+DEFINE MENU_VIEW
+    ACTIONMENU OPEN_UI MENU_STATUS COLS ROWS 0
+    IF NE MENU_STATUS 0
+        SET DEV_ACTIVE 0
+        RETURN
+    END
+    IF EQ SETTINGS 1
+        ACTIONMENU ITEM 80 "P Select project (.project / .sdk-project)"
+        ACTIONMENU ITEM 82 "R Remove project"
+        ACTIONMENU ITEM 65 "A Add library (.cpl.json)"
+        ACTIONMENU ITEM 85 "U Undo last library"
+        ACTIONMENU ITEM 84 "T Toggle suite libraries"
+        ACTIONMENU ITEM 77 "M Mode: CePr / SDK / ASM / OS / ROM / Suite"
+        ACTIONMENU ITEM 79 "O Output: Auto / ASM / SDK / Paste / Symbols"
+        ACTIONMENU ITEM 88 "X Reset build options"
+        ACTIONMENU ITEM 81 "Q Back to DEV"
+    ELSE
+        ACTIONMENU ITEM 78 "N New CePr source"
+        ACTIONMENU ITEM 83 "S Select text resource"
+        ACTIONMENU ITEM 67 "C Select CePr source"
+        ACTIONMENU ITEM 69 "E Edit selected resource"
+        ACTIONMENU ITEM 66 "B Build selected resource"
+        ACTIONMENU ITEM 68 "D Show last build diagnostic"
+        ACTIONMENU ITEM 76 "L Load last module and return to Shell"
+        ACTIONMENU ITEM 80 "P Project, libraries and output"
+        ACTIONMENU ITEM 81 "Q Quit"
+    END
+    ACTIONMENU START MENU_STATUS ROW_ID
+    IF NE MENU_STATUS 0
+        SET DEV_ACTIVE 0
+        RETURN
+    END
+    TERMINAL CURSOR MENU_STATUS 1 2
+    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.8.0 RC1"
+    TERMINAL CURSOR MENU_STATUS 2 2
+    IF EQ SELECTED 0
+        LINE "DEV: no document selected"
+    ELSE
+        CONSOLE WRITE "DEV: selected ID "
+        CONSOLE PRINT SELECTED 10
+        CONSOLE NL
+    END
+    TERMINAL CURSOR MENU_STATUS 3 2
+    CALL SUMMARY
+    TERMINAL CURSOR MENU_STATUS 15 2
+    TERMINAL TEXT MENU_STATUS "Choice: use arrows or letter, then Enter"
+    TERMINAL CURSOR MENU_STATUS 17 2
+    IF EQ SETTINGS 1
+        CONSOLE WRITE "Last library ID "
+        CONSOLE PRINT LIB_LAST 10
+        LINE "   (0 = none)"
+        TERMINAL TEXT MENU_STATUS NOTE
+        RETURN
+    END
+    IF EQ CMD 68
+        CALL SHOW_DIAGNOSTIC
+    ELSE
+        IF EQ CMD 66
+            IF NE SELECTED 0
+                IF EQ LAST_BUILD_STATUS 0
+                    CALL RESULT_LINE
+                ELSE
+                    LINE "DEV: BUILD FAILED. D Diagnostic / E Edit"
+                END
+            END
+        END
+        TERMINAL TEXT MENU_STATUS NOTE
+    END
+    RETURN
+END
+
+DEFINE RUN
+    CALL OPTIONS_RESET
+    SET SETTINGS 0
+    SET SELECTED 0
+    SET AUTOLOAD_QUEUED 0
+    SET DEV_ACTIVE 1
+    SET ROW_ID 0
+    SET CMD 0
+    SET NOTE ""
+    TERMINAL FORGET
+    TERMINAL QUERY_UI MENU_STATUS
+    IF NE MENU_STATUS 0
+        LINE "DEV: terminal query failed"
+        RETURN
+    END
+    TERMINAL COLUMNS COLS
+    TERMINAL ROWS ROWS
+    IF LT COLS 64
+        CALL RUN_LEGACY
+        RETURN
+    END
+    IF LT ROWS 22
+        CALL RUN_LEGACY
+        RETURN
+    END
+    WHILE EQ DEV_ACTIVE 1
+        INPUT RESET
+        CALL MENU_VIEW
+        SET CMD 0
+        IF EQ DEV_ACTIVE 0
+            SET CMD 257
+        END
+        WHILE EQ CMD 0
+            TERMINAL POLL_UI LEN EVENTS 255
+            IF EQ LEN 256
+                EVENT AWAIT EVENTS 255 EP OP LEN IO
+            ELSE
+                SET IO 0
+                TERMINAL UI_ENDPOINT EP
+                TERMINAL UI_OPCODE OP
+            END
+            IF NE IO 0
+                SET CMD 257
+            ELSE
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET CMD 257
+                    END
+                ELSE
+                    IF LE EP 2
+                        INPUT DECODE IO EP OP EVENTS LEN
+                        IF EQ IO 0
+                            ACTIONMENU STEP CMD
+                        END
+                    END
+                END
+            END
+        END
+        ACTIONMENU INDEX ROW_ID
+        ACTIONMENU CLOSE IO
+        IF NE IO 0
+            SET CMD 257
+        END
+        INPUT RESET
+        TERMINAL CURSOR IO 16 2
+        SET NOTE ""
+        IF EQ SETTINGS 1
+            IF EQ CMD 256
+                SET CMD 81
+            END
+            IF EQ CMD 257
+                SET DEV_ACTIVE 0
+            ELSE
+                CALL SETUP_ACTION CMD
+                SET CMD 0
+            END
+        ELSE
+            IF EQ CMD 80
+                SET SETTINGS 1
+                SET ROW_ID 0
+            END
+            IF LE 256 CMD
+                SET DEV_ACTIVE 0
+            END
+            IF EQ CMD 81
+                SET DEV_ACTIVE 0
+            END
+            IF EQ CMD 78
+                CALL NEW_CEPR
+            END
+            IF EQ CMD 83
+                CALL SELECT_SOURCE
+            END
+            IF EQ CMD 67
+                CALL SELECT_CODE_SOURCE
+            END
+            IF EQ CMD 69
+                CALL EDIT_SELECTED
+            END
+            IF EQ CMD 66
+                CALL BUILD_SELECTED
+            END
+            IF EQ CMD 76
+                CALL LOAD_LAST
+            END
+        END
+    END
+    TERMINAL CLEAR IO
+    TERMINAL CURSOR IO 0 0
+    IF EQ CMD 257
+        LINE "DEV: menu unavailable"
+    END
+    LINE "DEV: closed"
+    RETURN
+END

@@ -1,0 +1,330 @@
+; SYNTHLAB_v0.2.0_EVENTS_RC1 - Base ABI 0.9; normal RET preserves LINKTERM.
+
+ARRAY PAYLOAD BYTE 255 0
+ARRAY TX BYTE 64 0
+VAR TXPTR U32 0
+VAR ACTIVE U16 0
+VAR ENDPOINT BYTE 0
+VAR OPCODE BYTE 0
+VAR LENGTHV BYTE 0
+VAR I U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR B BYTE 0
+VAR TMP U16 0
+VAR OUTSUM U16 0
+VAR PHASE U16 0
+VAR STARTMASK U16 0
+VAR SUSTAINMASK U16 0
+VAR ENDMASK U16 0
+VAR EVENT BYTE 0
+VAR RESULT BYTE 0
+VAR VOICE BYTE 0
+VAR FREQ U32 0
+VAR V16 U16 0
+
+DEFINE TX_GET_SYNTH_CAP
+    EVENT PUBLISH 7 48 TX 0 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE FINISH
+    SET ACTIVE 0
+    RETURN
+END
+
+DEFINE TX_CONFIG U16 VC BYTE SRC BYTE ATT U16 DEC U16 SUS BYTE REL U16 PAN BYTE
+    ; CONFIG_VOICE payload = voice, source, A16, D16, sustain, R16, pan S8.
+    STORE TX 0 VC
+    STORE TX 1 SRC
+    SET TXPTR TX
+    STORE TXPTR 2 ATT
+    STORE TXPTR 4 DEC
+    STORE TX 6 SUS
+    STORE TXPTR 7 REL
+    STORE TX 9 PAN
+    EVENT PUBLISH 7 50 TX 10 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN 0
+END
+
+DEFINE TX_NOTE_ON U16 VC BYTE FV U32 VEL BYTE
+    STORE TX 0 VC
+    SET FREQ FV
+    SET TXPTR TX
+    STORE TXPTR 1 FREQ
+    STORE TX 5 VEL
+    EVENT PUBLISH 7 51 TX 6 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN 0
+END
+
+DEFINE TX_NOTE_OFF U16 VC BYTE
+    STORE TX 0 VC
+    EVENT PUBLISH 7 52 TX 1 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN 0
+END
+
+DEFINE TX_BEND U16 VC BYTE CENTS U16 RAMP U16
+    STORE TX 0 VC
+    SET TXPTR TX
+    STORE TXPTR 1 CENTS
+    STORE TXPTR 3 RAMP
+    EVENT PUBLISH 7 53 TX 5 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN 0
+END
+
+DEFINE START_CHORD
+    SET STARTMASK 0
+    SET SUSTAINMASK 0
+    SET ENDMASK 0
+    CALL TMP TX_NOTE_ON 0 261626 180
+    CALL TMP TX_NOTE_ON 1 391995 150
+    SET PHASE 3
+    RETURN
+END
+
+DEFINE START_NOISE
+    ; White noise requires frequency_mHz = 0.
+    CALL TMP TX_NOTE_ON 0 0 90
+    SET PHASE 7
+    RETURN
+END
+
+DEFINE HANDLE_SYNTH_CAP
+    IF NE LENGTHV 20
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    ; Require profile 0.1, all five v0.1 sources, >=2 voices, all five feature bits.
+    LOAD B PAYLOAD 0
+    IF NE B 0
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 1
+    IF LT B 1
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 2
+    AND B 31
+    IF NE B 31
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 4
+    IF LT B 2
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    LOAD B PAYLOAD 5
+    AND B 31
+    IF NE B 31
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    ; voice0: saw, ADSR 80/120/160/250 ms, pan -64 encoded as 192.
+    CALL TMP TX_CONFIG 0 3 80 120 160 250 192
+    SET PHASE 1
+    RETURN
+END
+
+DEFINE HANDLE_SYNTH_STATUS
+    IF NE LENGTHV 4
+        RETURN
+    END
+    LOAD VOICE PAYLOAD 0
+    LOAD EVENT PAYLOAD 1
+    LOAD RESULT PAYLOAD 2
+    IF NE RESULT 0
+        LINE "ERR AUDIO STATUS - CHECK AUDIO ENABLE"
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+    IF EQ EVENT 0
+        CALL FINISH
+        SET PHASE 9
+        RETURN
+    END
+
+    ; CONFIGURED
+    IF EQ EVENT 1
+        IF EQ PHASE 1
+            IF EQ VOICE 0
+                ; voice1: sine, same ADSR, pan +64.
+                CALL TMP TX_CONFIG 1 4 80 120 160 250 64
+                SET PHASE 2
+            END
+            RETURN
+        END
+        IF EQ PHASE 2
+            IF EQ VOICE 1
+                CALL START_CHORD
+            END
+            RETURN
+        END
+        IF EQ PHASE 6
+            IF EQ VOICE 0
+                CALL START_NOISE
+            END
+            RETURN
+        END
+    END
+
+    ; STARTED
+    IF EQ EVENT 2
+        IF EQ PHASE 3
+            IF EQ VOICE 0
+                OR STARTMASK 1
+            END
+            IF EQ VOICE 1
+                OR STARTMASK 2
+            END
+        END
+        RETURN
+    END
+
+    ; SUSTAIN
+    IF EQ EVENT 3
+        IF EQ PHASE 3
+            IF EQ VOICE 0
+                OR SUSTAINMASK 1
+            END
+            IF EQ VOICE 1
+                OR SUSTAINMASK 2
+            END
+            IF EQ STARTMASK 3
+                IF EQ SUSTAINMASK 3
+                    CALL TMP TX_BEND 0 700 350
+                    SET PHASE 4
+                END
+            END
+            RETURN
+        END
+        IF EQ PHASE 7
+            IF EQ VOICE 0
+                CALL TMP TX_NOTE_OFF 0
+                SET PHASE 8
+            END
+            RETURN
+        END
+    END
+
+    ; BEND_DONE
+    IF EQ EVENT 4
+        IF EQ PHASE 4
+            IF EQ VOICE 0
+                SET ENDMASK 0
+                CALL TMP TX_NOTE_OFF 0
+                CALL TMP TX_NOTE_OFF 1
+                SET PHASE 5
+            END
+        END
+        RETURN
+    END
+
+    ; ENDED
+    IF EQ EVENT 6
+        IF EQ PHASE 5
+            IF EQ VOICE 0
+                OR ENDMASK 1
+            END
+            IF EQ VOICE 1
+                OR ENDMASK 2
+            END
+            IF EQ ENDMASK 3
+                ; Reconfigure voice0 as white noise: 5/50/70/100 ms, centered.
+                CALL TMP TX_CONFIG 0 5 5 50 70 100 0
+                SET PHASE 6
+            END
+            RETURN
+        END
+        IF EQ PHASE 8
+            IF EQ VOICE 0
+                CALL FINISH
+                SET PHASE 9
+            END
+            RETURN
+        END
+    END
+    RETURN
+END
+
+DEFINE DISPATCH_FRAME
+    ; Escape ends the program; SYSTEM/CLOSE belongs to the OS.
+    IF EQ ENDPOINT 1
+        IF EQ OPCODE 1
+            IF EQ LENGTHV 2
+                LOAD B PAYLOAD 0
+                IF EQ B 41
+                    SET ACTIVE 0
+                    RETURN
+                END
+            END
+        END
+    END
+    IF NE ENDPOINT 7
+        RETURN
+    END
+    IF EQ OPCODE 49
+        CALL HANDLE_SYNTH_CAP
+        RETURN
+    END
+    IF EQ OPCODE 54
+        CALL HANDLE_SYNTH_STATUS
+        RETURN
+    END
+    RETURN
+END
+
+DEFINE RUN
+    SET ACTIVE 1
+    SET PHASE 0
+    SET STARTMASK 0
+    SET SUSTAINMASK 0
+    SET ENDMASK 0
+    CALL TX_GET_SYNTH_CAP
+    LINE "SYNTH - ESC TO RETURN"
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT PAYLOAD 255 ENDPOINT OPCODE LENGTHV IO
+        IF EQ IO 0
+            IF EQ ENDPOINT 0
+                IF EQ OPCODE 3
+                    LINE "ERR REMOTE ENDPOINT"
+                    SET ACTIVE 0
+                END
+            END
+        END
+        IF EQ IO 0
+            CALL DISPATCH_FRAME
+        ELSE
+            LINE "ERR EVENT RECEIVE"
+            SET ACTIVE 0
+        END
+    END
+    EVENT PUBLISH 7 55 TX 0 STATUS
+    RETURN
+END
+

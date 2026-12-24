@@ -1,0 +1,17 @@
+CePrUgna INTERNATIONAL v0.1.2 STABLE - validation
+===================================================
+
+Canonical module: 37217 bytes, 0x3BB0, SHA-256 55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46
+PIC: PASS (13617 symbolic checks), warnings: 0
+Rules regression: PASS
+AI regression: PASS
+FMJD draw regression: PASS
+Strength regression (real-game tactical failure): PASS
+Human frontend smoke: PASS
+AI frontend smoke: PASS
+Shell 0.9.0 runtime: ILL=0 / no fault on all above tests
+Browser JavaScript syntax/static validation: PASS
+Browser embedded rebuild: PASS, byte-for-byte identical to canonical module
+Manual candidate acceptance: PASS (multiple Browser games; explicit promotion request)
+Promotion equivalence audit: PASS
+Games Suite v0.4.0 STABLE modified: NO

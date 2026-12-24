@@ -1,0 +1,63 @@
+{
+  "file_api_used": [
+    "ACCEPT",
+    "INFLIGHT",
+    "META_COUNT",
+    "META_CURSOR",
+    "META_FIND",
+    "META_ID",
+    "META_NEXT",
+    "NAME_DATA",
+    "NAME_GET",
+    "STATUS"
+  ],
+  "all_used_signatures_identical": true,
+  "picker_public_signatures": {
+    "CHOOSE": {
+      "name": "CHOOSE",
+      "args": [
+        "STR",
+        "STR"
+      ],
+      "ret": "U32",
+      "symbol": "cepl_picker_fn_choose",
+      "inline": false
+    },
+    "LAST_ID": {
+      "name": "LAST_ID",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_picker_fn_last_id",
+      "inline": false
+    },
+    "LAST_STATUS": {
+      "name": "LAST_STATUS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_picker_fn_last_status",
+      "inline": false
+    }
+  },
+  "picker_logic_unchanged_except_comment": true,
+  "picker_dependency": [
+    {
+      "name": "FILE",
+      "major": 0,
+      "version": "0.5.3"
+    }
+  ],
+  "sizes": {
+    "PICKER.bin": {
+      "old": 13383,
+      "new": 21041
+    },
+    "EXAMPLE_CONSUMER/USEPICK.bin": {
+      "old": 13190,
+      "new": 20848
+    },
+    "EXAMPLE_CONSUMER/USEPICK_EMPTY.bin": {
+      "old": 13209,
+      "new": 20867
+    }
+  }
+}

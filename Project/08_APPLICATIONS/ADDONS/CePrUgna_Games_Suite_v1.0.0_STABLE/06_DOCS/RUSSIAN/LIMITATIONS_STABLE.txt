@@ -1,0 +1,7 @@
+CePrUgna RUSSIAN v0.1.2 STABLE - Scope / limitations
+=====================================================
+
+- The IDF tournament Table of Draw positions is not encoded.
+- Mutual-agreement and clock-dependent tournament procedures are outside the automatic adjudicator.
+- AI depth remains deliberately bounded for CePr/R4A32 performance.
+- These are documented scope boundaries, not known legality failures in the implemented base rules.

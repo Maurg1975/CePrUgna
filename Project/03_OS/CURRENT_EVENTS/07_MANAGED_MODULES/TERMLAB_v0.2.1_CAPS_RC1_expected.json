@@ -1,0 +1,195 @@
+[
+  {
+    "function": "TX_GET_CAPS",
+    "endpoint": 3,
+    "opcode": 10,
+    "payload": []
+  },
+  {
+    "function": "TX_CLEAR",
+    "endpoint": 3,
+    "opcode": 8,
+    "payload": []
+  },
+  {
+    "function": "TX_CUR_VISIBLE",
+    "endpoint": 3,
+    "opcode": 7,
+    "payload": [
+      1
+    ]
+  },
+  {
+    "function": "TX_SET_COLORS",
+    "endpoint": 3,
+    "opcode": 12,
+    "payload": [
+      14,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "function": "TX_SET_POS1",
+    "endpoint": 3,
+    "opcode": 2,
+    "payload": [
+      5,
+      0,
+      10,
+      0
+    ]
+  },
+  {
+    "function": "TX_TEXT1",
+    "endpoint": 3,
+    "opcode": 1,
+    "payload": [
+      67,
+      101,
+      80,
+      114,
+      85,
+      103,
+      110,
+      97,
+      32,
+      76,
+      73,
+      78,
+      75,
+      32,
+      84,
+      69,
+      82,
+      77,
+      73,
+      78,
+      65,
+      76
+    ]
+  },
+  {
+    "function": "TX_CUR_DOWN2",
+    "endpoint": 3,
+    "opcode": 4,
+    "payload": [
+      2,
+      0
+    ]
+  },
+  {
+    "function": "TX_CUR_RIGHT5",
+    "endpoint": 3,
+    "opcode": 6,
+    "payload": [
+      5,
+      0
+    ]
+  },
+  {
+    "function": "TX_TEXT2",
+    "endpoint": 3,
+    "opcode": 1,
+    "payload": [
+      67,
+      85,
+      82,
+      83,
+      79,
+      82,
+      32,
+      77,
+      79,
+      86,
+      69,
+      83,
+      33
+    ]
+  },
+  {
+    "function": "TX_CUR_LEFT13",
+    "endpoint": 3,
+    "opcode": 5,
+    "payload": [
+      13,
+      0
+    ]
+  },
+  {
+    "function": "TX_CUR_DOWN2B",
+    "endpoint": 3,
+    "opcode": 4,
+    "payload": [
+      2,
+      0
+    ]
+  },
+  {
+    "function": "TX_TEXT3",
+    "endpoint": 3,
+    "opcode": 1,
+    "payload": [
+      49,
+      57,
+      56,
+      48,
+      115,
+      32,
+      77,
+      79,
+      68,
+      69
+    ]
+  },
+  {
+    "function": "TX_DEF_GLYPH",
+    "endpoint": 3,
+    "opcode": 15,
+    "payload": [
+      1,
+      0,
+      64,
+      1,
+      24,
+      60,
+      126,
+      219,
+      219,
+      126,
+      60,
+      24
+    ]
+  },
+  {
+    "function": "TX_SET_CHARSET",
+    "endpoint": 3,
+    "opcode": 13,
+    "payload": [
+      1,
+      0
+    ]
+  },
+  {
+    "function": "TX_SET_POS2",
+    "endpoint": 3,
+    "opcode": 2,
+    "payload": [
+      12,
+      0,
+      10,
+      0
+    ]
+  },
+  {
+    "function": "TX_NATIVE",
+    "endpoint": 3,
+    "opcode": 14,
+    "payload": [
+      64,
+      64,
+      64
+    ]
+  }
+]

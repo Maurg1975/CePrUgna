@@ -1,0 +1,6 @@
+ISA3 emulator OS 0.15.4, deterministic FILE mock.
+PASS list and F2 refresh
+PASS FILES -> EDITOR OPEN -> FILES
+PASS create empty UTF-8 text and close
+
+3/3 completed. Rename, typed metadata, relations, delete/DELETE RESTRICT, CLOSE failure and actual IndexedDB/hardware not exercised in this run. No Windows test.

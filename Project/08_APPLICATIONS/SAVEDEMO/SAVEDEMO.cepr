@@ -1,0 +1,120 @@
+; Native caller. AGAIN and AS keep the last successful document in this module.
+ARRAY LABELBUF BYTE 161 0
+ARRAY DOC BYTE 512 0
+VAR ST U16 0
+VAR ID U32 0
+VAR CURRENT U32 0
+VAR BYTES U32 0
+VAR MODE U16 0
+DEFINE REPORT
+    RESOURCESAVE STATUS ST
+    IF EQ ST 512
+        LINE "SAVE CANCELLED"
+        RETURN
+    END
+    IF EQ ID 0
+        CONSOLE WRITE "SAVE FAILED | status "
+        CONSOLE PRINT ST 10
+        NL
+    ELSE
+        SET CURRENT ID
+        CONSOLE WRITE "SAVED | ID "
+        CONSOLE PRINT ID 10
+        RESOURCESAVE GET_NAME ST LABELBUF 161
+        IF EQ ST 0
+            CONSOLE WRITE " | "
+            CONSOLE WRITE LABELBUF
+        END
+        NL
+    END
+    RESOURCESAVE CLOSE_STATUS ST
+    IF NE ST 0
+        LINE "Check archive and reconnect before retrying."
+    END
+    RETURN
+END
+DEFINE SEND_DOC
+    RESOURCESAVE SAVE ID DOC BYTES
+    CALL REPORT
+    RETURN
+END
+DEFINE START_DOC CHOICE U16
+    VAR N U16 0
+    VAR PREVIOUS U32 0
+    SET PREVIOUS CURRENT
+    SET CURRENT 0
+    SET MODE CHOICE
+    IF EQ MODE 2
+        RESOURCESAVE CONFIG ST "application/octet-stream" ""
+        RESOURCESAVE NAME ST "SAMPLE.bin"
+        SET N 0
+        WHILE LT N 512
+            STORE DOC N N TRUNCATE
+            ADD N 1
+        END
+        SET BYTES 512
+    ELSE
+        RESOURCESAVE CONFIG ST "text/x-cepr" "utf-8"
+        TEXT TEXTCOPY DOC "LINE ""Hello from CePrUgna!""" ST
+        TEXT LENGTH N DOC
+        STORE DOC N 10
+        SET BYTES 1
+        ADD BYTES N
+        IF EQ MODE 1
+            RESOURCESAVE NAME ST "HELLO.cepr"
+            RESOURCESAVE SUGGEST ST "First CePr program" "CePr, examples"
+            RESOURCESAVE RELATE ST "see_also" PREVIOUS
+        END
+    END
+    RESOURCESAVE META ST "demo.authoring" "SAVEDEMO"
+    CALL SEND_DOC
+    RETURN
+END
+DEFINE RUN
+    CALL START_DOC 0
+    RETURN
+END
+DEFINE PICK
+    VAR PICKED U32 0
+    RESOURCESELECT CHOOSE_NAV PICKED ""
+    IF EQ PICKED 0
+        LINE "NO RESOURCE SELECTED"
+        RETURN
+    END
+    SET CURRENT PICKED
+    CALL START_DOC 1
+    RETURN
+END
+DEFINE BINARY
+    CALL START_DOC 2
+    RETURN
+END
+DEFINE LINKED
+    IF EQ CURRENT 0
+        LINE "Save a resource with SAVEDEMO RUN first."
+        RETURN
+    END
+    CALL START_DOC 1
+    RETURN
+END
+DEFINE AGAIN
+    IF EQ CURRENT 0
+        LINE "Save a resource with SAVEDEMO RUN first."
+        RETURN
+    END
+    IF NE MODE 2
+        ; Change the greeting while preserving a valid source line.
+        STORE DOC 25 63
+    END
+    CALL SEND_DOC
+    RETURN
+END
+DEFINE SAVE_COPY
+    IF EQ CURRENT 0
+        LINE "Save a resource with SAVEDEMO RUN first."
+        RETURN
+    END
+    RESOURCESAVE SAVE_AS ID DOC BYTES
+    CALL REPORT
+    RETURN
+END

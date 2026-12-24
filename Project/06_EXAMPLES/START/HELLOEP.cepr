@@ -1,0 +1,17 @@
+; TERMINAL endpoint 3, opcode 1: testo UTF-8.
+; Il payload contiene solo il testo; framing e sessione sono dell'OS.
+ARRAY TX BYTE 6 0
+VAR STATUS U16 0
+DEFINE RUN
+    STORE TX 0 67
+    STORE TX 1 105
+    STORE TX 2 97
+    STORE TX 3 111
+    STORE TX 4 33
+    STORE TX 5 10
+    ENDPOINT TRANSMIT 3 1 TX 6 STATUS
+    IF NE STATUS 0
+        CONSOLE LINE "Invio endpoint non riuscito"
+    END
+    RETURN
+END

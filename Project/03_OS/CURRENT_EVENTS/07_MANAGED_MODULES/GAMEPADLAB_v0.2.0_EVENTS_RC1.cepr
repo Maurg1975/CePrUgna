@@ -1,0 +1,271 @@
+; GAMEPADLAB_v0.2.0_EVENTS_RC1 - Base ABI 0.9; normal RET preserves LINKTERM.
+
+ARRAY PAYLOAD BYTE 255 0
+ARRAY TX BYTE 32 0
+VAR TXPTR U32 0
+VAR ACTIVE U16 0
+VAR FOUND U16 0
+VAR FIRST BYTE 0
+VAR ENDPOINT BYTE 0
+VAR OPCODE BYTE 0
+VAR LENGTHV BYTE 0
+VAR I U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR B BYTE 0
+VAR B2 BYTE 0
+VAR PBYTE BYTE 0
+VAR TMP U16 0
+VAR OUTSUM U16 0
+VAR LAYOUT BYTE 0
+VAR AXES BYTE 0
+VAR BUTTONS BYTE 0
+VAR FLAGS BYTE 0
+VAR EXPECT U16 0
+VAR MASKANY BYTE 0
+
+DEFINE TX_CLEAR
+    STORE TX 0 0
+    STORE TX 1 0
+    STORE TX 2 0
+    EVENT PUBLISH 5 3 TX 3 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE TX_CYAN
+    STORE TX 0 0
+    STORE TX 1 255
+    STORE TX 2 255
+    EVENT PUBLISH 5 4 TX 3 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE TX_MAGENTA
+    STORE TX 0 255
+    STORE TX 1 64
+    STORE TX 2 160
+    EVENT PUBLISH 5 4 TX 3 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE TX_MOVE_CENTER
+    STORE TX 0 0
+    STORE TX 1 128
+    STORE TX 2 0
+    STORE TX 3 128
+    EVENT PUBLISH 5 5 TX 4 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE TX_LINE_AXES
+    ; axis0/axis1 S16 -> normalized U16 by toggling sign bit (add 32768).
+    LOAD B PAYLOAD 8
+    STORE TX 0 B
+    LOAD B PAYLOAD 9
+    XOR B 128
+    STORE TX 1 B
+    LOAD B PAYLOAD 10
+    STORE TX 2 B
+    LOAD B PAYLOAD 11
+    XOR B 128
+    STORE TX 3 B
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    IF NE STATUS 0
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE SHOW_NEUTRAL
+    CALL TX_CLEAR
+    EVENT PUBLISH 5 11 TX 0 STATUS
+    CALL TX_CYAN
+    CALL TX_MOVE_CENTER
+    EVENT PUBLISH 5 12 TX 0 STATUS
+    RETURN
+END
+
+DEFINE HANDLE_STATE
+    IF LT LENGTHV 8
+        RETURN
+    END
+    LOAD LAYOUT PAYLOAD 0
+    LOAD AXES PAYLOAD 1
+    LOAD BUTTONS PAYLOAD 2
+    LOAD FLAGS PAYLOAD 3
+    IF LT 8 AXES
+        RETURN
+    END
+    IF LT 32 BUTTONS
+        RETURN
+    END
+    IF NE FLAGS 0
+        RETURN
+    END
+    IF LT 1 LAYOUT
+        RETURN
+    END
+    IF EQ LAYOUT 1
+        IF NE AXES 4
+            RETURN
+        END
+        IF NE BUTTONS 17
+            RETURN
+        END
+    END
+    SET EXPECT AXES
+    MUL EXPECT 2
+    SET TMP BUTTONS
+    MUL TMP 2
+    ADD EXPECT TMP
+    ADD EXPECT 8
+    IF NE EXPECT LENGTHV
+        RETURN
+    END
+    SET MASKANY 0
+    LOAD B PAYLOAD 4
+    OR MASKANY B
+    LOAD B PAYLOAD 5
+    OR MASKANY B
+    LOAD B PAYLOAD 6
+    OR MASKANY B
+    LOAD B PAYLOAD 7
+    OR MASKANY B
+    CALL TX_CLEAR
+    EVENT PUBLISH 5 11 TX 0 STATUS
+    IF NZ MASKANY
+        CALL TX_MAGENTA
+    ELSE
+        CALL TX_CYAN
+    END
+    CALL TX_MOVE_CENTER
+    IF LT 1 AXES
+        CALL TX_LINE_AXES
+    END
+    EVENT PUBLISH 5 12 TX 0 STATUS
+    RETURN
+END
+
+DEFINE DISPATCH_FRAME
+    ; Escape ends the program; SYSTEM/CLOSE belongs to the OS.
+    IF EQ ENDPOINT 1
+        IF EQ OPCODE 1
+            IF EQ LENGTHV 2
+                LOAD B PAYLOAD 0
+                IF EQ B 41
+                    SET ACTIVE 0
+                    RETURN
+                END
+            END
+        END
+    END
+    IF NE ENDPOINT 1
+        RETURN
+    END
+    IF EQ OPCODE 8
+        CALL HANDLE_STATE
+        RETURN
+    END
+    IF EQ OPCODE 9
+        IF EQ LENGTHV 0
+            CALL SHOW_NEUTRAL
+        END
+        RETURN
+    END
+    RETURN
+END
+
+DEFINE GET_VECTOR_CAP U16
+    EVENT PUBLISH 5 9 TX 0 STATUS
+    IF NE STATUS 0
+        RETURN 0
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT PAYLOAD 255 ENDPOINT OPCODE LENGTHV IO
+        IF EQ ENDPOINT 0
+            IF EQ OPCODE 3
+                RETURN 0
+            END
+        END
+        IF NE IO 0
+            RETURN 0
+        END
+        IF EQ ENDPOINT 1
+            IF EQ OPCODE 1
+                IF EQ LENGTHV 2
+                    LOAD B PAYLOAD 0
+                    IF EQ B 41
+                        RETURN 0
+                    END
+                END
+            END
+        END
+        IF EQ ENDPOINT 5
+            IF EQ OPCODE 10
+                IF NE LENGTHV 8
+                    RETURN 0
+                END
+                SET TXPTR PAYLOAD
+                LOAD TMP TXPTR 0
+                IF LT TMP 16
+                    RETURN 0
+                END
+                LOAD B PAYLOAD 6
+                AND B 3
+                IF NE B 3
+                    RETURN 0
+                END
+                RETURN 1
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE RUN
+    SET ACTIVE 1
+    SET FOUND 0
+    CALL TMP GET_VECTOR_CAP
+    IF EQ TMP 0
+        LINE "ERR VECTOR CAPABILITIES"
+        RETURN
+    END
+    CALL SHOW_NEUTRAL
+    LINE "GAMEPAD - ESC TO RETURN"
+    EVENT INTEREST 2 STATUS
+    IF NE STATUS 0
+        RETURN
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT PAYLOAD 255 ENDPOINT OPCODE LENGTHV IO
+        IF EQ IO 0
+            IF EQ ENDPOINT 0
+                IF EQ OPCODE 3
+                    LINE "ERR REMOTE ENDPOINT"
+                    SET ACTIVE 0
+                END
+            END
+        END
+        IF EQ IO 0
+            CALL DISPATCH_FRAME
+        ELSE
+            LINE "ERR EVENT RECEIVE"
+            SET ACTIVE 0
+        END
+    END
+    RETURN
+END
+

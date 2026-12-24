@@ -1,0 +1,174 @@
+--- RC8/MUSICDEMO.cepr
++++ RC9/MUSICDEMO.cepr
+@@ -1,4 +1,4 @@
+-; CePrUgna MUSICDEMO 0.3.0 RC8 - Bach score adapter; derived from CePrUgna application runtime.
++; CePrUgna MUSICDEMO 0.3.0 RC9 - Bach score adapter; derived from CePrUgna application runtime.
+ ; Endpoint AUDIO 7, extension opcodes HELLO 0x40 [2], BEGIN 0x41 flags 1, BATCH32 0x46.
+ ; Audio-clock anchor established by browser; native OS TIMER regulates batch dispatch.
+ ARRAY TX BYTE 255 0
+@@ -99,6 +99,18 @@
+ VAR VX U16 0
+ VAR VY U16 0
+ VAR VOP U16 0
++VAR ASPECT_X U16 0
++VAR ASPECT_Y U16 0
++VAR CAP_ITEMS U16 0
++VAR CAP_FLAGS U16 0
++VAR ASPECT_W U32 0
++VAR ASPECT_H U32 0
++VAR SCALE_NUM U32 0
++VAR SCALE_DEN U32 0
++VAR SCALE_REM U32 0
++VAR SCALE_IN U16 0
++VAR SCALE_OUT U16 0
++VAR SCALE_BIT U16 0
+ VAR STEPX U16 0
+ VAR STEPY U16 0
+ VAR IX U16 0
+@@ -513,7 +525,7 @@
+             RETURN
+         END
+         CONSOLE LINE "MUSIC WAVE: 4 VOICES / 4 WAVE SLOTS LOADED BY CEPR"
+-        CALL SEND_SYNC
++        CALL SEND_VECTOR_CAP
+         RETURN
+     END
+     IF EQ PHASE 9
+@@ -584,6 +596,93 @@
+ END
+ 
+ 
++DEFINE SEND_VECTOR_CAP
++    ; Query before the audio clock is anchored: no note deadline affected.
++    SET PHASE 11
++    EVENT PUBLISH 5 9 VTX 0 ST
++    CALL CHECK_ST
++    IF EQ ACTIVE 1
++        CALL ARM_WATCHDOG
++    END
++    RETURN
++END
++
++DEFINE HANDLE_VECTOR_CAP
++    IF NE PHASE 11
++        RETURN
++    END
++    IF NE LENGTH 8
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    SET P RX
++    LOAD CAP_ITEMS P 0
++    LOAD ASPECT_X P 2
++    LOAD ASPECT_Y P 4
++    LOAD CAP_FLAGS P 6
++    IF EQ ASPECT_X 0
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    IF EQ ASPECT_Y 0
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    IF LT CAP_ITEMS 140
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    CALL CANCEL_WATCHDOG
++    IF EQ ACTIVE 0
++        RETURN
++    END
++    ; Compare physical aspect to the original 4:3 viewport.
++    ; U32 avoids overflow even for maximum u16 aspect components.
++    SET ASPECT_W 0
++    ADD ASPECT_W ASPECT_X
++    ADD ASPECT_W ASPECT_X
++    ADD ASPECT_W ASPECT_X
++    SET ASPECT_H 0
++    ADD ASPECT_H ASPECT_Y
++    ADD ASPECT_H ASPECT_Y
++    ADD ASPECT_H ASPECT_Y
++    ADD ASPECT_H ASPECT_Y
++    CONSOLE WRITE "VECTOR ASPECT "
++    CONSOLE PRINT ASPECT_X 10
++    CONSOLE WRITE ":"
++    CONSOLE PRINT ASPECT_Y 10
++    CONSOLE NL
++    CALL SEND_SYNC
++    RETURN
++END
++
++DEFINE SCALE_STEP
++    ; floor(SCALE_IN * SCALE_NUM / SCALE_DEN), 0 < NUM <= DEN.
++    ; Binary long multiplication/division, no truncated u16 products.
++    ; Input <= 1680: process 11 bits; remainder < DEN at each iteration.
++    SET SCALE_REM 0
++    SET SCALE_OUT 0
++    SET SCALE_BIT 1024
++    WHILE NE SCALE_BIT 0
++        ADD SCALE_OUT SCALE_OUT
++        ADD SCALE_REM SCALE_REM
++        IF LE SCALE_BIT SCALE_IN
++            SUB SCALE_IN SCALE_BIT
++            ADD SCALE_REM SCALE_NUM
++        END
++        WHILE LE SCALE_DEN SCALE_REM
++            SUB SCALE_REM SCALE_DEN
++            ADD SCALE_OUT 1
++        END
++        DIV SCALE_BIT 2
++    END
++    RETURN
++END
++
+ DEFINE HANDLE_DISPLAY
+     IF NE PHASE 10
+         RETURN
+@@ -676,6 +775,22 @@
+     SET STEPY GLOW
+     MUL STEPY 10
+     ADD STEPY 1560
++    ; Fit a 4:3 design into the reported aspect, preserving physical shape.
++    ; Wider displays shrink X; narrower displays shrink Y. 4:3 unchanged.
++    IF LT ASPECT_H ASPECT_W
++        SET SCALE_NUM ASPECT_H
++        SET SCALE_DEN ASPECT_W
++        SET SCALE_IN STEPX
++        CALL SCALE_STEP
++        SET STEPX SCALE_OUT
++    END
++    IF LT ASPECT_W ASPECT_H
++        SET SCALE_NUM ASPECT_W
++        SET SCALE_DEN ASPECT_H
++        SET SCALE_IN STEPY
++        CALL SCALE_STEP
++        SET STEPY SCALE_OUT
++    END
+     SET NLINE GRAPH_FRAMES
+     ADD NLINE 1
+     IF LT 15 NLINE
+@@ -949,7 +1064,7 @@
+     SET WAVE_OFFSET_BYTE 0
+     SET WAVE_SLOT 0
+     SET WAVE_SLOT_BYTE 0
+-    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC8 - STAR OF BETHLEHEM - 62 BPM"
++    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC9 - STAR OF BETHLEHEM - 62 BPM"
+     TIMER RESET
+     TIMER REQUEST ST
+     CALL CHECK_ST
+@@ -979,6 +1094,11 @@
+                     CALL HANDLE_MUSIC
+                 END
+             END
++            IF EQ EP 5
++                IF EQ OP 10
++                    CALL HANDLE_VECTOR_CAP
++                END
++            END
+             IF EQ EP 9
+                 IF EQ OP 2
+                     CALL HANDLE_DISPLAY

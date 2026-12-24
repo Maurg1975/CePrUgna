@@ -1,0 +1,15 @@
+{
+  "load": "LOAD 367 0x7652",
+  "pic": "PASS",
+  "warnings": 0,
+  "abi": {
+    "major": 0,
+    "minor": 5,
+    "features": 31
+  },
+  "tx_hex": "00 01 0A 0D 7F 80 FF",
+  "rx_hex": "00 0D 0A FF",
+  "end_to_end": "PASS",
+  "ill": 0,
+  "fault_lock": false
+}

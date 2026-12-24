@@ -1,0 +1,29 @@
+
+cepr> CHESSGAME RUN
+CePrUgna CHESS 0.1.4 RC2
+Orthodox chess. White starts.
+Upper-case pieces = White; lower-case pieces = Black (o = Black pawn).
+Human players: 0, 1 or 2
+0 = computer vs computer
+1 = human vs computer; 2 = human vs human
+Players: 2
+
+    A B C D E F G H
+  8 r n b q k b n r 8
+  7 o o o o o o o o 7
+  6 . . . . . . . . 6
+  5 . . . . . . . . 5
+  4 . . . . . . . . 4
+  3 . . . . . . . . 3
+  2 P P P P P P P P 2
+  1 R N B Q K B N R 1
+    A B C D E F G H
+
+Player White.
+From (A1-H8): 
+
+DISPLAY CHECK: PASS
+- Black pawns: o
+- White pawns: P
+- Other pieces unchanged
+- ILL=0; FAULT_LOCK=false during smoke run

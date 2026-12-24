@@ -1,0 +1,11 @@
+REVERSIAI 0.3.0 STABLE API
+==========================
+Namespace: REVERSIAI
+Exact dependencies: GRID 0.2.2, REVERSI 0.1.0
+
+THINK <u32> <u16> -> U16
+AUTO <u32> <u16> -> U16
+
+Primary application entry points:
+THINK selects a move encoded as row*8+column (0..63), with 64 as no-move/error sentinel.
+AUTO selects and applies the move to the supplied board.

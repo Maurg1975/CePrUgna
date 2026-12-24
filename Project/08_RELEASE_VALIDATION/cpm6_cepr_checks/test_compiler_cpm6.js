@@ -1,0 +1,42 @@
+'use strict';
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=require('assert');
+const HOME=path.resolve(__dirname,'../..'),fx=path.join(__dirname,'fixtures');
+const core=require(path.join(HOME,'02_TOOLCHAIN/editor_core.js'));
+const sdk=require(path.join(HOME,'02_TOOLCHAIN/CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js'));
+const get=f=>fs.readFileSync(path.join(fx,f),'utf8');
+let project=get('BRANCH.project'),source=get('BRANCH.cepr');
+const r=core.compile(project,source);
+const target=fs.readFileSync(path.join(fx,'BRANCH.bin'));
+assert.strictEqual(r.format,6);assert(r.bytes.length>128*1024);
+assert(!Buffer.from(r.bytes).equals(target),'New ABI10 guard should change generated CPM6 code');
+assert.strictEqual(r.abi.minor,10);assert(r.assembly.includes('CEPR_REQUIRES_ABI_0_10_STACK'));
+assert.strictEqual(r.paste,'');assert.strictEqual(r.load,`LOAD ${r.bytes.length} 0x${r.sum16.toString(16).toUpperCase().padStart(4,'0')}`);
+assert.strictEqual(Buffer.from(r.bytes).subarray(0,4).toString(),'CPM6');
+const u16=o=>r.bytes[o]|r.bytes[o+1]<<8,u32=o=>(r.bytes[o]|r.bytes[o+1]<<8|r.bytes[o+2]<<16|r.bytes[o+3]<<24)>>>0;
+assert.strictEqual(u16(4),6);assert.strictEqual(u16(6),1);assert.strictEqual(u32(8),r.bytes.length);
+assert.strictEqual(u32(12),32);assert.strictEqual(u16(22),r.abi.minor);
+assert(r.farRelaxations.some(f=>f.kind==='CALL'));assert(r.farRelaxations.some(f=>f.kind==='JMP'));assert(r.farRelaxations.some(f=>f.kind==='LEA'));
+const sym=sdk.assemble(r.assembly).symbols;
+assert.strictEqual(u32(32),sym.name_run);assert.strictEqual(u32(36),sym.cmd_run);
+assert.strictEqual(u32(44),sym.sig_run);assert.strictEqual(u32(16),sym.module_name);
+// Existing M5 projects must be byte-identical with the previous RC.
+let m5proj='MODULE SMALL\nVERSION 0 1 0\nCOMMAND RUN RUN\n';
+let m5src='DEFINE RUN\nRETURN\nEND\n';
+const r5=core.compile(m5proj,m5src),re5=core.compile(m5proj+'FORMAT CPM5\n',m5src);
+assert(Buffer.from(r5.bytes).equals(Buffer.from(re5.bytes)),'M5 explicit/default differ');
+assert.strictEqual(r5.format,5);assert.strictEqual(r5.bytes[0],0x43);assert.strictEqual(r5.bytes[2],0x4d);
+// Full-width directives are strictly range checked; no silent low-word truncation.
+assert.deepStrictEqual(Array.from(sdk.assemble('.dword -1,0xFFFFFFFF,0x12345678').bytes),[255,255,255,255,255,255,255,255,0x78,0x56,0x34,0x12]);
+for(const expr of ['0x100000000','-2147483649'])assert.throws(()=>sdk.assemble('.dword '+expr),/out of range/);
+assert.throws(()=>core.compile(project.replace('FORMAT CPM6','FORMAT CPM7'),m5src),/FORMAT CPM5 or FORMAT CPM6/);
+assert.throws(()=>core.compile(project+'FORMAT CPM6\n',source),/once/);
+assert.throws(()=>core.compile('LIBRARY TEST\nFORMAT CPM6\nVERSION 0 1 0\n',''),/only to MODULE/);
+// A1 carries the second pointer argument: do not silently corrupt a far call.
+let live='DEFINE RUN\nCALL TARGET 4096 8192\nRETURN\nEND\nDEFINE PADDING\n';
+for(let i=0;i<11500;i++)live+='ASM EMIT "MOV R1,#0"\n';
+live+='RETURN\nEND\nDEFINE TARGET FIRST U32 SECOND U32\nRETURN\nEND\n';
+const fixed=core.compile('MODULE GUARD\nFORMAT CPM6\nVERSION 0 1 0\nCOMMAND RUN RUN\n',live);
+assert(fixed.a1Bridges.length===1, 'far CALL with live A1 must use a safe bridge');
+assert(/MOV A1,\[A3\]\s*\n\s*ADD A3,#4\s*\n\s*JMP cepl_guard_fn_target/.test(fixed.assembly));
+const report={status:'PASS',module_bytes:r.bytes.length,sha256:crypto.createHash('sha256').update(Buffer.from(r.bytes)).digest('hex'),historical_fixture_unchanged:crypto.createHash('sha256').update(target).digest('hex'),far_relaxations:r.farRelaxations.map(f=>f.kind),m5_unchanged:true,dword_checked:true,live_a1_bridged:true};
+console.log(JSON.stringify(report,null,2));

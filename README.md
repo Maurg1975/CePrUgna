@@ -1,0 +1,22 @@
+# CePrUgna 3.5.0 STABLE
+
+**Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
+
+To run your first program, choose **Guide → Try HELLO**. You should see “Hello from CePr!” followed by Step 0, Step 1 and Step 2. When the shell prompt returns, choose **Home**.
+
+| To… | Choose |
+|---|---|
+| Explore shell commands | Start terminal, then type `HELP` |
+| Write a document | Editor. Press F2 to save |
+| Write and build CePr programs | Development |
+| Open and organize resources | Files |
+| Find games and demos | All modules |
+
+**Back up your work before switching versions.** Choose **Archive → Export backup** in your current client. The browser may use different storage for another profile, location or website. Restoring a backup replaces the entire archive. If you see “Memory only”, export your work before closing the page.
+
+[Project files and tests](Project/README.md) · [CePr manual in Italian](Project/11_GUIDE/MANUALE_CEPR.html) · [Licenses by component in Italian](Project/LICENZE.md) · [Notices](Project/NOTICE)
+
+## Author
+
+Maurizio Galeone
+Creator and lead developer of CePrUgna.

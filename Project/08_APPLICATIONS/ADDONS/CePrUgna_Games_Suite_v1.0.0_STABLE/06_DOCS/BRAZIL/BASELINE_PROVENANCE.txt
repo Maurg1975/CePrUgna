@@ -1,0 +1,19 @@
+CePrUgna BRAZIL v0.1.2 STABLE - provenance
+==========================================
+
+Stable promotion chain:
+- v0.1.0 RC1: initial Brazilian rules + AI candidate
+- v0.1.1 RC1: AI maximum-capture optimization; real user run improved 13 min -> 7 min
+- v0.1.2 RC1: BRAZILDRAW integration and complete Tang self-play acceptance
+- v0.1.2 RC2: Browser-only startup/package fix; user confirmed corrected Browser works
+- v0.1.2 STABLE: status/banner/documentation promotion after both hardware and Browser acceptance
+
+Stable components:
+- GRID 0.2.2 STABLE (external dependency, unchanged)
+- BRAZIL 0.1.0 STABLE
+- BRAZILAI 0.1.1 STABLE
+- BRAZILDRAW 0.1.0 STABLE
+- BRAZILGAME 0.1.2 STABLE
+
+Unrelated baselines remain untouched:
+DRAUGHTS v0.2.5 STABLE, CHECKERS v0.1.0 STABLE and Games Suite v0.3.0 STABLE.

@@ -1,0 +1,71 @@
+CePr limits / pressure points discovered by Games Suite v0.6.0
+==============================================================
+
+This register is intentionally descriptive. A discovered pressure point is not
+automatically a request for a new language feature.
+
+1. Calling convention parameter classes
+   - Up to four 16-bit scalar parameters through R0..R3.
+   - Up to two U32/STR-class parameters through A0..A1.
+   - Descriptor-based GRID reduces repeated parameter pressure.
+
+2. No user-defined structure type
+   - GRID descriptor remains caller-owned raw storage (8 bytes).
+   - Current primitives remain sufficient.
+
+3. Code-generation stack traffic
+   - Games workloads exposed redundant local/parameter address construction.
+   - Direct stack-relative accesses remain important for search-heavy code.
+
+4. Repeated READ expansion
+   - Interactive applications benefit from the shared READ helper strategy.
+
+5. Multiplication / scoring arithmetic
+   - GRID exposed software multiplication cost.
+   - FOURAI exposed repeated evaluator weighting cost inside many search nodes.
+
+6. Recursive search scaling
+   - TRIS proves recursion and alpha-beta are practical for a tiny solved game.
+   - FOUR demonstrates that brute depth grows too quickly on R4A32; selective
+     tactical continuation and good evaluation matter more than blind depth.
+
+7. Static working-memory pressure
+   - FOURAI uses masks/heights/hash state and a transposition table.
+   - No heap was required.
+
+8. Exact dependency identity
+   - Stable games remain pinned to the exact accepted library versions used by
+     their validated binaries.
+
+9. Module lifecycle during iterative development
+   - Current OS Shell unload/load behavior remains adequate for game iteration.
+
+10. Generic game abstractions
+   - TRIS, FOUR and REVERSI share some state conventions, but REVERSI adds pass
+     semantics and directional capture.
+   - NAVAL is more different still: private boards, hidden information, target
+     knowledge and fleet placement. This strengthens the decision not to create
+     a generic GAME/TURN/MOVE abstraction prematurely.
+
+11. Search/endgame workload diversity
+   - REVERSIAI adds exact endgame search on 8x8.
+   - NAVALAI adds non-minimax probability targeting under incomplete information.
+     The Games Suite now exercises both search-tree and belief/probability-style
+     decision workloads.
+
+12. Pseudo-random placement quality
+   - NAVAL exposed visible pattern risk when fixed seeds and low-order LCG bits
+     were used directly for placement.
+   - The accepted solution uses xorshift16 and uniform selection among currently
+     legal placements. This is a game-level implementation, not evidence yet for
+     a generic CePr RNG library.
+
+13. Hidden-information UI/state separation
+   - NAVAL requires private own-board state, public/target knowledge and careful
+     2-human handoff presentation. The application must not leak hidden state.
+
+Open policy
+-----------
+Do not add PLAYER, TURN, MOVE, GAME, AI, RNG or other generic libraries merely
+because they might be useful. Add abstractions only when multiple real games
+show the same requirement.

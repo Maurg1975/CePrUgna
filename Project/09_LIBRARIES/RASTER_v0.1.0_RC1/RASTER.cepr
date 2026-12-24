@@ -1,0 +1,339 @@
+; RASTER 0.1.0 RC1: CePr API for LINK RASTER profile 0.2.
+; The OS owns LINK framing, transport and session lifetime.
+; QUERY is mandatory at each application/session start; no fallback geometry.
+; Private cache/buffers are per linked module. Serialize calls.
+; 0 = gateway success; 1..5 = OS status; 256 = bad RGB; 257 = bad caps;
+; 258 = QUERY required; 259 = bounds/zero extent; 260 = count/data size;
+; 261 = unsupported format; 262 = null buffer pointer.
+ARRAY TX BYTE 255 0
+ARRAY RX BYTE 6 0
+VAR CAP_W U16 0
+VAR CAP_H U16 0
+VAR CAP_FORMATS U16 0
+
+DEFINE QUERY U16
+    VAR ST U16 0
+    VAR GOT U16 0
+    VAR PTR U32 0
+    VAR W U16 0
+    VAR H U16 0
+    VAR F U16 0
+    SET CAP_W 0
+    SET CAP_H 0
+    SET CAP_FORMATS 0
+    ENDPOINT TRANSMIT 6 7 TX 0 ST
+    IF NE ST 0
+        RETURN ST
+    END
+    ENDPOINT RECEIVE 6 8 RX 6 GOT ST
+    IF NE ST 0
+        RETURN ST
+    END
+    IF NE GOT 6
+        RETURN 257
+    END
+    SET PTR RX
+    LOAD W PTR 0
+    LOAD H PTR 2
+    LOAD F PTR 4
+    IF EQ W 0
+        RETURN 257
+    END
+    IF EQ H 0
+        RETURN 257
+    END
+    IF EQ F 0
+        RETURN 257
+    END
+    IF LT 7 F
+        RETURN 257
+    END
+    SET CAP_W W
+    SET CAP_H H
+    SET CAP_FORMATS F
+    RETURN 0
+END
+
+DEFINE WIDTH U16
+    RETURN CAP_W
+END
+DEFINE HEIGHT U16
+    RETURN CAP_H
+END
+DEFINE FORMATS U16
+    RETURN CAP_FORMATS
+END
+
+DEFINE PACK16 OFFSET U16 VALUE U16
+    ARRAY WORD U16 1 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    VAR J U16 0
+    STORE WORD 0 VALUE
+    SET PTR WORD
+    SET J OFFSET
+    LOAD B PTR 0
+    STORE TX J B
+    ADD J 1
+    LOAD B PTR 1
+    STORE TX J B
+    RETURN
+END
+
+; Use only after the caller has checked VALUE fits in one byte.
+DEFINE PACK8 OFFSET U16 VALUE U16
+    ARRAY WORD U16 1 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    STORE WORD 0 VALUE
+    SET PTR WORD
+    LOAD B PTR 0
+    STORE TX OFFSET B
+    RETURN
+END
+
+DEFINE PACK_RGB U16 OFFSET U16 RGB U32
+    ARRAY WORD U32 1 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    VAR J U16 0
+    IF LT 0x00FFFFFF RGB
+        RETURN 256
+    END
+    STORE WORD 0 RGB
+    SET PTR WORD
+    SET J OFFSET
+    LOAD B PTR 2
+    STORE TX J B
+    ADD J 1
+    LOAD B PTR 1
+    STORE TX J B
+    ADD J 1
+    LOAD B PTR 0
+    STORE TX J B
+    RETURN 0
+END
+
+DEFINE CHECK_POINT U16 X U16 Y U16
+    IF EQ CAP_W 0
+        RETURN 258
+    END
+    IF LT X CAP_W
+        IF LT Y CAP_H
+            RETURN 0
+        END
+    END
+    RETURN 259
+END
+
+DEFINE COPY_BYTES OFFSET U16 SOURCE U32 N U16
+    VAR I U16 0
+    VAR J U16 0
+    VAR B BYTE 0
+    VAR PTR U32 0
+    SET J OFFSET
+    SET PTR SOURCE
+    WHILE LT I N
+        LOAD B PTR 0
+        STORE TX J B
+        ADD PTR 1
+        ADD I 1
+        ADD J 1
+    END
+    RETURN
+END
+
+DEFINE CLEAR U16 RGB U32
+    VAR ST U16 0
+    IF EQ CAP_W 0
+        RETURN 258
+    END
+    CALL ST PACK_RGB 0 RGB
+    IF NE ST 0
+        RETURN ST
+    END
+    ENDPOINT TRANSMIT 6 3 TX 3 ST
+    RETURN ST
+END
+
+DEFINE PLOT U16 X U16 Y U16 RGB U32
+    VAR ST U16 0
+    CALL ST CHECK_POINT X Y
+    IF NE ST 0
+        RETURN ST
+    END
+    CALL ST PACK_RGB 4 RGB
+    IF NE ST 0
+        RETURN ST
+    END
+    CALL PACK16 0 X
+    CALL PACK16 2 Y
+    ENDPOINT TRANSMIT 6 5 TX 7 ST
+    RETURN ST
+END
+
+DEFINE SPAN U16 X U16 Y U16 LENGTH U16 RGB U32
+    VAR ST U16 0
+    VAR REMAIN U16 0
+    CALL ST CHECK_POINT X Y
+    IF NE ST 0
+        RETURN ST
+    END
+    IF EQ LENGTH 0
+        RETURN 259
+    END
+    SET REMAIN CAP_W
+    SUB REMAIN X
+    IF LT REMAIN LENGTH
+        RETURN 259
+    END
+    CALL ST PACK_RGB 6 RGB
+    IF NE ST 0
+        RETURN ST
+    END
+    CALL PACK16 0 X
+    CALL PACK16 2 Y
+    CALL PACK16 4 LENGTH
+    ENDPOINT TRANSMIT 6 6 TX 9 ST
+    RETURN ST
+END
+
+; POINTS is an array of COUNT U16 pairs (X,Y), with at least BYTES readable bytes.
+; Validate all points before one transmission. Extra buffer capacity is allowed.
+DEFINE PIXELS U16 POINTS U32 COUNT U16 RGB U32 BYTES U16
+    VAR ST U16 0
+    VAR NEED U16 0
+    VAR I U16 0
+    VAR PTR U32 0
+    VAR X U16 0
+    VAR Y U16 0
+    IF EQ CAP_W 0
+        RETURN 258
+    END
+    IF EQ COUNT 0
+        RETURN 260
+    END
+    IF LT 62 COUNT
+        RETURN 260
+    END
+    SET NEED COUNT
+    MUL NEED 4
+    IF LT BYTES NEED
+        RETURN 260
+    END
+    IF EQ POINTS 0
+        RETURN 262
+    END
+    CALL ST PACK_RGB 1 RGB
+    IF NE ST 0
+        RETURN ST
+    END
+    SET PTR POINTS
+    WHILE LT I COUNT
+        LOAD X PTR 0
+        LOAD Y PTR 2
+        CALL ST CHECK_POINT X Y
+        IF NE ST 0
+            RETURN ST
+        END
+        ADD PTR 4
+        ADD I 1
+    END
+    CALL PACK8 0 COUNT
+    CALL COPY_BYTES 4 POINTS NEED
+    ADD NEED 4
+    ENDPOINT TRANSMIT 6 9 TX NEED ST
+    RETURN ST
+END
+
+; RECT is four U16 elements [X,Y,W,H]; PIXELS is a tightly packed byte buffer.
+; BYTES must equal W*H*bytes-per-pixel, at most 246. No clipping or tiling.
+DEFINE BLIT U16 RECT U32 FORMAT U16 PIXELS U32 BYTES U16
+    VAR ST U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR W U16 0
+    VAR H U16 0
+    VAR REMAIN U16 0
+    VAR NEED U16 0
+    VAR MASK U16 0
+    VAR LIMIT U16 0
+    IF EQ CAP_W 0
+        RETURN 258
+    END
+    IF EQ RECT 0
+        RETURN 262
+    END
+    IF EQ PIXELS 0
+        RETURN 262
+    END
+    IF EQ FORMAT 1
+        SET MASK 1
+        SET LIMIT 246
+    ELSE
+        IF EQ FORMAT 2
+            SET MASK 2
+            SET LIMIT 123
+        ELSE
+            IF EQ FORMAT 3
+                SET MASK 4
+                SET LIMIT 82
+            ELSE
+                RETURN 261
+            END
+        END
+    END
+    BIT AND MASK CAP_FORMATS
+    IF EQ MASK 0
+        RETURN 261
+    END
+    LOAD X RECT 0
+    LOAD Y RECT 2
+    LOAD W RECT 4
+    LOAD H RECT 6
+    CALL ST CHECK_POINT X Y
+    IF NE ST 0
+        RETURN ST
+    END
+    IF EQ W 0
+        RETURN 259
+    END
+    IF EQ H 0
+        RETURN 259
+    END
+    SET REMAIN CAP_W
+    SUB REMAIN X
+    IF LT REMAIN W
+        RETURN 259
+    END
+    SET REMAIN CAP_H
+    SUB REMAIN Y
+    IF LT REMAIN H
+        RETURN 259
+    END
+    ; Bound each factor before U16 multiplication to prevent wrap.
+    IF LT LIMIT W
+        RETURN 260
+    END
+    IF LT LIMIT H
+        RETURN 260
+    END
+    SET NEED W
+    MUL NEED H
+    IF LT LIMIT NEED
+        RETURN 260
+    END
+    MUL NEED FORMAT
+    IF NE BYTES NEED
+        RETURN 260
+    END
+    CALL PACK16 0 X
+    CALL PACK16 2 Y
+    CALL PACK16 4 W
+    CALL PACK16 6 H
+    CALL PACK8 8 FORMAT
+    CALL COPY_BYTES 9 PIXELS NEED
+    ADD NEED 9
+    ENDPOINT TRANSMIT 6 4 TX NEED ST
+    RETURN ST
+END

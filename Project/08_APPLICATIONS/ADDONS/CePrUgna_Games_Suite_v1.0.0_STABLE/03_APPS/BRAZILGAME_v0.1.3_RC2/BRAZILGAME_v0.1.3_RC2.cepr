@@ -1,0 +1,862 @@
+; Buffered board output / unchanged gameplay and rules
+; CePrUgna Draughts Variants - BRAZILGAME 0.1.3 RC2
+; Human-friendly Brazilian Draughts front-end.
+; BRAZIL 0.1.0 STABLE + BRAZILAI 0.1.1 STABLE + BRAZILDRAW 0.1.0 STABLE.
+; Full IDF automatic draw adjudication for the non-clock game profile.
+;
+; Default UI:
+;   Board view (A-H / 1-8), White x/% and Black o/@.
+; Advanced options are entered with 9 at the player-count prompt.
+
+ARRAY DIGITS BYTE 10 0
+
+DEFINE INITDIGITS
+    STORE DIGITS 0 48
+    STORE DIGITS 1 49
+    STORE DIGITS 2 50
+    STORE DIGITS 3 51
+    STORE DIGITS 4 52
+    STORE DIGITS 5 53
+    STORE DIGITS 6 54
+    STORE DIGITS 7 55
+    STORE DIGITS 8 56
+    STORE DIGITS 9 57
+    RETURN
+END
+
+DEFINE SHOWLEGEND PROFILE U16
+    IF EQ PROFILE 1
+        LINE "White x = man, % = king; Black o = man, @ = king."
+    ELSE
+        IF EQ PROFILE 2
+            LINE "White x = man, X = king; Black o = man, O = king."
+        ELSE
+            LINE "White w = man, W = king; Black b = man, B = king."
+        END
+    END
+    RETURN
+END
+
+; Board view: familiar 8x8 grid, no official square numbers inside the board.
+DEFINE PIECECHAR BYTE P U16 PROFILE U16
+    VAR Q U16 0
+    SET Q P
+    IF EQ Q 5
+        SET Q 1
+    ELSE
+        IF EQ Q 6
+            SET Q 2
+        ELSE
+            IF EQ Q 7
+                SET Q 3
+            ELSE
+                IF EQ Q 8
+                    SET Q 4
+                END
+            END
+        END
+    END
+    IF EQ Q 0
+        RETURN 46
+    END
+    IF EQ PROFILE 1
+        IF EQ Q 1
+            RETURN 120
+        END
+        IF EQ Q 2
+            RETURN 111
+        END
+        IF EQ Q 3
+            RETURN 37
+        END
+        RETURN 64
+    END
+    IF EQ PROFILE 2
+        IF EQ Q 1
+            RETURN 120
+        END
+        IF EQ Q 2
+            RETURN 111
+        END
+        IF EQ Q 3
+            RETURN 88
+        END
+        RETURN 79
+    END
+    IF EQ Q 1
+        RETURN 119
+    END
+    IF EQ Q 2
+        RETURN 98
+    END
+    IF EQ Q 3
+        RETURN 87
+    END
+    RETURN 66
+END
+
+DEFINE SHOWBOARD G U32 PROFILE U16
+    ARRAY ROWBUF BYTE 32 32
+    VAR Y U16 0
+    VAR X U16 0
+    VAR S U16 0
+    VAR P U16 0
+    VAR ACTIVE U16 0
+    VAR POS U16 0
+    VAR RANK U16 0
+    VAR STATUS U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    NL
+    LINE "    A B C D E F G H"
+    SET Y 0
+    WHILE LT Y 8
+        SET RANK 8
+        SUB RANK Y
+        LOAD CH DIGITS RANK
+        STORE ROWBUF 2 CH
+        SET I 4
+        SET X 0
+        WHILE LT X 8
+            SET P 0
+            SET ACTIVE X
+            ADD ACTIVE Y
+            MOD ACTIVE 2 STATUS
+            IF EQ ACTIVE 0
+                SET S Y
+                MUL S 4
+                SET POS X
+                DIV POS 2 STATUS
+                ADD S POS
+                ADD S 1
+                BRAZIL PIECE P G S
+            END
+            CALL CH PIECECHAR P PROFILE
+            STORE ROWBUF I CH
+            ADD I 2
+            ADD X 1
+        END
+        STORE ROWBUF I 0
+        SUB I 1
+        STORE ROWBUF I 10
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    LINE "    A B C D E F G H"
+    NL
+    RETURN
+END
+
+; Compact internal view: active-square indices 1..32.
+DEFINE SHOWOFFICIAL G U32 PROFILE U16
+    ARRAY ROWBUF BYTE 48 32
+    VAR Y U16 0
+    VAR K U16 0
+    VAR S U16 1
+    VAR P U16 0
+    VAR STATUS U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    VAR TENS U16 0
+    VAR UNITS U16 0
+    VAR PAD U16 0
+    NL
+    SET Y 0
+    SET S 1
+    WHILE LT Y 8
+        SET I 0
+        WHILE LT I 48
+            STORE ROWBUF I 32
+            ADD I 1
+        END
+        SET I Y
+        MOD I 2 STATUS
+        IF NZ I
+            SET I 4
+        END
+        SET K 0
+        WHILE LT K 4
+            BRAZIL PIECE P G S
+            SET TENS S
+            DIV TENS 10 STATUS
+            LOAD CH DIGITS TENS
+            STORE ROWBUF I CH
+            ADD I 1
+            SET UNITS S
+            MOD UNITS 10 STATUS
+            LOAD CH DIGITS UNITS
+            STORE ROWBUF I CH
+            ADD I 1
+            CALL CH PIECECHAR P PROFILE
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT K 3
+                ADD I 5
+            END
+            ADD S 1
+            ADD K 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    NL
+    RETURN
+END
+
+DEFINE SHOW G U32 VIEW U16 PROFILE U16
+    CALL INITDIGITS
+    IF EQ VIEW 1
+        CALL SHOWBOARD G PROFILE
+    ELSE
+        CALL SHOWOFFICIAL G PROFILE
+    END
+    RETURN
+END
+
+DEFINE SHOWSIDE PLAYER U16
+    IF EQ PLAYER 1
+        WRITE "White"
+    ELSE
+        WRITE "Black"
+    END
+    RETURN
+END
+
+; Print one internal 1..32 square using the coordinate system of the selected view.
+DEFINE PRINTPOS S U16 VIEW U16
+    VAR IDX U16 0
+    VAR ROW U16 0
+    VAR POS U16 0
+    VAR COL U16 0
+    VAR PARITY U16 0
+    VAR CH U16 0
+    VAR RANK U16 0
+    VAR STATUS U16 0
+
+    IF EQ VIEW 2
+        PRINT S 10
+        RETURN
+    END
+
+    SET IDX S
+    SUB IDX 1
+    SET ROW IDX
+    DIV ROW 4 STATUS
+    SET POS IDX
+    MOD POS 4 STATUS
+    SET COL POS
+    MUL COL 2
+    SET PARITY ROW
+    MOD PARITY 2 STATUS
+    IF NZ PARITY
+        ADD COL 1
+    END
+    SET CH 65
+    ADD CH COL
+    PUTC CH
+    SET RANK 8
+    SUB RANK ROW
+    PRINT RANK 10
+    RETURN
+END
+
+DEFINE INPUTMAX U16 MAX U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR LIMIT U16 0
+    SET LIMIT MAX
+    ADD LIMIT 1
+    WHILE LT MAX V
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        ELSE
+            IF LT V LIMIT
+            ELSE
+                SET V 99
+            END
+        END
+        IF EQ V 99
+            WRITE "Enter a value from 0 to "
+            PRINT MAX 10
+            LINE "."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUTPLAYERS U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR OK U16 0
+    WHILE EQ OK 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        END
+        SET OK 0
+        IF EQ V 0
+            SET OK 1
+        ELSE
+            IF EQ V 1
+                SET OK 1
+            ELSE
+                IF EQ V 2
+                    SET OK 1
+                ELSE
+                    IF EQ V 9
+                        SET OK 1
+                    END
+                END
+            END
+        END
+        IF EQ OK 0
+            LINE "Enter 0, 1, 2 or 9."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT13 U16
+    VAR V U16 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 3
+        IF EQ V 99
+            RETURN 0
+        END
+        IF EQ V 0
+            LINE "Enter 1, 2 or 3."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT12 U16
+    VAR V U16 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 2
+        IF EQ V 99
+            RETURN 0
+        END
+        IF EQ V 0
+            LINE "Enter 1 or 2."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT32 U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 0
+    WHILE EQ V 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 0
+        ELSE
+            IF LT V 1
+                SET V 0
+            ELSE
+                IF LT V 33
+                ELSE
+                    SET V 0
+                END
+            END
+        END
+        IF EQ V 0
+            LINE "Enter a square from 1 to 32."
+        END
+    END
+    RETURN V
+END
+
+; Board-coordinate input. Accepts A1..H8 (also lower-case), but only playable squares.
+DEFINE INPUTBOARD U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR CB BYTE 0
+    VAR RB BYTE 0
+    VAR EB BYTE 0
+    VAR C U16 0
+    VAR R U16 0
+    VAR E U16 0
+    VAR COL U16 0
+    VAR RANK U16 0
+    VAR ROW U16 0
+    VAR ACTIVE U16 0
+    VAR POS U16 0
+    VAR S U16 0
+    VAR OK U16 0
+
+    WHILE EQ OK 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        LOAD CB BUFFER 0
+        LOAD RB BUFFER 1
+        LOAD EB BUFFER 2
+        SET C CB
+        SET R RB
+        SET E EB
+
+        ; Accept lower-case a..h.
+        IF LT C 97
+        ELSE
+            IF LT C 105
+                SUB C 32
+            END
+        END
+
+        SET OK 1
+        IF LT C 65
+            SET OK 0
+        ELSE
+            IF LT C 73
+            ELSE
+                SET OK 0
+            END
+        END
+        IF LT R 49
+            SET OK 0
+        ELSE
+            IF LT R 57
+            ELSE
+                SET OK 0
+            END
+        END
+        IF NZ E
+            SET OK 0
+        END
+
+        IF NZ OK
+            SET COL C
+            SUB COL 65
+            SET RANK R
+            SUB RANK 48
+            SET ROW 8
+            SUB ROW RANK
+            SET ACTIVE ROW
+            ADD ACTIVE COL
+            MOD ACTIVE 2 STATUS
+            IF NZ ACTIVE
+                SET OK 0
+            ELSE
+                SET POS COL
+                DIV POS 2 STATUS
+                SET S ROW
+                MUL S 4
+                ADD S POS
+                ADD S 1
+            END
+        END
+
+        IF EQ OK 0
+            LINE "Enter a playable square as A1..H8 (for example B3)."
+        END
+    END
+    RETURN S
+END
+
+DEFINE INPUTSQUARE U16 VIEW U16
+    VAR S U16 0
+    IF EQ VIEW 1
+        CALL S INPUTBOARD
+    ELSE
+        CALL S INPUT32
+    END
+    RETURN S
+END
+
+DEFINE SCORELINE G U32
+    VAR W U16 0
+    VAR B U16 0
+    VAR WK U16 0
+    VAR BK U16 0
+    BRAZIL COUNT W G 1
+    BRAZIL COUNT B G 2
+    BRAZIL KINGCOUNT WK G 1
+    BRAZIL KINGCOUNT BK G 2
+    WRITE "Pieces White="
+    PRINT W 10
+    WRITE " (kings "
+    PRINT WK 10
+    WRITE ")  Black="
+    PRINT B 10
+    WRITE " (kings "
+    PRINT BK 10
+    LINE ")"
+    RETURN
+END
+
+; BRAZILAI history is shared by the AI anti-loop heuristic and the
+; digital threefold-repetition adjudicator. BRAZILDRAW tracks the remaining
+; automatic IDF 15/30/60/5-move endgame clauses.
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 64 0
+    VAR HUMANS U16 9
+    VAR VIEW U16 1
+    VAR SYMBOLS U16 1
+    VAR HUMANMARK U16 1
+    VAR DIFFW U16 2
+    VAR DIFFB U16 2
+    VAR DIFF U16 2
+    VAR HUMAN U16 0
+    VAR TURN U16 1
+    VAR MOVER U16 1
+    VAR FROM U16 0
+    VAR TO U16 0
+    VAR CUR U16 0
+    VAR RESULT U16 0
+    VAR STATE U16 0
+    VAR STARTPIECE U16 0
+    VAR WBEFORE U16 0
+    VAR BBEFORE U16 0
+    VAR WAFTER U16 0
+    VAR BAFTER U16 0
+    VAR TOTALBEFORE U16 0
+    VAR TOTALAFTER U16 0
+    VAR WK U16 0
+    VAR BK U16 0
+    VAR CAPTURED U16 0
+    VAR IRREV U16 0
+    VAR REP U16 0
+    VAR DRAWKIND U16 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR OK U16 0
+
+    LINE "CePrUgna BRAZIL 0.1.3 RC2"
+
+    ; 9 opens advanced UI settings, then returns to the player-count prompt.
+    SET HUMANS 9
+    WHILE EQ HUMANS 9
+        LINE "Human players: 0, 1 or 2"
+        LINE "0 = computer vs computer"
+        LINE "1 = human vs computer; 2 = human vs human"
+        LINE "9 = advanced options"
+        WRITE "Players: "
+        CALL HUMANS INPUTPLAYERS
+        IF EQ HUMANS 99
+            LINE "ERR INPUT"
+            RETURN
+        END
+
+        IF EQ HUMANS 9
+            NL
+            LINE "Advanced options"
+            LINE "Board view:"
+            LINE "1 = Board (A-H / 1-8)"
+            LINE "2 = Compact (internal active squares 1-32)"
+            WRITE "View: "
+            CALL VIEW INPUT12
+            IF EQ VIEW 0
+                LINE "ERR INPUT"
+                RETURN
+            END
+
+            LINE "Piece symbols:"
+            LINE "1 = White x/%   Black o/@"
+            LINE "2 = White x/X   Black o/O"
+            LINE "3 = White w/W   Black b/B"
+            WRITE "Symbols: "
+            CALL SYMBOLS INPUT13
+            IF EQ SYMBOLS 0
+                LINE "ERR INPUT"
+                RETURN
+            END
+            NL
+        END
+    END
+
+    IF EQ HUMANS 1
+        LINE "Choose your side: 1 = White, 2 = Black"
+        WRITE "Side: "
+        CALL HUMANMARK INPUT12
+        IF EQ HUMANMARK 0
+            LINE "ERR INPUT"
+            RETURN
+        END
+        LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+        WRITE "Computer difficulty: "
+        CALL DIFF INPUT13
+        IF EQ DIFF 0
+            LINE "ERR INPUT"
+            RETURN
+        END
+        IF EQ HUMANMARK 1
+            SET DIFFB DIFF
+        ELSE
+            SET DIFFW DIFF
+        END
+    ELSE
+        IF EQ HUMANS 0
+            LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+            WRITE "Computer White difficulty: "
+            CALL DIFFW INPUT13
+            IF EQ DIFFW 0
+                LINE "ERR INPUT"
+                RETURN
+            END
+            WRITE "Computer Black difficulty: "
+            CALL DIFFB INPUT13
+            IF EQ DIFFB 0
+                LINE "ERR INPUT"
+                RETURN
+            END
+        END
+    END
+
+    LINE "White starts."
+    IF EQ VIEW 1
+        LINE "Board coordinates: A-H and 1-8. Only dark/playable squares are valid."
+    ELSE
+        LINE "Compact coordinates: internal active-square numbers 1..32."
+    END
+    CALL SHOWLEGEND SYMBOLS
+
+    BRAZIL START G BOARD
+    SET TURN 1
+    SET STATE 0
+    SET DRAWKIND 0
+    BRAZILAI RESET
+    BRAZILAI NOTE G TURN
+    BRAZILDRAW RESET G
+
+    WHILE EQ STATE 0
+        CALL SHOW G VIEW SYMBOLS
+        CALL SCORELINE G
+
+        SET HUMAN 0
+        IF EQ HUMANS 2
+            SET HUMAN 1
+        ELSE
+            IF EQ HUMANS 1
+                IF EQ TURN HUMANMARK
+                    SET HUMAN 1
+                END
+            END
+        END
+
+        BRAZIL COUNT WBEFORE G 1
+        BRAZIL COUNT BBEFORE G 2
+        SET TOTALBEFORE WBEFORE
+        ADD TOTALBEFORE BBEFORE
+        SET STARTPIECE 0
+        SET RESULT 0
+
+        IF NZ HUMAN
+            WRITE "Player "
+            CALL SHOWSIDE TURN
+            LINE "."
+            SET OK 0
+            WHILE EQ OK 0
+                IF EQ VIEW 1
+                    WRITE "From (A1-H8): "
+                ELSE
+                    WRITE "From (1-32): "
+                END
+                CALL FROM INPUTSQUARE VIEW
+                IF EQ FROM 0
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                IF EQ VIEW 1
+                    WRITE "To (A1-H8): "
+                ELSE
+                    WRITE "To (1-32): "
+                END
+                CALL TO INPUTSQUARE VIEW
+                IF EQ TO 0
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                BRAZIL PIECE STARTPIECE G FROM
+                BRAZIL PLAY RESULT G FROM TO TURN
+                IF EQ RESULT 0
+                    LINE "Illegal move. A maximum capture is mandatory when available."
+                ELSE
+                    SET OK 1
+                    SET CUR TO
+                END
+            END
+
+            WHILE EQ RESULT 2
+                CALL SHOW G VIEW SYMBOLS
+                WRITE "Multiple capture: continue from "
+                CALL PRINTPOS CUR VIEW
+                WRITE " to: "
+                CALL TO INPUTSQUARE VIEW
+                IF EQ TO 0
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                BRAZIL CONT RESULT G CUR TO TURN
+                IF EQ RESULT 0
+                    LINE "Illegal continuation. Continue a maximum capture with the same piece."
+                    SET RESULT 2
+                ELSE
+                    SET CUR TO
+                END
+            END
+        ELSE
+            IF EQ TURN 1
+                SET DIFF DIFFW
+            ELSE
+                SET DIFF DIFFB
+            END
+            WRITE "Computer "
+            CALL SHOWSIDE TURN
+            LINE " thinking..."
+            BRAZILAI THINK N G TURN DIFF
+            IF LT N 2
+                LINE "ERR AI"
+                RETURN
+            END
+            BRAZILAI PATH FROM 0
+            BRAZIL PIECE STARTPIECE G FROM
+            WRITE "Computer "
+            CALL SHOWSIDE TURN
+            WRITE " plays "
+            CALL PRINTPOS FROM VIEW
+            SET I 1
+            WHILE LT I N
+                BRAZILAI PATH TO I
+                WRITE "-"
+                CALL PRINTPOS TO VIEW
+                ADD I 1
+            END
+            NL
+
+            BRAZILAI PATH TO 1
+            BRAZIL PLAY RESULT G FROM TO TURN
+            IF EQ RESULT 0
+                LINE "ERR AI MOVE"
+                RETURN
+            END
+            SET CUR TO
+            SET I 2
+            WHILE EQ RESULT 2
+                IF LT I N
+                ELSE
+                    LINE "ERR AI PATH"
+                    RETURN
+                END
+                SET FROM CUR
+                BRAZILAI PATH TO I
+                BRAZIL CONT RESULT G FROM TO TURN
+                IF EQ RESULT 0
+                    LINE "ERR AI CONT"
+                    RETURN
+                END
+                SET CUR TO
+                ADD I 1
+            END
+            IF NE I N
+                LINE "ERR AI PATH"
+                RETURN
+            END
+        END
+
+        ; Complete move: threefold-repetition bookkeeping. Captures and
+        ; ordinary man moves are irreversible, so older repetition history can
+        ; be discarded without changing the adjudication.
+        BRAZIL COUNT WAFTER G 1
+        BRAZIL COUNT BAFTER G 2
+        SET TOTALAFTER WAFTER
+        ADD TOTALAFTER BAFTER
+        SET CAPTURED 0
+        IF LT TOTALAFTER TOTALBEFORE
+            SET CAPTURED 1
+        END
+        SET IRREV CAPTURED
+        IF EQ CAPTURED 0
+            IF LT STARTPIECE 3
+                SET IRREV 1
+            END
+        END
+
+        SET MOVER TURN
+        BRAZIL NEXT TURN TURN
+        BRAZIL STATE STATE G TURN
+
+        ; A terminal win/block takes precedence. Otherwise apply the complete
+        ; automatic IDF draw profile for this no-clock frontend.
+        IF EQ STATE 0
+            BRAZILDRAW AFTERMOVE DRAWKIND G MOVER STARTPIECE
+            IF EQ DRAWKIND 0
+            ELSE
+                SET STATE 3
+            END
+        END
+
+        IF NZ IRREV
+            BRAZILAI RESET
+        END
+        BRAZILAI NOTE G TURN
+
+        IF EQ STATE 0
+            BRAZILAI REPCOUNT REP G TURN
+            IF LT REP 3
+            ELSE
+                SET STATE 3
+                SET DRAWKIND 1
+            END
+        END
+
+    END
+
+    CALL SHOW G VIEW SYMBOLS
+    CALL SCORELINE G
+    IF EQ STATE 3
+        IF EQ DRAWKIND 1
+            LINE "Draw by threefold repetition."
+        ELSE
+            IF EQ DRAWKIND 2
+                LINE "Draw: 15 full moves with kings only, no man move or capture."
+            ELSE
+                IF EQ DRAWKIND 3
+                    LINE "Draw: 30 full moves in a 4-5 piece ending without capture or promotion."
+                ELSE
+                    IF EQ DRAWKIND 4
+                        LINE "Draw: 60 full moves in a 6-7 piece ending without capture or promotion."
+                    ELSE
+                        IF EQ DRAWKIND 5
+                            LINE "Draw: three or more kings versus one king not won within 15 moves."
+                        ELSE
+                            IF EQ DRAWKIND 6
+                                LINE "Draw: IDF regulation five-move ending."
+                            ELSE
+                                LINE "Draw."
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    ELSE
+        WRITE "Player "
+        CALL SHOWSIDE STATE
+        LINE " wins."
+    END
+    RETURN
+END

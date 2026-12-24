@@ -1,0 +1,100 @@
+--- MUSICDEMO_RC6.cepr
++++ MUSICDEMO.cepr
+@@ -89,6 +89,10 @@
+ VAR ACK_TARGET U16 0
+ VAR NEXT_SLOT U16 0
+ VAR GLOW U16 0
++VAR WPH U16 0
++VAR DIST U16 0
++VAR W U16 0
++VAR WTMP U16 0
+ VAR GR U16 0
+ VAR GG U16 0
+ VAR GB U16 0
+@@ -667,9 +671,9 @@
+     END
+     SET STEPX GLOW
+     MUL STEPX 6
+-    ADD STEPX 1080
++    ADD STEPX 936
+     SET STEPY GLOW
+-    MUL STEPY 8
++    MUL STEPY 10
+     ADD STEPY 1560
+     SET NLINE GRAPH_FRAMES
+     ADD NLINE 1
+@@ -679,25 +683,58 @@
+     EVENT PUBLISH 5 11 VTX 0 ST
+     CALL CHECK_ST
+     ; Complementary distances x=i*step_x, y=(16-i)*step_y.
++    SET WPH GRAPH_FRAMES
++    MOD WPH 32
++    DIV WPH 2
+     SET IX 1
+     WHILE LE IX NLINE
+-        ; Warm gradient with a slow, restrained brightness pulse.
++        ; Light front travels from middle strands towards both tips.
++        SET DIST IX
++        IF LT IX 8
++            SET DIST 8
++            SUB DIST IX
++        ELSE
++            SUB DIST 8
++        END
++        SET W DIST
++        IF LT DIST WPH
++            SET W WPH
++            SUB W DIST
++        ELSE
++            SUB W WPH
++        END
++        IF LT W 3
++            SET WTMP 3
++            SUB WTMP W
++            SET W WTMP
++        ELSE
++            SET W 0
++        END
+         SET GR GLOW
+-        MUL GR 5
++        MUL GR 4
+         ADD GR 145
+         SET GG GLOW
+-        MUL GG 4
++        MUL GG 3
+         ADD GG 112
+         SET GB GLOW
+-        MUL GB 3
++        MUL GB 2
+         ADD GB 72
+         IF LT 5 IX
+             IF LT IX 11
+-                ADD GR 35
+-                ADD GG 32
+-                ADD GB 27
++                ADD GR 20
++                ADD GG 20
++                ADD GB 20
+             END
+         END
++        SET WTMP W
++        MUL WTMP 10
++        ADD GR WTMP
++        SET WTMP W
++        MUL WTMP 16
++        ADD GG WTMP
++        SET WTMP W
++        MUL WTMP 22
++        ADD GB WTMP
+         CALL VECTOR_COLOR
+         SET AX IX
+         MUL AX STEPX
+@@ -872,7 +909,7 @@
+     SET WAVE_OFFSET_BYTE 0
+     SET WAVE_SLOT 0
+     SET WAVE_SLOT_BYTE 0
+-    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC6 - GEOMETRIC STAR - 62 BPM"
++    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC7 - STAR OF BETHLEHEM - 62 BPM"
+     TIMER RESET
+     TIMER REQUEST ST
+     CALL CHECK_ST

@@ -1,0 +1,1 @@
+Frozen FILE 0.5.3 library from Unified 2.5.43, not an active development library. Required to reproduce previously accepted diagnostic binaries and historical reports. New development must use 09_LIBRARIES/FILE_v0.5.5_STABLE.

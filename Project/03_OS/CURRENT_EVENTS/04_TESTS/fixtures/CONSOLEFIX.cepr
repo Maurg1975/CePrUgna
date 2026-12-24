@@ -1,0 +1,29 @@
+; Synthetic blocking input, parsing, repeatable return. No game logic.
+ARRAY PAD BYTE 6800 165
+DEFINE RUN
+    ARRAY BUF BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR B BYTE 0
+    WRITE "Input: "
+    READ BUF STATUS
+    IF NE STATUS 0
+        RETURN
+    END
+    PARSE V BUF 10 STATUS
+    IF NE STATUS 0
+        LINE "FAIL PARSE"
+        RETURN
+    END
+    LOAD B PAD 6799
+    IF NE B 165
+        LINE "FAIL PAD"
+        RETURN
+    END
+    IF EQ V 0
+        LINE "CONSOLEFIX PASS"
+    ELSE
+        LINE "FAIL VALUE"
+    END
+    RETURN
+END

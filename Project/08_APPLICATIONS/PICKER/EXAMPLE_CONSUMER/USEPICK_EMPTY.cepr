@@ -1,0 +1,17 @@
+; Verify distinct NO_MATCH status through the public U16 ABI.
+VAR SELECTED U32 999
+VAR RESULT U16 0
+DEFINE RUN
+    PICKER CHOOSE SELECTED "content.type" "application/example-not-present"
+    PICKER LAST_STATUS RESULT
+    IF EQ RESULT 4
+        IF EQ SELECTED 0
+            LINE "APP: empty result status 4 id 0"
+        ELSE
+            LINE "APP: ERROR nonzero ID"
+        END
+    ELSE
+        LINE "APP: ERROR wrong status"
+    END
+    RETURN
+END

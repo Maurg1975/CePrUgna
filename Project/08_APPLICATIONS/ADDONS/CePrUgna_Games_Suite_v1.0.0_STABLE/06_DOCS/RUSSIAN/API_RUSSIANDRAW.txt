@@ -1,0 +1,18 @@
+RUSSIANDRAW 0.1.0 STABLE public API
+================================
+RESET G                    initialize draw counters/profile from position G
+AFTERMOVE G MOVER PIECE    update counters after one complete move and return draw code
+
+Draw codes used by RUSSIANGAME:
+0 no automatic draw
+2 15 full moves with kings only, no man move/capture
+3 30-move unchanged-material clock in 4/5-piece king endings
+4 60-move unchanged-material clock in 6/7-piece king endings
+5 15 own moves with 3+ kings versus one enemy king
+6 regulation 5-own-move ending profiles covered by IDF 7.2.7/7.2.8
+
+Threefold repetition is tracked exactly by RUSSIANGAME/RUSSIANAI history and
+is reported by the frontend as a draw independently of AFTERMOVE.
+
+Not automated: mutual draw agreement, a generic proof that neither side can
+win, clock-specific rule 7.2.9, and the separate tournament opening/draw table.

@@ -1,0 +1,7 @@
+Carica RSCALL da LOAD INCLUDED MODULE. Usa risorse di prova.
+
+Comandi Shell
+RSCALL RUN
+RSCALL BUSY
+RSCALL MENU
+RSCALL NAV

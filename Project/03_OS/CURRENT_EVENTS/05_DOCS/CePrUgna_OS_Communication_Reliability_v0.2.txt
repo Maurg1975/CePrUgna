@@ -1,0 +1,52 @@
+CePrUgna OS Communication Reliability Profile v0.2
+===================================================
+
+Principle
+---------
+A communication error MAY fail the current operation but MUST NOT destabilize
+the resident OS. The Shell MUST return to a known reusable state whenever the
+backend can still be operated.
+
+Two public I/O abstractions
+---------------------------
+CONSOLE is canonical human text. It may normalize line endings and apply
+terminal-oriented semantics documented by Base ABI 0.5.
+
+STREAM is transparent explicit-length data. SEND/RECV preserve all byte values
+0x00..0xFF. They do not define packets, records, encodings or text conventions.
+Higher layers provide framing and integrity when needed.
+
+Reference UART
+--------------
+Tang Nano 20K Reference Platform v0.4 uses 115200 8N1 and a 16-byte RX FIFO.
+UART DATA itself is byte-transparent. Console CR/LF conversion occurs above the
+UART layer. A detected RX FIFO overrun invalidates stream integrity and is
+reported as status 4 by GETC/RECV.
+
+Mode boundary
+-------------
+RECV clears the console backend's pending CRLF-collapse state before consuming
+raw bytes. This prevents a preceding canonical GETC of CR from silently causing
+a following raw LF to be discarded. No other hidden console state is applied to
+STREAM.
+
+Shell LOAD transaction
+----------------------
+The Shell module loader deliberately remains a separate readable protocol:
+  LOAD <length> <sum16>
+  target -> SEND HEX
+  host   -> ASCII hexadecimal payload
+This is not a limitation of UART and is not the STREAM ABI. It remains useful for
+manual terminal operation and recovery.
+
+Reference firmware loader
+-------------------------
+The pre-OS CPR4 firmware loader already transports its application payload as raw
+binary after its fixed header/GO handshake. It is independent of the OS STREAM ABI.
+
+Recovery
+--------
+After a Shell transfer-level error, the reference implementation drains residual
+RX traffic until an idle interval, clears detected overrun, and returns to the
+prompt. Module registration remains atomic: a candidate is visible only after all
+length/checksum/header/ABI/name checks pass.

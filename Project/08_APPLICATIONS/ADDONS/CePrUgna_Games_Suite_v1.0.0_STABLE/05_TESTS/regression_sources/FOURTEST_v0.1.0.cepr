@@ -1,0 +1,205 @@
+; FOUR regression test. Uses FOUR public rules and GRID inspection/setup.
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 42 0
+    VAR V U16 0
+    VAR OK U16 0
+    VAR S U16 0
+
+    ; START and clear.
+    FOUR START G BOARD
+    GRID FETCH V G 0 0
+    IF NZ V
+        WRITE "FAIL 01"
+        NL
+        RETURN
+    END
+    GRID FETCH V G 6 5
+    IF NZ V
+        WRITE "FAIL 02"
+        NL
+        RETURN
+    END
+
+    ; Invalid player and column.
+    FOUR DROP OK G 0 0
+    IF NZ OK
+        WRITE "FAIL 03"
+        NL
+        RETURN
+    END
+    FOUR DROP OK G 7 1
+    IF NZ OK
+        WRITE "FAIL 04"
+        NL
+        RETURN
+    END
+
+    ; Gravity and full-column rejection.
+    FOUR DROP OK G 3 1
+    IF EQ OK 0
+        WRITE "FAIL 05"
+        NL
+        RETURN
+    END
+    GRID FETCH V G 3 5
+    IF NE V 1
+        WRITE "FAIL 06"
+        NL
+        RETURN
+    END
+
+    FOUR DROP OK G 3 2
+    GRID FETCH V G 3 4
+    IF NE V 2
+        WRITE "FAIL 07"
+        NL
+        RETURN
+    END
+
+    FOUR DROP OK G 3 1
+    FOUR DROP OK G 3 2
+    FOUR DROP OK G 3 1
+    FOUR DROP OK G 3 2
+    FOUR DROP OK G 3 1
+    IF NZ OK
+        WRITE "FAIL 08"
+        NL
+        RETURN
+    END
+
+    ; Horizontal win.
+    FOUR START G BOARD
+    FOUR DROP OK G 0 1
+    FOUR DROP OK G 1 1
+    FOUR DROP OK G 2 1
+    FOUR DROP OK G 3 1
+    FOUR STATE S G
+    IF NE S 1
+        WRITE "FAIL 09"
+        NL
+        RETURN
+    END
+
+    ; Vertical win.
+    FOUR START G BOARD
+    FOUR DROP OK G 6 2
+    FOUR DROP OK G 6 2
+    FOUR DROP OK G 6 2
+    FOUR DROP OK G 6 2
+    FOUR WINNER S G
+    IF NE S 2
+        WRITE "FAIL 10"
+        NL
+        RETURN
+    END
+
+    ; Down-right diagonal: (0,2),(1,3),(2,4),(3,5).
+    FOUR START G BOARD
+    GRID PLACE G 0 2 1
+    GRID PLACE G 1 3 1
+    GRID PLACE G 2 4 1
+    GRID PLACE G 3 5 1
+    FOUR WINNER S G
+    IF NE S 1
+        WRITE "FAIL 11"
+        NL
+        RETURN
+    END
+
+    ; Up-right diagonal: (0,5),(1,4),(2,3),(3,2).
+    FOUR START G BOARD
+    GRID PLACE G 0 5 2
+    GRID PLACE G 1 4 2
+    GRID PLACE G 2 3 2
+    GRID PLACE G 3 2 2
+    FOUR WINNER S G
+    IF NE S 2
+        WRITE "FAIL 12"
+        NL
+        RETURN
+    END
+
+    ; Full board without any four-in-a-row => draw.
+    FOUR START G BOARD
+    ; y=0: 1 1 1 2 1 2 2
+    GRID PLACE G 0 0 1
+    GRID PLACE G 1 0 1
+    GRID PLACE G 2 0 1
+    GRID PLACE G 3 0 2
+    GRID PLACE G 4 0 1
+    GRID PLACE G 5 0 2
+    GRID PLACE G 6 0 2
+    ; y=1: 2 1 1 2 2 2 1
+    GRID PLACE G 0 1 2
+    GRID PLACE G 1 1 1
+    GRID PLACE G 2 1 1
+    GRID PLACE G 3 1 2
+    GRID PLACE G 4 1 2
+    GRID PLACE G 5 1 2
+    GRID PLACE G 6 1 1
+    ; y=2: 2 1 2 1 2 1 2
+    GRID PLACE G 0 2 2
+    GRID PLACE G 1 2 1
+    GRID PLACE G 2 2 2
+    GRID PLACE G 3 2 1
+    GRID PLACE G 4 2 2
+    GRID PLACE G 5 2 1
+    GRID PLACE G 6 2 2
+    ; y=3: 2 2 2 1 2 2 1
+    GRID PLACE G 0 3 2
+    GRID PLACE G 1 3 2
+    GRID PLACE G 2 3 2
+    GRID PLACE G 3 3 1
+    GRID PLACE G 4 3 2
+    GRID PLACE G 5 3 2
+    GRID PLACE G 6 3 1
+    ; y=4: 1 2 1 2 1 2 1
+    GRID PLACE G 0 4 1
+    GRID PLACE G 1 4 2
+    GRID PLACE G 2 4 1
+    GRID PLACE G 3 4 2
+    GRID PLACE G 4 4 1
+    GRID PLACE G 5 4 2
+    GRID PLACE G 6 4 1
+    ; y=5: 1 2 1 2 2 1 2
+    GRID PLACE G 0 5 1
+    GRID PLACE G 1 5 2
+    GRID PLACE G 2 5 1
+    GRID PLACE G 3 5 2
+    GRID PLACE G 4 5 2
+    GRID PLACE G 5 5 1
+    GRID PLACE G 6 5 2
+
+    FOUR STATE S G
+    IF NE S 3
+        WRITE "FAIL 13 state="
+        PRINT S 10
+        NL
+        RETURN
+    END
+
+    ; NEXT.
+    FOUR NEXT V 1
+    IF NE V 2
+        WRITE "FAIL 14"
+        NL
+        RETURN
+    END
+    FOUR NEXT V 2
+    IF NE V 1
+        WRITE "FAIL 15"
+        NL
+        RETURN
+    END
+    FOUR NEXT V 9
+    IF NZ V
+        WRITE "FAIL 16"
+        NL
+        RETURN
+    END
+
+    WRITE "PASS FOUR"
+    NL
+    RETURN
+END

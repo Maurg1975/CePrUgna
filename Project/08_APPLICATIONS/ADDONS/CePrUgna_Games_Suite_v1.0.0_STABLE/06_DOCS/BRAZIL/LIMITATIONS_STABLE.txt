@@ -1,0 +1,9 @@
+CePrUgna BRAZIL v0.1.2 STABLE - known scope limits
+==================================================
+
+- BRAZILDRAW automates the objective base Rules-of-the-game draw conditions implemented and regression-tested in the v0.1.2 candidate line.
+- Mutual agreement is necessarily a user/referee decision and is not generated automatically.
+- A generic theoretical "neither side can win" condition is not solved with a tablebase.
+- Clock-specific adjudication is outside the current no-clock frontend.
+- The separate IDF Brazilian tournament Tables of Draw (772 positions) are not encoded.
+- Brazilian flying kings and maximum-capture legality make Hard intrinsically more expensive than English/American CHECKERS. BRAZILAI 0.1.1 STABLE preserves the optimization validated by the user (13 min -> 7 min in the same 0-player Hard/Medium setup).

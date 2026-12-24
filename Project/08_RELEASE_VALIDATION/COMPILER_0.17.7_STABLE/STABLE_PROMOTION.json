@@ -1,0 +1,11 @@
+{
+  "version": "0.17.7 STABLE",
+  "hardware_checks": 251,
+  "stages": 4,
+  "accepted_core": "toolchain/CORE/cepr_lang_core_v0.17.7_TEXT_RC5.js",
+  "core_sha256": "cc88a0bf1ee246b747548f2a46d2c70026417cad10d194072cecb68bea774e89",
+  "test_binary_sha256": "7ec5d9bf01714c3dc4431994dd578dc519bb48c381ea8995e5bfcef47bacd183",
+  "hardware_log_sha256": "7d150e929c5d8fbba1d242d9608dd1db1a457615a0bb2156ac9f37bb2a01debb",
+  "source_archive_sha256": "91d692daf22ad9fb32e622d10b509a4c8df1a0991b5c7c921ae554174637786e",
+  "original_payload_unchanged_except_readme_and_inventory": true
+}

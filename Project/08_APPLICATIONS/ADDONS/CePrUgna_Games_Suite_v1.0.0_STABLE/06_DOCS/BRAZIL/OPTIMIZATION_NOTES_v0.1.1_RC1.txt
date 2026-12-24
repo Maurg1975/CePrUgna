@@ -1,0 +1,19 @@
+BRAZILAI v0.1.1 RC1 optimization
+=================================
+
+Problem
+-------
+BRAZIL v0.1.0 RC1 correctly enforces maximum capture, but BRAZILAI 0.1.0 RC1 called BRAZIL PLAY/CONT for every candidate. PLAY recomputed global MAXCAP; CONT recomputed MAXSEQ for every continuation. At search depth this duplicated recursive work heavily.
+
+Changes
+-------
+1. Compute exact MAXCAP once per search/root node and reuse it for every candidate.
+2. Compute required MAXSEQ once per continuation node.
+3. Use a non-recursive existence-only capture probe for evaluation and selective-extension decisions.
+4. Apply candidate moves on copied boards with AI-private board mutation helpers, while BRAZIL CAPTURED/MOVELEGAL/MAXCAP/MAXSEQ remain authoritative for geometry and maximum-capture legality.
+5. Search depth, evaluation weights, alpha-beta logic, repetition heuristic and move ordering are unchanged.
+
+Measured A/B
+------------
+BRAZILAITEST: 4,361,102 -> 1,899,029 R4A32 instructions (-56.46%, 2.30x by instruction count).
+Both versions select the same expected tactical paths in the regression.

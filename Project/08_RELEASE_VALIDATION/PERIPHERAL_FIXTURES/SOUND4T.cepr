@@ -1,0 +1,350 @@
+; SOUND4T 0.1.3 STABLE -- four real SOUND voices from the Tang CPU.
+; Native OS TIMER 0 drives transitions; one EVENT AWAIT owns input and replies.
+; Requires OS v0.15.0 STABLE + Browser Client SOUND RELEASE GATE RC4.
+; No VECTOR/RASTER: this step isolates physical CPU / transport / SOUND.
+ARRAY RX BYTE 255 0
+VAR ACTIVE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR KEY BYTE 0
+VAR MARK BYTE 0
+VAR KIND U16 0
+VAR TIMER_ID U16 0
+VAR TIMER_EVT U16 0
+VAR TICKS U16 0
+VAR LAST_SEQ U32 0
+VAR MISSED U16 0
+VAR MISSED_TOTAL U16 0
+VAR VOICE U16 0
+VAR ALT U16 0
+VAR SOUNDEV U16 0
+VAR SOUNDERR U16 0
+VAR STARTED U16 0
+VAR STOPPED U16 0
+VAR OTHER U16 0
+VAR FREQ U32 0
+VAR FLAGS U16 0
+VAR VCOUNT U16 0
+VAR WAVES U16 0
+
+DEFINE CHECK_SOUND U16
+    SOUND VOICES VCOUNT
+    IF LT VCOUNT 4
+        RETURN 301
+    END
+    SOUND WAVES WAVES
+    BIT AND WAVES 8
+    IF EQ WAVES 0
+        RETURN 302
+    END
+    SOUND FEATURES FLAGS
+    BIT AND FLAGS 7
+    IF NE FLAGS 7
+        RETURN 303
+    END
+    SOUND MINFREQ FREQ
+    IF LT 220000 FREQ
+        RETURN 304
+    END
+    SOUND MAXFREQ FREQ
+    IF LT FREQ 783991
+        RETURN 305
+    END
+    RETURN 0
+END
+
+DEFINE CHECK_ST
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE PLAY_INITIAL
+    SOUND PLAY ST 0 4 220000 120 0
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SOUND PLAY ST 1 4 329628 120 0
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SOUND PLAY ST 2 4 440000 120 0
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SOUND PLAY ST 3 4 659255 120 0
+    CALL CHECK_ST
+    RETURN
+END
+
+DEFINE CHANGE_VOICE
+    IF EQ VOICE 0
+        IF EQ ALT 0
+            SET FREQ 261626
+        ELSE
+            SET FREQ 220000
+        END
+    END
+    IF EQ VOICE 1
+        IF EQ ALT 0
+            SET FREQ 391995
+        ELSE
+            SET FREQ 329628
+        END
+    END
+    IF EQ VOICE 2
+        IF EQ ALT 0
+            SET FREQ 523251
+        ELSE
+            SET FREQ 440000
+        END
+    END
+    IF EQ VOICE 3
+        IF EQ ALT 0
+            SET FREQ 783991
+        ELSE
+            SET FREQ 659255
+        END
+    END
+    SOUND PLAY ST VOICE 4 FREQ 120 0
+    CALL CHECK_ST
+    ADD VOICE 1
+    IF EQ VOICE 4
+        SET VOICE 0
+        IF EQ ALT 0
+            SET ALT 1
+        ELSE
+            SET ALT 0
+        END
+    END
+    RETURN
+END
+
+DEFINE ON_TICK
+    TIMER ID TIMER_ID
+    IF NE TIMER_ID 0
+        RETURN
+    END
+    TIMER EVENT TIMER_EVT
+    IF EQ TIMER_EVT 0
+        SET ERROR 311
+        SET ACTIVE 0
+        RETURN
+    END
+    IF NE TIMER_EVT 2
+        RETURN
+    END
+    TIMER MISSED MISSED
+    ADD MISSED_TOTAL MISSED
+    TIMER SEQUENCE LAST_SEQ
+    ADD TICKS 1
+    IF LT 30 TICKS
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ TICKS 29
+        SOUND STOPALL ST
+        CALL CHECK_ST
+        RETURN
+    END
+    IF EQ TICKS 30
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ TICKS 9
+        SOUND STOP ST 2
+        CALL CHECK_ST
+        RETURN
+    END
+    IF EQ TICKS 10
+        SOUND PLAY ST 2 4 440000 120 0
+        CALL CHECK_ST
+        RETURN
+    END
+    IF EQ TICKS 26
+        SOUND PLAY ST 0 4 220000 120 0
+        CALL CHECK_ST
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        SOUND PLAY ST 0 4 261626 120 0
+        CALL CHECK_ST
+        RETURN
+    END
+    CALL CHANGE_VOICE
+    RETURN
+END
+
+DEFINE ON_TIMER
+    TIMER KIND KIND
+    IF EQ KIND 1
+        ; The OS native TIMER capability tag must be present (flags byte == 7).
+        LOAD MARK RX 3
+        IF NE MARK 7
+            SET ERROR 312
+            SET ACTIVE 0
+            RETURN
+        END
+        TIMER READY ST
+        IF EQ ST 0
+            SET ERROR 313
+            SET ACTIVE 0
+            RETURN
+        END
+        CONSOLE LINE "SOUND4T: 4 VOICES ON TANG - START"
+        CALL PLAY_INITIAL
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        TIMER ARM ST 0 1 240 240
+        CALL CHECK_ST
+        RETURN
+    END
+    CALL ON_TICK
+    RETURN
+END
+
+DEFINE ON_SOUND
+    SOUND KIND KIND
+    IF EQ KIND 1
+        CALL ST CHECK_SOUND
+        IF NE ST 0
+            SET ERROR ST
+            SET ACTIVE 0
+            RETURN
+        END
+        TIMER REQUEST ST
+        CALL CHECK_ST
+        RETURN
+    END
+    SOUND STATUS SOUNDERR
+    IF NE SOUNDERR 0
+        SET ERROR 320
+        SET ACTIVE 0
+        RETURN
+    END
+    SOUND EVENT SOUNDEV
+    IF EQ SOUNDEV 0
+        SET ERROR 321
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ SOUNDEV 1
+        ADD STARTED 1
+    END
+    IF EQ SOUNDEV 3
+        ADD STOPPED 1
+    END
+    RETURN
+END
+
+DEFINE RUN
+    SET ACTIVE 1
+    SET ERROR 0
+    SET CANCELLED 0
+    SET STARTED 0
+    SET STOPPED 0
+    SET OTHER 0
+    SET TICKS 0
+    SET LAST_SEQ 0
+    SET MISSED_TOTAL 0
+    SET VOICE 0
+    SET ALT 0
+    SOUND RESET
+    TIMER RESET
+    CONSOLE LINE "SOUND4T STABLE 120/255: OS TIMER + SOUND 4V, ESC TO EXIT"
+    SOUND STOPALL ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        SOUND REQUEST ST
+        CALL CHECK_ST
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT RX 255 EP OP LENGTH IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LENGTH 2
+                        LOAD KEY RX 0
+                        IF EQ KEY 41
+                            SET CANCELLED 1
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ EP 0
+                IF EQ OP 3
+                    SET ERROR 330
+                    SET ACTIVE 0
+                END
+            END
+            IF EQ ACTIVE 1
+                IF EQ EP 7
+                    SOUND DECODE ST EP OP RX LENGTH
+                    IF EQ ST 256
+                        ADD OTHER 1
+                    ELSE
+                        IF NE ST 0
+                            SET ERROR ST
+                            SET ACTIVE 0
+                        ELSE
+                            CALL ON_SOUND
+                        END
+                    END
+                ELSE
+                    IF EQ EP 8
+                        TIMER DECODE ST EP OP RX LENGTH
+                        IF EQ ST 256
+                            ADD OTHER 1
+                        ELSE
+                            IF NE ST 0
+                                SET ERROR ST
+                                SET ACTIVE 0
+                            ELSE
+                                CALL ON_TIMER
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    TIMER CANCELALL ST
+    SOUND STOPALL ST
+    IF NE ERROR 0
+        CONSOLE WRITE "SOUND4T ERROR "
+        CONSOLE PRINT ERROR 10
+        CONSOLE NL
+    ELSE
+        IF EQ CANCELLED 1
+            CONSOLE LINE "SOUND4T ESC - CLEAN EXIT"
+        ELSE
+            CONSOLE LINE "SOUND4T FINISHED - LISTEN FOR CLICKS"
+        END
+    END
+    CONSOLE WRITE "TICKS "
+    CONSOLE PRINT TICKS 10
+    CONSOLE WRITE " MISSED "
+    CONSOLE PRINT MISSED_TOTAL 10
+    CONSOLE NL
+    CONSOLE WRITE "SOUND STARTED "
+    CONSOLE PRINT STARTED 10
+    CONSOLE WRITE " STOPPED "
+    CONSOLE PRINT STOPPED 10
+    CONSOLE NL
+    RETURN
+END

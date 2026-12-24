@@ -1,0 +1,8 @@
+Direct baseline: CePrUgna_CHESS_v0.1.3_RC4_package.zip (user attachment).
+Toolchain: Complete Suite 1.1.19 STABLE, CePr Language 0.15.5 STABLE,
+Browser SDK 0.3.18 STABLE, OS Shell 0.9.0 STABLE.
+Base ABI 0.5 / Module Format 5 / R4A32 ISA 3.0.
+Games Suite 0.7.1 STABLE inspected as stable baseline; not modified.
+CHESS 0.1.2 RC3 source/project/package preserved byte-for-byte.
+07_TOOLS/support compiler and SDK copied from Complete Suite 1.1.19.
+07_TOOLS/support emulator and OS copied from the RC4 standalone Browser payload.

@@ -1,0 +1,2598 @@
+; TEXTINPUT 0.4.0 OPTIMIZED RC9. Eight explicit independent slots (0..7).
+; Shared caller-owned DMA1 pool bank: 1..4 distinct pools, blocks >=16384 bytes.
+; No arena MARK/RELEASE/RESET or pool create/destroy in library.
+; Synchronous/non-reentrant; caller must keep pool bank alive while bound.
+; U32 byte positions, U16 chunk lengths, zero-based scalar columns, LF.
+; Status: 0 OK, 1 argument/state, 2 limit, 3 UTF8, 4 filter, 5 position, 6 memory, 7 busy.
+; Dense directory ordered by slot and document page order; empty pages retained at end.
+VAR DIR_COUNT U16 0
+ARRAY DOC_PAGES U32 256 0
+ARRAY PAGE_POOLS U16 256 0
+ARRAY PAGE_USED U16 256 0
+ARRAY PAGE_GAPS U16 256 0
+ARRAY PAGE_LFS U16 256 0
+; Checkpoints only for full, indexed pages. 16 cumulative LF counts per page.
+ARRAY PAGE_INDEX_VALID U16 256 0
+ARRAY PAGE_INDEX U16 4096 0
+ARRAY INDEX_TEMP U16 16 0
+VAR DOC_FIRST U16 0
+VAR LOC_IDX U16 0
+VAR LOC_BASE U32 0
+VAR LOC_OFF U16 0
+VAR LOC_USED U16 0
+VAR LOC_GAP U16 0
+VAR LOC_PTR U32 0
+VAR LOC_CAP U16 0
+VAR LOC_VALID U16 0
+ARRAY SMALL_BYTES BYTE 2048 0
+ARRAY BANK U16 4 0
+VAR BANK_COUNT U16 0
+ARRAY STATES U16 8 0
+VAR ACTIVE_SLOT U16 0
+VAR PAGE_BASE U16 0
+VAR ACTIVE_COUNT U16 0
+ARRAY DOC_LOW U32 1 0
+VAR DOC_MEM_READY U16 0
+VAR DOC_STATUS U16 0
+VAR DOC_PAGE_COUNT U16 0
+ARRAY CT_DOC_PAGE_COUNT U16 8 0
+VAR DOC_CAPACITY U32 0
+ARRAY CT_DOC_CAPACITY U32 8 0
+VAR GAP_AT U32 0
+ARRAY CT_GAP_AT U32 8 0
+VAR DOCLEN U32 0
+ARRAY CT_DOCLEN U32 8 0
+VAR POS U32 0
+ARRAY CT_POS U32 8 0
+VAR MAX_BYTES U32 0
+ARRAY CT_MAX_BYTES U32 8 0
+VAR FILTERV U16 0
+ARRAY CT_FILTERV U16 8 0
+VAR MODEV U16 0
+ARRAY CT_MODEV U16 8 0
+VAR GOAL U32 0
+ARRAY CT_GOAL U32 8 0
+VAR GOAL_VALID U16 0
+ARRAY CT_GOAL_VALID U16 8 0
+
+DEFINE DOC_LOW16 U16 VALUE U32
+    VAR P U32 0
+    VAR R U16 0
+    STORE DOC_LOW 0 VALUE
+    SET P DOC_LOW
+    LOAD R P 0
+    RETURN R
+END
+
+DEFINE CONFIGURE U16 IDS U32 COUNT U16
+    VAR I U16 0
+    VAR J U16 0
+    VAR ID U16 0
+    VAR OTHER U16 0
+    VAR PTR U32 0
+    VAR Q U32 0
+    IF NE ACTIVE_COUNT 0
+        RETURN 7
+    END
+    IF LT 4 COUNT
+        RETURN 1
+    END
+    IF EQ COUNT 0
+        SET BANK_COUNT 0
+        RETURN 0
+    END
+    IF EQ IDS 0
+        RETURN 1
+    END
+    SET PTR IDS
+    WHILE LT I COUNT
+        LOAD ID PTR 0
+        IF LT 7 ID
+            RETURN 1
+        END
+        SET J 0
+        SET Q IDS
+        WHILE LT J I
+            LOAD OTHER Q 0
+            IF EQ ID OTHER
+                RETURN 1
+            END
+            ADD Q 2
+            ADD J 1
+        END
+        ADD PTR 2
+        ADD I 1
+    END
+    SET I 0
+    SET PTR IDS
+    WHILE LT I COUNT
+        LOAD ID PTR 0
+        STORE BANK I ID
+        ADD PTR 2
+        ADD I 1
+    END
+    SET BANK_COUNT COUNT
+    RETURN 0
+END
+
+DEFINE SELECT_SLOT U16 SLOT U16
+    VAR STATE U16 0
+    VAR I U16 0
+    IF LT 7 SLOT
+        RETURN 1
+    END
+    LOAD STATE STATES SLOT
+    IF EQ STATE 0
+        RETURN 1
+    END
+    SET ACTIVE_SLOT SLOT
+    SET DOC_MEM_READY STATE
+    SET PAGE_BASE 0
+    WHILE LT I SLOT
+        ADD PAGE_BASE 256
+        ADD I 1
+    END
+    SET LOC_VALID 0
+    SET DOC_FIRST 0
+    SET I 0
+    WHILE LT I SLOT
+        LOAD STATE CT_DOC_PAGE_COUNT I
+        ADD DOC_FIRST STATE
+        ADD I 1
+    END
+    LOAD DOC_PAGE_COUNT CT_DOC_PAGE_COUNT SLOT
+    LOAD DOC_CAPACITY CT_DOC_CAPACITY SLOT
+    LOAD DOCLEN CT_DOCLEN SLOT
+    LOAD GAP_AT CT_GAP_AT SLOT
+    LOAD POS CT_POS SLOT
+    LOAD MAX_BYTES CT_MAX_BYTES SLOT
+    LOAD FILTERV CT_FILTERV SLOT
+    LOAD MODEV CT_MODEV SLOT
+    LOAD GOAL CT_GOAL SLOT
+    LOAD GOAL_VALID CT_GOAL_VALID SLOT
+    RETURN 0
+END
+DEFINE SAVE_SLOT
+    STORE STATES ACTIVE_SLOT DOC_MEM_READY
+    STORE CT_DOC_PAGE_COUNT ACTIVE_SLOT DOC_PAGE_COUNT
+    STORE CT_DOC_CAPACITY ACTIVE_SLOT DOC_CAPACITY
+    STORE CT_DOCLEN ACTIVE_SLOT DOCLEN
+    STORE CT_GAP_AT ACTIVE_SLOT GAP_AT
+    STORE CT_POS ACTIVE_SLOT POS
+    STORE CT_MAX_BYTES ACTIVE_SLOT MAX_BYTES
+    STORE CT_FILTERV ACTIVE_SLOT FILTERV
+    STORE CT_MODEV ACTIVE_SLOT MODEV
+    STORE CT_GOAL ACTIVE_SLOT GOAL
+    STORE CT_GOAL_VALID ACTIVE_SLOT GOAL_VALID
+    RETURN
+END
+DEFINE SMALL_PTR U32
+    VAR P U32 0
+    SET P SMALL_BYTES
+    ADD P PAGE_BASE
+    RETURN P
+END
+ ; Move N consecutive descriptors by one slot, with overlap support.
+DEFINE SHIFT_DESC DST U16 SRC U16 N U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR D U32 0
+    VAR S U32 0
+    VAR K U16 0
+    ADD D DST
+    SHL D
+    SHL D
+    ADD S SRC
+    SHL S
+    SHL S
+    SET K N
+    SHL K
+    SHL K
+    SET P DOC_PAGES
+    ADD P D
+    SET Q DOC_PAGES
+    ADD Q S
+    CALL COPY_FAST P Q K
+    SHR D
+    SHR S
+    SHR K
+    SET P PAGE_POOLS
+    ADD P D
+    SET Q PAGE_POOLS
+    ADD Q S
+    CALL COPY_FAST P Q K
+    SET P PAGE_USED
+    ADD P D
+    SET Q PAGE_USED
+    ADD Q S
+    CALL COPY_FAST P Q K
+    SET P PAGE_GAPS
+    ADD P D
+    SET Q PAGE_GAPS
+    ADD Q S
+    CALL COPY_FAST P Q K
+    SET P PAGE_LFS
+    ADD P D
+    SET Q PAGE_LFS
+    ADD Q S
+    CALL COPY_FAST P Q K
+    SET P PAGE_INDEX_VALID
+    ADD P D
+    SET Q PAGE_INDEX_VALID
+    ADD Q S
+    CALL COPY_FAST P Q K
+    SHL D
+    SHL D
+    SHL D
+    SHL D
+    SHL S
+    SHL S
+    SHL S
+    SHL S
+    SHL K
+    SHL K
+    SHL K
+    SHL K
+    SET P PAGE_INDEX
+    ADD P D
+    SET Q PAGE_INDEX
+    ADD Q S
+    CALL COPY_FAST P Q K
+    RETURN
+END
+; Move a descriptor to another index, preserving order of intervening entries.
+DEFINE MOVE_DESC FROMV U16 TOV U16
+    VAR P U32 0
+    VAR ID U16 0
+    VAR U U16 0
+    VAR G U16 0
+    VAR LF U16 0
+    VAR IV U16 0
+    VAR IP U32 0
+    VAR N U16 0
+    VAR S U16 0
+    VAR D U16 0
+    IF EQ FROMV TOV
+        RETURN
+    END
+    LOAD P DOC_PAGES FROMV
+    LOAD ID PAGE_POOLS FROMV
+    LOAD U PAGE_USED FROMV
+    LOAD G PAGE_GAPS FROMV
+    LOAD LF PAGE_LFS FROMV
+    LOAD IV PAGE_INDEX_VALID FROMV
+    IF EQ IV 1
+        CALL IP INDEX_PTR FROMV
+        CALL COPY_FAST INDEX_TEMP IP 32
+    END
+    IF LT TOV FROMV
+        SET N FROMV
+        SUB N TOV
+        SET S TOV
+        SET D TOV
+        ADD D 1
+    ELSE
+        SET N TOV
+        SUB N FROMV
+        SET S FROMV
+        ADD S 1
+        SET D FROMV
+    END
+    CALL SHIFT_DESC D S N
+    STORE DOC_PAGES TOV P
+    STORE PAGE_POOLS TOV ID
+    STORE PAGE_USED TOV U
+    STORE PAGE_GAPS TOV G
+    STORE PAGE_LFS TOV LF
+    STORE PAGE_INDEX_VALID TOV IV
+    IF EQ IV 1
+        CALL IP INDEX_PTR TOV
+        CALL COPY_FAST IP INDEX_TEMP 32
+    END
+    SET LOC_VALID 0
+    RETURN
+END
+DEFINE FREE_LAST U16
+    VAR IDX U16 0
+    VAR P U32 0
+    VAR ID U16 0
+    VAR ST U16 0
+    VAR S U16 0
+    VAR N U16 0
+    SET IDX DOC_FIRST
+    ADD IDX DOC_PAGE_COUNT
+    SUB IDX 1
+    LOAD P DOC_PAGES IDX
+    LOAD ID PAGE_POOLS IDX
+    MEMORY POOL_FREE ST ID P
+    IF NE ST 0
+        RETURN 6
+    END
+    SUB DIR_COUNT 1
+    SET N DIR_COUNT
+    SUB N IDX
+    SET S IDX
+    ADD S 1
+    CALL SHIFT_DESC IDX S N
+    STORE DOC_PAGES DIR_COUNT 0
+    STORE PAGE_USED DIR_COUNT 0
+    STORE PAGE_GAPS DIR_COUNT 0
+    STORE PAGE_LFS DIR_COUNT 0
+    STORE PAGE_INDEX_VALID DIR_COUNT 0
+    SUB DOC_PAGE_COUNT 1
+    SUB DOC_CAPACITY 16384
+    SET LOC_VALID 0
+    RETURN 0
+END
+; Reserve a total number of pages, atomically on ordinary pool exhaustion.
+; Existing descriptors and text are untouched until all allocations succeed.
+DEFINE RESERVE U16 WANT U16
+    VAR P U32 0
+    VAR B U16 0
+    VAR ID U16 0
+    VAR IDX U16 0
+    VAR BEFORE U16 0
+    VAR OLD_CAP U32 0
+    VAR ST U16 0
+    VAR N U16 0
+    VAR D U16 0
+    SET BEFORE DOC_PAGE_COUNT
+    SET OLD_CAP DOC_CAPACITY
+    IF LT 256 WANT
+        RETURN 0
+    END
+    IF EQ BEFORE 0
+        SET DOC_CAPACITY 0
+    END
+    WHILE LT DOC_PAGE_COUNT WANT
+        SET P 0
+        IF LT DIR_COUNT 256
+            SET B 0
+            WHILE LT B BANK_COUNT
+                LOAD ID BANK B
+                MEMORY POOL_GET P ID
+                MEMORY STATUS DOC_STATUS
+                IF EQ DOC_STATUS 0
+                    IF NE P 0
+                        SET B BANK_COUNT
+                    ELSE
+                        ADD B 1
+                    END
+                ELSE
+                    SET P 0
+                    ADD B 1
+                END
+            END
+        END
+        IF EQ P 0
+            WHILE LT BEFORE DOC_PAGE_COUNT
+                CALL ST FREE_LAST
+                IF NE ST 0
+                    RETURN 0
+                END
+            END
+            SET DOC_CAPACITY OLD_CAP
+            RETURN 0
+        END
+        SET IDX DOC_FIRST
+        ADD IDX DOC_PAGE_COUNT
+        SET N DIR_COUNT
+        SUB N IDX
+        SET D IDX
+        ADD D 1
+        CALL SHIFT_DESC D IDX N
+        STORE DOC_PAGES IDX P
+        STORE PAGE_POOLS IDX ID
+        STORE PAGE_USED IDX 0
+        STORE PAGE_GAPS IDX 0
+        STORE PAGE_LFS IDX 0
+        STORE PAGE_INDEX_VALID IDX 0
+        ADD DIR_COUNT 1
+        ADD DOC_PAGE_COUNT 1
+        ADD DOC_CAPACITY 16384
+    END
+    SET LOC_VALID 0
+    RETURN 1
+END
+; The small buffer uses the same logical gap representation.
+; Move gap locally, at most one physical page.
+DEFINE LOCAL_MOVE P U32 CAP U16 USED U16 GAP U16 TARGET U16
+    VAR SPACE U16 0
+    VAR N U16 0
+    VAR S U32 0
+    VAR D U32 0
+    SET SPACE CAP
+    SUB SPACE USED
+    IF EQ SPACE 0
+        RETURN
+    END
+    IF LT TARGET GAP
+        SET N GAP
+        SUB N TARGET
+        SET S P
+        ADD S TARGET
+        SET D S
+        ADD D SPACE
+        CALL COPY_FAST D S N
+    ELSE
+        IF LT GAP TARGET
+            SET N TARGET
+            SUB N GAP
+            SET D P
+            ADD D GAP
+            SET S D
+            ADD S SPACE
+            CALL COPY_FAST D S N
+        END
+    END
+    RETURN
+END
+; Locate a logical byte (or end position). Cache the current page, not the gap.
+; At a page boundary choose the following nonempty page, or last page at EOF.
+DEFINE LOCATE INDEX U32
+    VAR I U16 0
+    VAR ENDIDX U16 0
+    VAR U U16 0
+    VAR E U32 0
+    VAR LAST U16 0
+    IF EQ LOC_VALID 1
+        SET E LOC_BASE
+        ADD E LOC_USED
+        IF LT INDEX E
+            IF LT INDEX LOC_BASE
+            ELSE
+                SET E INDEX
+                SUB E LOC_BASE
+                CALL LOC_OFF DOC_LOW16 E
+                RETURN
+            END
+        END
+    END
+    IF EQ DOC_PAGE_COUNT 0
+        SET LOC_IDX 256
+        SET LOC_BASE 0
+        CALL LOC_OFF DOC_LOW16 INDEX
+        CALL LOC_USED DOC_LOW16 DOCLEN
+        CALL LOC_GAP DOC_LOW16 GAP_AT
+        CALL LOC_PTR SMALL_PTR
+        SET LOC_CAP 256
+        SET LOC_VALID 1
+        RETURN
+    END
+    SET I DOC_FIRST
+    SET ENDIDX I
+    ADD ENDIDX DOC_PAGE_COUNT
+    SET LOC_BASE 0
+    SET LAST I
+    WHILE LT I ENDIDX
+        LOAD U PAGE_USED I
+        IF LT 0 U
+            SET LAST I
+            SET E LOC_BASE
+            ADD E U
+            IF LT INDEX E
+                SET LOC_IDX I
+                SET E INDEX
+                SUB E LOC_BASE
+                CALL LOC_OFF DOC_LOW16 E
+                CALL LOAD_LOC
+                RETURN
+            END
+            SET LOC_BASE E
+        END
+        ADD I 1
+    END
+    SET LOC_IDX LAST
+    LOAD U PAGE_USED LAST
+    SUB LOC_BASE U
+    SET LOC_OFF U
+    CALL LOAD_LOC
+    RETURN
+END
+ ; At a logical page boundary prefer the preceding page if the entire
+; insertion fits there. Avoid repeated splits as the cursor follows the gap.
+DEFINE LOCATE_INSERT COUNT U16
+    VAR I U16 0
+    VAR U U16 0
+    VAR FREEV U16 0
+    CALL LOCATE POS
+    IF NE DOC_PAGE_COUNT 0
+        IF EQ LOC_OFF 0
+            IF LT DOC_FIRST LOC_IDX
+                SET I LOC_IDX
+                SUB I 1
+                LOAD U PAGE_USED I
+                SET FREEV 16384
+                SUB FREEV U
+                IF LT 0 U
+                    IF LT FREEV COUNT
+                    ELSE
+                        SET LOC_IDX I
+                        SUB LOC_BASE U
+                        SET LOC_OFF U
+                        CALL LOAD_LOC
+                    END
+                END
+            END
+        END
+    END
+    RETURN
+END
+DEFINE LOAD_LOC
+    LOAD LOC_USED PAGE_USED LOC_IDX
+    LOAD LOC_GAP PAGE_GAPS LOC_IDX
+    LOAD LOC_PTR DOC_PAGES LOC_IDX
+    SET LOC_CAP 16384
+    SET LOC_VALID 1
+    RETURN
+END
+DEFINE LOC_ADDR U32
+    VAR P U32 0
+    VAR N U16 0
+    SET P LOC_PTR
+    ADD P LOC_OFF
+    IF LT LOC_OFF LOC_GAP
+    ELSE
+        SET N LOC_CAP
+        SUB N LOC_USED
+        ADD P N
+    END
+    RETURN P
+END
+DEFINE DOC_GET BYTE INDEX U32
+    VAR P U32 0
+    VAR C BYTE 0
+    CALL LOCATE INDEX
+    CALL P LOC_ADDR
+    LOAD C P 0
+    RETURN C
+END
+
+; Private memmove for contiguous spans of 0..16384 bytes only.
+; Uses ISA3 unaligned LD32/ST32 (two 16-bit bus transactions), LD16/ST16,
+; and the standard byte-preserving RMW for an odd remainder. No DMA.
+; Direction uses full unsigned 32-bit address comparison, with reverse
+; order for DST>=SRC; each entire word is loaded before it is stored.
+; Compiler 0.17.6 function ABI: A0=DST, A1=SRC, R0=COUNT on entry;
+; frame 16 bytes: saved A2 at +0, DST +4, SRC +8, COUNT +12.
+; The compiler prologue preserves A0/A1/R0 and restores A2 at RETURN.
+DEFINE COPY_FAST DST U32 SRC U32 COUNT U16
+    ASM EMIT "MOV R3,R0"
+    ASM EMIT "JZ R3,cepl_textinput_copy32_done"
+    ASM EMIT "MOV R0,[A3+6]"
+    ASM EMIT "MOV R1,[A3+10]"
+    ASM EMIT "MOV R2,R0"
+    ASM EMIT "SUB R2,R1"
+    ASM EMIT "JZ R2,cepl_textinput_copy32_low"
+    ASM EMIT "LT R0,R1"
+    ASM EMIT "JMP cepl_textinput_copy32_dir"
+    ASM EMIT "cepl_textinput_copy32_low:"
+    ASM EMIT "MOV R0,[A3+4]"
+    ASM EMIT "MOV R1,[A3+8]"
+    ASM EMIT "LT R0,R1"
+    ASM EMIT "cepl_textinput_copy32_dir:"
+    ASM EMIT "JZ R0,cepl_textinput_copy32_back"
+    ASM EMIT "cepl_textinput_copy32_f16:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R2,#16"
+    ASM EMIT "LT R1,R2"
+    ASM EMIT "JZ R1,cepl_textinput_copy32_f16body"
+    ASM EMIT "JMP cepl_textinput_copy32_f4"
+    ASM EMIT "cepl_textinput_copy32_f16body:"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#4"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#4"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#4"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#4"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "ADD R3,#-16"
+    ASM EMIT "JMP cepl_textinput_copy32_f16"
+    ASM EMIT "cepl_textinput_copy32_f4:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R2,#4"
+    ASM EMIT "LT R1,R2"
+    ASM EMIT "JZ R1,cepl_textinput_copy32_f4body"
+    ASM EMIT "JMP cepl_textinput_copy32_f2"
+    ASM EMIT "cepl_textinput_copy32_f4body:"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#4"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "ADD R3,#-4"
+    ASM EMIT "JMP cepl_textinput_copy32_f4"
+    ASM EMIT "cepl_textinput_copy32_f2:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R2,#2"
+    ASM EMIT "LT R1,R2"
+    ASM EMIT "JZ R1,cepl_textinput_copy32_f2body"
+    ASM EMIT "JMP cepl_textinput_copy32_f1"
+    ASM EMIT "cepl_textinput_copy32_f2body:"
+    ASM EMIT "MOV R0,[A1]"
+    ASM EMIT "MOV [A0],R0"
+    ASM EMIT "ADD A0,#2"
+    ASM EMIT "ADD A1,#2"
+    ASM EMIT "ADD R3,#-2"
+    ASM EMIT "cepl_textinput_copy32_f1:"
+    ASM EMIT "JZ R3,cepl_textinput_copy32_done"
+    ASM EMIT "JMP cepl_textinput_copy32_byte"
+    ASM EMIT "cepl_textinput_copy32_back:"
+    ASM EMIT "ADD A0,R3"
+    ASM EMIT "ADD A1,R3"
+    ASM EMIT "cepl_textinput_copy32_b16:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R2,#16"
+    ASM EMIT "LT R1,R2"
+    ASM EMIT "JZ R1,cepl_textinput_copy32_b16body"
+    ASM EMIT "JMP cepl_textinput_copy32_b4"
+    ASM EMIT "cepl_textinput_copy32_b16body:"
+    ASM EMIT "ADD A0,#-4"
+    ASM EMIT "ADD A1,#-4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#-4"
+    ASM EMIT "ADD A1,#-4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#-4"
+    ASM EMIT "ADD A1,#-4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD A0,#-4"
+    ASM EMIT "ADD A1,#-4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD R3,#-16"
+    ASM EMIT "JMP cepl_textinput_copy32_b16"
+    ASM EMIT "cepl_textinput_copy32_b4:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R2,#4"
+    ASM EMIT "LT R1,R2"
+    ASM EMIT "JZ R1,cepl_textinput_copy32_b4body"
+    ASM EMIT "JMP cepl_textinput_copy32_b2"
+    ASM EMIT "cepl_textinput_copy32_b4body:"
+    ASM EMIT "ADD A0,#-4"
+    ASM EMIT "ADD A1,#-4"
+    ASM EMIT "MOV A2,[A1]"
+    ASM EMIT "MOV [A0],A2"
+    ASM EMIT "ADD R3,#-4"
+    ASM EMIT "JMP cepl_textinput_copy32_b4"
+    ASM EMIT "cepl_textinput_copy32_b2:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R2,#2"
+    ASM EMIT "LT R1,R2"
+    ASM EMIT "JZ R1,cepl_textinput_copy32_b2body"
+    ASM EMIT "JMP cepl_textinput_copy32_b1"
+    ASM EMIT "cepl_textinput_copy32_b2body:"
+    ASM EMIT "ADD A0,#-2"
+    ASM EMIT "ADD A1,#-2"
+    ASM EMIT "MOV R0,[A1]"
+    ASM EMIT "MOV [A0],R0"
+    ASM EMIT "ADD R3,#-2"
+    ASM EMIT "cepl_textinput_copy32_b1:"
+    ASM EMIT "JZ R3,cepl_textinput_copy32_done"
+    ASM EMIT "ADD A0,#-1"
+    ASM EMIT "ADD A1,#-1"
+    ASM EMIT "cepl_textinput_copy32_byte:"
+    ASM EMIT "MOV R0,[A1]"
+    ASM EMIT "MOV R1,#0x00FF"
+    ASM EMIT "NAND R0,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "MOV R1,[A0]"
+    ASM EMIT "MOV R2,#0xFF00"
+    ASM EMIT "NAND R1,R2"
+    ASM EMIT "NAND R1,R1"
+    ASM EMIT "NAND R1,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "NAND R1,R0"
+    ASM EMIT "MOV [A0],R1"
+    ASM EMIT "cepl_textinput_copy32_done:"
+    RETURN
+END
+
+; Index pointer, 32 bytes per page descriptor.
+DEFINE INDEX_PTR U32 IDX U16
+    VAR P U32 0
+    VAR OFF U32 0
+    ADD OFF IDX
+    SHL OFF
+    SHL OFF
+    SHL OFF
+    SHL OFF
+    SHL OFF
+    SET P PAGE_INDEX
+    ADD P OFF
+    RETURN P
+END
+; Build checkpoints and total together for a full contiguous source page.
+DEFINE INDEX_BUILD U16 IDX U16 PTR U32
+    VAR IP U32 0
+    VAR J U16 0
+    VAR N U16 0
+    VAR SUMV U16 0
+    CALL IP INDEX_PTR IDX
+    WHILE LT J 16
+        CALL N COUNT_LF PTR 1024
+        ADD SUMV N
+        STORE IP 0 SUMV
+        ADD IP 2
+        ADD PTR 1024
+        ADD J 1
+    END
+    STORE PAGE_INDEX_VALID IDX 1
+    RETURN SUMV
+END
+DEFINE INDEX_PREFIX U16 IDX U16 OFF U16 PTR U32
+    VAR IP U32 0
+    VAR B U16 0
+    VAR REM U16 0
+    VAR V U16 0
+    VAR NEXTV U16 0
+    VAR K U16 0
+    SET REM OFF
+    WHILE LT 1023 REM
+        SUB REM 1024
+        ADD PTR 1024
+        ADD B 1
+    END
+    CALL IP INDEX_PTR IDX
+    SET K B
+    SHL K
+    ADD IP K
+    IF LT 0 B
+        SUB IP 2
+        LOAD V IP 0
+        ADD IP 2
+    END
+    IF EQ REM 0
+        RETURN V
+    END
+    IF LT 512 REM
+        ADD PTR REM
+        SET K 1024
+        SUB K REM
+        CALL REM COUNT_LF PTR K
+        LOAD NEXTV IP 0
+        SUB NEXTV REM
+        RETURN NEXTV
+    END
+    CALL K COUNT_LF PTR REM
+    ADD V K
+    RETURN V
+END
+; ASCII fast acceptance: printable ASCII or TAB/LF. Any other byte falls
+; back to the original validator, preserving exact error order and UTF-8 rules.
+DEFINE ASCII_OK U16 PTR U32 N U16
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R3,[A3+8]"
+    ASM EMIT "MOV R2,#0x00FF"
+    ASM EMIT "ti9_ascii_loop:"
+    ASM EMIT "JZ R3,ti9_ascii_yes"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "NAND R0,R2"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "MOV R1,#32"
+    ASM EMIT "LT R1,R0"
+    ASM EMIT "JZ R1,ti9_ascii_low"
+    ASM EMIT "MOV R1,#127"
+    ASM EMIT "LT R0,R1"
+    ASM EMIT "JZ R0,ti9_ascii_no"
+    ASM EMIT "JMP ti9_ascii_next"
+    ASM EMIT "ti9_ascii_low:"
+    ASM EMIT "ADD R0,#-32"
+    ASM EMIT "JZ R0,ti9_ascii_next"
+    ASM EMIT "ADD R0,#22"
+    ASM EMIT "JZ R0,ti9_ascii_next"
+    ASM EMIT "ADD R0,#1"
+    ASM EMIT "JZ R0,ti9_ascii_next"
+    ASM EMIT "JMP ti9_ascii_no"
+    ASM EMIT "ti9_ascii_next:"
+    ASM EMIT "ADD A0,#1"
+    ASM EMIT "ADD R3,#-1"
+    ASM EMIT "JMP ti9_ascii_loop"
+    ASM EMIT "ti9_ascii_yes:"
+    ASM EMIT "MOV R0,#1"
+    ASM EMIT "JMP ti9_ascii_done"
+    ASM EMIT "ti9_ascii_no:"
+    ASM EMIT "MOV R0,#0"
+    ASM EMIT "ti9_ascii_done:"
+    ASM EMIT "MOV [A3+12],R0"
+    RETURN RESULTV
+END
+
+; Count LF in a physical contiguous span. Same byte-load convention as DOC_GET.
+DEFINE COUNT_LF U16 PTR U32 N U16
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    ASM EMIT "MOV R3,R0"
+    ASM EMIT "MOV R2,#0"
+    ASM EMIT "ti8_count_loop:"
+    ASM EMIT "MOV R1,R3"
+    ASM EMIT "MOV R0,#2"
+    ASM EMIT "LT R1,R0"
+    ASM EMIT "JZ R1,ti8_count_word"
+    ASM EMIT "JZ R3,ti8_count_done"
+    ASM EMIT "JMP ti8_count_tail"
+    ASM EMIT "ti8_count_word:"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "MOV R1,#0x00FF"
+    ASM EMIT "NAND R1,R0"
+    ASM EMIT "NAND R1,R1"
+    ASM EMIT "ADD R1,#-10"
+    ASM EMIT "JZ R1,ti8_count_low"
+    ASM EMIT "JMP ti8_count_high_test"
+    ASM EMIT "ti8_count_low:"
+    ASM EMIT "ADD R2,#1"
+    ASM EMIT "ti8_count_high_test:"
+    ASM EMIT "MOV R1,#0xFF00"
+    ASM EMIT "NAND R1,R0"
+    ASM EMIT "NAND R1,R1"
+    ASM EMIT "ADD R1,#-2560"
+    ASM EMIT "JZ R1,ti8_count_high"
+    ASM EMIT "JMP ti8_count_next"
+    ASM EMIT "ti8_count_high:"
+    ASM EMIT "ADD R2,#1"
+    ASM EMIT "ti8_count_next:"
+    ASM EMIT "ADD A0,#2"
+    ASM EMIT "ADD R3,#-2"
+    ASM EMIT "JMP ti8_count_loop"
+    ASM EMIT "ti8_count_tail:"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "MOV R1,#0x00FF"
+    ASM EMIT "NAND R0,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "ADD R0,#-10"
+    ASM EMIT "JZ R0,ti8_count_tail_hit"
+    ASM EMIT "JMP ti8_count_done"
+    ASM EMIT "ti8_count_tail_hit:"
+    ASM EMIT "ADD R2,#1"
+    ASM EMIT "ti8_count_done:"
+    ASM EMIT "MOV [A3+12],R2"
+    RETURN RESULTV
+END
+
+DEFINE FIND_LF_FWD U16 PTR U32 N U16
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    ASM EMIT "MOV R3,R0"
+    ASM EMIT "MOV R2,#0"
+    ASM EMIT "ti8_fwd_loop:"
+    ASM EMIT "JZ R3,ti8_fwd_miss"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "MOV R1,#0x00FF"
+    ASM EMIT "NAND R0,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "ADD R0,#-10"
+    ASM EMIT "JZ R0,ti8_fwd_done"
+    ASM EMIT "ADD A0,#1"
+    ASM EMIT "ADD R2,#1"
+    ASM EMIT "ADD R3,#-1"
+    ASM EMIT "JMP ti8_fwd_loop"
+    ASM EMIT "ti8_fwd_miss:"
+    ASM EMIT "MOV R2,#0xFFFF"
+    ASM EMIT "ti8_fwd_done:"
+    ASM EMIT "MOV [A3+12],R2"
+    RETURN RESULTV
+END
+
+DEFINE FIND_LF_BACK U16 PTR U32 N U16
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    ASM EMIT "MOV R3,R0"
+    ASM EMIT "MOV R2,#0"
+    ASM EMIT "ti8_back_loop:"
+    ASM EMIT "JZ R3,ti8_back_miss"
+    ASM EMIT "ADD A0,#-1"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "MOV R1,#0x00FF"
+    ASM EMIT "NAND R0,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "ADD R0,#-10"
+    ASM EMIT "JZ R0,ti8_back_done"
+    ASM EMIT "ADD R2,#1"
+    ASM EMIT "ADD R3,#-1"
+    ASM EMIT "JMP ti8_back_loop"
+    ASM EMIT "ti8_back_miss:"
+    ASM EMIT "MOV R2,#0xFFFF"
+    ASM EMIT "ti8_back_done:"
+    ASM EMIT "MOV [A3+12],R2"
+    RETURN RESULTV
+END
+
+DEFINE LOC_PREFIX_LF U16 N U16
+    VAR K U16 0
+    VAR V U16 0
+    VAR R U16 0
+    VAR P U32 0
+    SET K N
+    IF LT LOC_GAP K
+        SET K LOC_GAP
+    END
+    CALL R COUNT_LF LOC_PTR K
+    IF LT K N
+        SET P LOC_PTR
+        ADD P LOC_CAP
+        SUB P LOC_USED
+        ADD P K
+        SUB N K
+        CALL V COUNT_LF P N
+        ADD R V
+    END
+    RETURN R
+END
+
+DEFINE LOC_SUFFIX_LF U16 N U16
+    VAR K U16 0
+    VAR V U16 0
+    VAR R U16 0
+    VAR P U32 0
+    IF LT N LOC_GAP
+        SET K LOC_GAP
+        SUB K N
+        SET P LOC_PTR
+        ADD P N
+        CALL R COUNT_LF P K
+        SET N LOC_GAP
+    END
+    SET K LOC_USED
+    SUB K N
+    IF LT 0 K
+        SET P LOC_PTR
+        ADD P LOC_CAP
+        SUB P LOC_USED
+        ADD P N
+        CALL V COUNT_LF P K
+        ADD R V
+    END
+    RETURN R
+END
+
+ ; Count nonempty prefix; empty descriptors are kept at the end.
+DEFINE USED_PAGES U16
+    VAR N U16 0
+    VAR I U16 0
+    VAR U U16 0
+    SET N DOC_PAGE_COUNT
+    WHILE LT 0 N
+        SET I DOC_FIRST
+        ADD I N
+        SUB I 1
+        LOAD U PAGE_USED I
+        IF NE U 0
+            RETURN N
+        END
+        SUB N 1
+    END
+    RETURN 0
+END
+; Move empty pages to tail, preserving nonempty page order and capacity.
+DEFINE PACK_EMPTY
+    VAR I U16 0
+    VAR E U16 0
+    VAR T U16 0
+    VAR U U16 0
+    VAR K U16 0
+    SET I DOC_FIRST
+    SET T I
+    ADD T DOC_PAGE_COUNT
+    SUB T 1
+    CALL K USED_PAGES
+    SET E I
+    ADD E K
+    WHILE LT I E
+        LOAD U PAGE_USED I
+        IF EQ U 0
+            CALL MOVE_DESC I T
+            SUB E 1
+        ELSE
+            ADD I 1
+        END
+    END
+    SET LOC_VALID 0
+    RETURN
+END
+; On allocation pressure only, merge adjacent pages when their combined
+; contents fit. Capacity remains unchanged; empty pages become reusable.
+DEFINE COMPACT U16
+    VAR I U16 0
+    VAR E U16 0
+    VAR PREV U16 0
+    VAR U U16 0
+    VAR V U16 0
+    VAR G U16 0
+    VAR N U16 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR MERGED U16 0
+    VAR LF U16 0
+    VAR LF2 U16 0
+    VAR K U16 0
+    CALL K USED_PAGES
+    IF LT K 2
+        RETURN 0
+    END
+    SET PREV DOC_FIRST
+    SET I PREV
+    ADD I 1
+    SET E DOC_FIRST
+    ADD E K
+    WHILE LT I E
+        LOAD U PAGE_USED PREV
+        LOAD V PAGE_USED I
+        SET N U
+        ADD N V
+        IF LT 16384 N
+            SET PREV I
+        ELSE
+            LOAD P DOC_PAGES PREV
+            LOAD G PAGE_GAPS PREV
+            CALL LOCAL_MOVE P 16384 U G U
+            LOAD Q DOC_PAGES I
+            LOAD G PAGE_GAPS I
+            CALL LOCAL_MOVE Q 16384 V G V
+            ADD P U
+            CALL COPY_FAST P Q V
+            LOAD LF PAGE_LFS PREV
+            LOAD LF2 PAGE_LFS I
+            ADD LF LF2
+            STORE PAGE_LFS PREV LF
+            STORE PAGE_LFS I 0
+            STORE PAGE_INDEX_VALID PREV 0
+            STORE PAGE_INDEX_VALID I 0
+            STORE PAGE_USED PREV N
+            STORE PAGE_GAPS PREV N
+            STORE PAGE_USED I 0
+            STORE PAGE_GAPS I 0
+            ADD MERGED 1
+        END
+        ADD I 1
+    END
+    IF LT 0 MERGED
+        CALL PACK_EMPTY
+    END
+    RETURN MERGED
+END
+
+DEFINE IS_CONT U16 VALUE U16
+    IF LT VALUE 128
+        RETURN 0
+    END
+    IF LT VALUE 192
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE LEFT_POS U32 INDEX U32
+    VAR C BYTE 0
+    VAR CONT U16 0
+    VAR ACTIVE U16 0
+    IF EQ INDEX 0
+        RETURN 0
+    END
+    SUB INDEX 1
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        IF EQ INDEX 0
+            SET ACTIVE 0
+        ELSE
+            CALL C DOC_GET INDEX
+            CALL CONT IS_CONT C
+            IF EQ CONT 1
+                SUB INDEX 1
+            ELSE
+                SET ACTIVE 0
+            END
+        END
+    END
+    RETURN INDEX
+END
+
+DEFINE RIGHT_POS U32 INDEX U32
+    VAR C BYTE 0
+    VAR CONT U16 0
+    VAR DONE U16 0
+    IF EQ INDEX DOCLEN
+        RETURN INDEX
+    END
+    ADD INDEX 1
+    WHILE EQ DONE 0
+        IF LT INDEX DOCLEN
+            CALL C DOC_GET INDEX
+            CALL CONT IS_CONT C
+            IF EQ CONT 1
+                ADD INDEX 1
+            ELSE
+                SET DONE 1
+            END
+        ELSE
+            SET DONE 1
+        END
+    END
+    RETURN INDEX
+END
+
+DEFINE BOL U32 INDEX U32
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR LF U16 0
+    VAR PREV U32 0
+    WHILE LT 0 INDEX
+        SET PREV INDEX
+        SUB PREV 1
+        CALL LOCATE PREV
+        SET N LOC_OFF
+        ADD N 1
+        IF NE DOC_PAGE_COUNT 0
+            LOAD LF PAGE_LFS LOC_IDX
+            IF EQ LF 0
+                SET INDEX LOC_BASE
+                SET N 0
+            END
+        END
+        IF LT 0 N
+            SET P LOC_PTR
+            ADD P N
+            IF LT LOC_OFF LOC_GAP
+            ELSE
+                ADD P LOC_CAP
+                SUB P LOC_USED
+                SUB N LOC_GAP
+            END
+            CALL K FIND_LF_BACK P N
+            IF NE K 0xFFFF
+                SUB INDEX K
+                RETURN INDEX
+            END
+            SUB INDEX N
+        END
+    END
+    RETURN 0
+END
+DEFINE EOL U32 INDEX U32
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR LF U16 0
+    WHILE LT INDEX DOCLEN
+        CALL LOCATE INDEX
+        SET N LOC_USED
+        SUB N LOC_OFF
+        IF NE DOC_PAGE_COUNT 0
+            LOAD LF PAGE_LFS LOC_IDX
+            IF EQ LF 0
+                ADD INDEX N
+                SET N 0
+            END
+        END
+        IF LT 0 N
+            CALL P LOC_ADDR
+            IF LT LOC_OFF LOC_GAP
+                SET N LOC_GAP
+                SUB N LOC_OFF
+            END
+            CALL K FIND_LF_FWD P N
+            IF NE K 0xFFFF
+                ADD INDEX K
+                RETURN INDEX
+            END
+            ADD INDEX N
+        END
+    END
+    RETURN INDEX
+END
+; Count Unicode scalar starts in one physical span; continuation bytes
+; can cross a gap/page boundary and are never counted twice.
+DEFINE COUNT_SCALARS U16 PTR U32 N U16
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R3,[A3+8]"
+    ASM EMIT "MOV R2,#0"
+    ASM EMIT "ti9_scalar_count_loop:"
+    ASM EMIT "JZ R3,ti9_scalar_count_done"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "MOV R1,#0x00C0"
+    ASM EMIT "NAND R0,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "ADD R0,#-128"
+    ASM EMIT "JZ R0,ti9_scalar_count_next"
+    ASM EMIT "ADD R2,#1"
+    ASM EMIT "ti9_scalar_count_next:"
+    ASM EMIT "ADD A0,#1"
+    ASM EMIT "ADD R3,#-1"
+    ASM EMIT "JMP ti9_scalar_count_loop"
+    ASM EMIT "ti9_scalar_count_done:"
+    ASM EMIT "MOV [A3+12],R2"
+    RETURN RESULTV
+END
+; Return offset of TARGET-th (zero based) scalar start, or 0xffff.
+DEFINE FIND_SCALAR U16 PTR U32 N U16 TARGET U16
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R3,[A3+8]"
+    ASM EMIT "MOV R2,[A3+12]"
+    ASM EMIT "ti9_scalar_find_loop:"
+    ASM EMIT "JZ R3,ti9_scalar_find_miss"
+    ASM EMIT "MOV R0,[A0]"
+    ASM EMIT "MOV R1,#0x00C0"
+    ASM EMIT "NAND R0,R1"
+    ASM EMIT "NAND R0,R0"
+    ASM EMIT "ADD R0,#-128"
+    ASM EMIT "JZ R0,ti9_scalar_find_next"
+    ASM EMIT "JZ R2,ti9_scalar_find_hit"
+    ASM EMIT "ADD R2,#-1"
+    ASM EMIT "ti9_scalar_find_next:"
+    ASM EMIT "ADD A0,#1"
+    ASM EMIT "ADD R3,#-1"
+    ASM EMIT "JMP ti9_scalar_find_loop"
+    ASM EMIT "ti9_scalar_find_hit:"
+    ASM EMIT "MOV R0,[A3+8]"
+    ASM EMIT "SUB R0,R3"
+    ASM EMIT "JMP ti9_scalar_find_done"
+    ASM EMIT "ti9_scalar_find_miss:"
+    ASM EMIT "MOV R0,#0xFFFF"
+    ASM EMIT "ti9_scalar_find_done:"
+    ASM EMIT "MOV [A3+16],R0"
+    RETURN RESULTV
+END
+
+DEFINE SCALAR_SPAN U16 INDEX U32 LIMITV U32
+    VAR N U16 0
+    VAR REM U32 0
+    VAR W U32 0
+    CALL LOCATE INDEX
+    SET N LOC_USED
+    IF LT LOC_OFF LOC_GAP
+        SET N LOC_GAP
+    END
+    SUB N LOC_OFF
+    SET REM LIMITV
+    SUB REM INDEX
+    ADD W N
+    IF LT REM W
+        CALL N DOC_LOW16 REM
+    END
+    RETURN N
+END
+DEFINE COLUMN_FAST U32 START U32 ENDAT U32
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR COL U32 0
+    WHILE LT START ENDAT
+        CALL N SCALAR_SPAN START ENDAT
+        CALL P LOC_ADDR
+        CALL K COUNT_SCALARS P N
+        ADD COL K
+        ADD START N
+    END
+    RETURN COL
+END
+DEFINE AT_COLUMN_FAST U32 START U32 TARGET U32
+    VAR E U32 0
+    VAR P U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR W U32 0
+    VAR T U16 0
+    CALL E EOL START
+    WHILE LT START E
+        CALL N SCALAR_SPAN START E
+        CALL P LOC_ADDR
+        CALL K COUNT_SCALARS P N
+        SET W 0
+        ADD W K
+        IF LT TARGET W
+            CALL T DOC_LOW16 TARGET
+            CALL K FIND_SCALAR P N T
+            ADD START K
+            RETURN START
+        END
+        SUB TARGET W
+        ADD START N
+    END
+    RETURN E
+END
+
+DEFINE COLUMN U32 START U32 ENDAT U32
+    VAR I U32 0
+    VAR COL U32 0
+    VAR C BYTE 0
+    VAR CONT U16 0
+    VAR DIST U32 0
+    SET DIST ENDAT
+    SUB DIST START
+    IF LT 64 DIST
+        CALL COL COLUMN_FAST START ENDAT
+        RETURN COL
+    END
+    SET I START
+    WHILE LT I ENDAT
+        CALL C DOC_GET I
+        CALL CONT IS_CONT C
+        IF EQ CONT 0
+            ADD COL 1
+        END
+        ADD I 1
+    END
+    RETURN COL
+END
+
+DEFINE AT_COLUMN U32 START U32 TARGET U32
+    VAR I U32 0
+    VAR COL U32 0
+    VAR C BYTE 0
+    VAR CONT U16 0
+    VAR DONE U16 0
+    IF LT 64 TARGET
+        CALL I AT_COLUMN_FAST START TARGET
+        RETURN I
+    END
+    SET I START
+    WHILE EQ DONE 0
+        IF EQ COL TARGET
+            SET DONE 1
+        ELSE
+            IF EQ I DOCLEN
+                SET DONE 1
+            ELSE
+                CALL C DOC_GET I
+                IF EQ C 10
+                    SET DONE 1
+                ELSE
+                    CALL CONT IS_CONT C
+                    IF EQ CONT 0
+                        ADD COL 1
+                    END
+                    ADD I 1
+                END
+            END
+        END
+    END
+    ; A column target always points to a start of a codepoint (or EOL).
+    WHILE LT I DOCLEN
+        CALL C DOC_GET I
+        CALL CONT IS_CONT C
+        IF EQ CONT 1
+            ADD I 1
+        ELSE
+            RETURN I
+        END
+    END
+    RETURN I
+END
+
+DEFINE ACCEPT_BYTES U16 SRC U32 COUNT U16
+    VAR I U16 0
+    VAR FIL U16 0
+    VAR MODE U16 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    VAR NEXT BYTE 0
+    VAR TAIL U16 0
+    VAR K U16 0
+    VAR LOW U16 128
+    VAR HIGH U16 191
+    VAR LEFT U16 0
+    VAR FAST U16 0
+    SET FIL FILTERV
+    SET MODE MODEV
+    IF EQ COUNT 0
+        RETURN 0
+    END
+    IF EQ SRC 0
+        RETURN 1
+    END
+    IF EQ MODE 1
+        IF LT 63 COUNT
+            IF EQ FIL 0
+                CALL FAST ASCII_OK SRC COUNT
+            ELSE
+                IF EQ FIL 3
+                    CALL FAST ASCII_OK SRC COUNT
+                END
+            END
+            IF EQ FAST 1
+                RETURN 0
+            END
+        END
+    END
+    SET PTR SRC
+    WHILE LT I COUNT
+        LOAD B PTR 0
+        ADD PTR 1
+        ADD I 1
+        IF LT B 128
+            IF EQ B 10
+                IF NE MODE 1
+                    RETURN 4
+                END
+                IF NE FIL 0
+                    IF NE FIL 3
+                        RETURN 4
+                    END
+                END
+            ELSE
+                IF LT B 32
+                    IF NE B 9
+                        RETURN 4
+                    END
+                    IF NE MODE 1
+                        RETURN 4
+                    END
+                    IF NE FIL 0
+                        IF NE FIL 3
+                            RETURN 4
+                        END
+                    END
+                END
+                IF EQ B 127
+                    RETURN 4
+                END
+                IF EQ FIL 1
+                    IF LT B 48
+                        RETURN 4
+                    END
+                    IF LT 57 B
+                        RETURN 4
+                    END
+                END
+                IF EQ FIL 2
+                    IF EQ B 95
+                    ELSE
+                        IF LT B 48
+                            RETURN 4
+                        END
+                        IF LT B 58
+                        ELSE
+                            IF LT B 65
+                                RETURN 4
+                            END
+                            IF LT B 91
+                            ELSE
+                                IF LT B 97
+                                    RETURN 4
+                                END
+                                IF LT 122 B
+                                    RETURN 4
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        ELSE
+            IF NE FIL 0
+                RETURN 4
+            END
+            SET LOW 128
+            SET HIGH 191
+            IF LT B 194
+                RETURN 3
+            END
+            IF LT B 224
+                SET TAIL 1
+            ELSE
+                IF LT B 240
+                    SET TAIL 2
+                    IF EQ B 224
+                        SET LOW 160
+                    END
+                    IF EQ B 237
+                        SET HIGH 159
+                    END
+                ELSE
+                    IF LT 244 B
+                        RETURN 3
+                    END
+                    SET TAIL 3
+                    IF EQ B 240
+                        SET LOW 144
+                    END
+                    IF EQ B 244
+                        SET HIGH 143
+                    END
+                END
+            END
+            SET LEFT COUNT
+            SUB LEFT I
+            IF LT LEFT TAIL
+                RETURN 3
+            END
+            SET K 0
+            WHILE LT K TAIL
+                LOAD NEXT PTR 0
+                IF LT NEXT LOW
+                    RETURN 3
+                END
+                IF LT HIGH NEXT
+                    RETURN 3
+                END
+                ; Reject C1 control codepoints U+0080..U+009F.
+                IF EQ B 194
+                    IF LT NEXT 160
+                        RETURN 4
+                    END
+                END
+                SET LOW 128
+                SET HIGH 191
+                ADD PTR 1
+                ADD I 1
+                ADD K 1
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE OPEN U16 SLOT U16 LIMIT U32 FIL U16 MODE U16
+    VAR STATE U16 0
+    IF LT 7 SLOT
+        RETURN 1
+    END
+    LOAD STATE STATES SLOT
+    IF NE STATE 0
+        RETURN 7
+    END
+    IF EQ LIMIT 0
+        RETURN 1
+    END
+    IF LT 4194304 LIMIT
+        RETURN 1
+    END
+    IF LT 3 FIL
+        RETURN 1
+    END
+    IF LT 1 MODE
+        RETURN 1
+    END
+    IF EQ BANK_COUNT 0
+        RETURN 1
+    END
+    MEMORY INFO DOC_STATUS
+    IF NE DOC_STATUS 0
+        RETURN 6
+    END
+    SET ACTIVE_SLOT SLOT
+    SET DOC_MEM_READY 1
+    SET DOC_PAGE_COUNT 0
+    SET DOC_CAPACITY 0
+    SET LOC_VALID 0
+    SET DOCLEN 0
+    SET GAP_AT 0
+    SET POS 0
+    SET GOAL 0
+    SET GOAL_VALID 0
+    SET MAX_BYTES LIMIT
+    SET FILTERV FIL
+    SET MODEV MODE
+    ADD ACTIVE_COUNT 1
+    CALL SAVE_SLOT
+    RETURN 0
+END
+DEFINE CLOSE U16 SLOT U16
+    VAR ST U16 0
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    ; State 2 = closing, no text operations allowed after partial free.
+    SET DOC_MEM_READY 2
+    WHILE LT 0 DOC_PAGE_COUNT
+        CALL ST FREE_LAST
+        IF NE ST 0
+            CALL SAVE_SLOT
+            RETURN 6
+        END
+    END
+    SET DOC_MEM_READY 0
+    SET DOC_CAPACITY 0
+    SET DOCLEN 0
+    SET GAP_AT 0
+    SET POS 0
+    SET GOAL_VALID 0
+    SUB ACTIVE_COUNT 1
+    CALL SAVE_SLOT
+    RETURN 0
+END
+DEFINE LENGTH U32
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    RETURN DOCLEN
+END
+DEFINE CURSOR U32
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    RETURN POS
+END
+DEFINE CAPACITY U32
+    RETURN DOC_CAPACITY
+END
+DEFINE BOUNDARY U16 INDEX U32
+    VAR C BYTE 0
+    VAR CONT U16 0
+    IF LT DOCLEN INDEX
+        RETURN 5
+    END
+    IF LT INDEX DOCLEN
+        CALL C DOC_GET INDEX
+        CALL CONT IS_CONT C
+        IF EQ CONT 1
+            RETURN 5
+        END
+    END
+    RETURN 0
+END
+DEFINE SET_CURSOR U16 INDEX U32
+    VAR ST U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL ST BOUNDARY INDEX
+    IF NE ST 0
+        RETURN ST
+    END
+    SET POS INDEX
+    SET GOAL_VALID 0
+    RETURN 0
+END
+; Reject source/destination overlap with any allocated page. Callers also
+; guarantee valid addresses in their own memory, as with all native libraries.
+DEFINE CHECK_RANGE U16 PTR U32 COUNT U16
+    VAR LAST U32 0
+    VAR BASE U32 0
+    VAR LIMIT U32 0
+    VAR IDX U16 0
+    IF EQ COUNT 0
+        RETURN 0
+    END
+    IF EQ PTR 0
+        RETURN 1
+    END
+    SET LAST PTR
+    ADD LAST COUNT
+    IF LT LAST PTR
+        RETURN 1
+    END
+    SET BASE SMALL_BYTES
+    SET LIMIT BASE
+    ADD LIMIT 2048
+    IF LT PTR LIMIT
+        IF LT BASE LAST
+            RETURN 1
+        END
+    END
+    WHILE LT IDX DIR_COUNT
+        LOAD BASE DOC_PAGES IDX
+        IF NE BASE 0
+            SET LIMIT BASE
+            ADD LIMIT 16384
+            IF LT PTR LIMIT
+                IF LT BASE LAST
+                    RETURN 1
+                END
+            END
+        END
+        ADD IDX 1
+    END
+    RETURN 0
+END
+DEFINE INSERT U16 SRC U32 COUNT U16
+    VAR ST U16 0
+    VAR NEED U32 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR TOTALV U32 0
+    VAR EXTRA U16 0
+    VAR WANT U16 0
+    VAR USEDN U16 0
+    VAR TARGET U16 0
+    VAR OFFSETV U16 0
+    VAR OLD_USED U16 0
+    VAR OLD_GAP U16 0
+    VAR SUFFIX U16 0
+    VAR LAST U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR N U16 0
+    VAR FREEV U16 0
+    VAR REM U16 0
+    VAR RETRIED U16 0
+    VAR LF U16 0
+    VAR LF2 U16 0
+    VAR READY U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    IF EQ COUNT 0
+        RETURN 0
+    END
+    SET NEED DOCLEN
+    ADD NEED COUNT
+    IF LT MAX_BYTES NEED
+        RETURN 2
+    END
+    CALL ST CHECK_RANGE SRC COUNT
+    IF NE ST 0
+        RETURN ST
+    END
+    CALL ST ACCEPT_BYTES SRC COUNT
+    IF NE ST 0
+        RETURN ST
+    END
+    CALL LOCATE_INSERT COUNT
+    IF EQ DOC_PAGE_COUNT 0
+        IF LT 256 NEED
+            ; Preallocate all required pages before touching small buffer.
+            SET TOTALV NEED
+            SET WANT 1
+            WHILE LT 16384 TOTALV
+                SUB TOTALV 16384
+                ADD WANT 1
+            END
+            CALL ST RESERVE WANT
+            IF NE ST 1
+                RETURN 6
+            END
+            CALL Q SMALL_PTR
+            CALL OLD_USED DOC_LOW16 DOCLEN
+            CALL OLD_GAP DOC_LOW16 GAP_AT
+            CALL LOCAL_MOVE Q 256 OLD_USED OLD_GAP OLD_USED
+            LOAD P DOC_PAGES DOC_FIRST
+            CALL COPY_FAST P Q OLD_USED
+            CALL LF COUNT_LF P OLD_USED
+            STORE PAGE_LFS DOC_FIRST LF
+            STORE PAGE_USED DOC_FIRST OLD_USED
+            STORE PAGE_GAPS DOC_FIRST OLD_USED
+            SET LOC_VALID 0
+            CALL LOCATE_INSERT COUNT
+        ELSE
+            CALL LOCAL_MOVE LOC_PTR 256 LOC_USED LOC_GAP LOC_OFF
+            SET P LOC_PTR
+            ADD P LOC_OFF
+            CALL COPY_FAST P SRC COUNT
+            SET DOC_CAPACITY 256
+            SET DOCLEN NEED
+            ADD POS COUNT
+            SET GAP_AT POS
+            SET GOAL_VALID 0
+            SET LOC_VALID 0
+            RETURN 0
+        END
+    END
+    WHILE EQ READY 0
+        SET TARGET LOC_IDX
+        SET OFFSETV LOC_OFF
+        SET OLD_USED LOC_USED
+        SET OLD_GAP LOC_GAP
+        SET EXTRA 0
+        SET TOTALV 0
+        ADD TOTALV OLD_USED
+        ADD TOTALV COUNT
+        WHILE LT 16384 TOTALV
+            SUB TOTALV 16384
+            ADD EXTRA 1
+        END
+        SET READY 1
+        IF LT 0 EXTRA
+            CALL USEDN USED_PAGES
+            IF EQ USEDN 0
+                SET USEDN 1
+            END
+            SET WANT USEDN
+            ADD WANT EXTRA
+            IF LT DOC_PAGE_COUNT WANT
+                CALL ST RESERVE WANT
+                IF NE ST 1
+                    IF EQ RETRIED 1
+                        RETURN 6
+                    END
+                    CALL ST COMPACT
+                    IF EQ ST 0
+                        RETURN 6
+                    END
+                    SET RETRIED 1
+                    SET READY 0
+                    SET LOC_VALID 0
+                    CALL LOCATE_INSERT COUNT
+                END
+            END
+        END
+    END
+    IF LT 0 EXTRA
+        ; Bring spare descriptors directly after target; no text movement.
+        SET I 0
+        WHILE LT I EXTRA
+            SET J DOC_FIRST
+            ADD J USEDN
+            ADD J I
+            SET N TARGET
+            ADD N 1
+            ADD N I
+            CALL MOVE_DESC J N
+            ADD I 1
+        END
+    END
+    LOAD P DOC_PAGES TARGET
+    CALL LOCAL_MOVE P 16384 OLD_USED OLD_GAP OFFSETV
+    STORE PAGE_GAPS TARGET OFFSETV
+    IF LT 0 EXTRA
+        ; Preserve the old suffix in the last new page, right aligned.
+        SET SUFFIX OLD_USED
+        SUB SUFFIX OFFSETV
+        SET LAST TARGET
+        ADD LAST EXTRA
+        LOAD Q DOC_PAGES LAST
+        ADD Q 16384
+        SUB Q SUFFIX
+        ADD P 16384
+        SUB P SUFFIX
+        CALL COPY_FAST Q P SUFFIX
+        LOAD LF2 PAGE_LFS TARGET
+        IF LT OFFSETV SUFFIX
+            LOAD Q DOC_PAGES TARGET
+            CALL LF COUNT_LF Q OFFSETV
+            SUB LF2 LF
+            STORE PAGE_LFS TARGET LF
+            STORE PAGE_LFS LAST LF2
+        ELSE
+            CALL LF COUNT_LF Q SUFFIX
+            SUB LF2 LF
+            STORE PAGE_LFS TARGET LF2
+            STORE PAGE_LFS LAST LF
+        END
+        STORE PAGE_INDEX_VALID LAST 0
+        IF EQ SUFFIX 16384
+            LOAD LF PAGE_INDEX_VALID TARGET
+            IF EQ LF 1
+                CALL P INDEX_PTR TARGET
+                CALL Q INDEX_PTR LAST
+                CALL COPY_FAST Q P 32
+                STORE PAGE_INDEX_VALID LAST 1
+            END
+        END
+        IF NE OFFSETV 16384
+            STORE PAGE_INDEX_VALID TARGET 0
+        END
+        STORE PAGE_USED TARGET OFFSETV
+        STORE PAGE_USED LAST SUFFIX
+        STORE PAGE_GAPS LAST 0
+    END
+    SET REM COUNT
+    SET I TARGET
+    WHILE LT 0 REM
+        LOAD N PAGE_USED I
+        LOAD J PAGE_GAPS I
+        SET FREEV 16384
+        SUB FREEV N
+        IF LT REM FREEV
+            SET FREEV REM
+        END
+        LOAD P DOC_PAGES I
+        ADD P J
+        CALL COPY_FAST P SRC FREEV
+        SET LF 0
+        IF LT 0 FREEV
+            IF EQ FREEV 16384
+                CALL LF INDEX_BUILD I SRC
+            ELSE
+                STORE PAGE_INDEX_VALID I 0
+                CALL LF COUNT_LF SRC FREEV
+            END
+        END
+        LOAD LF2 PAGE_LFS I
+        ADD LF2 LF
+        STORE PAGE_LFS I LF2
+        ADD J FREEV
+        ADD N FREEV
+        STORE PAGE_GAPS I J
+        STORE PAGE_USED I N
+        ADD SRC FREEV
+        SUB REM FREEV
+        ADD I 1
+    END
+    SET DOCLEN NEED
+    ADD POS COUNT
+    SET GOAL_VALID 0
+    SET LOC_VALID 0
+    RETURN 0
+END
+DEFINE ERASE U16 START U32 ENDAT U32
+    VAR ST U16 0
+    VAR DELTA U32 0
+    VAR REM U32 0
+    VAR LIMITV U32 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR U U16 0
+    VAR EMPTYV U16 0
+    VAR P U32 0
+    VAR LF U16 0
+    VAR LF2 U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    IF LT ENDAT START
+        RETURN 5
+    END
+    CALL ST BOUNDARY START
+    IF NE ST 0
+        RETURN ST
+    END
+    CALL ST BOUNDARY ENDAT
+    IF NE ST 0
+        RETURN ST
+    END
+    IF EQ START ENDAT
+        RETURN 0
+    END
+    SET DELTA ENDAT
+    SUB DELTA START
+    CALL LOCATE START
+    IF EQ DOC_PAGE_COUNT 0
+        CALL LOCAL_MOVE LOC_PTR 256 LOC_USED LOC_GAP LOC_OFF
+        SET GAP_AT START
+    ELSE
+        SET REM DELTA
+        SET I LOC_IDX
+        WHILE LT 0 REM
+            SET N LOC_USED
+            SUB N LOC_OFF
+            SET LIMITV 0
+            ADD LIMITV N
+            IF LT REM LIMITV
+                CALL N DOC_LOW16 REM
+            END
+            CALL LOCAL_MOVE LOC_PTR 16384 LOC_USED LOC_GAP LOC_OFF
+            SET P LOC_PTR
+            ADD P 16384
+            SUB P LOC_USED
+            ADD P LOC_OFF
+            LOAD LF2 PAGE_LFS I
+            IF EQ N LOC_USED
+                SET LF2 0
+            ELSE
+                CALL LF COUNT_LF P N
+                SUB LF2 LF
+            END
+            STORE PAGE_LFS I LF2
+            STORE PAGE_INDEX_VALID I 0
+            SET U LOC_USED
+            SUB U N
+            IF EQ U 0
+                SET EMPTYV 1
+            END
+            STORE PAGE_USED I U
+            STORE PAGE_GAPS I LOC_OFF
+            SUB REM N
+            IF LT 0 REM
+                ADD I 1
+                SET LOC_IDX I
+                SET LOC_OFF 0
+                CALL LOAD_LOC
+            END
+        END
+        IF EQ EMPTYV 1
+            CALL PACK_EMPTY
+        END
+    END
+    SUB DOCLEN DELTA
+    SET POS START
+    SET GOAL_VALID 0
+    SET LOC_VALID 0
+    RETURN 0
+END
+DEFINE DELETE U16
+    VAR ENDAT U32 0
+    VAR ST U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL ENDAT RIGHT_POS POS
+    CALL ST ERASE POS ENDAT
+    RETURN ST
+END
+DEFINE BACKSPACE U16
+    VAR START U32 0
+    VAR ST U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL START LEFT_POS POS
+    CALL ST ERASE START POS
+    RETURN ST
+END
+DEFINE CLEAR U16
+    VAR I U16 0
+    VAR E U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    SET I DOC_FIRST
+    SET E I
+    ADD E DOC_PAGE_COUNT
+    WHILE LT I E
+        STORE PAGE_USED I 0
+        STORE PAGE_GAPS I 0
+        STORE PAGE_LFS I 0
+        STORE PAGE_INDEX_VALID I 0
+        ADD I 1
+    END
+    SET POS 0
+    SET DOCLEN 0
+    SET GAP_AT 0
+    SET GOAL_VALID 0
+    SET LOC_VALID 0
+    RETURN 0
+END
+DEFINE READ U16 DST U32 START U32 COUNT U16
+    VAR ST U16 0
+    VAR ENDAT U32 0
+    VAR P U32 0
+    VAR N U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    IF LT DOCLEN START
+        RETURN 5
+    END
+    SET ENDAT START
+    ADD ENDAT COUNT
+    IF LT DOCLEN ENDAT
+        RETURN 5
+    END
+    CALL ST CHECK_RANGE DST COUNT
+    IF NE ST 0
+        RETURN ST
+    END
+    WHILE LT 0 COUNT
+        CALL LOCATE START
+        CALL P LOC_ADDR
+        SET N LOC_USED
+        IF LT LOC_OFF LOC_GAP
+            SET N LOC_GAP
+        END
+        SUB N LOC_OFF
+        IF LT COUNT N
+            SET N COUNT
+        END
+        CALL COPY_FAST DST P N
+        ADD START N
+        ADD DST N
+        SUB COUNT N
+    END
+    RETURN 0
+END
+DEFINE LEFT U16
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL POS LEFT_POS POS
+    SET GOAL_VALID 0
+    RETURN 0
+END
+DEFINE RIGHT U16
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL POS RIGHT_POS POS
+    SET GOAL_VALID 0
+    RETURN 0
+END
+DEFINE HOME U16
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    SET POS 0
+    SET GOAL_VALID 0
+    RETURN 0
+END
+DEFINE END_TEXT U16
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    SET POS DOCLEN
+    SET GOAL_VALID 0
+    RETURN 0
+END
+DEFINE LINE_HOME U16
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL POS BOL POS
+    SET GOAL_VALID 0
+    RETURN 0
+END
+DEFINE LINE_END U16
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL POS EOL POS
+    SET GOAL_VALID 0
+    RETURN 0
+END
+DEFINE GET_COLUMN U32
+    VAR START U32 0
+    VAR COL U32 0
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    CALL START BOL POS
+    CALL COL COLUMN START POS
+    RETURN COL
+END
+DEFINE GET_LINE U32
+    VAR I U16 0
+    VAR E U16 0
+    VAR N U32 0
+    VAR K U16 0
+    VAR T U16 0
+    VAR REM U16 0
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    IF EQ POS 0
+        RETURN 0
+    END
+    CALL LOCATE POS
+    IF EQ DOC_PAGE_COUNT 0
+        CALL K LOC_PREFIX_LF LOC_OFF
+        ADD N K
+        RETURN N
+    END
+    SET I DOC_FIRST
+    SET E LOC_IDX
+    WHILE LT I E
+        LOAD K PAGE_LFS I
+        ADD N K
+        ADD I 1
+    END
+    LOAD T PAGE_LFS LOC_IDX
+    IF EQ T 0
+        RETURN N
+    END
+    IF EQ LOC_USED 16384
+        LOAD K PAGE_INDEX_VALID LOC_IDX
+        IF EQ K 1
+            CALL K INDEX_PREFIX LOC_IDX LOC_OFF LOC_PTR
+            ADD N K
+            RETURN N
+        END
+    END
+    SET REM LOC_USED
+    SUB REM LOC_OFF
+    IF LT REM LOC_OFF
+        CALL K LOC_SUFFIX_LF LOC_OFF
+        SUB T K
+        ADD N T
+    ELSE
+        CALL K LOC_PREFIX_LF LOC_OFF
+        ADD N K
+    END
+    RETURN N
+END
+DEFINE VERTICAL U16 DOWNWARD U16
+    VAR START U32 0
+    VAR TARGET U32 0
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    IF EQ GOAL_VALID 0
+        CALL GOAL GET_COLUMN
+        SET GOAL_VALID 1
+    END
+    IF EQ DOWNWARD 1
+        CALL TARGET EOL POS
+        IF EQ TARGET DOCLEN
+            RETURN 0
+        END
+        ADD TARGET 1
+    ELSE
+        CALL START BOL POS
+        IF EQ START 0
+            RETURN 0
+        END
+        SUB START 1
+        CALL TARGET BOL START
+    END
+    CALL POS AT_COLUMN TARGET GOAL
+    RETURN 0
+END
+DEFINE UP U16
+    VAR ST U16 0
+    CALL ST VERTICAL 0
+    RETURN ST
+END
+DEFINE DOWN U16
+    VAR ST U16 0
+    CALL ST VERTICAL 1
+    RETURN ST
+END
+
+DEFINE API_LENGTH U32 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U32 0
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 0xFFFFFFFF
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    CALL RESULTV LENGTH
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_CURSOR U32 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U32 0
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 0xFFFFFFFF
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    CALL RESULTV CURSOR
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_CAPACITY U32 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U32 0
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 0
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 0
+    END
+    CALL RESULTV CAPACITY
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_SET_CURSOR U16 SLOT U16 INDEX U32
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV SET_CURSOR INDEX
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_INSERT U16 SLOT U16 SRC U32 COUNT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV INSERT SRC COUNT
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_ERASE U16 SLOT U16 START U32 ENDAT U32
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV ERASE START ENDAT
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_DELETE U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV DELETE
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_BACKSPACE U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV BACKSPACE
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_CLEAR U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV CLEAR
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_READ U16 SLOT U16 DST U32 START U32 COUNT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV READ DST START COUNT
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_LEFT U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV LEFT
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_RIGHT U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV RIGHT
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_HOME U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV HOME
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_END_TEXT U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV END_TEXT
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_LINE_HOME U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV LINE_HOME
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_LINE_END U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV LINE_END
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_GET_COLUMN U32 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U32 0
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 0xFFFFFFFF
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    CALL RESULTV GET_COLUMN
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_GET_LINE U32 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U32 0
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 0xFFFFFFFF
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 0xFFFFFFFF
+    END
+    CALL RESULTV GET_LINE
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_UP U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV UP
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END
+
+DEFINE API_DOWN U16 SLOT U16
+    VAR ST U16 0
+    VAR RESULTV U16 0
+    ASM EMIT "MOV A1,A3"
+    ASM EMIT "ADD A1,#4"
+    ASM EMIT "MOV A0,[A1]"
+    ASM EMIT "MOV R0,[A3+8]"
+    CALL ST SELECT_SLOT SLOT
+    IF NE ST 0
+        RETURN 1
+    END
+    IF NE DOC_MEM_READY 1
+        RETURN 1
+    END
+    CALL RESULTV DOWN
+    CALL SAVE_SLOT
+    RETURN RESULTV
+END

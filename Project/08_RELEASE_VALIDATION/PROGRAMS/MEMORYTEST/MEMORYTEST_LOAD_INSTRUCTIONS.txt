@@ -1,0 +1,4 @@
+CPM6 test: load MEMORYTEST.bin via Browser Client LOAD MODULE FILE (LINK DATA).
+Binary length: 4819 bytes; SUM16: 0xB821.
+Shell command: MEMORYTEST RUN. Expected: TOTAL 109 PASSED=109 FAILED=0 FIRST=0.
+CAUTION: execute only on a fresh OS with no other dynamic memory users.

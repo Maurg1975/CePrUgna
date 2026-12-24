@@ -1,0 +1,5 @@
+CePrUgna Games Suite v1.0.0 STABLE CLEAN — 05/11/2026
+Phase-1 frozen release: 11 current games, unchanged binaries vs v0.8.1 STABLE CLEAN.
+7 named games physically accepted on Tang; 4 emulator/offline verified.
+Current OS 0.13.3 STABLE required for large modules; external SDRAM unused.
+This repackaged ZIP has not been independently tested on Tang.

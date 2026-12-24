@@ -1,0 +1,2 @@
+# 20 independent modules for the Tang
+`R0001.bin` through `R0020.bin`, 196 bytes each, two commands RUN and PING per module. Generated from REGFIX.cepr with CePr 0.17.7; equal-length namespace aliases preserve all offsets. No persistence. Use normal Browser Client module loading (not OS loader). 20 modules = 40 commands. See root README. `python build_fixtures.py` checks all 20 binaries with the bundled compiler.

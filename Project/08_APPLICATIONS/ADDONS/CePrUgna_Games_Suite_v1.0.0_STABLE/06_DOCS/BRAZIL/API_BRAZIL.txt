@@ -1,0 +1,16 @@
+BRAZIL 0.1.0 STABLE public API
+===========================
+START G DATA
+NEXT -> player
+PIECE G S -> 0..4 public piece value
+PLAY G FROM TO PLAYER -> 0 illegal, 1 complete, 2 continuation required
+CONT G FROM TO PLAYER -> same result convention
+HASCAP G PLAYER -> 0/1
+HASMOVE G PLAYER -> 0/1
+COUNT G PLAYER -> pieces
+KINGCOUNT G PLAYER -> kings
+STATE G TURN -> 0 ongoing, 1/2 winner
+MOVELEGAL G FROM TO -> ordinary-move geometry 0/1
+CAPTURED G FROM TO -> captured square for a raw jump, or 0
+MAXCAP G PLAYER -> maximum complete capture count available
+MAXSEQ G S -> maximum remaining capture count from the current partial board

@@ -1,0 +1,90 @@
+{
+  "BRAZILGAME": {
+    "version": "BRAZILGAME_v0.1.2_STABLE.cepr",
+    "bytes": 32219,
+    "sum16": "0x5BC6",
+    "pasteVerified": true,
+    "sha256": "dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3",
+    "experimental": false
+  },
+  "CHECKERSGAME": {
+    "version": "CHECKERSGAME_v0.1.1_RC1.cepr",
+    "bytes": 28750,
+    "sum16": "0xFF57",
+    "pasteVerified": true,
+    "sha256": "5087dc76e1f79f596eaa42fce97ff145b4e4858e092ea32d8e07a934da149d75",
+    "experimental": false
+  },
+  "CHESSGAME": {
+    "version": "CHESSGAME_v0.1.5_RC1.cepr",
+    "bytes": 30465,
+    "sum16": "0x770F",
+    "pasteVerified": true,
+    "sha256": "2c06c24249f9e159687e10c4c8a41da3e71f8f4d6180c3c6f065bc665272c791",
+    "experimental": false
+  },
+  "DAMAGAME": {
+    "version": "DAMAGAME_v0.2.6_RC1.cepr",
+    "bytes": 29063,
+    "sum16": "0x4065",
+    "pasteVerified": true,
+    "sha256": "fcebbfe8b56e4bc60980b437b83df496c3eb6b1e05c14165245bb3657893c04e",
+    "experimental": false
+  },
+  "FOURGAME": {
+    "version": "FOURGAME_v0.2.3_RC1.cepr",
+    "bytes": 20064,
+    "sum16": "0x8C71",
+    "pasteVerified": true,
+    "sha256": "0239fc4e4af1dc4622876de6b6726651ab0b5f9a99e6a905ce5ffca27eea7200",
+    "experimental": false
+  },
+  "INTERNATIONALGAME": {
+    "version": "INTERNATIONALGAME_v0.1.2_STABLE.cepr",
+    "bytes": 37217,
+    "sum16": "0x3BB0",
+    "pasteVerified": true,
+    "sha256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+    "experimental": false
+  },
+  "NAVALGAME": {
+    "version": "NAVALGAME_v0.1.4_RC1.cepr",
+    "bytes": 16200,
+    "sum16": "0x41E7",
+    "pasteVerified": true,
+    "sha256": "9f88b420ce49826b43d7f190fe88b52b36e41e93efd851a47480ca59d07ba04f",
+    "experimental": false
+  },
+  "REVERSIGAME": {
+    "version": "REVERSIGAME_v0.3.1_RC1.cepr",
+    "bytes": 19511,
+    "sum16": "0x850A",
+    "pasteVerified": true,
+    "sha256": "11d13d74b7b47acfd69b820277b7a3cb582fde65feb96eaa273f7f6a3f689c88",
+    "experimental": false
+  },
+  "RUSSIANGAME": {
+    "version": "RUSSIANGAME_v0.1.2_STABLE.cepr",
+    "bytes": 37559,
+    "sum16": "0x757F",
+    "pasteVerified": true,
+    "sha256": "02811ed3d1b1b83f48417d5d773f0ac8e4e8036f3a71d2728bd8e58a6bd78edb",
+    "experimental": false
+  },
+  "SUDOKUGAME": {
+    "version": "SUDOKUGAME_v0.2.1_RC1.cepr",
+    "bytes": 10829,
+    "sum16": "0x33ED",
+    "pasteVerified": true,
+    "sha256": "e2df2ae15c1005ad9ca629534280be2a18db740057a10f3c3027ab6930a43ecf",
+    "experimental": false
+  },
+  "TRISGAME": {
+    "version": "TRISGAME_v0.2.1_RC1.cepr",
+    "bytes": 7358,
+    "sum16": "0x4A3B",
+    "pasteVerified": true,
+    "sha256": "4a39815900c3a6fdad24e2606c00992809969971a637ade78a84bbc3d6d08b41",
+    "experimental": false
+  }
+}

@@ -1,0 +1,13 @@
+CHESSAI 0.1.4 RC1 is an original modification of the user-supplied CePrUgna
+sources. Its move generator, ordering, incremental scoring and bounded exchange
+code were written for this package. No Stockfish, GNU Chess, other engine source,
+opening book, tablebase, neural weights or third-party chess dataset was imported.
+General algorithmic techniques are implemented here in original CePr code.
+
+Existing CHESS rules, compiler/SDK, emulator and OS files originate from the
+supplied CePrUgna packages. Their provenance and existing terms are unchanged.
+The support files in 07_TOOLS are byte-identical copies of those existing tools;
+Node.js is a runtime requirement and is not bundled. No new third-party software
+license is imposed by an imported chess-engine dependency, because none is used.
+This provenance statement does not assign a new license to the whole project or
+provide an absolute legal clearance beyond the files actually inspected.

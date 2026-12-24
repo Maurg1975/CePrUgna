@@ -1,0 +1,7 @@
+Complete Suite 2.1.0 STABLE CLEAN: UART/W5500 Dual Transport 0.2.0 backends unchanged.
+Active platform is SDRAM Physical Memory 0.1.0 STABLE.
+From suite root: 02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/CePrUgna_SDRAM_Physical_Memory_v0.1.0_STABLE.gprj
+Full platform/test package: 02_HARDWARE/TANG_NANO_20K/SDRAM_REFERENCE/CePrUgna_SDRAM_Physical_Memory_v0.1.0_STABLE.zip
+UART 115200 8N1; Ethernet W5500 TCP 192.168.1.250:5052.
+04_SYSTEM_INTEGRATION/CePrUgna_Dual_Transport_Runtime_v0.2.0_STABLE.zip
+is the preserved original backend package. It does not contain the new SDRAM platform.

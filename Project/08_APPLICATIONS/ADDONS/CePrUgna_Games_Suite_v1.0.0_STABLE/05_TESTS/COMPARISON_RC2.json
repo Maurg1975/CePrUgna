@@ -1,0 +1,62 @@
+[
+  {
+    "name": "BRAZILGAME",
+    "view": 1,
+    "legacyFrames": 195,
+    "RC2Frames": 51,
+    "legacyOutputBytes": 578,
+    "RC2OutputBytes": 575,
+    "textEqualExceptExpectedBanner": true,
+    "moduleByteExact": true
+  },
+  {
+    "name": "BRAZILGAME",
+    "view": 2,
+    "legacyFrames": 173,
+    "RC2Frames": 72,
+    "legacyOutputBytes": 938,
+    "RC2OutputBytes": 935,
+    "textEqualExceptExpectedBanner": true,
+    "moduleByteExact": true
+  },
+  {
+    "name": "RUSSIANGAME",
+    "view": 1,
+    "legacyFrames": 196,
+    "RC2Frames": 52,
+    "legacyOutputBytes": 580,
+    "RC2OutputBytes": 577,
+    "textEqualExceptExpectedBanner": true,
+    "moduleByteExact": true
+  },
+  {
+    "name": "RUSSIANGAME",
+    "view": 2,
+    "legacyFrames": 174,
+    "RC2Frames": 73,
+    "legacyOutputBytes": 940,
+    "RC2OutputBytes": 937,
+    "textEqualExceptExpectedBanner": true,
+    "moduleByteExact": true
+  },
+  {
+    "name": "INTERNATIONALGAME",
+    "view": 1,
+    "legacyFrames": 280,
+    "RC2Frames": 60,
+    "legacyOutputBytes": 683,
+    "RC2OutputBytes": 680,
+    "textEqualExceptExpectedBanner": true,
+    "moduleByteExact": true
+  },
+  {
+    "name": "INTERNATIONALGAME",
+    "view": 2,
+    "legacyFrames": 235,
+    "RC2Frames": 81,
+    "legacyOutputBytes": 1070,
+    "RC2OutputBytes": 1067,
+    "textEqualExceptExpectedBanner": true,
+    "moduleByteExact": true
+  }
+]

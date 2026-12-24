@@ -1,0 +1,344 @@
+{
+  "format": "CePrUgnaGamesSuiteManifest",
+  "version": "1.0.0",
+  "status": "STABLE",
+  "date": "2026-11-05",
+  "baseGamesSuite": "v0.8.0 STABLE, byte-preserved libraries and historical sources",
+  "requiredCompleteSuite": "2.0.0 STABLE CLEAN recommended; standalone with compatible OS 0.13.3 STABLE supported",
+  "requiredComponents": {
+    "CePrLanguage": "0.17.2 STABLE used for RC2",
+    "OSShell": "0.13.3 STABLE (required for >32 KiB LINK/DATA offsets)",
+    "BrowserSDK": "0.5.0 STABLE used for RC2",
+    "BaseABI": "0.5",
+    "ModuleFormat": 5,
+    "R4A32ISA": "3.0",
+    "TangNanoFirmware": "0.4.0"
+  },
+  "releasePurpose": "Phase 1 final freeze: 11 accepted current game packages, byte-identical application binaries to v0.8.1 STABLE; no external SDRAM",
+  "layout": {
+    "libraries": "01_LIBRARIES",
+    "gameLibraries": "02_GAMES",
+    "applications": "03_APPS",
+    "browser": "04_BROWSER",
+    "tests": "05_TESTS",
+    "docs": "06_DOCS",
+    "tools": "07_TOOLS",
+    "experimental": "08_EXPERIMENTAL — accepted historical reference sources only",
+    "requiredExperimentalOS": "09_REQUIRED_OS_STABLE — current accepted OS (not experimental)",
+    "historical": "08_EXPERIMENTAL/LEGACY_STABLE_ORIGINALS"
+  },
+  "cleanupPolicy": {
+    "standaloneArchivesEmbedded": false,
+    "historicalArchiveHashesRetained": true,
+    "nestedZipFilesAllowed": false,
+    "pythonCacheAllowed": false,
+    "generatedAssemblerIncluded": true,
+    "linkedAssemblerIncluded": true,
+    "compileStatsIncluded": false,
+    "buildMetadataIncluded": false,
+    "canonicalArtifacts": "CePr source/project, CPL dependencies, relocatable assembly, binary, load paste, docs and reproducible post-link tooling"
+  },
+  "integration": {
+    "draughtsVariants": "Standalone package shells removed; canonical components promoted to first-class suite directories without changing carried artifact bytes.",
+    "sudoku": {
+      "productVersion": "0.2.0 STABLE",
+      "promotedFrom": "0.2.0 RC1",
+      "promotionMode": "identity-preserving accepted RC artifact; v0.7.1 normalizes application distribution labels to STABLE",
+      "userAcceptance": "2026-09-15: user reported \"funziona\" after randomized v0.2.0 package",
+      "binarySha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20"
+    },
+    "chess": {
+      "productVersion": "0.1.4 STABLE",
+      "promotedFrom": "0.1.4 RC2",
+      "promotionMode": "identity-preserving accepted RC2 artifact; application/browser distribution labels normalized to STABLE",
+      "selection": "2026-09-17: user explicitly selected 0.1.4 RC2 over later released candidates as the preferred version for consolidation",
+      "rulesComponent": "CHESS 0.1.2 RC3 (historical label retained; exact RC2-package bytes)",
+      "aiComponent": "CHESSAI 0.1.4 RC1 (historical label retained; exact RC2-package bytes)",
+      "binarySha256": "5c383639f222c938dac1eef39c95e1f41a57c017b6849f182f1510feb6d6b6e9",
+      "sourceArchiveSha256": "d810f92a3ba1c1e363ad71ffbfe90214fe793016ab1abb1755f762f655fd74b4",
+      "laterCandidatesImported": false
+    }
+  },
+  "applications": [
+    {
+      "name": "BRAZILGAME",
+      "artifactDirectory": "03_APPS/BRAZILGAME_v0.1.3_RC2",
+      "binary": "BRAZILGAME_v0.1.3_RC2.bin",
+      "bytes": 32652,
+      "sum16": "0xE954",
+      "sha256": "08f98a26247ef5fcbc50bffeae8baa0074c86bbe42a26e73cd9f009cefbefe5c",
+      "command": "BRAZILGAME RUN",
+      "status": "RC2, only with OS 0.13.3 RC1",
+      "source": "BRAZILGAME_v0.1.3_RC2.cepr",
+      "project": "BRAZILGAME_v0.1.3_RC2.project",
+      "paste": "BRAZILGAME_v0.1.3_RC2_PASTE.txt",
+      "asm": "BRAZILGAME_v0.1.3_RC2.asm"
+    },
+    {
+      "name": "CHECKERSGAME",
+      "artifactDirectory": "03_APPS/CHECKERSGAME_v0.1.1_RC1",
+      "binary": "CHECKERSGAME_v0.1.1_RC1.bin",
+      "bytes": 28750,
+      "sum16": "0xFF57",
+      "sha256": "5087dc76e1f79f596eaa42fce97ff145b4e4858e092ea32d8e07a934da149d75",
+      "command": "CHECKERSGAME RUN",
+      "status": "RC1 emulation verified",
+      "source": "CHECKERSGAME_v0.1.1_RC1.cepr",
+      "project": "CHECKERSGAME_v0.1.1_RC1.project",
+      "paste": "CHECKERSGAME_v0.1.1_RC1_PASTE.txt"
+    },
+    {
+      "name": "CHESSGAME",
+      "artifactDirectory": "03_APPS/CHESSGAME_v0.1.5_RC1",
+      "binary": "CHESSGAME_v0.1.5_RC1.bin",
+      "bytes": 30465,
+      "sum16": "0x770F",
+      "sha256": "2c06c24249f9e159687e10c4c8a41da3e71f8f4d6180c3c6f065bc665272c791",
+      "command": "CHESSGAME RUN",
+      "status": "RC1 emulation verified",
+      "promotedFrom": "0.1.4 RC2",
+      "promotionMode": "identity-preserving label promotion; no rebuild or source-byte modification",
+      "source": "CHESSGAME_v0.1.5_RC1.cepr",
+      "project": "CHESSGAME_v0.1.5_RC1.project",
+      "paste": "CHESSGAME_v0.1.5_RC1_PASTE.txt"
+    },
+    {
+      "name": "DAMAGAME",
+      "artifactDirectory": "03_APPS/DAMAGAME_v0.2.6_RC1",
+      "binary": "DAMAGAME_v0.2.6_RC1.bin",
+      "bytes": 29063,
+      "sum16": "0x4065",
+      "sha256": "fcebbfe8b56e4bc60980b437b83df496c3eb6b1e05c14165245bb3657893c04e",
+      "command": "DAMAGAME RUN",
+      "status": "RC1 emulation verified",
+      "promotedFrom": "0.2.5 RC2",
+      "promotionMode": "identity-preserving label promotion",
+      "source": "DAMAGAME_v0.2.6_RC1.cepr",
+      "project": "DAMAGAME_v0.2.6_RC1.project",
+      "paste": "DAMAGAME_v0.2.6_RC1_PASTE.txt"
+    },
+    {
+      "name": "FOURGAME",
+      "artifactDirectory": "03_APPS/FOURGAME_v0.2.3_RC1",
+      "binary": "FOURGAME_v0.2.3_RC1.bin",
+      "bytes": 20064,
+      "sum16": "0x8C71",
+      "sha256": "0239fc4e4af1dc4622876de6b6726651ab0b5f9a99e6a905ce5ffca27eea7200",
+      "command": "FOURGAME RUN",
+      "status": "RC1 emulation verified",
+      "source": "FOURGAME_v0.2.3_RC1.cepr",
+      "project": "FOURGAME_v0.2.3_RC1.project",
+      "paste": "FOURGAME_v0.2.3_RC1_PASTE.txt"
+    },
+    {
+      "name": "INTERNATIONALGAME",
+      "artifactDirectory": "03_APPS/INTERNATIONALGAME_v0.1.3_RC2",
+      "binary": "INTERNATIONALGAME_v0.1.3_RC2.bin",
+      "bytes": 37764,
+      "sum16": "0xEC71",
+      "sha256": "6596d412e2c34639644e25301107fcaf3db31c2bfb21c573d5f5909d53d34938",
+      "command": "INTERNATIONALGAME RUN",
+      "status": "RC2, only with OS 0.13.3 RC1",
+      "source": "INTERNATIONALGAME_v0.1.3_RC2.cepr",
+      "project": "INTERNATIONALGAME_v0.1.3_RC2.project",
+      "paste": "INTERNATIONALGAME_v0.1.3_RC2_PASTE.txt",
+      "asm": "INTERNATIONALGAME_v0.1.3_RC2.asm"
+    },
+    {
+      "name": "NAVALGAME",
+      "artifactDirectory": "03_APPS/NAVALGAME_v0.1.4_RC1",
+      "binary": "NAVALGAME_v0.1.4_RC1.bin",
+      "bytes": 16200,
+      "sum16": "0x41E7",
+      "sha256": "9f88b420ce49826b43d7f190fe88b52b36e41e93efd851a47480ca59d07ba04f",
+      "command": "NAVALGAME RUN",
+      "status": "RC1 emulation verified",
+      "source": "NAVALGAME_v0.1.4_RC1.cepr",
+      "project": "NAVALGAME_v0.1.4_RC1.project",
+      "paste": "NAVALGAME_v0.1.4_RC1_PASTE.txt"
+    },
+    {
+      "name": "REVERSIGAME",
+      "artifactDirectory": "03_APPS/REVERSIGAME_v0.3.1_RC1",
+      "binary": "REVERSIGAME_v0.3.1_RC1.bin",
+      "bytes": 19511,
+      "sum16": "0x850A",
+      "sha256": "11d13d74b7b47acfd69b820277b7a3cb582fde65feb96eaa273f7f6a3f689c88",
+      "command": "REVERSIGAME RUN",
+      "status": "RC1 emulation verified",
+      "source": "REVERSIGAME_v0.3.1_RC1.cepr",
+      "project": "REVERSIGAME_v0.3.1_RC1.project",
+      "paste": "REVERSIGAME_v0.3.1_RC1_PASTE.txt"
+    },
+    {
+      "name": "RUSSIANGAME",
+      "artifactDirectory": "03_APPS/RUSSIANGAME_v0.1.3_RC2",
+      "binary": "RUSSIANGAME_v0.1.3_RC2.bin",
+      "bytes": 37992,
+      "sum16": "0xFCAA",
+      "sha256": "2ac16a1501880053a84a41874594346aa00a32490fa6c4defa9aae5f396af2c1",
+      "command": "RUSSIANGAME RUN",
+      "status": "RC2, only with OS 0.13.3 RC1",
+      "source": "RUSSIANGAME_v0.1.3_RC2.cepr",
+      "project": "RUSSIANGAME_v0.1.3_RC2.project",
+      "paste": "RUSSIANGAME_v0.1.3_RC2_PASTE.txt",
+      "asm": "RUSSIANGAME_v0.1.3_RC2.asm"
+    },
+    {
+      "name": "SUDOKUGAME",
+      "artifactDirectory": "03_APPS/SUDOKUGAME_v0.2.1_RC1",
+      "binary": "SUDOKUGAME_v0.2.1_RC1.bin",
+      "bytes": 10829,
+      "sum16": "0x33ED",
+      "sha256": "e2df2ae15c1005ad9ca629534280be2a18db740057a10f3c3027ab6930a43ecf",
+      "command": "SUDOKUGAME RUN",
+      "status": "RC1 emulation verified",
+      "promotedFrom": "0.2.0 RC1",
+      "promotionMode": "identity-preserving label promotion",
+      "source": "SUDOKUGAME_v0.2.1_RC1.cepr",
+      "project": "SUDOKUGAME_v0.2.1_RC1.project",
+      "paste": "SUDOKUGAME_v0.2.1_RC1_PASTE.txt"
+    },
+    {
+      "name": "TRISGAME",
+      "artifactDirectory": "03_APPS/TRISGAME_v0.2.1_RC1",
+      "binary": "TRISGAME_v0.2.1_RC1.bin",
+      "bytes": 7358,
+      "sum16": "0x4A3B",
+      "sha256": "4a39815900c3a6fdad24e2606c00992809969971a637ade78a84bbc3d6d08b41",
+      "command": "TRISGAME RUN",
+      "status": "RC1 emulation verified",
+      "source": "TRISGAME_v0.2.1_RC1.cepr",
+      "project": "TRISGAME_v0.2.1_RC1.project",
+      "paste": "TRISGAME_v0.2.1_RC1_PASTE.txt"
+    }
+  ],
+  "notes": [
+    "All eleven applications under 03_APPS are formally STABLE in v0.8.0.",
+    "CHESSGAME 0.1.4 STABLE carries the exact user-selected 0.1.4 RC2 source/project/PASTE/BIN payload bytes; internal RC2 wording is retained as provenance evidence.",
+    "CHESS 0.1.2 RC3 and CHESSAI 0.1.4 RC1 retain their historical component labels and exact bytes from the selected RC2 package.",
+    "No code, algorithm, opening book, tablebase, neural weights, external engine source or later CHESS candidate was imported during consolidation.",
+    "All ten applications from Games Suite 0.7.1 are preserved byte-for-byte.",
+    "Complete Suite 1.1.19 remains the required runtime/toolchain baseline."
+  ],
+  "integrationPolicy": {
+    "baseRelease": "0.7.1 STABLE",
+    "existingApplicationBinaryChanges": 0,
+    "existingApplicationsPreserved": 10,
+    "newApplication": "CHESSGAME 0.1.4 STABLE",
+    "newApplicationPayloadRebuilds": 0,
+    "newApplicationPayloadByteChangesFromRC2": 0,
+    "labelNormalization": "CHESSGAME 0.1.4 RC2 -> 0.1.4 STABLE for distribution paths/filenames/status only",
+    "sourceAndBinaryContent": "CHESSGAME source/project/PASTE/BIN and Browser HTML preserved byte-for-byte from selected RC2; component source/project/CPL bytes preserved as-is."
+  },
+  "targetSoftware": {
+    "browserClient": "v0.6.6 STABLE (separate distribution)",
+    "os": "v0.13.2 STABLE",
+    "compiler": "Language v0.17.2 / SDK v0.5.0 from Development Suite v1.15.4",
+    "protocol": "unchanged",
+    "firmware": "unchanged"
+  },
+  "limitations": {
+    "hardware": "Only REVERSIGAME v0.3.1 RC1 previously tested and accepted on physical Tang. Other seven optimized modules: ISA emulation only.",
+    "moduleCapacity": "BRAZILGAME/INTERNATIONALGAME/RUSSIANGAME optimized assemblies are not offered as current programs: BRAZILGAME optimized exceeds working ISA module arena; other two legacy modules already exceed it in ISA emulator. Investigate target module memory capacity separately.",
+    "embeddedBrowsers": "04_BROWSER retains historical v0.8.0 standalone HTML snapshots, NOT rebuilt with candidate game binaries."
+  },
+  "applicationAudit": {
+    "BRAZILGAME": {
+      "optimized": false,
+      "baseArtifact": "03_APPS/BRAZILGAME_v0.1.2_STABLE",
+      "candidate": "03_APPS/BRAZILGAME_v0.1.2_STABLE"
+    },
+    "CHECKERSGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/CHECKERSGAME_v0.1.1_RC1",
+      "candidate": "03_APPS/CHECKERSGAME_v0.1.1_RC1"
+    },
+    "CHESSGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/CHESSGAME_v0.1.5_RC1",
+      "candidate": "03_APPS/CHESSGAME_v0.1.5_RC1"
+    },
+    "DAMAGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/DAMAGAME_v0.2.6_RC1",
+      "candidate": "03_APPS/DAMAGAME_v0.2.6_RC1"
+    },
+    "FOURGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/FOURGAME_v0.2.3_RC1",
+      "candidate": "03_APPS/FOURGAME_v0.2.3_RC1"
+    },
+    "INTERNATIONALGAME": {
+      "optimized": false,
+      "baseArtifact": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE",
+      "candidate": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE"
+    },
+    "NAVALGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/NAVALGAME_v0.1.4_RC1",
+      "candidate": "03_APPS/NAVALGAME_v0.1.4_RC1"
+    },
+    "REVERSIGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/REVERSIGAME_v0.3.1_RC1",
+      "candidate": "03_APPS/REVERSIGAME_v0.3.1_RC1"
+    },
+    "RUSSIANGAME": {
+      "optimized": false,
+      "baseArtifact": "03_APPS/RUSSIANGAME_v0.1.2_STABLE",
+      "candidate": "03_APPS/RUSSIANGAME_v0.1.2_STABLE"
+    },
+    "SUDOKUGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/SUDOKUGAME_v0.2.1_RC1",
+      "candidate": "03_APPS/SUDOKUGAME_v0.2.1_RC1"
+    },
+    "TRISGAME": {
+      "optimized": true,
+      "baseArtifact": "03_APPS/TRISGAME_v0.2.1_RC1",
+      "candidate": "03_APPS/TRISGAME_v0.2.1_RC1"
+    }
+  },
+  "requiredOSShell": "0.13.3 DATA U16 OFFSET RC1 (experimental)",
+  "recommendedBrowserClient": "0.6.6 STABLE",
+  "recommendedToolchain": "CePr Language v0.17.2 / SDK v0.5.0 STABLE",
+  "stableReleaseUnmodified": true,
+  "emulatorVerification": {
+    "threeVariants": [
+      "BRAZILGAME",
+      "RUSSIANGAME",
+      "INTERNATIONALGAME"
+    ],
+    "defaultAndOfficialViews": "byte-identical except version banner",
+    "largeDATA": "memory readback byte-for-byte verified",
+    "tangHardwareValidation": "pending"
+  },
+  "hardware_acceptance": {
+    "2026-11-01": "REVERSIGAME 0.3.1 row-buffer Tang confirmed",
+    "2026-11-02": [
+      "CHESSGAME",
+      "NAVALGAME",
+      "DAMAGAME",
+      "BRAZILGAME",
+      "RUSSIANGAME",
+      "INTERNATIONALGAME"
+    ],
+    "not_explicitly_physically_tested": [
+      "CHECKERSGAME",
+      "SUDOKUGAME",
+      "FOURGAME",
+      "TRISGAME"
+    ]
+  },
+  "os_promotion": "v0.13.3 STABLE binary identical to RC1 accepted physically",
+  "stable_app_filename_policy": "Current executable filenames retain RC1/RC2 suffix to preserve byte-identical validated artifacts; only prior/rejected builds are excluded from 03_APPS",
+  "phase1_final_release": {
+    "based_on": "0.8.1 STABLE CLEAN",
+    "package_only": true,
+    "runtime_changed": false,
+    "game_binaries_changed": false,
+    "hardware_acceptance": "7 games accepted on Tang, 4 verified offline; repackaged 1.0.0 not physically retested",
+    "external_8mib_sdram_used": false
+  }
+}

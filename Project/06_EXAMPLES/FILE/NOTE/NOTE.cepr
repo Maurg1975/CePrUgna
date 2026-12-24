@@ -1,0 +1,279 @@
+; NOTE CRM: explicit ID selection; immutable revisions.
+ARRAY EVENTS BYTE 255 0
+ARRAY NOTE_INPUT BYTE 160 0
+ARRAY READ_BUF BYTE 192 0
+VAR EP U16 0
+VAR RO U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR OK U16 0
+VAR HAS_RESULT U16 0
+VAR ALLOW_NOT_FOUND U16 0
+VAR ST U16 0
+VAR FH U16 0
+VAR N U16 0
+VAR I U16 0
+VAR ACTIVE U16 0
+VAR B BYTE 0
+VAR RESOURCE_ID U32 0
+
+; The application owns EVENT AWAIT, not FILE.
+DEFINE WAITFILE
+    SET OK 0
+    SET HAS_RESULT 0
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT EVENTS 255 EP RO LEN IO
+        IF NE IO 0
+            LINE "FILE LINK ERROR"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP RO LEN
+        IF EQ ACCEPTED 2
+            LINE "FILE RESULT MALFORMED"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET ACTIVE 0
+        END
+        ; This demo ignores other events. Real apps should dispatch them.
+    END
+    FILE STATUS ST
+    SET HAS_RESULT 1
+    IF NE ST 0
+        ; NOT_FOUND is expected only when EDIT probes a missing note.
+        IF EQ ALLOW_NOT_FOUND 1
+            IF EQ ST 2
+                RETURN
+            END
+        END
+        CONSOLE WRITE "FILE REMOTE ERROR STATUS="
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    SET OK 1
+    RETURN
+END
+
+DEFINE READ_NOTE_ID
+    LINE "NOTE: resource ID (0 = new note):"
+    CONSOLE READ NOTE_INPUT ST
+    SET OK 0
+    IF NE ST 0
+        RETURN
+    END
+    TEXT PARSE RESOURCE_ID NOTE_INPUT 10 ST
+    IF EQ ST 0
+        SET OK 1
+    END
+    RETURN
+END
+
+DEFINE EDIT_BODY
+    CALL READ_NOTE_ID
+    IF NE OK 1
+        RETURN
+    END
+    LINE "NOTE: scrivi una riga, poi INVIO (max 159 byte)"
+    CONSOLE READ NOTE_INPUT ST
+    IF NE ST 0
+        LINE "NOTE INPUT ERROR/TRUNCATED"
+        RETURN
+    END
+    SET N 0
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        LOAD B NOTE_INPUT N
+        IF EQ B 0
+            SET ACTIVE 0
+        ELSE
+            ADD N 1
+            IF EQ N 159
+                SET ACTIVE 0
+            END
+        END
+    END
+    IF NE RESOURCE_ID 0
+        FILE OPEN_REVISION ST RESOURCE_ID
+        IF NE ST 0
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+        FILE HANDLE FH
+        FILE TRUNCATE ST FH 0
+        IF NE ST 0
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+    ELSE
+        FILE CREATE ST "note0.txt"
+        IF NE ST 0
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+        FILE HANDLE FH
+    END
+    FILE WRITE ST FH 0 NOTE_INPUT N
+    IF NE ST 0
+        LINE "NOTE WRITE SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "NOTE WRITE FAILED"
+        RETURN
+    END
+    FILE WRITTEN I
+    IF NE I N
+        LINE "NOTE PARTIAL WRITE"
+        RETURN
+    END
+    FILE COMMIT ST FH
+    IF NE ST 0
+        LINE "NOTE COMMIT SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "NOTE COMMIT FAILED"
+        RETURN
+    END
+    FILE ENTRYID RESOURCE_ID
+    CONSOLE WRITE "NOTE ID="
+    CONSOLE PRINT RESOURCE_ID 10
+    CONSOLE NL
+    FILE CLOSE ST FH
+    IF NE ST 0
+        LINE "NOTE CLOSE SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 1
+        SET FH 0
+    END
+    IF NE OK 1
+        LINE "NOTE CLOSE FAILED"
+        RETURN
+    END
+    LINE "NOTE SALVATA"
+    RETURN
+END
+
+DEFINE SHOW_BODY
+    CALL READ_NOTE_ID
+    IF NE OK 1
+        RETURN
+    END
+    IF EQ RESOURCE_ID 0
+        RETURN
+    END
+    FILE OPENREAD ST RESOURCE_ID
+    IF NE ST 0
+        LINE "NOTE OPENREAD SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "NOTE OPENREAD FAILED"
+        RETURN
+    END
+    FILE HANDLE FH
+    FILE READ ST FH 0 192
+    IF NE ST 0
+        LINE "NOTE READ SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "NOTE READ FAILED"
+        RETURN
+    END
+    FILE DATA N READ_BUF 192
+    IF EQ N 0xFFFF
+        LINE "NOTE READ BUFFER ERROR"
+        RETURN
+    END
+    SET I 0
+    WHILE LT I N
+        LOAD B READ_BUF I
+        PUTC B
+        ADD I 1
+    END
+    CONSOLE NL
+    FILE CLOSE ST FH
+    IF NE ST 0
+        LINE "NOTE CLOSE SEND FAILED"
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 1
+        SET FH 0
+    END
+    RETURN
+END
+
+; All commands use a single FILE handle at a time. Cleanup always runs, even
+; when a step in the worker returns early. No global close-all is performed.
+DEFINE CLEANUP
+    VAR INFLIGHT U16 0
+    VAR CLOSE_STATUS U16 0
+    IF EQ FH 0
+        RETURN
+    END
+    FILE INFLIGHT INFLIGHT
+    IF NE INFLIGHT 0
+        ; Cannot safely issue CLOSE while a previous request has unknown state.
+        ; A disconnected LINK session resets the host handles separately.
+        LINE "FILE: CLOSE PENDING; RECONNECT IF LINK FAILED"
+        RETURN
+    END
+    FILE CLOSE CLOSE_STATUS FH
+    IF NE CLOSE_STATUS 0
+        LINE "FILE: CLOSE SEND ERROR"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        LINE "FILE: CLOSE NOT CONFIRMED"
+        RETURN
+    END
+    SET FH 0
+    RETURN
+END
+
+; External command entry point: do not leave the handle allocated on error.
+DEFINE EDIT
+    ; Do not lose track of a handle whose previous CLOSE was uncertain.
+    CALL CLEANUP
+    IF NE FH 0
+        LINE "FILE: HANDLE STILL OPEN"
+        RETURN
+    END
+    CALL EDIT_BODY
+    CALL CLEANUP
+    RETURN
+END
+
+; External command entry point: do not leave the handle allocated on error.
+DEFINE SHOW
+    ; Do not lose track of a handle whose previous CLOSE was uncertain.
+    CALL CLEANUP
+    IF NE FH 0
+        LINE "FILE: HANDLE STILL OPEN"
+        RETURN
+    END
+    CALL SHOW_BODY
+    CALL CLEANUP
+    RETURN
+END

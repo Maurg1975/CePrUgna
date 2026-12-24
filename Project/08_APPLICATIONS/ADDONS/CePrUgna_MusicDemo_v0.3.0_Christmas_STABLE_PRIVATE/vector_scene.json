@@ -1,0 +1,26 @@
+{
+  "width": 640,
+  "height": 480,
+  "background": [
+    4,
+    12,
+    25
+  ],
+  "period_ms": 240,
+  "divisions": 16,
+  "center": [
+    32768,
+    32768
+  ],
+  "step_x": 936,
+  "step_y": 1560,
+  "pulse_step_x": 6,
+  "pulse_step_y": 10,
+  "pulse_half_frames": 12,
+  "build_lines": 15,
+  "build_rule": "centered_scale_and_symmetric_pairs",
+  "light_wave_frames": 32,
+  "light_wave_half_speed": 2,
+  "light_wave_width": 3,
+  "aspect_policy": "fit_reference_4_3_using_capabilities"
+}

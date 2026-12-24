@@ -1,0 +1,624 @@
+; PACKAGE 0.1.0 RC1 - CAT-011..015, FILE remains generic.
+ARRAY EVENTS BYTE 255 0
+ARRAY BUF BYTE 161 0
+ARRAY LABELBUF BYTE 161 0
+ARRAY CURTYPE BYTE 129 0
+ARRAY TYPEBUF BYTE 129 0
+VAR INPUTSTR STR 0
+VAR CURSTR STR 0
+VAR EP U16 0
+VAR RO U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR ST U16 0
+VAR OK U16 0
+VAR REMOTE U16 0
+VAR FH U16 0
+VAR PID U32 0
+VAR CID U32 0
+VAR RID U32 0
+VAR CUR U32 0
+VAR PARSED U32 0
+VAR KIND U16 0
+VAR CMP U16 0
+VAR N U16 0
+VAR MORE U16 0
+VAR SHOWN U16 0
+VAR DIR U16 0
+VAR B BYTE 0
+VAR SUCCESS U16 0
+
+DEFINE WAITFILE
+    SET OK 0
+    SET REMOTE 0xFFFF
+    IF NE ST 0
+        CONSOLE WRITE "FILE local status="
+        CONSOLE PRINT ST 10
+        NL
+        RETURN
+    END
+    WHILE EQ OK 0
+        EVENT AWAIT EVENTS 255 EP RO LEN IO
+        IF NE IO 0
+            LINE "LINK error; reconnect if pending"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP RO LEN
+        IF EQ ACCEPTED 2
+            LINE "Malformed FILE reply"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET OK 1
+        END
+    END
+    FILE STATUS REMOTE
+    IF NE REMOTE 0
+        SET OK 0
+    END
+    RETURN
+END
+
+DEFINE REPORT
+    IF EQ OK 1
+        LINE "PACKAGE OK"
+    ELSE
+        CONSOLE WRITE "PACKAGE FAILED status="
+        CONSOLE PRINT REMOTE 10
+        NL
+    END
+    RETURN
+END
+
+DEFINE CLOSE_HANDLE
+    IF EQ FH 0
+        SET OK 1
+        RETURN
+    END
+    FILE CLOSE ST FH
+    CALL WAITFILE
+    IF EQ OK 1
+        SET FH 0
+    ELSE
+        LINE "Close not confirmed; reconnect before retrying"
+    END
+    RETURN
+END
+
+DEFINE READY
+    SET OK 0
+    FILE INFLIGHT ST
+    IF NE ST 0
+        LINE "FILE request pending; reconnect"
+        RETURN
+    END
+    CALL CLOSE_HANDLE
+    RETURN
+END
+
+DEFINE READBUF
+    SET INPUTSTR BUF
+    CONSOLE READ BUF ST
+    SET OK 0
+    IF EQ ST 0
+        SET OK 1
+    ELSE
+        LINE "Invalid/truncated input"
+    END
+    RETURN
+END
+
+DEFINE READID
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    TEXT PARSE PARSED BUF 10 ST
+    IF NE ST 0
+        SET OK 0
+    END
+    IF EQ PARSED 0
+        SET OK 0
+    END
+    IF EQ OK 0
+        LINE "Invalid positive U32 ID"
+    END
+    RETURN
+END
+
+; KIND: 0 ordinary, 1 package, 2 error. First verify resource exists.
+DEFINE CLASSIFY
+    SET KIND 2
+    FILE STAT ST RID
+    CALL WAITFILE
+    IF NE OK 1
+        CALL REPORT
+        RETURN
+    END
+    FILE META_GET_TYPED ST RID "resource.kind"
+    CALL WAITFILE
+    IF NE OK 1
+        IF EQ REMOTE 2
+            SET KIND 0
+        ELSE
+            CALL REPORT
+        END
+        RETURN
+    END
+    FILE META_TYPE N
+    IF NE N 0
+        LINE "Invalid resource.kind type"
+        RETURN
+    END
+    FILE META_TYPED_TEXT N LABELBUF 161
+    IF EQ N 0xFFFF
+        RETURN
+    END
+    TEXT COMPARE CMP LABELBUF "package"
+    SET KIND 0
+    IF EQ CMP 0
+        SET KIND 1
+    END
+    RETURN
+END
+
+DEFINE PICKPACKAGE
+    CALL READY
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Package ID:"
+    CALL READID
+    IF NE OK 1
+        RETURN
+    END
+    SET PID PARSED
+    SET RID PID
+    CALL CLASSIFY
+    SET OK 0
+    IF EQ KIND 1
+        SET OK 1
+    ELSE
+        LINE "Not a package"
+    END
+    RETURN
+END
+
+DEFINE PICKPAIR
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Component ID:"
+    CALL READID
+    IF NE OK 1
+        RETURN
+    END
+    SET CID PARSED
+    RETURN
+END
+
+DEFINE PRINTRESOURCE
+    CONSOLE PRINT RID 10
+    CONSOLE WRITE "  "
+    FILE NAME_GET ST RID
+    CALL WAITFILE
+    IF EQ OK 1
+        FILE NAME_DATA N LABELBUF 161
+        IF NE N 0xFFFF
+            CONSOLE WRITE LABELBUF
+            NL
+            RETURN
+        END
+    END
+    LINE "[name unavailable]"
+    RETURN
+END
+
+DEFINE PAUSEPAGE
+    ADD SHOWN 1
+    SET OK 1
+    IF LT SHOWN 10
+        RETURN
+    END
+    SET SHOWN 0
+    LINE "More? Y to continue, other to stop:"
+    CALL READBUF
+    IF EQ OK 1
+        TEXT COMPARE CMP BUF "Y"
+        IF NE CMP 0
+            TEXT COMPARE CMP BUF "y"
+        END
+        IF NE CMP 0
+            SET OK 0
+        END
+    END
+    RETURN
+END
+
+DEFINE HELP
+    LINE "CePrUgna PACKAGE v0.2.0 CRM RC1"
+    LINE "PACKAGE CREATE / LIST / RENAME / DESC"
+    LINE "PACKAGE ADD / REMOVE / MEMBERS / WHERE"
+    LINE "PACKAGE TAG / UNTAG / TAGS / DELETE"
+    LINE "IDs identify resources; DELETE requires no links."
+    RETURN
+END
+
+DEFINE CREATE
+    CALL READY
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Package name:"
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    FILE CREATE_ORIGINAL ST INPUTSTR
+    CALL WAITFILE
+    IF NE OK 1
+        CALL REPORT
+        RETURN
+    END
+    FILE HANDLE FH
+    FILE META_SET ST FH "resource.kind" "package"
+    CALL WAITFILE
+    SET SUCCESS 0
+    IF EQ OK 1
+        FILE COMMIT ST FH
+        CALL WAITFILE
+        IF EQ OK 1
+            FILE ENTRYID PID
+            SET SUCCESS 1
+            CONSOLE WRITE "Created package ID="
+            CONSOLE PRINT PID 10
+            NL
+        ELSE
+            CALL REPORT
+        END
+    ELSE
+        CALL REPORT
+    END
+    CALL CLOSE_HANDLE
+    IF EQ SUCCESS 1
+        CALL REPORT
+    END
+    RETURN
+END
+
+DEFINE LISTPACKAGES
+    CALL READY
+    IF NE OK 1
+        RETURN
+    END
+    SET CUR 0
+    SET SHOWN 0
+    LINE "Packages (ID / name):"
+    WHILE EQ OK 1
+        FILE META_CURSOR ST CUR
+        IF NE ST 0
+            LINE "Cursor error"
+            RETURN
+        END
+        FILE META_FIND ST 1 "resource.kind" "package"
+        CALL WAITFILE
+        IF NE OK 1
+            CALL REPORT
+            RETURN
+        END
+        FILE META_COUNT N
+        IF EQ N 0
+            LINE "End of packages"
+            RETURN
+        END
+        FILE META_ID RID 0
+        FILE META_NEXT CUR
+        CALL PRINTRESOURCE
+        IF EQ CUR 0
+            LINE "End of packages"
+            RETURN
+        END
+        CALL PAUSEPAGE
+    END
+    RETURN
+END
+
+DEFINE RENAME
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    LINE "New package name:"
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    FILE RENAME ST PID INPUTSTR
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END
+
+DEFINE DESC
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    FILE META_GET ST PID "resource.description"
+    CALL WAITFILE
+    IF EQ OK 1
+        FILE META_TEXT N LABELBUF 161
+        IF NE N 0xFFFF
+            CONSOLE WRITE "Current: "
+            CONSOLE WRITE LABELBUF
+            NL
+        END
+    ELSE
+        IF NE REMOTE 2
+            CALL REPORT
+            RETURN
+        END
+    END
+    LINE "New description (empty clears; max 128 bytes):"
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    TEXT LENGTH N BUF
+    IF LT 128 N
+        LINE "Description too long"
+        RETURN
+    END
+    IF EQ N 0
+        FILE META_UPDATE ST PID "resource.description" 1
+    ELSE
+        FILE META_UPDATE_VALUE ST INPUTSTR
+        IF NE ST 0
+            CALL WAITFILE
+            CALL REPORT
+            RETURN
+        END
+        FILE META_UPDATE ST PID "resource.description" 0
+    END
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END
+
+DEFINE ADDMEMBER
+    CALL PICKPAIR
+    IF NE OK 1
+        RETURN
+    END
+    SET RID CID
+    CALL CLASSIFY
+    IF NE KIND 0
+        LINE "Component must be an existing non-package resource"
+        RETURN
+    END
+    FILE REL_TYPE_SET ST "member"
+    IF NE ST 0
+        RETURN
+    END
+    FILE REL_ADD ST PID CID
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END
+
+DEFINE REMOVEMEMBER
+    CALL PICKPAIR
+    IF NE OK 1
+        RETURN
+    END
+    FILE REL_TYPE_SET ST "member"
+    IF NE ST 0
+        RETURN
+    END
+    FILE REL_REMOVE ST PID CID
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END
+
+; Scan generic relation pages, retain continuation before name/kind reads.
+DEFINE SHOWREL
+    SET CUR 0
+    SET CURSTR CURTYPE
+    STORE CURTYPE 0 0
+    SET SHOWN 0
+    SET MORE 1
+    WHILE EQ MORE 1
+        FILE REL_CURSOR ST CUR
+        IF NE ST 0
+            RETURN
+        END
+        IF EQ DIR 0
+            FILE REL_FROM ST PID 1 CURSTR
+        ELSE
+            FILE REL_TO ST PID 1 CURSTR
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            CALL REPORT
+            RETURN
+        END
+        FILE REL_COUNT N
+        FILE REL_MORE MORE
+        IF EQ N 0
+            IF EQ MORE 1
+                LINE "Invalid relation page"
+                RETURN
+            END
+            LINE "End of members"
+            RETURN
+        END
+        FILE REL_ID CUR 0
+        FILE REL_TYPE N 0 CURTYPE 129
+        IF EQ N 0xFFFF
+            LINE "Invalid relation type"
+            RETURN
+        END
+        TEXT COMPARE CMP CURTYPE "member"
+        IF EQ CMP 0
+            SET RID CUR
+            IF EQ DIR 1
+                CALL CLASSIFY
+                IF EQ KIND 2
+                    RETURN
+                END
+                IF EQ KIND 1
+                    CALL PRINTRESOURCE
+                    IF EQ MORE 1
+                        CALL PAUSEPAGE
+                        IF NE OK 1
+                            RETURN
+                        END
+                    END
+                END
+            ELSE
+                CALL PRINTRESOURCE
+                IF EQ MORE 1
+                    CALL PAUSEPAGE
+                    IF NE OK 1
+                        RETURN
+                    END
+                END
+            END
+        END
+    END
+    LINE "End of members"
+    RETURN
+END
+
+DEFINE MEMBERS
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    SET DIR 0
+    LINE "Components (ID / name):"
+    CALL SHOWREL
+    RETURN
+END
+
+DEFINE WHERE
+    CALL READY
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Component ID:"
+    CALL READID
+    IF NE OK 1
+        RETURN
+    END
+    SET PID PARSED
+    SET RID PID
+    CALL CLASSIFY
+    IF NE KIND 0
+        LINE "Not an ordinary resource"
+        RETURN
+    END
+    SET DIR 1
+    LINE "Packages containing component (ID / name):"
+    CALL SHOWREL
+    RETURN
+END
+
+DEFINE TAG
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Subject to add:"
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    FILE SUBJECT_ADD ST PID INPUTSTR
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END
+
+DEFINE UNTAG
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Subject to remove:"
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    FILE SUBJECT_REMOVE ST PID INPUTSTR
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END
+
+DEFINE TAGS
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    SET CURSTR CURTYPE
+    STORE CURTYPE 0 0
+    SET SHOWN 0
+    SET MORE 1
+    WHILE EQ MORE 1
+        FILE SUBJECT_LIST ST PID 1 CURSTR
+        CALL WAITFILE
+        IF NE OK 1
+            CALL REPORT
+            RETURN
+        END
+        FILE SUBJECT_COUNT N
+        FILE SUBJECT_MORE MORE
+        IF EQ N 0
+            IF EQ MORE 1
+                LINE "Invalid subject page"
+                RETURN
+            END
+            LINE "End of subjects"
+            RETURN
+        END
+        FILE SUBJECT_DATA N 0 CURTYPE 129
+        IF EQ N 0xFFFF
+            RETURN
+        END
+        CONSOLE WRITE CURTYPE
+        NL
+        IF EQ MORE 1
+            CALL PAUSEPAGE
+            IF NE OK 1
+                RETURN
+            END
+        END
+    END
+    LINE "End of subjects"
+    RETURN
+END
+
+DEFINE DELETEPACKAGE
+    CALL PICKPACKAGE
+    IF NE OK 1
+        RETURN
+    END
+    LINE "Delete package only? Remove all links first. Type DELETE:"
+    CALL READBUF
+    IF NE OK 1
+        RETURN
+    END
+    TEXT COMPARE CMP BUF "DELETE"
+    IF NE CMP 0
+        LINE "Cancelled"
+        RETURN
+    END
+    FILE DELETE ST PID
+    CALL WAITFILE
+    CALL REPORT
+    RETURN
+END

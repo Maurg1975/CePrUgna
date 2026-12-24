@@ -1,0 +1,6 @@
+REM "CHESSAI minimal immediate-reversal regression"
+MODULE SHUFFLEMIN
+VERSION 0 1 0
+USE CHESS 0.1.2
+USE CHESSAI 0.1.4
+COMMAND RUN RUN

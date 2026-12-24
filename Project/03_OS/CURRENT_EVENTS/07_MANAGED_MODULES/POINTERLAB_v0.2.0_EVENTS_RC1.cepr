@@ -1,0 +1,263 @@
+; POINTERLAB v0.2.0 EVENTS RC1, INPUT v0.1 + VECTOR v0.2.
+; Absolute pointer: center-to-pointer segment. Buttons change its color.
+; Relative movement: green rectangle. Wheel: yellow diamond.
+; Every feedback update is a complete committed scene, maximum 7 items.
+ARRAY PAYLOAD BYTE 255 0
+ARRAY TX BYTE 32 0
+ARRAY LAST BYTE 4 0
+VAR TXPTR U32 0
+VAR ACTIVE U16 0
+VAR ENDPOINT U16 0
+VAR OPCODE U16 0
+VAR LENGTHV U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR TMP U16 0
+VAR B BYTE 0
+VAR PRIMARY U16 0
+DEFINE CLEAR
+    STORE TX 0 0
+    STORE TX 1 0
+    STORE TX 2 0
+    EVENT PUBLISH 5 3 TX 3 STATUS
+    RETURN
+END
+DEFINE BEGIN_SCENE
+    EVENT PUBLISH 5 11 TX 0 STATUS
+    RETURN
+END
+DEFINE END_SCENE
+    EVENT PUBLISH 5 12 TX 0 STATUS
+    RETURN
+END
+DEFINE CYAN
+    STORE TX 0 0
+    STORE TX 1 255
+    STORE TX 2 255
+    EVENT PUBLISH 5 4 TX 3 STATUS
+    RETURN
+END
+DEFINE MAGENTA
+    STORE TX 0 255
+    STORE TX 1 64
+    STORE TX 2 160
+    EVENT PUBLISH 5 4 TX 3 STATUS
+    RETURN
+END
+DEFINE GREEN
+    STORE TX 0 64
+    STORE TX 1 255
+    STORE TX 2 96
+    EVENT PUBLISH 5 4 TX 3 STATUS
+    RETURN
+END
+DEFINE YELLOW
+    STORE TX 0 255
+    STORE TX 1 224
+    STORE TX 2 32
+    EVENT PUBLISH 5 4 TX 3 STATUS
+    RETURN
+END
+DEFINE CENTER
+    STORE TX 0 0
+    STORE TX 1 128
+    STORE TX 2 0
+    STORE TX 3 128
+    EVENT PUBLISH 5 5 TX 4 STATUS
+    RETURN
+END
+DEFINE CURSOR_SCENE
+    CALL BEGIN_SCENE
+    IF NZ PRIMARY
+        CALL MAGENTA
+    ELSE
+        CALL CYAN
+    END
+    CALL CENTER
+    EVENT PUBLISH 5 6 LAST 4 STATUS
+    CALL END_SCENE
+    RETURN
+END
+DEFINE RELATIVE_SCENE
+    CALL BEGIN_SCENE
+    CALL GREEN
+    STORE TX 0 0
+    STORE TX 1 96
+    STORE TX 2 0
+    STORE TX 3 80
+    EVENT PUBLISH 5 5 TX 4 STATUS
+    STORE TX 0 255
+    STORE TX 1 159
+    STORE TX 2 0
+    STORE TX 3 80
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    STORE TX 0 255
+    STORE TX 1 159
+    STORE TX 2 255
+    STORE TX 3 175
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    STORE TX 0 0
+    STORE TX 1 96
+    STORE TX 2 255
+    STORE TX 3 175
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    STORE TX 0 0
+    STORE TX 1 96
+    STORE TX 2 0
+    STORE TX 3 80
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    CALL END_SCENE
+    RETURN
+END
+DEFINE WHEEL_SCENE
+    CALL BEGIN_SCENE
+    CALL YELLOW
+    STORE TX 0 0
+    STORE TX 1 128
+    STORE TX 2 0
+    STORE TX 3 32
+    EVENT PUBLISH 5 5 TX 4 STATUS
+    STORE TX 0 255
+    STORE TX 1 223
+    STORE TX 2 0
+    STORE TX 3 128
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    STORE TX 0 0
+    STORE TX 1 128
+    STORE TX 2 255
+    STORE TX 3 223
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    STORE TX 0 0
+    STORE TX 1 32
+    STORE TX 2 0
+    STORE TX 3 128
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    STORE TX 0 0
+    STORE TX 1 128
+    STORE TX 2 0
+    STORE TX 3 32
+    EVENT PUBLISH 5 6 TX 4 STATUS
+    CALL END_SCENE
+    RETURN
+END
+DEFINE GET_VECTOR_CAP U16
+    EVENT PUBLISH 5 9 TX 0 STATUS
+    IF NE STATUS 0
+        RETURN 0
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT PAYLOAD 255 ENDPOINT OPCODE LENGTHV IO
+        IF EQ ENDPOINT 0
+            IF EQ OPCODE 3
+                RETURN 0
+            END
+        END
+        IF NE IO 0
+            RETURN 0
+        END
+        IF EQ ENDPOINT 1
+            IF EQ OPCODE 1
+                IF EQ LENGTHV 2
+                    LOAD B PAYLOAD 0
+                    IF EQ B 41
+                        RETURN 0
+                    END
+                END
+            END
+        END
+        IF EQ ENDPOINT 5
+            IF EQ OPCODE 10
+                IF NE LENGTHV 8
+                    RETURN 0
+                END
+                SET TXPTR PAYLOAD
+                LOAD TMP TXPTR 0
+                IF LT TMP 16
+                    RETURN 0
+                END
+                LOAD B PAYLOAD 6
+                AND B 3
+                IF NE B 3
+                    RETURN 0
+                END
+                RETURN 1
+            END
+        END
+    END
+    RETURN 0
+END
+DEFINE DISPATCH_FRAME
+    IF NE ENDPOINT 1
+        RETURN
+    END
+    IF EQ OPCODE 1
+        IF EQ LENGTHV 2
+            LOAD B PAYLOAD 0
+            IF EQ B 41
+                SET ACTIVE 0
+            END
+        END
+    END
+    IF EQ OPCODE 4
+        IF EQ LENGTHV 4
+            COPY LAST PAYLOAD 4
+            CALL CURSOR_SCENE
+        END
+    END
+    IF EQ OPCODE 5
+        IF EQ LENGTHV 4
+            CALL RELATIVE_SCENE
+        END
+    END
+    IF EQ OPCODE 6
+        IF EQ LENGTHV 2
+            LOAD B PAYLOAD 0
+            AND B 1
+            SET PRIMARY B
+            CALL CURSOR_SCENE
+        END
+    END
+    IF EQ OPCODE 7
+        IF EQ LENGTHV 4
+            CALL WHEEL_SCENE
+        END
+    END
+    RETURN
+END
+DEFINE RUN
+    SET ACTIVE 1
+    SET PRIMARY 0
+    CALL TMP GET_VECTOR_CAP
+    IF EQ TMP 0
+        LINE "ERR VECTOR CAPABILITIES"
+        RETURN
+    END
+    STORE LAST 0 0
+    STORE LAST 1 128
+    STORE LAST 2 0
+    STORE LAST 3 128
+    CALL CLEAR
+    CALL CURSOR_SCENE
+    LINE "POINTER - ESC TO RETURN"
+    EVENT INTEREST 1 STATUS
+    IF NE STATUS 0
+        RETURN
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT PAYLOAD 255 ENDPOINT OPCODE LENGTHV IO
+        IF EQ IO 0
+            IF EQ ENDPOINT 0
+                IF EQ OPCODE 3
+                    LINE "ERR REMOTE ENDPOINT"
+                    SET ACTIVE 0
+                END
+            END
+        END
+        IF EQ IO 0
+            CALL DISPATCH_FRAME
+        ELSE
+            SET ACTIVE 0
+        END
+    END
+    RETURN
+END

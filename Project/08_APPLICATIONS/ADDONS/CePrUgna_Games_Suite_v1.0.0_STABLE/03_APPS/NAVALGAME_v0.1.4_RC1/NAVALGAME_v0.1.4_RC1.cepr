@@ -1,0 +1,741 @@
+; Buffered grid output, unchanged game logic
+; CePrUgna NAVALGAME 0.1.3 STABLE
+; Interactive front-end for NAVAL 0.1.1 STABLE + NAVALAI 0.1.0 STABLE.
+; Human fleet placement, automatic computer placement, 0/1/2 human players, three AI levels.
+
+VAR RUNSERIAL U16 1
+
+DEFINE PRINTCOL X U16
+    VAR C U16 65
+    ADD C X
+    PUTC C
+    RETURN
+END
+
+DEFINE PRINTPOS X U16 Y U16
+    CALL PRINTCOL X
+    ADD Y 1
+    PRINT Y 10
+    RETURN
+END
+
+DEFINE SHOTCHAR BYTE V U16
+    IF EQ V 0
+        RETURN 46
+    END
+    IF EQ V 1
+        RETURN 111
+    END
+    IF EQ V 2
+        RETURN 88
+    END
+    RETURN 35
+END
+
+DEFINE SHOWTARGET S U32
+    ARRAY ROWBUF BYTE 32 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR R U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    ARRAY DIGITS BYTE 10 0
+    STORE DIGITS 0 48
+    STORE DIGITS 1 49
+    STORE DIGITS 2 50
+    STORE DIGITS 3 51
+    STORE DIGITS 4 52
+    STORE DIGITS 5 53
+    STORE DIGITS 6 54
+    STORE DIGITS 7 55
+    STORE DIGITS 8 56
+    STORE DIGITS 9 57
+    LINE "Target map: . unknown, o miss, X hit, # sunk"
+    LINE "     A B C D E F G H I J"
+    SET Y 0
+    WHILE LT Y 10
+        SET R Y
+        ADD R 1
+        SET I 0
+        STORE ROWBUF I 32
+        ADD I 1
+        IF LT R 10
+            STORE ROWBUF I 32
+            ADD I 1
+            LOAD CH DIGITS R
+            STORE ROWBUF I CH
+            ADD I 1
+        ELSE
+            STORE ROWBUF I 49
+            ADD I 1
+            STORE ROWBUF I 48
+            ADD I 1
+        END
+        STORE ROWBUF I 32
+        ADD I 1
+        STORE ROWBUF I 32
+        ADD I 1
+        SET X 0
+        WHILE LT X 10
+            GRID FETCH V S X Y
+            CALL CH SHOTCHAR V
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT X 9
+                STORE ROWBUF I 32
+                ADD I 1
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    NL
+    RETURN
+END
+
+DEFINE SHOWOWN G U32 S U32
+    ARRAY ROWBUF BYTE 32 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR R U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    ARRAY DIGITS BYTE 10 0
+    VAR B U16 0
+    STORE DIGITS 0 48
+    STORE DIGITS 1 49
+    STORE DIGITS 2 50
+    STORE DIGITS 3 51
+    STORE DIGITS 4 52
+    STORE DIGITS 5 53
+    STORE DIGITS 6 54
+    STORE DIGITS 7 55
+    STORE DIGITS 8 56
+    STORE DIGITS 9 57
+    LINE "Your fleet: S ship, o enemy miss, X/# hit"
+    LINE "     A B C D E F G H I J"
+    SET Y 0
+    WHILE LT Y 10
+        SET R Y
+        ADD R 1
+        SET I 0
+        STORE ROWBUF I 32
+        ADD I 1
+        IF LT R 10
+            STORE ROWBUF I 32
+            ADD I 1
+            LOAD CH DIGITS R
+            STORE ROWBUF I CH
+            ADD I 1
+        ELSE
+            STORE ROWBUF I 49
+            ADD I 1
+            STORE ROWBUF I 48
+            ADD I 1
+        END
+        STORE ROWBUF I 32
+        ADD I 1
+        STORE ROWBUF I 32
+        ADD I 1
+        SET X 0
+        WHILE LT X 10
+            GRID FETCH V S X Y
+            IF EQ V 0
+                GRID FETCH B G X Y
+                SET CH 46
+                IF NZ B
+                    SET CH 83
+                END
+            ELSE
+                CALL CH SHOTCHAR V
+            END
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT X 9
+                STORE ROWBUF I 32
+                ADD I 1
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    NL
+    RETURN
+END
+
+DEFINE INPUTMAX U16 MAX U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR LIMIT U16 0
+    SET LIMIT MAX
+    ADD LIMIT 1
+    WHILE LT MAX V
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        ELSE
+            IF LT V LIMIT
+            ELSE
+                SET V 99
+            END
+        END
+        IF EQ V 99
+            WRITE "Enter a value from 0 to "
+            PRINT MAX 10
+            LINE "."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT13 U16
+    VAR V U16 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 3
+        IF EQ V 99
+            RETURN 0
+        END
+        IF EQ V 0
+            LINE "Enter 1, 2 or 3."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT12 U16
+    VAR V U16 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 2
+        IF EQ V 99
+            RETURN 0
+        END
+        IF EQ V 0
+            LINE "Enter 1 or 2."
+        END
+    END
+    RETURN V
+END
+
+; Accept A1..J10 (also lower-case), return 1..100. 0 = input failure.
+DEFINE INPUTPOS U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR B0 BYTE 0
+    VAR B1 BYTE 0
+    VAR B2 BYTE 0
+    VAR B3 BYTE 0
+    VAR C U16 0
+    VAR D1 U16 0
+    VAR D2 U16 0
+    VAR E U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR P U16 0
+    VAR OK U16 0
+
+    WHILE EQ OK 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        LOAD B0 BUFFER 0
+        LOAD B1 BUFFER 1
+        LOAD B2 BUFFER 2
+        LOAD B3 BUFFER 3
+        SET C B0
+        SET D1 B1
+        SET D2 B2
+        SET E B3
+
+        IF LT C 97
+        ELSE
+            IF LT C 107
+                SUB C 32
+            END
+        END
+
+        SET OK 1
+        IF LT C 65
+            SET OK 0
+        ELSE
+            IF LT C 75
+            ELSE
+                SET OK 0
+            END
+        END
+
+        SET X C
+        SUB X 65
+
+        ; A1..J9: second byte digit 1..9 and third byte zero.
+        IF LT D1 49
+            SET OK 0
+        ELSE
+            IF LT D1 58
+                IF EQ D2 0
+                    SET Y D1
+                    SUB Y 49
+                ELSE
+                    ; A10..J10 only.
+                    IF EQ D1 49
+                        IF EQ D2 48
+                            IF EQ E 0
+                                SET Y 9
+                            ELSE
+                                SET OK 0
+                            END
+                        ELSE
+                            SET OK 0
+                        END
+                    ELSE
+                        SET OK 0
+                    END
+                END
+            ELSE
+                SET OK 0
+            END
+        END
+
+        IF NZ OK
+            SET P Y
+            MUL P 10
+            ADD P X
+            ADD P 1
+            RETURN P
+        END
+        LINE "Enter a coordinate A1..J10."
+    END
+    RETURN 0
+END
+
+DEFINE RESULTTEXT R U16
+    IF EQ R 1
+        LINE "Miss."
+    ELSE
+        IF EQ R 2
+            LINE "Hit!"
+        ELSE
+            IF EQ R 3
+                LINE "Ship sunk!"
+            ELSE
+                IF EQ R 4
+                    LINE "Ship sunk - fleet destroyed!"
+                END
+            END
+        END
+    END
+    RETURN
+END
+
+DEFINE HIDESCREEN
+    VAR I U16 0
+    SET I 0
+    WHILE LT I 24
+        NL
+        ADD I 1
+    END
+    RETURN
+END
+
+; Manual placement for a human fleet. Ships may touch, but may not overlap.
+; The entered coordinate is the leftmost cell for horizontal placement or
+; the topmost cell for vertical placement.
+DEFINE PLACEHUMAN U16 G U32 S U32 PLAYER U16
+    VAR N U16 1
+    VAR SPEC U16 0
+    VAR LEN U16 0
+    VAR POS U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR DIRIN U16 0
+    VAR DIR U16 0
+    VAR ST U16 0
+    VAR OK U16 0
+
+    NL
+    WRITE "Player "
+    PRINT PLAYER 10
+    LINE " - place your fleet."
+    LINE "Ships may touch but cannot overlap."
+    LINE "For horizontal placement, the coordinate is the left end."
+    LINE "For vertical placement, the coordinate is the top end."
+
+    SET N 1
+    WHILE LT N 6
+        IF EQ N 1
+            SET SPEC 21
+            SET LEN 5
+        ELSE
+            IF EQ N 2
+                SET SPEC 36
+                SET LEN 4
+            ELSE
+                IF EQ N 3
+                    SET SPEC 51
+                    SET LEN 3
+                ELSE
+                    IF EQ N 4
+                        SET SPEC 67
+                        SET LEN 3
+                    ELSE
+                        SET SPEC 82
+                        SET LEN 2
+                    END
+                END
+            END
+        END
+
+        CALL SHOWOWN G S
+        SET OK 0
+        WHILE EQ OK 0
+            WRITE "Place ship "
+            PRINT N 10
+            WRITE " (length "
+            PRINT LEN 10
+            LINE ")."
+            WRITE "Start coordinate (A1-J10): "
+            CALL POS INPUTPOS
+            IF EQ POS 0
+                RETURN 0
+            END
+            SUB POS 1
+            SET X POS
+            MOD X 10 ST
+            SET Y POS
+            DIV Y 10 ST
+
+            LINE "Direction: 1 = horizontal, 2 = vertical"
+            WRITE "Direction: "
+            CALL DIRIN INPUT12
+            IF EQ DIRIN 0
+                RETURN 0
+            END
+            SET DIR DIRIN
+            SUB DIR 1
+
+            NAVAL PLACE OK G X Y SPEC DIR
+            IF EQ OK 0
+                LINE "Invalid position: ship does not fit or overlaps another ship."
+                LINE "Try again."
+            END
+        END
+        ADD N 1
+    END
+
+    CALL SHOWOWN G S
+    LINE "Fleet placement complete."
+    RETURN 1
+END
+
+DEFINE RUN
+    ARRAY G1 U16 4 0
+    ARRAY G2 U16 4 0
+    ARRAY S1 U16 4 0
+    ARRAY S2 U16 4 0
+    ARRAY B1 U16 100 0
+    ARRAY B2 U16 100 0
+    ARRAY T1 U16 100 0
+    ARRAY T2 U16 100 0
+    ARRAY WAITBUF BYTE 8 0
+    VAR WAITSTATUS U16 0
+    VAR HUMANS U16 0
+    VAR HUMANSIDE U16 1
+    VAR D1 U16 3
+    VAR D2 U16 3
+    VAR TURN U16 1
+    VAR HUMAN U16 0
+    VAR POS U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ST U16 0
+    VAR RES U16 0
+    VAR OK U16 0
+    VAR WIN U16 0
+    VAR SEED1 U16 0
+    VAR SEED2 U16 0
+    VAR PLACESEED1 U16 0
+    VAR PLACESEED2 U16 0
+    VAR LEFT1 U16 0
+    VAR LEFT2 U16 0
+
+    LINE "CePrUgna NAVAL"
+    LINE "Traditional 10x10 naval guessing game. Fleet lengths: 5,4,3,3,2."
+    LINE "Human players: 0, 1 or 2"
+    WRITE "Players: "
+    CALL HUMANS INPUTMAX 2
+    IF EQ HUMANS 99
+        LINE "ERR INPUT"
+        RETURN
+    END
+
+    IF EQ HUMANS 1
+        LINE "Choose your side: 1 = Player 1, 2 = Player 2"
+        WRITE "Side: "
+        CALL HUMANSIDE INPUT12
+        IF EQ HUMANSIDE 0
+            LINE "ERR INPUT"
+            RETURN
+        END
+        LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+        WRITE "Computer difficulty: "
+        IF EQ HUMANSIDE 1
+            CALL D2 INPUT13
+        ELSE
+            CALL D1 INPUT13
+        END
+    ELSE
+        IF EQ HUMANS 0
+            LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+            WRITE "Computer 1 difficulty: "
+            CALL D1 INPUT13
+            WRITE "Computer 2 difficulty: "
+            CALL D2 INPUT13
+        END
+    END
+
+    ; Derive per-run placement/AI seeds. RUNSERIAL persists while the module is
+    ; loaded, so consecutive RUN commands never reuse the same fixed fleets.
+    SET PLACESEED1 RUNSERIAL
+    MUL PLACESEED1 40503
+    ADD PLACESEED1 97
+    XOR PLACESEED1 D1
+    SET PLACESEED2 RUNSERIAL
+    MUL PLACESEED2 29401
+    ADD PLACESEED2 331
+    XOR PLACESEED2 D2
+    IF EQ PLACESEED1 0
+        SET PLACESEED1 44257
+    END
+    IF EQ PLACESEED2 0
+        SET PLACESEED2 21845
+    END
+    SET SEED1 PLACESEED1
+    XOR SEED1 21930
+    SET SEED2 PLACESEED2
+    XOR SEED2 43605
+    ADD RUNSERIAL 1
+    IF EQ RUNSERIAL 0
+        SET RUNSERIAL 1
+    END
+
+    NAVAL START G1 B1
+    NAVAL START G2 B2
+    NAVAL START S1 T1
+    NAVAL START S2 T2
+
+    ; Each human places their own fleet. Computer fleets remain automatic.
+    IF EQ HUMANS 0
+        NAVAL AUTOPLACE OK G1 PLACESEED1
+        IF EQ OK 0
+            LINE "ERR PLACE P1"
+            RETURN
+        END
+        NAVAL AUTOPLACE OK G2 PLACESEED2
+        IF EQ OK 0
+            LINE "ERR PLACE P2"
+            RETURN
+        END
+    ELSE
+        IF EQ HUMANS 1
+            IF EQ HUMANSIDE 1
+                CALL OK PLACEHUMAN G1 S2 1
+                IF EQ OK 0
+                    LINE "ERR PLACE P1"
+                    RETURN
+                END
+                NAVAL AUTOPLACE OK G2 PLACESEED2
+                IF EQ OK 0
+                    LINE "ERR PLACE P2"
+                    RETURN
+                END
+            ELSE
+                NAVAL AUTOPLACE OK G1 PLACESEED1
+                IF EQ OK 0
+                    LINE "ERR PLACE P1"
+                    RETURN
+                END
+                CALL OK PLACEHUMAN G2 S1 2
+                IF EQ OK 0
+                    LINE "ERR PLACE P2"
+                    RETURN
+                END
+            END
+        ELSE
+            CALL OK PLACEHUMAN G1 S2 1
+            IF EQ OK 0
+                LINE "ERR PLACE P1"
+                RETURN
+            END
+            LINE "Player 1: press Enter, then pass the terminal to Player 2."
+            READ WAITBUF WAITSTATUS
+            CALL HIDESCREEN
+            CALL OK PLACEHUMAN G2 S1 2
+            IF EQ OK 0
+                LINE "ERR PLACE P2"
+                RETURN
+            END
+            LINE "Player 2: press Enter when finished placing your fleet."
+            READ WAITBUF WAITSTATUS
+            CALL HIDESCREEN
+        END
+    END
+
+    LINE "Fleet setup complete. Player 1 starts."
+    LINE "Coordinates are A1..J10."
+    SET TURN 1
+
+    WHILE EQ WIN 0
+        SET HUMAN 0
+        IF EQ HUMANS 2
+            SET HUMAN 1
+        ELSE
+            IF EQ HUMANS 1
+                IF EQ TURN HUMANSIDE
+                    SET HUMAN 1
+                END
+            END
+        END
+
+        IF NZ HUMAN
+            IF EQ HUMANS 2
+                WRITE "Player "
+                PRINT TURN 10
+                LINE ": press Enter when you have the terminal."
+                READ WAITBUF WAITSTATUS
+                CALL HIDESCREEN
+            END
+            WRITE "Player "
+            PRINT TURN 10
+            LINE " turn."
+            IF EQ TURN 1
+                CALL SHOWOWN G1 S2
+                CALL SHOWTARGET S1
+            ELSE
+                CALL SHOWOWN G2 S1
+                CALL SHOWTARGET S2
+            END
+
+            SET OK 0
+            WHILE EQ OK 0
+                WRITE "Target (A1-J10): "
+                CALL POS INPUTPOS
+                IF EQ POS 0
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                SUB POS 1
+                SET X POS
+                MOD X 10 ST
+                SET Y POS
+                DIV Y 10 ST
+                IF EQ TURN 1
+                    NAVAL FIRE RES G2 S1 X Y
+                ELSE
+                    NAVAL FIRE RES G1 S2 X Y
+                END
+                IF EQ RES 0
+                    LINE "Already fired there. Choose another coordinate."
+                ELSE
+                    SET OK 1
+                END
+            END
+            WRITE "Player "
+            PRINT TURN 10
+            WRITE " fires at "
+            CALL PRINTPOS X Y
+            WRITE ": "
+            CALL RESULTTEXT RES
+        ELSE
+            WRITE "Computer "
+            PRINT TURN 10
+            LINE " thinking..."
+            IF EQ TURN 1
+                NAVALAI AUTO POS S1 SEED1 D1
+                ADD SEED1 97
+            ELSE
+                NAVALAI AUTO POS S2 SEED2 D2
+                ADD SEED2 131
+            END
+            IF LT POS 100
+            ELSE
+                LINE "ERR AI"
+                RETURN
+            END
+            SET X POS
+            MOD X 10 ST
+            SET Y POS
+            DIV Y 10 ST
+            IF EQ TURN 1
+                NAVAL FIRE RES G2 S1 X Y
+            ELSE
+                NAVAL FIRE RES G1 S2 X Y
+            END
+            IF EQ RES 0
+                LINE "ERR AI REPEAT"
+                RETURN
+            END
+            WRITE "Computer "
+            PRINT TURN 10
+            WRITE " fires at "
+            CALL PRINTPOS X Y
+            WRITE ": "
+            CALL RESULTTEXT RES
+
+            ; In computer-vs-computer mode the terminal is the spectator UI.
+            ; Show the active computer's accumulated target grid after every shot.
+            IF EQ HUMANS 0
+                WRITE "Computer "
+                PRINT TURN 10
+                LINE " target grid:"
+                IF EQ TURN 1
+                    CALL SHOWTARGET S1
+                ELSE
+                    CALL SHOWTARGET S2
+                END
+            END
+        END
+
+        NAVAL FLEETLEFT LEFT1 G1 S2
+        NAVAL FLEETLEFT LEFT2 G2 S1
+        WRITE "Ships left: P1="
+        PRINT LEFT1 10
+        WRITE " P2="
+        PRINT LEFT2 10
+        NL
+
+        IF EQ RES 4
+            SET WIN TURN
+        ELSE
+            IF EQ TURN 1
+                SET TURN 2
+            ELSE
+                SET TURN 1
+            END
+            IF EQ HUMANS 2
+                LINE "End of turn. Pass the terminal to the other player."
+                CALL HIDESCREEN
+            END
+        END
+    END
+
+    NL
+    WRITE "Player "
+    PRINT WIN 10
+    LINE " wins."
+    RETURN
+END

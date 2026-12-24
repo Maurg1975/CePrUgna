@@ -1,0 +1,43 @@
+{
+  "candidate": "CHESS rules 0.1.2 RC3 (byte-identical to RC3)",
+  "result": "PASS",
+  "tests": [
+    {
+      "name": "K_vs_K",
+      "result": "PASS",
+      "instructions": 27100,
+      "ill": 0
+    },
+    {
+      "name": "K_B_vs_K",
+      "result": "PASS",
+      "instructions": 31780,
+      "ill": 0
+    },
+    {
+      "name": "K_N_vs_K",
+      "result": "PASS",
+      "instructions": 33351,
+      "ill": 0
+    },
+    {
+      "name": "same_color_bishops",
+      "result": "PASS",
+      "instructions": 32361,
+      "ill": 0
+    },
+    {
+      "name": "opposite_color_bishops_not_auto_draw",
+      "result": "PASS",
+      "instructions": 32405,
+      "ill": 0
+    },
+    {
+      "name": "K_NN_vs_K_not_auto_draw",
+      "result": "PASS",
+      "instructions": 33271,
+      "ill": 0
+    }
+  ],
+  "faultLock": false
+}

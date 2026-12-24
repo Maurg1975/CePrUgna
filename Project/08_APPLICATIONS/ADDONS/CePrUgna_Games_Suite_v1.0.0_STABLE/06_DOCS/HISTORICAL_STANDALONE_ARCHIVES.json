@@ -1,0 +1,42 @@
+{
+  "purpose": "Identity record for standalone/source archives relevant to Games Suite provenance. Archive payloads are not embedded in this clean distribution.",
+  "archives": [
+    {
+      "filename": "CePrUgna_BRAZIL_v0.1.2_STABLE_package.zip",
+      "bytes": 278122,
+      "sha256": "84a54a216096a5ded215732f10387dad708214dfafb2ea6b064fda9b0702a196",
+      "embeddedInV0_7_0": false
+    },
+    {
+      "filename": "CePrUgna_CHECKERS_v0.1.0_STABLE_package.zip",
+      "bytes": 238795,
+      "sha256": "b9dc790b7fadcec3d2f64494f031df4d333b113eddbd8313a47e943a9f3d2f10",
+      "embeddedInV0_7_0": false
+    },
+    {
+      "filename": "CePrUgna_DRAUGHTS_v0.2.5_STABLE_package.zip",
+      "bytes": 328027,
+      "sha256": "26876751a33aaa818e71e2f92b3877b75f36bfe1679e79c7f5c6759bb558c163",
+      "embeddedInV0_7_0": false
+    },
+    {
+      "filename": "CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package.zip",
+      "bytes": 607349,
+      "sha256": "a8bb0aa4ce304c75a0bbc01582a46535a849103625814b49b8e16584741978a3",
+      "embeddedInV0_7_0": false
+    },
+    {
+      "filename": "CePrUgna_RUSSIAN_v0.1.2_STABLE_package.zip",
+      "bytes": 275077,
+      "sha256": "5281a24183daaeb1253217b2da3074b3bcbed33075c633d20ee1617dbf10bca3",
+      "embeddedInV0_7_0": false
+    },
+    {
+      "filename": "CePrUgna_CHESS_v0.1.4_RC2_package.zip",
+      "bytes": 310691,
+      "sha256": "d810f92a3ba1c1e363ad71ffbfe90214fe793016ab1abb1755f762f655fd74b4",
+      "integrationSourceFor": "0.8.0 STABLE",
+      "embeddedInV0_8_0": false
+    }
+  ]
+}

@@ -1,0 +1,1382 @@
+; FORM 0.2.0 RC1 - single owner, application-owned buffers, no heap.
+; Input is already decoded. No event receive, no global reset, no FILE.
+; 0 closed, 1 configuration, 2 active, 3 terminal fault.
+VAR PHASE U16 0
+VAR NC U16 0
+VAR LIST_INDEX U16 16
+VAR LIST_HEIGHT U16 0
+VAR COLUMNSV U16 0
+VAR ROWSV U16 0
+VAR CURRENT U16 16
+VAR ONE U16 0
+VAR REPLY U16 0
+VAR ORIGIN U16 0
+VAR FIRST_PAINT U16 0
+VAR COLOR_OK U16 0
+ARRAY IDS U16 16 0
+ARRAY KINDS U16 16 0
+ARRAY YS U16 16 0
+ARRAY XS U16 16 0
+ARRAY WIDTHS U16 16 0
+ARRAY ENABLED U16 16 0
+ARRAY DIRTY U16 16 0
+ARRAY CAPS U16 16 0
+ARRAY LENS U16 16 0
+ARRAY POINTS U16 16 0
+ARRAY LEFTS U16 16 0
+ARRAY PTRS U32 16 0
+ARRAY KEYBUF BYTE 256 0
+VAR TITLE0 STR 0
+VAR TITLE1 STR 0
+VAR TITLE2 STR 0
+VAR TITLE3 STR 0
+VAR TITLE4 STR 0
+VAR TITLE5 STR 0
+VAR TITLE6 STR 0
+VAR TITLE7 STR 0
+VAR TITLE8 STR 0
+VAR TITLE9 STR 0
+VAR TITLE10 STR 0
+VAR TITLE11 STR 0
+VAR TITLE12 STR 0
+VAR TITLE13 STR 0
+VAR TITLE14 STR 0
+VAR TITLE15 STR 0
+ARRAY BLANKS BYTE 255 0
+; Scratch for exactly one control. POS is a byte offset, L is in cells.
+VAR PTR U32 0
+VAR DISP U32 0
+VAR POS U16 0
+VAR USED U16 0
+; Only the focused field can have one pending scalar edit.
+; DIRTY 0 clean, 1 full, 2 tail insertion, 3 tail deletion.
+VAR TAIL_AT U16 0
+VAR CARETX U16 0
+VAR CARETY U16 0
+VAR IO U16 0
+
+DEFINE LOOK U16 ID U16
+    VAR I U16 0
+    VAR X U16 0
+    WHILE LT I NC
+        LOAD X IDS I
+        IF EQ ID X
+            RETURN I
+        END
+        ADD I 1
+    END
+    RETURN 16
+END
+
+DEFINE BEGIN_UI U16 COLS U16 ROWS U16
+    IF NE PHASE 0
+        RETURN 2
+    END
+    IF LT COLS 2
+        RETURN 5
+    END
+    IF EQ ROWS 0
+        RETURN 5
+    END
+    LISTVIEW RESET
+    SET LIST_INDEX 16
+    SET LIST_HEIGHT 0
+    SET COLUMNSV COLS
+    SET ROWSV ROWS
+    SET PHASE 1
+    SET ONE 0
+    SET NC 0
+    SET CURRENT 16
+    SET REPLY 0
+    SET ORIGIN 0
+    SET COLOR_OK 0
+    RETURN 0
+END
+
+DEFINE REGISTER U16 ID U16 ROW U16 COL U16 WIDTH U16 T U16
+    VAR I U16 0
+    VAR X U16 0
+    VAR BOTTOM U16 0
+    VAR LOWER U16 0
+    VAR EDGE U16 0
+    VAR OTHER U16 0
+    IF NE PHASE 1
+        RETURN 1
+    END
+    IF EQ NC 16
+        RETURN 4
+    END
+    IF EQ ID 0
+        RETURN 3
+    END
+    IF LT 16 ID
+        RETURN 3
+    END
+    CALL X LOOK ID
+    IF NE X 16
+        RETURN 3
+    END
+    IF LE ROWSV ROW
+        RETURN 5
+    END
+    IF LE COLUMNSV COL
+        RETURN 5
+    END
+    SET X COLUMNSV
+    SUB X COL
+    IF LE X WIDTH
+        RETURN 5
+    END
+    IF EQ WIDTH 0
+        RETURN 5
+    END
+    IF EQ T 2
+        IF LT WIDTH 4
+            RETURN 5
+        END
+    END
+    IF EQ T 3
+        IF LT WIDTH 5
+            RETURN 5
+        END
+    END
+    SET BOTTOM ROW
+    IF EQ T 4
+        SET X ROWSV
+        SUB X ROW
+        IF LT X LIST_HEIGHT
+            RETURN 5
+        END
+        ADD BOTTOM LIST_HEIGHT
+    ELSE
+        ADD BOTTOM 1
+    END
+    SET EDGE COL
+    ADD EDGE WIDTH
+    WHILE LT I NC
+        LOAD X YS I
+        SET LOWER X
+        IF EQ I LIST_INDEX
+            ADD LOWER LIST_HEIGHT
+        ELSE
+            ADD LOWER 1
+        END
+        IF LT X BOTTOM
+            IF LT ROW LOWER
+                LOAD X XS I
+                IF LT X EDGE
+                    LOAD OTHER WIDTHS I
+                    ADD OTHER X
+                    IF LT COL OTHER
+                        RETURN 5
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    STORE IDS NC ID
+    STORE KINDS NC T
+    STORE YS NC ROW
+    STORE XS NC COL
+    STORE WIDTHS NC WIDTH
+    STORE PTRS NC 0
+    STORE LENS NC 0
+    STORE CAPS NC 0
+    STORE POINTS NC 0
+    STORE LEFTS NC 0
+    STORE DIRTY NC 1
+    SET X 1
+    IF EQ T 1
+        SET X 0
+    END
+    STORE ENABLED NC X
+    ADD NC 1
+    RETURN 0
+END
+
+DEFINE ADD_LIST U16 ID U16 ROW U16 COL U16
+    VAR R U16 0
+    VAR W U16 0
+    IF NE PHASE 1
+        RETURN 1
+    END
+    IF NE LIST_INDEX 16
+        RETURN 2
+    END
+    LISTVIEW HEIGHT LIST_HEIGHT
+    LISTVIEW WIDTH W
+    IF EQ W 0
+        RETURN 1
+    END
+    CALL R REGISTER ID ROW COL W 4
+    IF NE R 0
+        RETURN R
+    END
+    LISTVIEW ATTACH R
+    IF NE R 0
+        SUB NC 1
+        RETURN R
+    END
+    SET LIST_INDEX NC
+    SUB LIST_INDEX 1
+    RETURN 0
+END
+
+DEFINE LABEL U16 ID U16 ROW U16 COL U16 WIDTH U16
+    VAR R U16 0
+    CALL R REGISTER ID ROW COL WIDTH 1
+    RETURN R
+END
+DEFINE FIELD U16 ID U16 ROW U16 COL U16 WIDTH U16
+    VAR R U16 0
+    CALL R REGISTER ID ROW COL WIDTH 2
+    RETURN R
+END
+DEFINE BUTTON U16 ID U16 ROW U16 COL U16 WIDTH U16
+    VAR R U16 0
+    CALL R REGISTER ID ROW COL WIDTH 3
+    RETURN R
+END
+; Strict UTF-8 scalar validator adapted from RESOURCESAVE 0.1.1.
+; Reject C1 and U+FEFF, even across a future viewport boundary.
+DEFINE UTFOK U16 UPTR U32 USIZE U16
+    VAR UPOS U16 0
+    VAR C BYTE 0
+    VAR D BYTE 0
+    VAR NEED U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR SECOND BYTE 0
+    WHILE LT UPOS USIZE
+        LOAD C UPTR 0
+        ADD UPTR 1
+        ADD UPOS 1
+        IF LT C 32
+            RETURN 0
+        END
+        IF EQ C 127
+            RETURN 0
+        END
+        IF LE 128 C
+            IF LT C 194
+                RETURN 0
+            END
+            SET NEED 1
+            IF LE 224 C
+                SET NEED 2
+            END
+            IF LE 240 C
+                SET NEED 3
+            END
+            IF LE 245 C
+                RETURN 0
+            END
+            SET LO 128
+            SET HI 191
+            IF EQ C 194
+                SET LO 160
+            END
+            IF EQ C 224
+                SET LO 160
+            END
+            IF EQ C 237
+                SET HI 159
+            END
+            IF EQ C 240
+                SET LO 144
+            END
+            IF EQ C 244
+                SET HI 143
+            END
+            WHILE NE NEED 0
+                IF LE USIZE UPOS
+                    RETURN 0
+                END
+                LOAD D UPTR 0
+                IF EQ C 239
+                    IF EQ NEED 2
+                        SET SECOND D
+                    ELSE
+                        IF EQ SECOND 187
+                            IF EQ D 191
+                                RETURN 0
+                            END
+                        END
+                    END
+                END
+                ADD UPTR 1
+                IF LT D LO
+                    RETURN 0
+                END
+                IF LT HI D
+                    RETURN 0
+                END
+                SET LO 128
+                SET HI 191
+                ADD UPOS 1
+                SUB NEED 1
+            END
+        END
+    END
+    RETURN 1
+END
+; Return length in bytes, or 256 on missing NUL or invalid text.
+DEFINE MEASURE U16 P U32 CAP U16
+    VAR C BYTE 0
+    VAR N U16 0
+    VAR Q U32 0
+    VAR OK U16 0
+    IF EQ P 0
+        RETURN 256
+    END
+    SET Q P
+    WHILE LT N CAP
+        LOAD C Q 0
+        IF EQ C 0
+            CALL OK UTFOK P N
+            IF EQ OK 1
+                RETURN N
+            END
+            RETURN 256
+        END
+        ADD Q 1
+        ADD N 1
+    END
+    RETURN 256
+END
+
+DEFINE CELLS U16 P U32 N U16
+    VAR W U16 0
+    VAR C BYTE 0
+    WHILE NE N 0
+        LOAD C P 0
+        IF LT C 128
+            ADD W 1
+        ELSE
+            IF LT 191 C
+                ADD W 1
+            END
+        END
+        ADD P 1
+        SUB N 1
+    END
+    RETURN W
+END
+
+; CePr 0.17.7 does not support STR arrays or a STR to U32 cast.
+; Keep 16 borrowed references, and reuse the event buffer during PAINT.
+DEFINE KEEP_TITLE I U16 V STR
+    IF EQ I 0
+        SET TITLE0 V
+        RETURN
+    END
+    IF EQ I 1
+        SET TITLE1 V
+        RETURN
+    END
+    IF EQ I 2
+        SET TITLE2 V
+        RETURN
+    END
+    IF EQ I 3
+        SET TITLE3 V
+        RETURN
+    END
+    IF EQ I 4
+        SET TITLE4 V
+        RETURN
+    END
+    IF EQ I 5
+        SET TITLE5 V
+        RETURN
+    END
+    IF EQ I 6
+        SET TITLE6 V
+        RETURN
+    END
+    IF EQ I 7
+        SET TITLE7 V
+        RETURN
+    END
+    IF EQ I 8
+        SET TITLE8 V
+        RETURN
+    END
+    IF EQ I 9
+        SET TITLE9 V
+        RETURN
+    END
+    IF EQ I 10
+        SET TITLE10 V
+        RETURN
+    END
+    IF EQ I 11
+        SET TITLE11 V
+        RETURN
+    END
+    IF EQ I 12
+        SET TITLE12 V
+        RETURN
+    END
+    IF EQ I 13
+        SET TITLE13 V
+        RETURN
+    END
+    IF EQ I 14
+        SET TITLE14 V
+        RETURN
+    END
+    IF EQ I 15
+        SET TITLE15 V
+        RETURN
+    END
+    RETURN
+END
+DEFINE GET_TITLE STR I U16
+    IF EQ I 0
+        RETURN TITLE0
+    END
+    IF EQ I 1
+        RETURN TITLE1
+    END
+    IF EQ I 2
+        RETURN TITLE2
+    END
+    IF EQ I 3
+        RETURN TITLE3
+    END
+    IF EQ I 4
+        RETURN TITLE4
+    END
+    IF EQ I 5
+        RETURN TITLE5
+    END
+    IF EQ I 6
+        RETURN TITLE6
+    END
+    IF EQ I 7
+        RETURN TITLE7
+    END
+    IF EQ I 8
+        RETURN TITLE8
+    END
+    IF EQ I 9
+        RETURN TITLE9
+    END
+    IF EQ I 10
+        RETURN TITLE10
+    END
+    IF EQ I 11
+        RETURN TITLE11
+    END
+    IF EQ I 12
+        RETURN TITLE12
+    END
+    IF EQ I 13
+        RETURN TITLE13
+    END
+    IF EQ I 14
+        RETURN TITLE14
+    END
+    IF EQ I 15
+        RETURN TITLE15
+    END
+    RETURN ""
+END
+
+DEFINE CAPTION U16 ID U16 VALUE STR
+    VAR I U16 0
+    VAR T U16 0
+    VAR N U16 0
+    VAR W U16 0
+    VAR R U16 0
+    VAR Q U32 0
+    IF EQ PHASE 0
+        RETURN 1
+    END
+    IF EQ PHASE 3
+        RETURN 1
+    END
+    CALL I LOOK ID
+    IF EQ I 16
+        RETURN 3
+    END
+    LOAD T KINDS I
+    IF LE 2 T
+        IF NE T 3
+            RETURN 3
+        END
+    END
+    TEXT TEXTCOPY KEYBUF VALUE R
+    IF NE R 0
+        RETURN 6
+    END
+    SET Q KEYBUF
+    CALL N MEASURE Q 256
+    IF EQ N 256
+        RETURN 6
+    END
+    IF EQ T 3
+        CALL R CELLS Q N
+        ADD R 4
+        LOAD W WIDTHS I
+        IF LT W R
+            RETURN 5
+        END
+    END
+    CALL KEEP_TITLE I VALUE
+    STORE PTRS I Q
+    STORE LENS I N
+    STORE DIRTY I 1
+    RETURN 0
+END
+
+DEFINE BIND U16 ID U16 BUF U32 CAP U16
+    VAR I U16 0
+    VAR T U16 0
+    VAR N U16 0
+    IF NE PHASE 1
+        RETURN 1
+    END
+    CALL I LOOK ID
+    IF EQ I 16
+        RETURN 3
+    END
+    LOAD T KINDS I
+    IF NE T 2
+        RETURN 3
+    END
+    IF LT CAP 2
+        RETURN 6
+    END
+    IF LT 256 CAP
+        RETURN 6
+    END
+    CALL N MEASURE BUF CAP
+    IF EQ N 256
+        RETURN 6
+    END
+    STORE PTRS I BUF
+    STORE CAPS I CAP
+    STORE LENS I N
+    STORE POINTS I N
+    RETURN 0
+END
+
+DEFINE POLICY U16 MODE U16
+    IF NE PHASE 1
+        RETURN 1
+    END
+    IF LT 1 MODE
+        RETURN 3
+    END
+    SET ONE MODE
+    RETURN 0
+END
+
+DEFINE NEXT_SLOT U16 I U16 BACK U16
+    VAR N U16 0
+    VAR E U16 0
+    WHILE LT N NC
+        IF EQ BACK 0
+            ADD I 1
+            IF LE NC I
+                SET I 0
+            END
+        ELSE
+            IF EQ I 0
+                SET I NC
+            END
+            SUB I 1
+        END
+        LOAD E ENABLED I
+        IF NE E 0
+            RETURN I
+        END
+        ADD N 1
+    END
+    RETURN 16
+END
+
+DEFINE SELECT_INDEX I U16
+    IF NE I CURRENT
+        IF NE CURRENT 16
+            STORE DIRTY CURRENT 1
+        END
+        SET CURRENT I
+        STORE DIRTY CURRENT 1
+    END
+    RETURN
+END
+
+DEFINE FOCUS U16 ID U16
+    VAR I U16 0
+    VAR E U16 0
+    IF NE PHASE 2
+        RETURN 1
+    END
+    CALL I LOOK ID
+    IF EQ I 16
+        RETURN 3
+    END
+    LOAD E ENABLED I
+    IF EQ E 0
+        RETURN 7
+    END
+    CALL SELECT_INDEX I
+    RETURN 0
+END
+
+DEFINE ENABLE U16 ID U16 FLAG U16
+    VAR I U16 0
+    VAR T U16 0
+    VAR E U16 0
+    VAR J U16 0
+    IF EQ PHASE 0
+        RETURN 1
+    END
+    IF EQ PHASE 3
+        RETURN 1
+    END
+    CALL I LOOK ID
+    IF EQ I 16
+        RETURN 3
+    END
+    LOAD T KINDS I
+    IF EQ T 1
+        RETURN 3
+    END
+    IF LT 1 FLAG
+        RETURN 3
+    END
+    LOAD E ENABLED I
+    IF EQ E FLAG
+        RETURN 0
+    END
+    IF EQ PHASE 2
+        IF EQ ONE 1
+            IF EQ T 2
+                RETURN 7
+            END
+        END
+        IF EQ I CURRENT
+            CALL J NEXT_SLOT I 0
+            IF EQ I J
+                RETURN 7
+            END
+            CALL SELECT_INDEX J
+        END
+    END
+    STORE ENABLED I FLAG
+    STORE DIRTY I 1
+    RETURN 0
+END
+
+DEFINE START U16 ID U16
+    VAR I U16 0
+    VAR E U16 0
+    VAR T U16 0
+    VAR J U16 16
+    VAR F U16 0
+    VAR V U16 0
+    VAR P U32 0
+    IF NE PHASE 1
+        RETURN 1
+    END
+    WHILE LT I NC
+        IF NE I LIST_INDEX
+            LOAD P PTRS I
+            IF EQ P 0
+                RETURN 6
+            END
+        END
+        LOAD E ENABLED I
+        IF EQ E 1
+            LOAD T KINDS I
+            IF EQ T 2
+                ADD F 1
+            END
+            IF EQ ID 0
+                IF EQ J 16
+                    SET J I
+                END
+            ELSE
+                LOAD V IDS I
+                IF EQ V ID
+                    SET J I
+                END
+            END
+        END
+        ADD I 1
+    END
+    IF EQ ONE 1
+        IF NE F 1
+            RETURN 7
+        END
+    END
+    IF EQ J 16
+        RETURN 7
+    END
+    TERMINAL COLUMNS V
+    IF NE V COLUMNSV
+        RETURN 5
+    END
+    TERMINAL ROWS V
+    IF NE V ROWSV
+        RETURN 5
+    END
+    TERMINAL COLORCOUNT V
+    IF LE 16 V
+        SET COLOR_OK 1
+    END
+    SET I 0
+    WHILE LT I 255
+        STORE BLANKS I 32
+        ADD I 1
+    END
+    CALL SELECT_INDEX J
+    SET FIRST_PAINT 1
+    SET PHASE 2
+    RETURN 0
+END
+DEFINE PREV U16 IDX U16
+    VAR C BYTE 0
+    WHILE NE IDX 0
+        SUB IDX 1
+        SET DISP PTR
+        ADD DISP IDX
+        LOAD C DISP 0
+        IF LT C 128
+            RETURN IDX
+        END
+        IF LT 191 C
+            RETURN IDX
+        END
+    END
+    RETURN 0
+END
+DEFINE FOLLOW U16 IDX U16
+    VAR C BYTE 0
+    WHILE LT IDX USED
+        ADD IDX 1
+        SET DISP PTR
+        ADD DISP IDX
+        LOAD C DISP 0
+        IF LT C 128
+            RETURN IDX
+        END
+        IF LT 191 C
+            RETURN IDX
+        END
+    END
+    RETURN USED
+END
+DEFINE ERASE FIRST U16 AFTER U16
+    VAR C BYTE 0
+    VAR J U16 0
+    SET J FIRST
+    WHILE LE AFTER USED
+        SET DISP PTR
+        ADD DISP AFTER
+        LOAD C DISP 0
+        SET DISP PTR
+        ADD DISP J
+        STORE DISP 0 C
+        ADD J 1
+        ADD AFTER 1
+    END
+    SUB J 1
+    SET USED J
+    SET POS FIRST
+    RETURN
+END
+
+DEFINE FETCH I U16
+    LOAD PTR PTRS I
+    LOAD USED LENS I
+    LOAD POS POINTS I
+    RETURN
+END
+
+DEFINE ADD_TEXT U16
+    VAR C BYTE 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR ST U16 0
+    INPUT TEXTLEN N
+    IF EQ N 0
+        RETURN 0
+    END
+    INPUT TEXTCOPY ST KEYBUF 255
+    IF NE ST 0
+        RETURN 8
+    END
+    CALL ST UTFOK KEYBUF N
+    IF EQ ST 0
+        SET REPLY 7
+        RETURN 0
+    END
+    LOAD J CAPS CURRENT
+    SUB J 1
+    SUB J USED
+    IF LT J N
+        SET REPLY 6
+        RETURN 0
+    END
+    SET REPLY 1
+    SET I USED
+    ADD I N
+    SET J USED
+    ADD J 1
+    WHILE LT POS J
+        SUB J 1
+        SET DISP PTR
+        ADD DISP J
+        LOAD C DISP 0
+        SET DISP PTR
+        ADD DISP I
+        STORE DISP 0 C
+        SUB I 1
+    END
+    SET I 0
+    WHILE LT I N
+        LOAD C KEYBUF I
+        SET DISP PTR
+        ADD DISP POS
+        STORE DISP 0 C
+        ADD POS 1
+        ADD I 1
+    END
+    ADD USED N
+    RETURN 0
+END
+
+DEFINE STEP U16
+    VAR T U16 0
+    VAR KIND U16 0
+    VAR K U16 0
+    VAR J U16 0
+    VAR ST U16 0
+    VAR BACK U16 0
+    VAR OLD U16 0
+    SET REPLY 0
+    SET ORIGIN 0
+    IF NE PHASE 2
+        RETURN 1
+    END
+    INPUT KIND KIND
+    LOAD T KINDS CURRENT
+    IF EQ KIND 1
+        INPUT KEY K
+        IF EQ T 4
+            IF NE K 41
+                IF NE K 43
+                    IF EQ K 59
+                        SET K 40
+                    END
+                    LISTVIEW KEY REPLY K
+                    IF NE REPLY 0
+                        LOAD ORIGIN IDS CURRENT
+                    END
+                    RETURN 0
+                END
+            END
+        END
+        IF EQ K 41
+            SET REPLY 4
+        END
+        IF EQ K 59
+            SET REPLY 3
+        END
+        IF EQ K 88
+            SET K 40
+        END
+        IF EQ K 40
+            IF EQ T 3
+                SET REPLY 5
+            ELSE
+                IF EQ ONE 1
+                    SET REPLY 3
+                ELSE
+                    SET K 81
+                END
+            END
+        END
+        IF NE REPLY 0
+            LOAD ORIGIN IDS CURRENT
+            RETURN 0
+        END
+        IF EQ K 43
+            INPUT DOWN BACK 225
+            IF EQ BACK 0
+                INPUT DOWN BACK 229
+            END
+            SET K 81
+        END
+        IF EQ K 82
+            SET BACK 1
+            SET K 81
+        END
+        IF EQ K 81
+            CALL J NEXT_SLOT CURRENT BACK
+            IF NE J CURRENT
+                CALL SELECT_INDEX J
+                SET REPLY 2
+                LOAD ORIGIN IDS J
+            END
+            RETURN 0
+        END
+    ELSE
+        IF NE KIND 10
+            RETURN 0
+        END
+    END
+    IF NE T 2
+        RETURN 0
+    END
+    CALL FETCH CURRENT
+    SET OLD POS
+    VAR PRIOR U16 0
+    VAR DRAW_MODE U16 1
+    SET PRIOR USED
+    IF EQ KIND 10
+        CALL ST ADD_TEXT
+        IF NE ST 0
+            RETURN ST
+        END
+    ELSE
+        IF EQ K 74
+            SET POS 0
+        END
+        IF EQ K 77
+            SET POS USED
+        END
+        IF EQ K 80
+            CALL POS PREV POS
+        END
+        IF EQ K 79
+            CALL POS FOLLOW POS
+        END
+        IF EQ K 42
+            IF NE POS 0
+                CALL J PREV POS
+                CALL ERASE J POS
+                SET REPLY 1
+            END
+        END
+        IF EQ K 76
+            IF LT POS USED
+                CALL J FOLLOW POS
+                CALL ERASE POS J
+                SET REPLY 1
+            END
+        END
+    END
+    IF NE REPLY 0
+        LOAD ORIGIN IDS CURRENT
+    END
+    IF EQ REPLY 1
+        ; Conservative test in bytes. Both strings must fit without
+        ; scrolling. A second unpainted edit forces the full path.
+        LOAD J DIRTY CURRENT
+        IF EQ J 0
+            LOAD J WIDTHS CURRENT
+            SUB J 3
+            IF LT PRIOR J
+                IF LT USED J
+                    SET TAIL_AT OLD
+                    SET DRAW_MODE 2
+                    IF LT USED PRIOR
+                        SET TAIL_AT POS
+                        SET DRAW_MODE 3
+                    END
+                END
+            END
+        END
+        STORE LENS CURRENT USED
+        STORE DIRTY CURRENT DRAW_MODE
+    END
+    IF NE OLD POS
+        STORE POINTS CURRENT POS
+        STORE DIRTY CURRENT DRAW_MODE
+    END
+    RETURN 0
+END
+
+DEFINE ACTION U16
+    RETURN REPLY
+END
+DEFINE SOURCE U16
+    RETURN ORIGIN
+END
+
+; Don't overwrite a previous I/O error with a later success.
+DEFINE SPACES N U16
+    VAR M U16 0
+    WHILE NE N 0
+        IF NE IO 0
+            RETURN
+        END
+        SET M N
+        IF LT 255 M
+            SET M 255
+        END
+        TERMINAL UTF8 IO BLANKS M
+        SUB N M
+    END
+    RETURN
+END
+
+DEFINE SLICE FIRST U16 AFTER U16
+    VAR Q U32 0
+    IF NE IO 0
+        RETURN
+    END
+    IF LT FIRST AFTER
+        SET Q PTR
+        ADD Q FIRST
+        SUB AFTER FIRST
+        TERMINAL UTF8 IO Q AFTER
+    END
+    RETURN
+END
+
+DEFINE MARK CH U16
+    IF NE IO 0
+        RETURN
+    END
+    IF EQ CH 1
+        TERMINAL TEXT IO ">"
+        RETURN
+    END
+    IF EQ CH 2
+        TERMINAL TEXT IO "<"
+        RETURN
+    END
+    TERMINAL TEXT IO " "
+    RETURN
+END
+
+; Offset L and the cursor column are scalar counts, never byte counts.
+DEFINE DRAW_FIELD I U16 W U16 Y U16 X U16
+    VAR L U16 0
+    VAR P U16 0
+    VAR N U16 0
+    VAR B U16 0
+    VAR A U16 0
+    VAR J U16 0
+    VAR M U16 0
+    SUB W 3
+    LOAD L LEFTS I
+    CALL P CELLS PTR POS
+    CALL N CELLS PTR USED
+    IF LT P L
+        SET L P
+    END
+    SET J P
+    SUB J L
+    IF LE W J
+        SET L P
+        ADD L 1
+        SUB L W
+    END
+    ADD N 1
+    IF LE N W
+        SET L 0
+    ELSE
+        SUB N W
+        IF LT N L
+            SET L N
+        END
+    END
+    STORE LEFTS I L
+    IF EQ I CURRENT
+        SET CARETY Y
+        SET CARETX X
+        ADD CARETX 2
+        ADD CARETX P
+        SUB CARETX L
+        CALL MARK 1
+    ELSE
+        CALL MARK 0
+    END
+    IF NE L 0
+        CALL MARK 2
+    ELSE
+        CALL MARK 0
+    END
+    SET J 0
+    WHILE LT J L
+        CALL A FOLLOW A
+        ADD J 1
+    END
+    SET B A
+    SET J W
+    WHILE LT M J
+        IF EQ B USED
+            SET J M
+        ELSE
+            CALL B FOLLOW B
+            ADD M 1
+        END
+    END
+    CALL SLICE A B
+    SUB W M
+    CALL SPACES W
+    IF LT B USED
+        CALL MARK 1
+    ELSE
+        CALL MARK 0
+    END
+    RETURN
+END
+
+DEFINE DRAW_TITLE I U16 W U16 T U16
+    VAR S STR 0
+    VAR N U16 0
+    VAR J U16 0
+    VAR B U16 0
+    CALL S GET_TITLE I
+    TEXT TEXTCOPY KEYBUF S IO
+    IF NE IO 0
+        RETURN
+    END
+    CALL IO MEASURE KEYBUF 256
+    IF NE IO USED
+        SET IO 8
+        RETURN
+    END
+    SET IO 0
+    CALL N CELLS PTR USED
+    IF EQ T 3
+        SUB W 4
+        IF LT W N
+            SET IO 8
+            RETURN
+        END
+        IF EQ I CURRENT
+            TERMINAL TEXT IO "< "
+        ELSE
+            TERMINAL TEXT IO "[ "
+        END
+        CALL SLICE 0 USED
+        SUB W N
+        CALL SPACES W
+        IF EQ IO 0
+            IF EQ I CURRENT
+                TERMINAL TEXT IO " >"
+            ELSE
+                TERMINAL TEXT IO " ]"
+            END
+        END
+        RETURN
+    END
+    ; LABEL reuses its otherwise unused CAP slot for painted width.
+    ; On first draw also clear the whole rectangle.
+    VAR PREVIOUS U16 0
+    LOAD PREVIOUS CAPS I
+    IF EQ PREVIOUS 0
+        SET PREVIOUS W
+    END
+    IF LE N W
+        CALL SLICE 0 USED
+        IF LT N PREVIOUS
+            SUB PREVIOUS N
+            CALL SPACES PREVIOUS
+        END
+        STORE CAPS I N
+        RETURN
+    END
+    STORE CAPS I W
+    IF LE 3 W
+        SUB W 3
+        SET J 1
+    END
+    WHILE NE W 0
+        CALL B FOLLOW B
+        SUB W 1
+    END
+    CALL SLICE 0 B
+    IF EQ IO 0
+        IF EQ J 1
+            TERMINAL TEXT IO "..."
+        END
+    END
+    RETURN
+END
+
+DEFINE DRAW I U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR W U16 0
+    VAR T U16 0
+    VAR E U16 0
+    LOAD X XS I
+    LOAD Y YS I
+    LOAD W WIDTHS I
+    LOAD T KINDS I
+    LOAD E ENABLED I
+    IF EQ T 4
+        VAR STYLE U16 0
+        IF EQ I CURRENT
+            SET STYLE 1
+        END
+        IF EQ E 0
+            SET STYLE 2
+        END
+        LISTVIEW PAINT IO Y X STYLE COLOR_OK
+        RETURN
+    END
+    CALL FETCH I
+    IF NE COLOR_OK 0
+        IF EQ I CURRENT
+            TERMINAL COLORS IO 15 4
+        ELSE
+            IF EQ T 1
+                TERMINAL COLORS IO 14 0
+            ELSE
+                IF EQ E 0
+                    TERMINAL COLORS IO 8 0
+                ELSE
+                    TERMINAL COLORS IO 15 0
+                END
+            END
+        END
+        IF NE IO 0
+            RETURN
+        END
+    END
+    ; No markers or padding change on a single edit in a short field.
+    ; The normal path handles scrolling, focus, bulk changes and repaint.
+    VAR KIND U16 0
+    VAR DX U16 0
+    LOAD KIND DIRTY I
+    IF LT 1 KIND
+        ADD X 2
+        CALL DX CELLS PTR TAIL_AT
+        ADD X DX
+        SET CARETY Y
+        SET CARETX X
+        IF NE POS TAIL_AT
+            VAR COUNT U16 0
+            VAR Q U32 0
+            SET Q PTR
+            ADD Q TAIL_AT
+            SET COUNT POS
+            SUB COUNT TAIL_AT
+            CALL DX CELLS Q COUNT
+            ADD CARETX DX
+        END
+        TERMINAL CURSOR IO Y X
+        CALL SLICE TAIL_AT USED
+        IF EQ KIND 3
+            CALL SPACES 1
+        END
+        RETURN
+    END
+    TERMINAL CURSOR IO Y X
+    IF EQ IO 0
+        IF EQ T 2
+            CALL DRAW_FIELD I W Y X
+        ELSE
+            CALL DRAW_TITLE I W T
+        END
+    END
+    RETURN
+END
+
+DEFINE PAINT U16
+    VAR I U16 0
+    VAR D U16 0
+    VAR CHANGED U16 0
+    IF NE PHASE 2
+        RETURN 1
+    END
+    SET IO 0
+    ; Merge list invalidation before the loop. Never use adjacent
+    ; complementary IFs after mutating the tested variable (CePr 0.17.7).
+    IF LT LIST_INDEX 16
+        LISTVIEW DIRTY D
+        IF NE D 0
+            STORE DIRTY LIST_INDEX 1
+        END
+    END
+    WHILE LT I NC
+        LOAD D DIRTY I
+        IF NE D 0
+            IF EQ CHANGED 0
+                SET CHANGED 1
+                TERMINAL VISIBLE IO 0
+                IF EQ IO 0
+                    IF NE FIRST_PAINT 0
+                        SET FIRST_PAINT 0
+                        TERMINAL CLEAR IO
+                    END
+                END
+            END
+            IF EQ IO 0
+                CALL DRAW I
+            END
+            IF NE IO 0
+                SET PHASE 3
+                RETURN 8
+            END
+            STORE DIRTY I 0
+        END
+        ADD I 1
+    END
+    IF EQ CHANGED 0
+        RETURN 0
+    END
+    IF NE COLOR_OK 0
+        TERMINAL COLORS IO 0xFFFF 0xFFFF
+    END
+    LOAD D KINDS CURRENT
+    IF EQ D 2
+        IF EQ IO 0
+            TERMINAL CURSOR IO CARETY CARETX
+            IF EQ IO 0
+                TERMINAL VISIBLE IO 1
+            END
+        END
+    END
+    IF NE IO 0
+        SET PHASE 3
+        RETURN 8
+    END
+    RETURN 0
+END
+
+DEFINE CLOSE U16
+    VAR R U16 0
+    VAR I U16 0
+    IF LE 2 PHASE
+        IF NE COLOR_OK 0
+            TERMINAL COLORS IO 0xFFFF 0xFFFF
+            IF NE IO 0
+                SET R 8
+            END
+        END
+        TERMINAL VISIBLE IO 1
+        IF NE IO 0
+            SET R 8
+        END
+    END
+    WHILE LT I NC
+        STORE PTRS I 0
+        CALL KEEP_TITLE I ""
+        ADD I 1
+    END
+    LISTVIEW RESET
+    SET LIST_INDEX 16
+    SET PTR 0
+    SET DISP 0
+    SET NC 0
+    SET CURRENT 16
+    SET PHASE 0
+    SET REPLY 0
+    SET ORIGIN 0
+    RETURN R
+END

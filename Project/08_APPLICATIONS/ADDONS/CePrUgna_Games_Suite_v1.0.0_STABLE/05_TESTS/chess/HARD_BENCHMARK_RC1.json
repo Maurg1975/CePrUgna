@@ -1,0 +1,76 @@
+{
+  "candidate": "CHESSAI 0.1.4 RC1",
+  "baseline": "CHESSAI 0.1.3 RC4",
+  "runtime": "R4A32 browser emulator with OS Shell 0.9.0 loaded through normal LOAD",
+  "benchmarkMode": "one isolated Hard decision per FEN; history reset, no prior moves; instruction counts exclude setup, loading, validation and UI",
+  "totalRC4": 65405113,
+  "totalRC1": 53936328,
+  "aggregateChangePercent": -17.53,
+  "caveat": "Fixed small position set, not an Elo estimate or uniform speed guarantee. Quiet tactical defenses can require more work than the capture-only baseline. Interactive play with history has additional cost. Host milliseconds are not Tang timings.",
+  "positions": [
+    {
+      "position": "start",
+      "RC4_move": "d2d4",
+      "RC1_move": "d2d4",
+      "RC4_instructions": 14254248,
+      "RC1_instructions": 6281849,
+      "change_percent": -55.93
+    },
+    {
+      "position": "italian",
+      "RC4_move": "e1g1",
+      "RC1_move": "b1c3",
+      "RC4_instructions": 26770686,
+      "RC1_instructions": 18079927,
+      "change_percent": -32.46
+    },
+    {
+      "position": "rook_tension",
+      "RC4_move": "d4e4",
+      "RC1_move": "d4d5",
+      "RC4_instructions": 3132343,
+      "RC1_instructions": 3194047,
+      "change_percent": 1.97
+    },
+    {
+      "position": "queen_rook_activity",
+      "RC4_move": "d1d4",
+      "RC1_move": "d1d8",
+      "RC4_instructions": 5530922,
+      "RC1_instructions": 7978512,
+      "change_percent": 44.25
+    },
+    {
+      "position": "quiet_mate_defense",
+      "RC4_move": "c3d5",
+      "RC1_move": "f2f4",
+      "RC4_instructions": 3369519,
+      "RC1_instructions": 4829138,
+      "change_percent": 43.32
+    },
+    {
+      "position": "defended_exchange",
+      "RC4_move": "e2e5",
+      "RC1_move": "e2e6",
+      "RC4_instructions": 10332633,
+      "RC1_instructions": 11398501,
+      "change_percent": 10.32
+    },
+    {
+      "position": "en_passant",
+      "RC4_move": "e5d6",
+      "RC1_move": "e5d6",
+      "RC4_instructions": 998674,
+      "RC1_instructions": 1083332,
+      "change_percent": 8.48
+    },
+    {
+      "position": "promotion",
+      "RC4_move": "a7a8",
+      "RC1_move": "a7a8",
+      "RC4_instructions": 1016088,
+      "RC1_instructions": 1091022,
+      "change_percent": 7.37
+    }
+  ]
+}

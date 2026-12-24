@@ -1,0 +1,5 @@
+Current platform: SDRAM Physical Memory 0.1.0 STABLE, Dual Transport 0.2.0 backends.
+Paths below are relative to suite root:
+Active Gowin: 02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/CePrUgna_SDRAM_Physical_Memory_v0.1.0_STABLE.gprj
+Full SDRAM source/test package: 02_HARDWARE/TANG_NANO_20K/SDRAM_REFERENCE/CePrUgna_SDRAM_Physical_Memory_v0.1.0_STABLE.zip
+Original transport ZIP in 12_TRANSPORT is historical backend provenance, not the current SDRAM project.

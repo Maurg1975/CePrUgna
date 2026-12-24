@@ -1,0 +1,13720 @@
+cepl_resourceselect_fn_utfok:
+    ADD A3,#-36
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#128
+    MOV [A3+28],R0
+    MOV R0,#191
+    MOV [A3+32],R0
+cepl_resourceselect_while_begin_66:
+    MOV R0,[A3+12]
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_67
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+16],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#12
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+16]
+    MOV R1,#32
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_68
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_68:
+    MOV R0,[A3+16]
+    MOV R1,#127
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_70
+    JMP cepl_resourceselect_if_end_69
+cepl_resourceselect_eq_true_70:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_69:
+    MOV R0,[A3+16]
+    MOV R1,#128
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_71
+    MOV R0,[A3+16]
+    MOV R1,#194
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_72
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_72:
+    MOV R0,#1
+    MOV [A3+24],R0
+    MOV R0,[A3+16]
+    MOV R1,#224
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_73
+    MOV R0,#2
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_73:
+    MOV R0,[A3+16]
+    MOV R1,#240
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_74
+    MOV R0,#3
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_74:
+    MOV R0,[A3+16]
+    MOV R1,#245
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_75
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_75:
+    MOV R0,#128
+    MOV [A3+28],R0
+    MOV R0,#191
+    MOV [A3+32],R0
+    MOV R0,[A3+16]
+    MOV R1,#224
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_77
+    JMP cepl_resourceselect_if_end_76
+cepl_resourceselect_eq_true_77:
+    MOV R0,#160
+    MOV [A3+28],R0
+cepl_resourceselect_if_end_76:
+    MOV R0,[A3+16]
+    MOV R1,#237
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_79
+    JMP cepl_resourceselect_if_end_78
+cepl_resourceselect_eq_true_79:
+    MOV R0,#159
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_78:
+    MOV R0,[A3+16]
+    MOV R1,#240
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_81
+    JMP cepl_resourceselect_if_end_80
+cepl_resourceselect_eq_true_81:
+    MOV R0,#144
+    MOV [A3+28],R0
+cepl_resourceselect_if_end_80:
+    MOV R0,[A3+16]
+    MOV R1,#244
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_83
+    JMP cepl_resourceselect_if_end_82
+cepl_resourceselect_eq_true_83:
+    MOV R0,#143
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_82:
+cepl_resourceselect_while_begin_84:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_while_end_85
+    MOV R0,[A3+12]
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_86
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_86:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV R0,[A3+20]
+    MOV R1,[A3+28]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_87
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_87:
+    MOV R0,[A3+32]
+    MOV R1,[A3+20]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_88
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_utfok_return_0
+cepl_resourceselect_if_end_88:
+    MOV R0,#128
+    MOV [A3+28],R0
+    MOV R0,#191
+    MOV [A3+32],R0
+    MOV A0,A3
+    ADD A0,#12
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_84
+cepl_resourceselect_while_end_85:
+cepl_resourceselect_if_end_71:
+    JMP cepl_resourceselect_while_begin_66
+cepl_resourceselect_while_end_67:
+    MOV R0,#1
+cepl_resourceselect_fn_utfok_return_0:
+    MOV A2,[A3]
+    ADD A3,#36
+    RET A2
+cepl_resourceselect_fn_filterok:
+    ADD A3,#-36
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+cepl_resourceselect_while_begin_89:
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_flen
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_90
+    LEA A0,cepl_resourceselect_array_filterbuf
+    MOV R1,[A3+4]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_93
+    JMP cepl_resourceselect_if_else_91
+cepl_resourceselect_eq_true_93:
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_96
+    JMP cepl_resourceselect_if_else_94
+cepl_resourceselect_eq_true_96:
+    MOV R0,#0
+    MOV [A3+16],R0
+    JMP cepl_resourceselect_if_end_95
+cepl_resourceselect_if_else_94:
+    MOV R0,[A3+8]
+    MOV R1,#92
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_99
+    JMP cepl_resourceselect_if_else_97
+cepl_resourceselect_eq_true_99:
+    MOV R0,#1
+    MOV [A3+16],R0
+    JMP cepl_resourceselect_if_end_98
+cepl_resourceselect_if_else_97:
+    MOV R0,[A3+8]
+    MOV R1,#34
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_101
+    JMP cepl_resourceselect_if_end_100
+cepl_resourceselect_eq_true_101:
+    MOV R0,#0
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_100:
+cepl_resourceselect_if_end_98:
+cepl_resourceselect_if_end_95:
+    JMP cepl_resourceselect_if_end_92
+cepl_resourceselect_if_else_91:
+    MOV R0,[A3+8]
+    MOV R1,#34
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_104
+    JMP cepl_resourceselect_if_else_102
+cepl_resourceselect_eq_true_104:
+    MOV R0,#1
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_if_end_103
+cepl_resourceselect_if_else_102:
+    MOV R0,[A3+8]
+    MOV R1,#40
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_107
+    JMP cepl_resourceselect_if_else_105
+cepl_resourceselect_eq_true_107:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_if_end_106
+cepl_resourceselect_if_else_105:
+    MOV R0,[A3+8]
+    MOV R1,#41
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_110
+    JMP cepl_resourceselect_if_else_108
+cepl_resourceselect_eq_true_110:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_112
+    JMP cepl_resourceselect_if_end_111
+cepl_resourceselect_eq_zero_true_112:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_111:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+    JMP cepl_resourceselect_if_end_109
+cepl_resourceselect_if_else_108:
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV R0,[A3+8]
+    MOV R1,#65
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_113
+    MOV R0,#90
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_114
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_114:
+cepl_resourceselect_if_end_113:
+    MOV R0,[A3+8]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_115
+    MOV R0,#122
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_116
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_116:
+cepl_resourceselect_if_end_115:
+    MOV R0,[A3+32]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_119
+    JMP cepl_resourceselect_if_else_117
+cepl_resourceselect_eq_true_119:
+    MOV R0,#0
+    MOV [A3+24],R0
+cepl_resourceselect_while_begin_120:
+    MOV R0,[A3+32]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_122
+    JMP cepl_resourceselect_while_end_121
+cepl_resourceselect_eq_true_122:
+    MOV R0,[A3+24]
+    MOV R1,#15
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_123
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_123:
+    MOV R0,[A3+8]
+    MOV R1,#65
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_124
+    MOV R0,#90
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_125
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#32
+    MOV [A0],R0
+cepl_resourceselect_if_end_125:
+cepl_resourceselect_if_end_124:
+    LEA A0,cepl_resourceselect_array_tokenword
+    MOV R1,[A3+24]
+    ADD A0,R1
+    MOV R0,[A3+8]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_flen
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_126
+    LEA A0,cepl_resourceselect_array_filterbuf
+    MOV R1,[A3+4]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#65
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_127
+    MOV R0,#90
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_128
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_128:
+cepl_resourceselect_if_end_127:
+    MOV R0,[A3+8]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_129
+    MOV R0,#122
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_130
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_130:
+cepl_resourceselect_if_end_129:
+    MOV R0,[A3+32]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_132
+    JMP cepl_resourceselect_if_end_131
+cepl_resourceselect_eq_true_132:
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+cepl_resourceselect_if_end_131:
+cepl_resourceselect_if_end_126:
+    JMP cepl_resourceselect_while_begin_120
+cepl_resourceselect_while_end_121:
+    LEA A0,cepl_resourceselect_array_tokenword
+    MOV R1,[A3+24]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    CALL A2,cepl_resourceselect_fn_keywordok
+    MOV [A3+28],R0
+    MOV R0,[A3+28]
+    JZ R0,cepl_resourceselect_eq_zero_true_134
+    JMP cepl_resourceselect_if_end_133
+cepl_resourceselect_eq_zero_true_134:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_133:
+    JMP cepl_resourceselect_if_end_118
+cepl_resourceselect_if_else_117:
+    MOV R0,[A3+8]
+    MOV R1,#32
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_135
+    MOV R0,[A3+8]
+    MOV R1,#58
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_136
+    MOV R0,[A3+8]
+    MOV R1,#61
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_137
+    MOV R0,[A3+8]
+    MOV R1,#45
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_138
+    MOV R0,[A3+8]
+    MOV R1,#46
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_139
+    MOV R0,[A3+8]
+    MOV R1,#48
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_140
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_140:
+    MOV R0,#57
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_141
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_141:
+cepl_resourceselect_if_end_139:
+cepl_resourceselect_if_end_138:
+cepl_resourceselect_if_end_137:
+cepl_resourceselect_if_end_136:
+cepl_resourceselect_if_end_135:
+cepl_resourceselect_if_end_118:
+cepl_resourceselect_if_end_109:
+cepl_resourceselect_if_end_106:
+cepl_resourceselect_if_end_103:
+cepl_resourceselect_if_end_92:
+    JMP cepl_resourceselect_while_begin_89
+cepl_resourceselect_while_end_90:
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_142
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_142:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_if_end_143
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_filterok_return_1
+cepl_resourceselect_if_end_143:
+    MOV R0,#1
+cepl_resourceselect_fn_filterok_return_1:
+    MOV A2,[A3]
+    ADD A3,#36
+    RET A2
+cepl_resourceselect_fn_keywordok:
+    ADD A3,#-4
+    MOV R0,#0
+    MOV [A3],R0
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_0
+cepl_resourceselect_text_cmp_144:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_145
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_147
+cepl_resourceselect_text_cmp_less_146:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_148
+cepl_resourceselect_text_cmp_greater_147:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_148
+cepl_resourceselect_text_cmp_same_145:
+    JZ R0,cepl_resourceselect_text_cmp_done_148
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_144
+cepl_resourceselect_text_cmp_done_148:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_150
+    JMP cepl_resourceselect_if_end_149
+cepl_resourceselect_eq_zero_true_150:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_149:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_1
+cepl_resourceselect_text_cmp_151:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_152
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_154
+cepl_resourceselect_text_cmp_less_153:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_155
+cepl_resourceselect_text_cmp_greater_154:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_155
+cepl_resourceselect_text_cmp_same_152:
+    JZ R0,cepl_resourceselect_text_cmp_done_155
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_151
+cepl_resourceselect_text_cmp_done_155:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_157
+    JMP cepl_resourceselect_if_end_156
+cepl_resourceselect_eq_zero_true_157:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_156:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_2
+cepl_resourceselect_text_cmp_158:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_159
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_161
+cepl_resourceselect_text_cmp_less_160:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_162
+cepl_resourceselect_text_cmp_greater_161:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_162
+cepl_resourceselect_text_cmp_same_159:
+    JZ R0,cepl_resourceselect_text_cmp_done_162
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_158
+cepl_resourceselect_text_cmp_done_162:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_164
+    JMP cepl_resourceselect_if_end_163
+cepl_resourceselect_eq_zero_true_164:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_163:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_3
+cepl_resourceselect_text_cmp_165:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_166
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_168
+cepl_resourceselect_text_cmp_less_167:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_169
+cepl_resourceselect_text_cmp_greater_168:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_169
+cepl_resourceselect_text_cmp_same_166:
+    JZ R0,cepl_resourceselect_text_cmp_done_169
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_165
+cepl_resourceselect_text_cmp_done_169:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_171
+    JMP cepl_resourceselect_if_end_170
+cepl_resourceselect_eq_zero_true_171:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_170:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_4
+cepl_resourceselect_text_cmp_172:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_173
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_175
+cepl_resourceselect_text_cmp_less_174:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_176
+cepl_resourceselect_text_cmp_greater_175:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_176
+cepl_resourceselect_text_cmp_same_173:
+    JZ R0,cepl_resourceselect_text_cmp_done_176
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_172
+cepl_resourceselect_text_cmp_done_176:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_178
+    JMP cepl_resourceselect_if_end_177
+cepl_resourceselect_eq_zero_true_178:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_177:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_5
+cepl_resourceselect_text_cmp_179:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_180
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_182
+cepl_resourceselect_text_cmp_less_181:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_183
+cepl_resourceselect_text_cmp_greater_182:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_183
+cepl_resourceselect_text_cmp_same_180:
+    JZ R0,cepl_resourceselect_text_cmp_done_183
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_179
+cepl_resourceselect_text_cmp_done_183:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_185
+    JMP cepl_resourceselect_if_end_184
+cepl_resourceselect_eq_zero_true_185:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_184:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_6
+cepl_resourceselect_text_cmp_186:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_187
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_189
+cepl_resourceselect_text_cmp_less_188:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_190
+cepl_resourceselect_text_cmp_greater_189:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_190
+cepl_resourceselect_text_cmp_same_187:
+    JZ R0,cepl_resourceselect_text_cmp_done_190
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_186
+cepl_resourceselect_text_cmp_done_190:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_192
+    JMP cepl_resourceselect_if_end_191
+cepl_resourceselect_eq_zero_true_192:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_191:
+    LEA A0,cepl_resourceselect_array_tokenword
+    LEA A1,cepl_resourceselect_str_7
+cepl_resourceselect_text_cmp_193:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_194
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_196
+cepl_resourceselect_text_cmp_less_195:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_197
+cepl_resourceselect_text_cmp_greater_196:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_197
+cepl_resourceselect_text_cmp_same_194:
+    JZ R0,cepl_resourceselect_text_cmp_done_197
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_193
+cepl_resourceselect_text_cmp_done_197:
+    MOV [A3],R0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_199
+    JMP cepl_resourceselect_if_end_198
+cepl_resourceselect_eq_zero_true_199:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_keywordok_return_2
+cepl_resourceselect_if_end_198:
+    MOV R0,#0
+cepl_resourceselect_fn_keywordok_return_2:
+    ADD A3,#4
+    RET A2
+cepl_resourceselect_fn_append_byte:
+    ADD A3,#-4
+    MOV [A3],R0
+    LEA A0,cepl_resourceselect_data_qlen
+    MOV R0,[A0]
+    MOV R1,#247
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_200
+    LEA A0,cepl_resourceselect_array_querybuf
+    LEA A1,cepl_resourceselect_data_qlen
+    MOV R1,[A1]
+    ADD A0,R1
+    MOV R0,[A3]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    LEA A0,cepl_resourceselect_data_qlen
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_querybuf
+    LEA A1,cepl_resourceselect_data_qlen
+    MOV R1,[A1]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    JMP cepl_resourceselect_if_end_201
+cepl_resourceselect_if_else_200:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_valid
+    MOV [A1],R0
+cepl_resourceselect_if_end_201:
+cepl_resourceselect_fn_append_byte_return_3:
+    ADD A3,#4
+    RET A2
+cepl_resourceselect_fn_append_text:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+12],R0
+    LEA A0,cepl_resourceselect_array_appbuf
+    MOV A1,A3
+    ADD A1,#4
+    MOV A1,[A1]
+    MOV R3,#249
+    JZ R3,cepl_resourceselect_text_copy_trunc_205
+cepl_resourceselect_text_copy_202:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_203
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_204
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_202
+cepl_resourceselect_text_copy_last_203:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_204
+    JMP cepl_resourceselect_text_copy_trunc_205
+cepl_resourceselect_text_copy_fit_204:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_206
+cepl_resourceselect_text_copy_trunc_205:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_206:
+    LEA A1,cepl_resourceselect_data_temp
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_temp
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_207
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_valid
+    MOV [A1],R0
+    JMP cepl_resourceselect_fn_append_text_return_4
+cepl_resourceselect_if_end_207:
+    LEA A0,cepl_resourceselect_array_appbuf
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+cepl_resourceselect_while_begin_208:
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_while_end_209
+    MOV R0,[A3+12]
+    CALL A2,cepl_resourceselect_fn_append_byte
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_while_begin_208
+cepl_resourceselect_while_end_209:
+cepl_resourceselect_fn_append_text_return_4:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_prefix:
+    ADD A3,#-4
+    MOV [A3],A2
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_qlen
+    MOV [A1],R0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_valid
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_array_querybuf
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    LEA A0,cepl_resourceselect_data_flen
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_210
+    MOV R0,#40
+    CALL A2,cepl_resourceselect_fn_append_byte
+    LEA A1,cepl_resourceselect_data_filterstr
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_append_text
+    LEA A0,cepl_resourceselect_str_8
+    CALL A2,cepl_resourceselect_fn_append_text
+cepl_resourceselect_if_end_210:
+cepl_resourceselect_fn_prefix_return_5:
+    MOV A2,[A3]
+    ADD A3,#4
+    RET A2
+cepl_resourceselect_fn_append_quoted:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#34
+    CALL A2,cepl_resourceselect_fn_append_byte
+cepl_resourceselect_while_begin_211:
+    MOV R0,[A3+16]
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_212
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#34
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_214
+    JMP cepl_resourceselect_if_end_213
+cepl_resourceselect_eq_true_214:
+    MOV R0,#92
+    CALL A2,cepl_resourceselect_fn_append_byte
+cepl_resourceselect_if_end_213:
+    MOV R0,[A3+20]
+    MOV R1,#92
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_216
+    JMP cepl_resourceselect_if_end_215
+cepl_resourceselect_eq_true_216:
+    MOV R0,#92
+    CALL A2,cepl_resourceselect_fn_append_byte
+cepl_resourceselect_if_end_215:
+    MOV R0,[A3+20]
+    CALL A2,cepl_resourceselect_fn_append_byte
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_211
+cepl_resourceselect_while_end_212:
+    MOV R0,#34
+    CALL A2,cepl_resourceselect_fn_append_byte
+cepl_resourceselect_fn_append_quoted_return_6:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_decimal_ok:
+    ADD A3,#-24
+    MOV [A3],R0
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    MOV R0,[A3]
+    JZ R0,cepl_resourceselect_eq_zero_true_218
+    JMP cepl_resourceselect_if_end_217
+cepl_resourceselect_eq_zero_true_218:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_decimal_ok_return_7
+cepl_resourceselect_if_end_217:
+    MOV R0,#10
+    MOV R1,[A3]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_219
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_decimal_ok_return_7
+cepl_resourceselect_if_end_219:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#48
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_221
+    JMP cepl_resourceselect_if_end_220
+cepl_resourceselect_eq_true_221:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_decimal_ok_return_7
+cepl_resourceselect_if_end_220:
+    LEA A0,cepl_resourceselect_array_appbuf
+    LEA A1,cepl_resourceselect_str_9
+    MOV R3,#249
+    JZ R3,cepl_resourceselect_text_copy_trunc_225
+cepl_resourceselect_text_copy_222:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_223
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_224
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_222
+cepl_resourceselect_text_copy_last_223:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_224
+    JMP cepl_resourceselect_text_copy_trunc_225
+cepl_resourceselect_text_copy_fit_224:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_226
+cepl_resourceselect_text_copy_trunc_225:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_226:
+    LEA A1,cepl_resourceselect_data_temp
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_array_appbuf
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+cepl_resourceselect_while_begin_227:
+    MOV R0,[A3+4]
+    MOV R1,[A3]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_228
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R1,[A3+4]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#48
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_229
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_decimal_ok_return_7
+cepl_resourceselect_if_end_229:
+    MOV R0,#57
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_230
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_decimal_ok_return_7
+cepl_resourceselect_if_end_230:
+    MOV R0,[A3]
+    MOV R1,#10
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_232
+    JMP cepl_resourceselect_if_end_231
+cepl_resourceselect_eq_true_232:
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_234
+    JMP cepl_resourceselect_if_end_233
+cepl_resourceselect_eq_zero_true_234:
+    MOV R0,[A3+12]
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_235
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_decimal_ok_return_7
+cepl_resourceselect_if_end_235:
+    MOV R0,[A3+8]
+    MOV R1,[A3+12]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_236
+    MOV R0,#1
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_236:
+cepl_resourceselect_if_end_233:
+cepl_resourceselect_if_end_231:
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_227
+cepl_resourceselect_while_end_228:
+    MOV R0,#1
+cepl_resourceselect_fn_decimal_ok_return_7:
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_expression_boundary:
+    ADD A3,#-28
+    MOV [A3],R0
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+cepl_resourceselect_while_begin_237:
+    MOV R0,[A3+4]
+    MOV R1,[A3]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_238
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R1,[A3+4]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+8]
+    MOV R1,#32
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_239
+    MOV R0,#1
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_239:
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_242
+    JMP cepl_resourceselect_if_else_240
+cepl_resourceselect_eq_true_242:
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_245
+    JMP cepl_resourceselect_if_else_243
+cepl_resourceselect_eq_true_245:
+    MOV R0,#0
+    MOV [A3+16],R0
+    JMP cepl_resourceselect_if_end_244
+cepl_resourceselect_if_else_243:
+    MOV R0,[A3+8]
+    MOV R1,#92
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_248
+    JMP cepl_resourceselect_if_else_246
+cepl_resourceselect_eq_true_248:
+    MOV R0,#1
+    MOV [A3+16],R0
+    JMP cepl_resourceselect_if_end_247
+cepl_resourceselect_if_else_246:
+    MOV R0,[A3+8]
+    MOV R1,#34
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_250
+    JMP cepl_resourceselect_if_end_249
+cepl_resourceselect_eq_true_250:
+    MOV R0,#0
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_249:
+cepl_resourceselect_if_end_247:
+cepl_resourceselect_if_end_244:
+    JMP cepl_resourceselect_if_end_241
+cepl_resourceselect_if_else_240:
+    MOV R0,[A3+8]
+    MOV R1,#34
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_253
+    JMP cepl_resourceselect_if_else_251
+cepl_resourceselect_eq_true_253:
+    MOV R0,#1
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_if_end_252
+cepl_resourceselect_if_else_251:
+    MOV R0,[A3+8]
+    MOV R1,#40
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_256
+    JMP cepl_resourceselect_if_else_254
+cepl_resourceselect_eq_true_256:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_if_end_255
+cepl_resourceselect_if_else_254:
+    MOV R0,[A3+8]
+    MOV R1,#41
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_258
+    JMP cepl_resourceselect_if_end_257
+cepl_resourceselect_eq_true_258:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_260
+    JMP cepl_resourceselect_if_end_259
+cepl_resourceselect_eq_zero_true_260:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_expression_boundary_return_8
+cepl_resourceselect_if_end_259:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+cepl_resourceselect_if_end_257:
+cepl_resourceselect_if_end_255:
+cepl_resourceselect_if_end_252:
+cepl_resourceselect_if_end_241:
+    JMP cepl_resourceselect_while_begin_237
+cepl_resourceselect_while_end_238:
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_261
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_expression_boundary_return_8
+cepl_resourceselect_if_end_261:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_if_end_262
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_expression_boundary_return_8
+cepl_resourceselect_if_end_262:
+    MOV R0,[A3+24]
+cepl_resourceselect_fn_expression_boundary_return_8:
+    ADD A3,#28
+    RET A2
+cepl_resourceselect_fn_build_query:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_265:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_264
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_264
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_263
+    JMP cepl_resourceselect_text_len_pair_265
+cepl_resourceselect_text_len_263:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_264
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_263
+cepl_resourceselect_text_len_done_264:
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_utfok
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_267
+    JMP cepl_resourceselect_if_end_266
+cepl_resourceselect_eq_zero_true_267:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_266:
+    CALL A2,cepl_resourceselect_fn_prefix
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_269
+    JMP cepl_resourceselect_if_end_268
+cepl_resourceselect_eq_zero_true_269:
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_272
+    JMP cepl_resourceselect_if_else_270
+cepl_resourceselect_eq_zero_true_272:
+    LEA A0,cepl_resourceselect_str_10
+    CALL A2,cepl_resourceselect_fn_append_text
+    JMP cepl_resourceselect_if_end_271
+cepl_resourceselect_if_else_270:
+    LEA A0,cepl_resourceselect_str_11
+    CALL A2,cepl_resourceselect_fn_append_text
+    MOV R0,[A3+4]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_append_quoted
+cepl_resourceselect_if_end_271:
+cepl_resourceselect_if_end_268:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_274
+    JMP cepl_resourceselect_if_end_273
+cepl_resourceselect_eq_true_274:
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_276
+    JMP cepl_resourceselect_if_end_275
+cepl_resourceselect_eq_zero_true_276:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_275:
+    MOV R0,#128
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_277
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_277:
+    MOV R0,#0
+    MOV [A3+16],R0
+cepl_resourceselect_while_begin_278:
+    MOV R0,[A3+16]
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_279
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#32
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_280
+    MOV R0,#2
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_280:
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_278
+cepl_resourceselect_while_end_279:
+    MOV R0,[A3+12]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_281
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_281:
+    LEA A0,cepl_resourceselect_str_12
+    CALL A2,cepl_resourceselect_fn_append_text
+    MOV R0,[A3+4]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_append_quoted
+cepl_resourceselect_if_end_273:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_283
+    JMP cepl_resourceselect_if_end_282
+cepl_resourceselect_eq_true_283:
+    MOV R0,#128
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_284
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_284:
+    LEA A0,cepl_resourceselect_array_metakey
+    MOV R0,#0
+    MOV R3,#48
+cepl_resourceselect_text_len_pair_287:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_286
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_286
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_285
+    JMP cepl_resourceselect_text_len_pair_287
+cepl_resourceselect_text_len_285:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_286
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_285
+cepl_resourceselect_text_len_done_286:
+    MOV [A3+8],R0
+    LEA A0,cepl_resourceselect_str_13
+    CALL A2,cepl_resourceselect_fn_append_text
+    MOV R0,[A3+8]
+    LEA A0,cepl_resourceselect_array_metakey
+    CALL A2,cepl_resourceselect_fn_append_quoted
+    MOV R0,#61
+    CALL A2,cepl_resourceselect_fn_append_byte
+    MOV R0,[A3+4]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_append_quoted
+cepl_resourceselect_if_end_282:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_289
+    JMP cepl_resourceselect_if_end_288
+cepl_resourceselect_eq_true_289:
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_291
+    JMP cepl_resourceselect_if_end_290
+cepl_resourceselect_eq_zero_true_291:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_290:
+    MOV R0,#0
+    MOV [A3+16],R0
+cepl_resourceselect_while_begin_292:
+    MOV R0,[A3+16]
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_293
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#32
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_294
+    MOV R0,#2
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_294:
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_292
+cepl_resourceselect_while_end_293:
+    MOV R0,[A3+12]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_295
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_295:
+    LEA A0,cepl_resourceselect_str_14
+    CALL A2,cepl_resourceselect_fn_append_text
+    MOV R0,[A3+4]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_append_quoted
+cepl_resourceselect_if_end_288:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#6
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_297
+    JMP cepl_resourceselect_if_end_296
+cepl_resourceselect_eq_true_297:
+    MOV R0,[A3+4]
+    CALL A2,cepl_resourceselect_fn_expression_boundary
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_299
+    JMP cepl_resourceselect_if_end_298
+cepl_resourceselect_eq_zero_true_299:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_298:
+    MOV R0,#40
+    CALL A2,cepl_resourceselect_fn_append_byte
+    LEA A0,cepl_resourceselect_array_answer
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_append_text
+    MOV R0,#41
+    CALL A2,cepl_resourceselect_fn_append_byte
+cepl_resourceselect_if_end_296:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_301
+    JMP cepl_resourceselect_if_end_300
+cepl_resourceselect_eq_true_301:
+    MOV R0,[A3+4]
+    CALL A2,cepl_resourceselect_fn_decimal_ok
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_303
+    JMP cepl_resourceselect_if_end_302
+cepl_resourceselect_eq_zero_true_303:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_302:
+    LEA A0,cepl_resourceselect_str_15
+    CALL A2,cepl_resourceselect_fn_append_text
+    LEA A0,cepl_resourceselect_array_answer
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_append_text
+cepl_resourceselect_if_end_300:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_305
+    JMP cepl_resourceselect_if_end_304
+cepl_resourceselect_eq_true_305:
+    MOV R0,[A3+4]
+    CALL A2,cepl_resourceselect_fn_decimal_ok
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_307
+    JMP cepl_resourceselect_if_end_306
+cepl_resourceselect_eq_zero_true_307:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_build_query_return_9
+cepl_resourceselect_if_end_306:
+    LEA A0,cepl_resourceselect_str_16
+    CALL A2,cepl_resourceselect_fn_append_text
+    LEA A0,cepl_resourceselect_array_answer
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_append_text
+cepl_resourceselect_if_end_304:
+    LEA A0,cepl_resourceselect_data_valid
+    MOV R0,[A0]
+cepl_resourceselect_fn_build_query_return_9:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_id_query:
+    ADD A3,#-28
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    CALL A2,cepl_resourceselect_fn_prefix
+    LEA A0,cepl_resourceselect_str_16
+    CALL A2,cepl_resourceselect_fn_append_text
+cepl_resourceselect_while_begin_308:
+    MOV R0,[A3+16]
+    MOV R1,#10
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_309
+    LEA A0,cepl_resourceselect_array_decplaces
+    MOV R1,[A3+16]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    MOV A0,A3
+    ADD A0,#12
+    MOV [A0],A1
+    MOV R0,#0
+    MOV [A3+20],R0
+cepl_resourceselect_while_begin_310:
+    MOV R0,[A3+8]
+    MOV R1,[A3+10]
+    MOV R2,[A3+12]
+    MOV R3,[A3+14]
+    MOV R2,R1
+    SUB R2,R3
+    JZ R2,cepl_resourceselect_u32_lt_heq_312
+    LT R1,R3
+    MOV R0,R1
+    JMP cepl_resourceselect_u32_lt_done_313
+cepl_resourceselect_u32_lt_heq_312:
+    MOV R2,[A3+12]
+    MOV R3,[A3+14]
+    LT R0,R2
+cepl_resourceselect_u32_lt_done_313:
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_while_end_311
+    MOV A0,A3
+    ADD A0,#8
+    ADD A3,#-4
+    MOV R1,[A3+16]
+    MOV R2,[A3+18]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    MOV R3,R2
+    LT R3,R1
+    SUB R0,R1
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    SUB R2,R1
+    SUB R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_310
+cepl_resourceselect_while_end_311:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_if_end_314
+    MOV R0,#1
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_314:
+    MOV R0,[A3+16]
+    MOV R1,#9
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_316
+    JMP cepl_resourceselect_if_end_315
+cepl_resourceselect_eq_true_316:
+    MOV R0,#1
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_315:
+    MOV R0,[A3+24]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_318
+    JMP cepl_resourceselect_if_end_317
+cepl_resourceselect_eq_true_318:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#48
+    MOV [A0],R0
+    MOV R0,[A3+20]
+    CALL A2,cepl_resourceselect_fn_append_byte
+cepl_resourceselect_if_end_317:
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_308
+cepl_resourceselect_while_end_309:
+    LEA A0,cepl_resourceselect_data_valid
+    MOV R0,[A0]
+cepl_resourceselect_fn_id_query_return_10:
+    MOV A2,[A3]
+    ADD A3,#28
+    RET A2
+cepl_resourceselect_fn_wait_reply:
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_319
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_wait_reply_return_11
+cepl_resourceselect_if_end_319:
+cepl_resourceselect_while_begin_320:
+    MOV R2,#255
+    MOV R3,#255
+    LT R3,R2
+    JZ R3,cepl_resourceselect_event_bounded_322
+    MOV R0,#0
+    MOV R1,#0
+    MOV R3,#0
+    MOV R2,#1
+    JMP cepl_resourceselect_event_done_323
+cepl_resourceselect_event_bounded_322:
+    LEA A0,cepl_resourceselect_array_events
+    MOV A1,#ABI_EVENT_NEXT
+    LEA A2,cepl_resourceselect_abi_after_324
+    JMP A1
+cepl_resourceselect_abi_after_324:
+cepl_resourceselect_event_done_323:
+    LEA A1,cepl_resourceselect_data_ep
+    MOV [A1],R0
+    LEA A1,cepl_resourceselect_data_op
+    MOV [A1],R1
+    LEA A1,cepl_resourceselect_data_len
+    MOV [A1],R3
+    LEA A1,cepl_resourceselect_data_io
+    MOV [A1],R2
+    LEA A0,cepl_resourceselect_data_io
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_325
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_wait_reply_return_11
+cepl_resourceselect_if_end_325:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_327
+    JMP cepl_resourceselect_if_end_326
+cepl_resourceselect_eq_zero_true_327:
+    LEA A0,cepl_resourceselect_data_op
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_329
+    JMP cepl_resourceselect_if_end_328
+cepl_resourceselect_eq_true_329:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_wait_reply_return_11
+cepl_resourceselect_if_end_328:
+cepl_resourceselect_if_end_326:
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_332
+    JMP cepl_resourceselect_if_else_330
+cepl_resourceselect_eq_true_332:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    LEA A0,cepl_resourceselect_data_op
+    MOV R1,[A0]
+    LEA A0,cepl_resourceselect_data_len
+    MOV R2,[A0]
+    LEA A0,cepl_resourceselect_array_events
+    SEARCH ACCEPT A0 R0 R1 R2
+    LEA A1,cepl_resourceselect_data_accepted
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_331
+cepl_resourceselect_if_else_330:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    LEA A0,cepl_resourceselect_data_op
+    MOV R1,[A0]
+    LEA A0,cepl_resourceselect_data_len
+    MOV R2,[A0]
+    LEA A0,cepl_resourceselect_array_events
+    FILE ACCEPT A0 R0 R1 R2
+    LEA A1,cepl_resourceselect_data_accepted
+    MOV [A1],R0
+cepl_resourceselect_if_end_331:
+    LEA A0,cepl_resourceselect_data_accepted
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_334
+    JMP cepl_resourceselect_if_end_333
+cepl_resourceselect_eq_true_334:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_wait_reply_return_11
+cepl_resourceselect_if_end_333:
+    LEA A0,cepl_resourceselect_data_accepted
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_336
+    JMP cepl_resourceselect_if_end_335
+cepl_resourceselect_eq_true_336:
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_339
+    JMP cepl_resourceselect_if_else_337
+cepl_resourceselect_eq_true_339:
+    SEARCH STATUS
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_338
+cepl_resourceselect_if_else_337:
+    FILE STATUS
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+cepl_resourceselect_if_end_338:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_340
+    MOV R0,#5
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_wait_reply_return_11
+cepl_resourceselect_if_end_340:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_wait_reply_return_11
+cepl_resourceselect_if_end_335:
+    JMP cepl_resourceselect_while_begin_320
+cepl_resourceselect_while_end_321:
+    MOV R0,#0
+cepl_resourceselect_fn_wait_reply_return_11:
+    MOV A2,[A3]
+    ADD A3,#8
+    RET A2
+cepl_resourceselect_fn_display_setup:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#8
+    LEA A1,cepl_resourceselect_data_page_limit
+    MOV [A1],R0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_detail_sub_page
+    MOV [A1],R0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_detail_meta_page
+    MOV [A1],R0
+    MOV R0,#64
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_info_mode
+    MOV [A1],R0
+    MOV R0,#24
+    LEA A1,cepl_resourceselect_data_type_limit
+    MOV [A1],R0
+    MOV R0,#64
+    LEA A1,cepl_resourceselect_data_desc_limit
+    MOV [A1],R0
+    MOV R0,#24
+    LEA A1,cepl_resourceselect_data_sub_limit
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_own_geometry
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_343
+    JMP cepl_resourceselect_if_else_341
+cepl_resourceselect_eq_true_343:
+    LEA A0,cepl_resourceselect_data_host_cols
+    MOV R0,[A0]
+    MOV [A3+4],R0
+    LEA A0,cepl_resourceselect_data_host_rows
+    MOV R0,[A0]
+    MOV [A3+8],R0
+    JMP cepl_resourceselect_if_end_342
+cepl_resourceselect_if_else_341:
+    TERMINAL FORGET
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_346
+    JMP cepl_resourceselect_if_else_344
+cepl_resourceselect_eq_true_346:
+    TERMINAL QUERY_UI
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_if_end_345
+cepl_resourceselect_if_else_344:
+    TERMINAL QUERY
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_345:
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_347
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+    JMP cepl_resourceselect_fn_display_setup_return_12
+cepl_resourceselect_if_end_347:
+    TERMINAL COLUMNS
+    MOV [A3+4],R0
+    TERMINAL ROWS
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_342:
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_349
+    JMP cepl_resourceselect_if_end_348
+cepl_resourceselect_eq_true_349:
+    MOV R0,[A3+4]
+    MOV R1,#80
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_350
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+cepl_resourceselect_if_end_350:
+    MOV R0,[A3+8]
+    MOV R1,#30
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_351
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+cepl_resourceselect_if_end_351:
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_353
+    JMP cepl_resourceselect_if_end_352
+cepl_resourceselect_eq_true_353:
+    MOV R0,#0
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_354
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+cepl_resourceselect_if_end_354:
+cepl_resourceselect_if_end_352:
+cepl_resourceselect_if_end_348:
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_cols_ui
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_rows_ui
+    MOV [A1],R0
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_wide
+    MOV [A1],R0
+    MOV R0,#170
+    LEA A1,cepl_resourceselect_data_wide
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_355
+    MOV R0,#170
+    LEA A1,cepl_resourceselect_data_wide
+    MOV [A1],R0
+cepl_resourceselect_if_end_355:
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R0,[A0]
+    ADD R0,#-4
+    MOV [A0],R0
+    MOV R0,[A3+4]
+    MOV R1,#80
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_356
+    MOV R0,[A3+8]
+    MOV R1,#16
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_357
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    ADD R0,#-6
+    MOV [A0],R0
+    MOV R0,#60
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_358
+    MOV R0,#60
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV [A1],R0
+cepl_resourceselect_if_end_358:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_detail_sub_page
+    MOV [A1],R0
+cepl_resourceselect_while_begin_359:
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    MOV R1,#3
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_while_end_360
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    ADD R0,#-3
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_detail_sub_page
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_359
+cepl_resourceselect_while_end_360:
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    ADD R0,#-6
+    MOV [A0],R0
+    MOV R0,#60
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_361
+    MOV R0,#60
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV [A1],R0
+cepl_resourceselect_if_end_361:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_detail_meta_page
+    MOV [A1],R0
+cepl_resourceselect_while_begin_362:
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    MOV R1,#5
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_while_end_363
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    ADD R0,#-5
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_detail_meta_page
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_362
+cepl_resourceselect_while_end_363:
+cepl_resourceselect_if_end_357:
+cepl_resourceselect_if_end_356:
+    MOV R0,[A3+4]
+    MOV R1,#64
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_364
+    MOV R0,[A3+8]
+    MOV R1,#20
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_365
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_info_mode
+    MOV [A1],R0
+    MOV R0,[A3+4]
+    MOV R1,#80
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_366
+    MOV R0,#50
+    LEA A1,cepl_resourceselect_data_desc_limit
+    MOV [A1],R0
+    MOV R0,#18
+    LEA A1,cepl_resourceselect_data_sub_limit
+    MOV [A1],R0
+cepl_resourceselect_if_end_366:
+    MOV R0,[A3+4]
+    MOV R1,#120
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_367
+    MOV R0,#48
+    LEA A1,cepl_resourceselect_data_sub_limit
+    MOV [A1],R0
+    MOV R0,#48
+    LEA A1,cepl_resourceselect_data_type_limit
+    MOV [A1],R0
+cepl_resourceselect_if_end_367:
+cepl_resourceselect_if_end_365:
+cepl_resourceselect_if_end_364:
+    LEA A0,cepl_resourceselect_data_info_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_370
+    JMP cepl_resourceselect_if_else_368
+cepl_resourceselect_eq_true_370:
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    LEA A1,cepl_resourceselect_data_type_limit
+    MOV R1,[A1]
+    SUB R0,R1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-24
+    MOV [A0],R0
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_371
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+cepl_resourceselect_if_end_371:
+    JMP cepl_resourceselect_if_end_369
+cepl_resourceselect_if_else_368:
+    MOV R0,[A3+4]
+    MOV R1,#20
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_372
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-16
+    MOV [A0],R0
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_373
+    MOV R0,[A3+4]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+cepl_resourceselect_if_end_373:
+cepl_resourceselect_if_end_372:
+cepl_resourceselect_if_end_369:
+    MOV R0,[A3+8]
+    MOV R1,#10
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_374
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#-8
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_info_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_377
+    JMP cepl_resourceselect_if_else_375
+cepl_resourceselect_eq_true_377:
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV [A1],R0
+    MOV R0,#180
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_378
+    MOV R0,#180
+    LEA A1,cepl_resourceselect_data_row_budget
+    MOV [A1],R0
+cepl_resourceselect_if_end_378:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_page_limit
+    MOV [A1],R0
+cepl_resourceselect_while_begin_379:
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    MOV R1,#3
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_while_end_380
+    LEA A0,cepl_resourceselect_data_row_budget
+    MOV R0,[A0]
+    ADD R0,#-3
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_page_limit
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_379
+cepl_resourceselect_while_end_380:
+    JMP cepl_resourceselect_if_end_376
+cepl_resourceselect_if_else_375:
+    MOV R0,#60
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_381
+    MOV R0,#60
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_381:
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_page_limit
+    MOV [A1],R0
+cepl_resourceselect_if_end_376:
+cepl_resourceselect_if_end_374:
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_383
+    JMP cepl_resourceselect_if_end_382
+cepl_resourceselect_eq_true_383:
+    MOV R0,#12
+    LEA A1,cepl_resourceselect_data_page_limit
+    MOV [A1],R0
+cepl_resourceselect_if_end_382:
+cepl_resourceselect_fn_display_setup_return_12:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_fetch:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_array_querybuf
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV [A1],A0
+    ADD A3,#-16
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_data_page_limit
+    MOV R3,[A0]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R3
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R3,[A0]
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],R3
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#12
+    MOV R1,[A2]
+    SEARCH QUERY_VIEW A0 A1 R0 R1
+    ADD A3,#16
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#1
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_385
+    JMP cepl_resourceselect_if_end_384
+cepl_resourceselect_eq_zero_true_385:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_fetch_return_13
+cepl_resourceselect_if_end_384:
+    SEARCH COUNT
+    LEA A1,cepl_resourceselect_data_cnt
+    MOV [A1],R0
+    SEARCH NEXT
+    LEA A1,cepl_resourceselect_data_nextcursor
+    MOV [A1],A0
+cepl_resourceselect_while_begin_386:
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_cnt
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_387
+    MOV R0,[A3+8]
+    SEARCH ID R0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_array_ids
+    MOV R1,[A3+8]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A3,#-4
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#16
+    MOV A1,[A0]
+    MOV A0,[A3]
+    ADD A3,#4
+    MOV [A0],A1
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_386
+cepl_resourceselect_while_end_387:
+    MOV R0,#1
+cepl_resourceselect_fn_fetch_return_13:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_build_label:
+    ADD A3,#-52
+    MOV [A3],R0
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV R0,#128
+    MOV [A3+36],R0
+    MOV R0,#191
+    MOV [A3+40],R0
+    MOV R0,#0
+    MOV [A3+44],R0
+    MOV R0,#0
+    MOV [A3+48],R0
+cepl_resourceselect_while_begin_388:
+    MOV R0,[A3+4]
+    MOV R1,[A3]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_389
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_390
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+4]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+44],R0
+    MOV R0,[A3+44]
+    MOV R1,#10
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_394
+    JMP cepl_resourceselect_if_else_392
+cepl_resourceselect_eq_true_394:
+    MOV R0,[A3]
+    MOV [A3+4],R0
+    JMP cepl_resourceselect_if_end_393
+cepl_resourceselect_if_else_392:
+    MOV R0,[A3+44]
+    MOV R1,#13
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_397
+    JMP cepl_resourceselect_if_else_395
+cepl_resourceselect_eq_true_397:
+    MOV R0,[A3]
+    MOV [A3+4],R0
+    JMP cepl_resourceselect_if_end_396
+cepl_resourceselect_if_else_395:
+    MOV R0,[A3+44]
+    MOV R1,#128
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_398
+    MOV R0,[A3+44]
+    MOV R1,#32
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_400
+    MOV R0,#63
+    MOV [A3+44],R0
+cepl_resourceselect_if_end_400:
+    MOV R0,[A3+44]
+    MOV R1,#127
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_402
+    JMP cepl_resourceselect_if_end_401
+cepl_resourceselect_eq_true_402:
+    MOV R0,#63
+    MOV [A3+44],R0
+cepl_resourceselect_if_end_401:
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,[A3+44]
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_if_end_399
+cepl_resourceselect_if_else_398:
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV R0,[A3+44]
+    MOV R1,#194
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_403
+    MOV R0,#1
+    MOV [A3+32],R0
+    JMP cepl_resourceselect_if_end_404
+cepl_resourceselect_if_else_403:
+    MOV R0,[A3+44]
+    MOV R1,#224
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_405
+    MOV R0,#1
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_if_end_406
+cepl_resourceselect_if_else_405:
+    MOV R0,[A3+44]
+    MOV R1,#240
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_407
+    MOV R0,#2
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_if_end_408
+cepl_resourceselect_if_else_407:
+    MOV R0,[A3+44]
+    MOV R1,#245
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_409
+    MOV R0,#3
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_if_end_410
+cepl_resourceselect_if_else_409:
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_410:
+cepl_resourceselect_if_end_408:
+cepl_resourceselect_if_end_406:
+cepl_resourceselect_if_end_404:
+    MOV R0,[A3+12]
+    MOV [A3+24],R0
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+4]
+    MOV [A3+16],R0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    MOV R1,[A3+24]
+    ADD R0,R1
+    MOV [A0],R0
+    MOV R0,[A3]
+    MOV R1,[A3+16]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_411
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_411:
+    MOV R0,[A3+8]
+    MOV [A3+16],R0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    MOV R1,[A3+24]
+    ADD R0,R1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_label_limit
+    MOV R0,[A0]
+    MOV R1,[A3+16]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_412
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_build_label_return_14
+cepl_resourceselect_if_end_412:
+    MOV R0,#128
+    MOV [A3+36],R0
+    MOV R0,#191
+    MOV [A3+40],R0
+    MOV R0,[A3+44]
+    MOV R1,#224
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_414
+    JMP cepl_resourceselect_if_end_413
+cepl_resourceselect_eq_true_414:
+    MOV R0,#160
+    MOV [A3+36],R0
+cepl_resourceselect_if_end_413:
+    MOV R0,[A3+44]
+    MOV R1,#237
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_416
+    JMP cepl_resourceselect_if_end_415
+cepl_resourceselect_eq_true_416:
+    MOV R0,#159
+    MOV [A3+40],R0
+cepl_resourceselect_if_end_415:
+    MOV R0,[A3+44]
+    MOV R1,#240
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_418
+    JMP cepl_resourceselect_if_end_417
+cepl_resourceselect_eq_true_418:
+    MOV R0,#144
+    MOV [A3+36],R0
+cepl_resourceselect_if_end_417:
+    MOV R0,[A3+44]
+    MOV R1,#244
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_420
+    JMP cepl_resourceselect_if_end_419
+cepl_resourceselect_eq_true_420:
+    MOV R0,#143
+    MOV [A3+40],R0
+cepl_resourceselect_if_end_419:
+    MOV R0,[A3+32]
+    JZ R0,cepl_resourceselect_eq_zero_true_422
+    JMP cepl_resourceselect_if_end_421
+cepl_resourceselect_eq_zero_true_422:
+    MOV R0,#0
+    MOV [A3+28],R0
+cepl_resourceselect_while_begin_423:
+    MOV R0,[A3+28]
+    MOV R1,[A3+12]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_424
+    MOV R0,[A3+4]
+    MOV [A3+20],R0
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    MOV R1,[A3+28]
+    ADD R0,R1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+20]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+48],R0
+    MOV R0,[A3+48]
+    MOV R1,[A3+36]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_425
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_425:
+    MOV R0,[A3+40]
+    MOV R1,[A3+48]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_426
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_426:
+    MOV R0,#128
+    MOV [A3+36],R0
+    MOV R0,#191
+    MOV [A3+40],R0
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_423
+cepl_resourceselect_while_end_424:
+cepl_resourceselect_if_end_421:
+    MOV R0,[A3+44]
+    MOV R1,#194
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_428
+    JMP cepl_resourceselect_if_end_427
+cepl_resourceselect_eq_true_428:
+    MOV R0,[A3+48]
+    MOV R1,#160
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_429
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_429:
+cepl_resourceselect_if_end_427:
+    MOV R0,[A3+44]
+    MOV R1,#239
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_431
+    JMP cepl_resourceselect_if_end_430
+cepl_resourceselect_eq_true_431:
+    MOV R0,[A3+12]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_433
+    JMP cepl_resourceselect_if_end_432
+cepl_resourceselect_eq_true_433:
+    MOV R0,[A3+32]
+    JZ R0,cepl_resourceselect_eq_zero_true_435
+    JMP cepl_resourceselect_if_end_434
+cepl_resourceselect_eq_zero_true_435:
+    MOV R0,[A3+4]
+    MOV [A3+20],R0
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+20]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+48],R0
+    MOV R0,[A3+48]
+    MOV R1,#187
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_437
+    JMP cepl_resourceselect_if_end_436
+cepl_resourceselect_eq_true_437:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+20]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+48],R0
+    MOV R0,[A3+48]
+    MOV R1,#191
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_439
+    JMP cepl_resourceselect_if_end_438
+cepl_resourceselect_eq_true_439:
+    MOV R0,#1
+    MOV [A3+32],R0
+cepl_resourceselect_if_end_438:
+cepl_resourceselect_if_end_436:
+cepl_resourceselect_if_end_434:
+cepl_resourceselect_if_end_432:
+cepl_resourceselect_if_end_430:
+    MOV R0,[A3+32]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_442
+    JMP cepl_resourceselect_if_else_440
+cepl_resourceselect_eq_true_442:
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,#63
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_if_end_441
+cepl_resourceselect_if_else_440:
+    MOV R0,#0
+    MOV [A3+28],R0
+cepl_resourceselect_while_begin_443:
+    MOV R0,[A3+28]
+    MOV R1,[A3+24]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_444
+    MOV R0,[A3+4]
+    MOV [A3+20],R0
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    MOV R1,[A3+28]
+    ADD R0,R1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+20]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+48],R0
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,[A3+48]
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_443
+cepl_resourceselect_while_end_444:
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    MOV R1,[A3+24]
+    ADD R0,R1
+    MOV [A0],R0
+cepl_resourceselect_if_end_441:
+cepl_resourceselect_if_end_399:
+cepl_resourceselect_if_end_396:
+cepl_resourceselect_if_end_393:
+    JMP cepl_resourceselect_if_end_391
+cepl_resourceselect_if_else_390:
+    MOV R0,[A3]
+    MOV [A3+4],R0
+cepl_resourceselect_if_end_391:
+    JMP cepl_resourceselect_while_begin_388
+cepl_resourceselect_while_end_389:
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,[A3+8]
+cepl_resourceselect_fn_build_label_return_14:
+    ADD A3,#52
+    RET A2
+cepl_resourceselect_fn_print_name:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_name_deleted
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    FILE NAME_GET A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_446
+    JMP cepl_resourceselect_if_end_445
+cepl_resourceselect_eq_zero_true_446:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_448
+    JMP cepl_resourceselect_if_end_447
+cepl_resourceselect_eq_true_448:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_450
+    JMP cepl_resourceselect_if_end_449
+cepl_resourceselect_eq_true_450:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_name_deleted
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_str_17
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_451
+    JMP A1
+cepl_resourceselect_abi_after_451:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_name_return_15
+cepl_resourceselect_if_end_449:
+cepl_resourceselect_if_end_447:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_name_return_15
+cepl_resourceselect_if_end_445:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE NAME_DATA A0 R0
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_453
+    JMP cepl_resourceselect_if_end_452
+cepl_resourceselect_eq_true_453:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_name_return_15
+cepl_resourceselect_if_end_452:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_456
+    JMP cepl_resourceselect_if_else_454
+cepl_resourceselect_eq_zero_true_456:
+    LEA A0,cepl_resourceselect_str_18
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_457
+    JMP A1
+cepl_resourceselect_abi_after_457:
+    JMP cepl_resourceselect_if_end_455
+cepl_resourceselect_if_else_454:
+    MOV R0,[A3+8]
+    MOV [A3+12],R0
+    MOV R0,[A3+8]
+    CALL A2,cepl_resourceselect_fn_build_label
+    MOV [A3+8],R0
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_458
+    JMP A1
+cepl_resourceselect_abi_after_458:
+    LEA A0,cepl_resourceselect_data_info_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_460
+    JMP cepl_resourceselect_if_end_459
+cepl_resourceselect_eq_true_460:
+    MOV R0,[A3+8]
+    MOV R1,[A3+12]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_461
+    LEA A0,cepl_resourceselect_str_19
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_462
+    JMP A1
+cepl_resourceselect_abi_after_462:
+cepl_resourceselect_if_end_461:
+cepl_resourceselect_if_end_459:
+cepl_resourceselect_if_end_455:
+    MOV R0,#1
+cepl_resourceselect_fn_print_name_return_15:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_print_info_label:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV [A3+8],R1
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    LEA A0,cepl_resourceselect_data_label_limit
+    MOV R0,[A0]
+    MOV [A3+12],R0
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+    MOV R0,[A3+4]
+    CALL A2,cepl_resourceselect_fn_build_label
+    MOV [A3+16],R0
+    MOV R0,[A3+12]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_465
+    JMP cepl_resourceselect_if_else_463
+cepl_resourceselect_eq_zero_true_465:
+    LEA A0,cepl_resourceselect_str_20
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_466
+    JMP A1
+cepl_resourceselect_abi_after_466:
+    JMP cepl_resourceselect_if_end_464
+cepl_resourceselect_if_else_463:
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_467
+    JMP A1
+cepl_resourceselect_abi_after_467:
+cepl_resourceselect_if_end_464:
+    MOV R0,[A3+16]
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_468
+    LEA A0,cepl_resourceselect_str_19
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_469
+    JMP A1
+cepl_resourceselect_abi_after_469:
+cepl_resourceselect_if_end_468:
+cepl_resourceselect_fn_print_info_label_return_16:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_print_type:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    LEA A0,cepl_resourceselect_data_name_deleted
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_471
+    JMP cepl_resourceselect_if_end_470
+cepl_resourceselect_eq_true_471:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_470:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_21
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    FILE META_GET_TYPED A0 A1
+    ADD A3,#8
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_474
+    JMP cepl_resourceselect_if_else_472
+cepl_resourceselect_eq_zero_true_474:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_475
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_475:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_476
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_476:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_473
+cepl_resourceselect_if_else_472:
+    FILE META_TYPE
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_478
+    JMP cepl_resourceselect_if_end_477
+cepl_resourceselect_eq_zero_true_478:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE META_TYPED_TEXT A0 R0
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_480
+    JMP cepl_resourceselect_if_end_479
+cepl_resourceselect_eq_true_480:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_479:
+    MOV R0,[A3+16]
+    MOV R1,#7
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_482
+    JMP cepl_resourceselect_if_end_481
+cepl_resourceselect_eq_true_482:
+    LEA A0,cepl_resourceselect_array_rbuf
+    LEA A1,cepl_resourceselect_str_3
+cepl_resourceselect_text_cmp_483:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_484
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_486
+cepl_resourceselect_text_cmp_less_485:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_487
+cepl_resourceselect_text_cmp_greater_486:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_487
+cepl_resourceselect_text_cmp_same_484:
+    JZ R0,cepl_resourceselect_text_cmp_done_487
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_483
+cepl_resourceselect_text_cmp_done_487:
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_489
+    JMP cepl_resourceselect_if_end_488
+cepl_resourceselect_eq_zero_true_489:
+    LEA A0,cepl_resourceselect_str_22
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_490
+    JMP A1
+cepl_resourceselect_abi_after_490:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_488:
+cepl_resourceselect_if_end_481:
+cepl_resourceselect_if_end_477:
+cepl_resourceselect_if_end_473:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_23
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    FILE META_GET_TYPED A0 A1
+    ADD A3,#8
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_492
+    JMP cepl_resourceselect_if_end_491
+cepl_resourceselect_eq_zero_true_492:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_493
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_493:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_494
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_494:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_str_24
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_495
+    JMP A1
+cepl_resourceselect_abi_after_495:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_491:
+    FILE META_TYPE
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_496
+    LEA A0,cepl_resourceselect_str_25
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_497
+    JMP A1
+cepl_resourceselect_abi_after_497:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_496:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE META_TYPED_TEXT A0 R0
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_499
+    JMP cepl_resourceselect_if_end_498
+cepl_resourceselect_eq_true_499:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_498:
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_501
+    JMP cepl_resourceselect_if_end_500
+cepl_resourceselect_eq_zero_true_501:
+    LEA A0,cepl_resourceselect_str_26
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_502
+    JMP A1
+cepl_resourceselect_abi_after_502:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_type_return_17
+cepl_resourceselect_if_end_500:
+    LEA A0,cepl_resourceselect_str_27
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_503
+    JMP A1
+cepl_resourceselect_abi_after_503:
+    MOV R0,[A3+16]
+    LEA A0,cepl_resourceselect_data_type_limit
+    MOV R1,[A0]
+    CALL A2,cepl_resourceselect_fn_print_info_label
+    LEA A0,cepl_resourceselect_str_28
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_504
+    JMP A1
+cepl_resourceselect_abi_after_504:
+    MOV R0,#1
+cepl_resourceselect_fn_print_type_return_17:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_print_info:
+    ADD A3,#-32
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    LEA A0,cepl_resourceselect_str_29
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_505
+    JMP A1
+cepl_resourceselect_abi_after_505:
+    LEA A0,cepl_resourceselect_data_name_deleted
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_507
+    JMP cepl_resourceselect_if_end_506
+cepl_resourceselect_eq_true_507:
+    LEA A0,cepl_resourceselect_str_30
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_508
+    JMP A1
+cepl_resourceselect_abi_after_508:
+    LEA A0,cepl_resourceselect_str_31
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_509
+    JMP A1
+cepl_resourceselect_abi_after_509:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_506:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_32
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    FILE META_GET_TYPED A0 A1
+    ADD A3,#8
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_512
+    JMP cepl_resourceselect_if_else_510
+cepl_resourceselect_eq_zero_true_512:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_515
+    JMP cepl_resourceselect_if_else_513
+cepl_resourceselect_eq_true_515:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_518
+    JMP cepl_resourceselect_if_else_516
+cepl_resourceselect_eq_true_518:
+    LEA A0,cepl_resourceselect_str_33
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_519
+    JMP A1
+cepl_resourceselect_abi_after_519:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_517
+cepl_resourceselect_if_else_516:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_517:
+    JMP cepl_resourceselect_if_end_514
+cepl_resourceselect_if_else_513:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_514:
+    JMP cepl_resourceselect_if_end_511
+cepl_resourceselect_if_else_510:
+    FILE META_TYPE
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_522
+    JMP cepl_resourceselect_if_else_520
+cepl_resourceselect_eq_zero_true_522:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE META_TYPED_TEXT A0 R0
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_524
+    JMP cepl_resourceselect_if_end_523
+cepl_resourceselect_eq_true_524:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_523:
+    MOV R0,[A3+12]
+    LEA A0,cepl_resourceselect_data_desc_limit
+    MOV R1,[A0]
+    CALL A2,cepl_resourceselect_fn_print_info_label
+    JMP cepl_resourceselect_if_end_521
+cepl_resourceselect_if_else_520:
+    LEA A0,cepl_resourceselect_str_34
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_525
+    JMP A1
+cepl_resourceselect_abi_after_525:
+cepl_resourceselect_if_end_521:
+cepl_resourceselect_if_end_511:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_526
+    JMP A1
+cepl_resourceselect_abi_after_526:
+    LEA A0,cepl_resourceselect_str_35
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_527
+    JMP A1
+cepl_resourceselect_abi_after_527:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    LEA A0,cepl_resourceselect_str_36
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A1,[A2]
+    FILE SUBJECT_LIST A0 R0 A1
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_529
+    JMP cepl_resourceselect_if_end_528
+cepl_resourceselect_eq_zero_true_529:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_531
+    JMP cepl_resourceselect_if_end_530
+cepl_resourceselect_eq_true_531:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_533
+    JMP cepl_resourceselect_if_end_532
+cepl_resourceselect_eq_true_533:
+    LEA A0,cepl_resourceselect_str_37
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_534
+    JMP A1
+cepl_resourceselect_abi_after_534:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_532:
+cepl_resourceselect_if_end_530:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_528:
+    FILE SUBJECT_COUNT
+    MOV [A3+20],R0
+    FILE SUBJECT_MORE
+    MOV [A3+24],R0
+    MOV R0,#2
+    MOV R1,[A3+20]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_535
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_535:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_538
+    JMP cepl_resourceselect_if_else_536
+cepl_resourceselect_eq_zero_true_538:
+    LEA A0,cepl_resourceselect_str_38
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_539
+    JMP A1
+cepl_resourceselect_abi_after_539:
+    JMP cepl_resourceselect_if_end_537
+cepl_resourceselect_if_else_536:
+cepl_resourceselect_while_begin_540:
+    MOV R0,[A3+28]
+    MOV R1,[A3+20]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_541
+    MOV R0,[A3+28]
+    JZ R0,cepl_resourceselect_if_end_542
+    LEA A0,cepl_resourceselect_str_39
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_543
+    JMP A1
+cepl_resourceselect_abi_after_543:
+cepl_resourceselect_if_end_542:
+    MOV R0,[A3+28]
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE SUBJECT_DATA R0 A0 R1
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_545
+    JMP cepl_resourceselect_if_end_544
+cepl_resourceselect_eq_true_545:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_print_info_return_18
+cepl_resourceselect_if_end_544:
+    MOV R0,[A3+12]
+    LEA A0,cepl_resourceselect_data_sub_limit
+    MOV R1,[A0]
+    CALL A2,cepl_resourceselect_fn_print_info_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_540
+cepl_resourceselect_while_end_541:
+cepl_resourceselect_if_end_537:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_if_end_546
+    LEA A0,cepl_resourceselect_str_40
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_547
+    JMP A1
+cepl_resourceselect_abi_after_547:
+cepl_resourceselect_if_end_546:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_548
+    JMP A1
+cepl_resourceselect_abi_after_548:
+    MOV R0,#1
+cepl_resourceselect_fn_print_info_return_18:
+    MOV A2,[A3]
+    ADD A3,#32
+    RET A2
+cepl_resourceselect_fn_detail_text:
+    ADD A3,#-32
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_550
+    JMP cepl_resourceselect_if_end_549
+cepl_resourceselect_eq_zero_true_550:
+    LEA A0,cepl_resourceselect_str_41
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_551
+    JMP A1
+cepl_resourceselect_abi_after_551:
+    JMP cepl_resourceselect_fn_detail_text_return_19
+cepl_resourceselect_if_end_549:
+cepl_resourceselect_while_begin_552:
+    MOV R0,[A3+8]
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_553
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#32
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_554
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,#63
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_resourceselect_if_end_554:
+    MOV R0,[A3+12]
+    MOV R1,#127
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_556
+    JMP cepl_resourceselect_if_end_555
+cepl_resourceselect_eq_true_556:
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,#63
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_resourceselect_if_end_555:
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_552
+cepl_resourceselect_while_end_553:
+    LEA A0,cepl_resourceselect_data_label_limit
+    MOV R0,[A0]
+    MOV [A3+28],R0
+    MOV R0,#64
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+cepl_resourceselect_while_begin_557:
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_while_end_558
+    MOV R0,[A3+4]
+    CALL A2,cepl_resourceselect_fn_build_label
+    MOV [A3+16],R0
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_559
+    JMP A1
+cepl_resourceselect_abi_after_559:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_560
+    JMP A1
+cepl_resourceselect_abi_after_560:
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_562
+    JMP cepl_resourceselect_if_end_561
+cepl_resourceselect_eq_zero_true_562:
+    MOV R0,[A3+28]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+    JMP cepl_resourceselect_fn_detail_text_return_19
+cepl_resourceselect_if_end_561:
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    MOV R1,[A3+16]
+    SUB R0,R1
+    MOV [A0],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,[A3+16]
+    MOV [A3+24],R0
+cepl_resourceselect_while_begin_563:
+    MOV R0,[A3+8]
+    MOV R1,[A3+4]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_564
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+24]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+    LEA A0,cepl_resourceselect_array_rbuf
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,[A3+12]
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_563
+cepl_resourceselect_while_end_564:
+    JMP cepl_resourceselect_while_begin_557
+cepl_resourceselect_while_end_558:
+    MOV R0,[A3+28]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+cepl_resourceselect_fn_detail_text_return_19:
+    MOV A2,[A3]
+    ADD A3,#32
+    RET A2
+cepl_resourceselect_fn_detail_missing:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_566
+    JMP cepl_resourceselect_if_end_565
+cepl_resourceselect_eq_true_566:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_568
+    JMP cepl_resourceselect_if_end_567
+cepl_resourceselect_eq_true_568:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_detail_missing_return_20
+cepl_resourceselect_if_end_567:
+cepl_resourceselect_if_end_565:
+    MOV R0,#0
+cepl_resourceselect_fn_detail_missing_return_20:
+    RET A2
+cepl_resourceselect_fn_detail_meta:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A1
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    FILE META_GET_TYPED A0 A1
+    ADD A3,#8
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_570
+    JMP cepl_resourceselect_if_end_569
+cepl_resourceselect_eq_zero_true_570:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_572
+    JMP cepl_resourceselect_if_end_571
+cepl_resourceselect_eq_true_572:
+    LEA A0,cepl_resourceselect_str_42
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_573
+    JMP A1
+cepl_resourceselect_abi_after_573:
+cepl_resourceselect_if_end_571:
+    MOV R0,[A3+12]
+    JMP cepl_resourceselect_fn_detail_meta_return_21
+cepl_resourceselect_if_end_569:
+    FILE META_TYPE
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_575
+    JMP cepl_resourceselect_if_end_574
+cepl_resourceselect_eq_true_575:
+    LEA A0,cepl_resourceselect_str_43
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_576
+    JMP A1
+cepl_resourceselect_abi_after_576:
+cepl_resourceselect_if_end_574:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE META_TYPED_TEXT A0 R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_578
+    JMP cepl_resourceselect_if_end_577
+cepl_resourceselect_eq_true_578:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_meta_return_21
+cepl_resourceselect_if_end_577:
+    MOV R0,[A3+20]
+    CALL A2,cepl_resourceselect_fn_detail_text
+    MOV R0,#1
+cepl_resourceselect_fn_detail_meta_return_21:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_detail_list:
+    ADD A3,#-48
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#36
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+40],R0
+    MOV R0,#1
+    MOV [A3+44],R0
+    LEA A0,cepl_resourceselect_data_detail_sub_page
+    MOV R0,[A0]
+    MOV [A3+44],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_580
+    JMP cepl_resourceselect_if_end_579
+cepl_resourceselect_eq_true_580:
+    LEA A0,cepl_resourceselect_data_detail_meta_page
+    MOV R0,[A0]
+    MOV [A3+44],R0
+cepl_resourceselect_if_end_579:
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    MOV A1,A3
+    ADD A1,#36
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_resourceselect_while_begin_581:
+    MOV R0,[A3+40]
+    JZ R0,cepl_resourceselect_eq_zero_true_584
+    JMP cepl_resourceselect_if_end_583
+cepl_resourceselect_eq_zero_true_584:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_587
+    JMP cepl_resourceselect_if_else_585
+cepl_resourceselect_eq_zero_true_587:
+    LEA A0,cepl_resourceselect_str_44
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_588
+    JMP A1
+cepl_resourceselect_abi_after_588:
+    JMP cepl_resourceselect_if_end_586
+cepl_resourceselect_if_else_585:
+    LEA A0,cepl_resourceselect_str_45
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_589
+    JMP A1
+cepl_resourceselect_abi_after_589:
+cepl_resourceselect_if_end_586:
+cepl_resourceselect_if_end_583:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_592
+    JMP cepl_resourceselect_if_else_590
+cepl_resourceselect_eq_zero_true_592:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#1
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A1,[A2]
+    FILE SUBJECT_LIST A0 R0 A1
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_591
+cepl_resourceselect_if_else_590:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#1
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A1,[A2]
+    FILE META_LIST A0 R0 A1
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_591:
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_594
+    JMP cepl_resourceselect_if_end_593
+cepl_resourceselect_eq_zero_true_594:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_596
+    JMP cepl_resourceselect_if_end_595
+cepl_resourceselect_eq_true_596:
+    LEA A0,cepl_resourceselect_str_37
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_597
+    JMP A1
+cepl_resourceselect_abi_after_597:
+cepl_resourceselect_if_end_595:
+    MOV R0,[A3+12]
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_593:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_600
+    JMP cepl_resourceselect_if_else_598
+cepl_resourceselect_eq_zero_true_600:
+    FILE SUBJECT_COUNT
+    MOV [A3+20],R0
+    FILE SUBJECT_MORE
+    MOV [A3+24],R0
+    JMP cepl_resourceselect_if_end_599
+cepl_resourceselect_if_else_598:
+    FILE KEY_COUNT
+    MOV [A3+20],R0
+    FILE KEY_MORE
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_599:
+    MOV R0,#1
+    MOV R1,[A3+20]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_601
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_601:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_603
+    JMP cepl_resourceselect_if_end_602
+cepl_resourceselect_eq_zero_true_603:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_if_end_604
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_604:
+    LEA A0,cepl_resourceselect_str_46
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_605
+    JMP A1
+cepl_resourceselect_abi_after_605:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_602:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_608
+    JMP cepl_resourceselect_if_else_606
+cepl_resourceselect_eq_zero_true_608:
+    MOV R0,#0
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE SUBJECT_DATA R0 A0 R1
+    MOV [A3+16],R0
+    JMP cepl_resourceselect_if_end_607
+cepl_resourceselect_if_else_606:
+    MOV R0,#0
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE KEY_DATA R0 A0 R1
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_607:
+    MOV R0,[A3+16]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_610
+    JMP cepl_resourceselect_if_end_609
+cepl_resourceselect_eq_true_610:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_609:
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_612
+    JMP cepl_resourceselect_if_end_611
+cepl_resourceselect_eq_zero_true_612:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_611:
+    LEA A0,cepl_resourceselect_array_rbuf
+    LEA A1,cepl_resourceselect_array_detail_cursor
+    MOV R3,#80
+cepl_resourceselect_text_cmp_pair_618:
+    MOV R0,[A0]
+    MOV R1,[A1]
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_pair_equal_619
+    JMP cepl_resourceselect_text_cmp_613
+cepl_resourceselect_text_cmp_pair_equal_619:
+    MOV R2,#0x00FF
+    NAND R2,R0
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_cmp_pair_zero_620
+    SUB R0,R2
+    JZ R0,cepl_resourceselect_text_cmp_pair_zero_620
+    ADD A0,#2
+    ADD A1,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_cmp_613
+    JMP cepl_resourceselect_text_cmp_pair_618
+cepl_resourceselect_text_cmp_pair_zero_620:
+    MOV R0,#0
+    JMP cepl_resourceselect_text_cmp_done_617
+cepl_resourceselect_text_cmp_613:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_614
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_616
+cepl_resourceselect_text_cmp_less_615:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_617
+cepl_resourceselect_text_cmp_greater_616:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_617
+cepl_resourceselect_text_cmp_same_614:
+    JZ R0,cepl_resourceselect_text_cmp_done_617
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_613
+cepl_resourceselect_text_cmp_done_617:
+    MOV [A3+32],R0
+    MOV R0,[A3+32]
+    JZ R0,cepl_resourceselect_eq_zero_true_622
+    JMP cepl_resourceselect_if_end_621
+cepl_resourceselect_eq_zero_true_622:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_621:
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    LEA A1,cepl_resourceselect_array_rbuf
+    MOV R3,#161
+    JZ R3,cepl_resourceselect_text_copy_trunc_626
+cepl_resourceselect_text_copy_623:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_624
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_625
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_623
+cepl_resourceselect_text_copy_last_624:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_625
+    JMP cepl_resourceselect_text_copy_trunc_626
+cepl_resourceselect_text_copy_fit_625:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_627
+cepl_resourceselect_text_copy_trunc_626:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_627:
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_628
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_628:
+    MOV R0,[A3+16]
+    CALL A2,cepl_resourceselect_fn_detail_text
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_630
+    JMP cepl_resourceselect_if_end_629
+cepl_resourceselect_eq_true_630:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#44
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_632
+    JMP cepl_resourceselect_if_end_631
+cepl_resourceselect_eq_zero_true_632:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_631:
+cepl_resourceselect_if_end_629:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_eq_zero_true_634
+    JMP cepl_resourceselect_if_end_633
+cepl_resourceselect_eq_zero_true_634:
+    LEA A0,cepl_resourceselect_str_47
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_635
+    JMP A1
+cepl_resourceselect_abi_after_635:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_633:
+    MOV A0,A3
+    ADD A0,#40
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+40]
+    MOV R1,[A3+44]
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_637
+    JMP cepl_resourceselect_if_end_636
+cepl_resourceselect_eq_true_637:
+    MOV R0,#0
+    MOV [A3+28],R0
+cepl_resourceselect_while_begin_638:
+    MOV R0,[A3+28]
+    MOV R1,#78
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_while_end_639
+    LEA A0,cepl_resourceselect_str_48
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_640
+    JMP A1
+cepl_resourceselect_abi_after_640:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_642
+    JMP cepl_resourceselect_if_end_641
+cepl_resourceselect_eq_true_642:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_641:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_645:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_644
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_644
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_643
+    JMP cepl_resourceselect_text_len_pair_645
+cepl_resourceselect_text_len_643:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_644
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_643
+cepl_resourceselect_text_len_done_644:
+    MOV [A3+16],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_647
+    JMP cepl_resourceselect_if_end_646
+cepl_resourceselect_eq_zero_true_647:
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_649
+    JMP cepl_resourceselect_if_end_648
+cepl_resourceselect_eq_true_649:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+28],R0
+    MOV R0,[A3+28]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_650
+    MOV R0,#122
+    MOV R1,[A3+28]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_651
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#-32
+    MOV [A0],R0
+cepl_resourceselect_if_end_651:
+cepl_resourceselect_if_end_650:
+    MOV R0,[A3+28]
+    MOV R1,#66
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_653
+    JMP cepl_resourceselect_if_end_652
+cepl_resourceselect_eq_true_653:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_detail_list_return_22
+cepl_resourceselect_if_end_652:
+cepl_resourceselect_if_end_648:
+cepl_resourceselect_if_end_646:
+    JMP cepl_resourceselect_while_begin_638
+cepl_resourceselect_while_end_639:
+    MOV R0,#0
+    MOV [A3+40],R0
+cepl_resourceselect_if_end_636:
+    JMP cepl_resourceselect_while_begin_581
+cepl_resourceselect_while_end_582:
+    MOV R0,#1
+cepl_resourceselect_fn_detail_list_return_22:
+    MOV A2,[A3]
+    ADD A3,#48
+    RET A2
+cepl_resourceselect_fn_detail_card:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_655
+    JMP cepl_resourceselect_if_end_654
+cepl_resourceselect_eq_true_655:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_nav_detail_card
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_654:
+    LEA A0,cepl_resourceselect_str_49
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_656
+    JMP A1
+cepl_resourceselect_abi_after_656:
+    LEA A0,cepl_resourceselect_str_50
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_657
+    JMP A1
+cepl_resourceselect_abi_after_657:
+    MOV R1,#10
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_658
+    JMP A1
+cepl_resourceselect_abi_after_658:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_659
+    JMP A1
+cepl_resourceselect_abi_after_659:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    FILE NAME_GET A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_661
+    JMP cepl_resourceselect_if_end_660
+cepl_resourceselect_eq_zero_true_661:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_663
+    JMP cepl_resourceselect_if_end_662
+cepl_resourceselect_eq_true_663:
+    LEA A0,cepl_resourceselect_str_51
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_664
+    JMP A1
+cepl_resourceselect_abi_after_664:
+cepl_resourceselect_if_end_662:
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_660:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE NAME_DATA A0 R0
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_666
+    JMP cepl_resourceselect_if_end_665
+cepl_resourceselect_eq_true_666:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_665:
+    LEA A0,cepl_resourceselect_str_52
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_667
+    JMP A1
+cepl_resourceselect_abi_after_667:
+    MOV R0,[A3+16]
+    CALL A2,cepl_resourceselect_fn_detail_text
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    FILE STAT A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_669
+    JMP cepl_resourceselect_if_end_668
+cepl_resourceselect_eq_zero_true_669:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_671
+    JMP cepl_resourceselect_if_end_670
+cepl_resourceselect_eq_true_671:
+    LEA A0,cepl_resourceselect_str_51
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_672
+    JMP A1
+cepl_resourceselect_abi_after_672:
+cepl_resourceselect_if_end_670:
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_668:
+    FILE SIZE
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_53
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_673
+    JMP A1
+cepl_resourceselect_abi_after_673:
+    MOV R1,#10
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_674
+    JMP A1
+cepl_resourceselect_abi_after_674:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_675
+    JMP A1
+cepl_resourceselect_abi_after_675:
+    LEA A0,cepl_resourceselect_str_54
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_676
+    JMP A1
+cepl_resourceselect_abi_after_676:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_21
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_678
+    JMP cepl_resourceselect_if_end_677
+cepl_resourceselect_eq_zero_true_678:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_677:
+    LEA A0,cepl_resourceselect_str_55
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_679
+    JMP A1
+cepl_resourceselect_abi_after_679:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_23
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_681
+    JMP cepl_resourceselect_if_end_680
+cepl_resourceselect_eq_zero_true_681:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_680:
+    LEA A0,cepl_resourceselect_str_56
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_682
+    JMP A1
+cepl_resourceselect_abi_after_682:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_57
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_684
+    JMP cepl_resourceselect_if_end_683
+cepl_resourceselect_eq_zero_true_684:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_683:
+    LEA A0,cepl_resourceselect_str_58
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_685
+    JMP A1
+cepl_resourceselect_abi_after_685:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_32
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_687
+    JMP cepl_resourceselect_if_end_686
+cepl_resourceselect_eq_zero_true_687:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_686:
+    LEA A0,cepl_resourceselect_str_59
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_688
+    JMP A1
+cepl_resourceselect_abi_after_688:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_60
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_690
+    JMP cepl_resourceselect_if_end_689
+cepl_resourceselect_eq_zero_true_690:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_689:
+    LEA A0,cepl_resourceselect_str_61
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_691
+    JMP A1
+cepl_resourceselect_abi_after_691:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_62
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_693
+    JMP cepl_resourceselect_if_end_692
+cepl_resourceselect_eq_zero_true_693:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_692:
+cepl_resourceselect_while_begin_694:
+    LEA A0,cepl_resourceselect_str_63
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_696
+    JMP A1
+cepl_resourceselect_abi_after_696:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_698
+    JMP cepl_resourceselect_if_end_697
+cepl_resourceselect_eq_true_698:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_697:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_701:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_700
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_700
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_699
+    JMP cepl_resourceselect_text_len_pair_701
+cepl_resourceselect_text_len_699:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_700
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_699
+cepl_resourceselect_text_len_done_700:
+    MOV [A3+16],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_703
+    JMP cepl_resourceselect_if_end_702
+cepl_resourceselect_eq_zero_true_703:
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_705
+    JMP cepl_resourceselect_if_end_704
+cepl_resourceselect_eq_true_705:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_706
+    MOV R0,#122
+    MOV R1,[A3+20]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_707
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#-32
+    MOV [A0],R0
+cepl_resourceselect_if_end_707:
+cepl_resourceselect_if_end_706:
+    MOV R0,[A3+20]
+    MOV R1,#66
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_709
+    JMP cepl_resourceselect_if_end_708
+cepl_resourceselect_eq_true_709:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_708:
+    MOV R0,[A3+20]
+    MOV R1,#83
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_711
+    JMP cepl_resourceselect_if_end_710
+cepl_resourceselect_eq_true_711:
+    MOV R0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_detail_list
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_713
+    JMP cepl_resourceselect_if_end_712
+cepl_resourceselect_eq_zero_true_713:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_712:
+cepl_resourceselect_if_end_710:
+    MOV R0,[A3+20]
+    MOV R1,#77
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_715
+    JMP cepl_resourceselect_if_end_714
+cepl_resourceselect_eq_true_715:
+    MOV R0,#1
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_detail_list
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_717
+    JMP cepl_resourceselect_if_end_716
+cepl_resourceselect_eq_zero_true_717:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_detail_card_return_23
+cepl_resourceselect_if_end_716:
+cepl_resourceselect_if_end_714:
+cepl_resourceselect_if_end_704:
+cepl_resourceselect_if_end_702:
+    JMP cepl_resourceselect_while_begin_694
+cepl_resourceselect_while_end_695:
+    MOV R0,#1
+cepl_resourceselect_fn_detail_card_return_23:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_nav_detail_list:
+    ADD A3,#-72
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#1
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#36
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+40],R0
+    MOV R0,#1
+    MOV [A3+44],R0
+    MOV A0,#1
+    MOV A1,A3
+    ADD A1,#48
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#52
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#56
+    MOV [A1],A0
+    MOV R0,#1
+    MOV [A3+60],R0
+    MOV R0,#0
+    MOV [A3+64],R0
+    MOV R0,#0
+    MOV [A3+68],R0
+    LEA A0,cepl_resourceselect_data_detail_sub_page
+    MOV R0,[A0]
+    MOV [A3+44],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_719
+    JMP cepl_resourceselect_if_end_718
+cepl_resourceselect_eq_true_719:
+    LEA A0,cepl_resourceselect_data_detail_meta_page
+    MOV R0,[A0]
+    MOV [A3+44],R0
+cepl_resourceselect_if_end_718:
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    MOV A1,A3
+    ADD A1,#36
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_resourceselect_while_begin_720:
+    TERMINAL CLEAR
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    MOV R0,#0
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_724
+    JMP cepl_resourceselect_if_else_722
+cepl_resourceselect_eq_zero_true_724:
+    LEA A0,cepl_resourceselect_str_64
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_725
+    JMP A1
+cepl_resourceselect_abi_after_725:
+    JMP cepl_resourceselect_if_end_723
+cepl_resourceselect_if_else_722:
+    LEA A0,cepl_resourceselect_str_65
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_726
+    JMP A1
+cepl_resourceselect_abi_after_726:
+cepl_resourceselect_if_end_723:
+    MOV R1,#10
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_727
+    JMP A1
+cepl_resourceselect_abi_after_727:
+    LEA A0,cepl_resourceselect_str_66
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_728
+    JMP A1
+cepl_resourceselect_abi_after_728:
+    MOV R0,#0
+    MOV [A3+40],R0
+    MOV R0,#1
+    MOV [A3+24],R0
+    MOV R0,[A3+60]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_730
+    JMP cepl_resourceselect_if_end_729
+cepl_resourceselect_eq_true_730:
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#52
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#56
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#56
+    MOV A0,[A1]
+    ADD A0,#-1
+    MOV [A1],A0
+cepl_resourceselect_while_begin_731:
+    MOV R0,[A3+56]
+    MOV R1,[A3+58]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_733
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_734
+cepl_resourceselect_u32_eq_zero_733:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_734:
+    JZ R0,cepl_resourceselect_while_end_732
+    MOV R1,[A3+44]
+    MOV A1,A3
+    ADD A1,#52
+    MOV A0,[A1]
+    MOV R2,R1
+    MOV R3,#0x8000
+    LT R2,R3
+    JZ R2,cepl_resourceselect_addr_u16_low_735
+    ADD A0,R1
+    JMP cepl_resourceselect_addr_u16_done_736
+cepl_resourceselect_addr_u16_low_735:
+    ADD R1,#-32768
+    ADD A0,#16384
+    ADD A0,#16384
+    ADD A0,R1
+cepl_resourceselect_addr_u16_done_736:
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#56
+    MOV A0,[A1]
+    ADD A0,#-1
+    MOV [A1],A0
+    JMP cepl_resourceselect_while_begin_731
+cepl_resourceselect_while_end_732:
+cepl_resourceselect_if_end_729:
+    MOV R0,#0
+    MOV [A3+60],R0
+    MOV R0,#1
+    MOV [A3+64],R0
+cepl_resourceselect_while_begin_737:
+    MOV R0,[A3+64]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_739
+    JMP cepl_resourceselect_while_end_738
+cepl_resourceselect_eq_true_739:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_742
+    JMP cepl_resourceselect_if_else_740
+cepl_resourceselect_eq_zero_true_742:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#1
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A1,[A2]
+    FILE SUBJECT_LIST A0 R0 A1
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_741
+cepl_resourceselect_if_else_740:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#1
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A1,[A2]
+    FILE META_LIST A0 R0 A1
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_741:
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_745
+    JMP cepl_resourceselect_if_else_743
+cepl_resourceselect_eq_zero_true_745:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_747
+    JMP cepl_resourceselect_if_end_746
+cepl_resourceselect_eq_zero_true_747:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_746:
+    LEA A0,cepl_resourceselect_str_37
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_748
+    JMP A1
+cepl_resourceselect_abi_after_748:
+    MOV R0,#0
+    MOV [A3+24],R0
+    JMP cepl_resourceselect_if_end_744
+cepl_resourceselect_if_else_743:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_751
+    JMP cepl_resourceselect_if_else_749
+cepl_resourceselect_eq_zero_true_751:
+    FILE SUBJECT_COUNT
+    MOV [A3+20],R0
+    FILE SUBJECT_MORE
+    MOV [A3+24],R0
+    JMP cepl_resourceselect_if_end_750
+cepl_resourceselect_if_else_749:
+    FILE KEY_COUNT
+    MOV [A3+20],R0
+    FILE KEY_MORE
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_750:
+    MOV R0,#1
+    MOV R1,[A3+20]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_752
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_752:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_755
+    JMP cepl_resourceselect_if_else_753
+cepl_resourceselect_eq_zero_true_755:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_if_end_756
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_756:
+    JMP cepl_resourceselect_if_end_754
+cepl_resourceselect_if_else_753:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_759
+    JMP cepl_resourceselect_if_else_757
+cepl_resourceselect_eq_zero_true_759:
+    MOV R0,#0
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE SUBJECT_DATA R0 A0 R1
+    MOV [A3+16],R0
+    JMP cepl_resourceselect_if_end_758
+cepl_resourceselect_if_else_757:
+    MOV R0,#0
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE KEY_DATA R0 A0 R1
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_758:
+    MOV R0,[A3+16]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_761
+    JMP cepl_resourceselect_if_end_760
+cepl_resourceselect_eq_true_761:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_760:
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_763
+    JMP cepl_resourceselect_if_end_762
+cepl_resourceselect_eq_zero_true_763:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_762:
+    LEA A0,cepl_resourceselect_array_rbuf
+    LEA A1,cepl_resourceselect_array_detail_cursor
+    MOV R3,#80
+cepl_resourceselect_text_cmp_pair_769:
+    MOV R0,[A0]
+    MOV R1,[A1]
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_pair_equal_770
+    JMP cepl_resourceselect_text_cmp_764
+cepl_resourceselect_text_cmp_pair_equal_770:
+    MOV R2,#0x00FF
+    NAND R2,R0
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_cmp_pair_zero_771
+    SUB R0,R2
+    JZ R0,cepl_resourceselect_text_cmp_pair_zero_771
+    ADD A0,#2
+    ADD A1,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_cmp_764
+    JMP cepl_resourceselect_text_cmp_pair_769
+cepl_resourceselect_text_cmp_pair_zero_771:
+    MOV R0,#0
+    JMP cepl_resourceselect_text_cmp_done_768
+cepl_resourceselect_text_cmp_764:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_765
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_767
+cepl_resourceselect_text_cmp_less_766:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_768
+cepl_resourceselect_text_cmp_greater_767:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_768
+cepl_resourceselect_text_cmp_same_765:
+    JZ R0,cepl_resourceselect_text_cmp_done_768
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_764
+cepl_resourceselect_text_cmp_done_768:
+    MOV [A3+32],R0
+    MOV R0,[A3+32]
+    JZ R0,cepl_resourceselect_eq_zero_true_773
+    JMP cepl_resourceselect_if_end_772
+cepl_resourceselect_eq_zero_true_773:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_772:
+    LEA A0,cepl_resourceselect_array_detail_cursor
+    LEA A1,cepl_resourceselect_array_rbuf
+    MOV R3,#161
+    JZ R3,cepl_resourceselect_text_copy_trunc_777
+cepl_resourceselect_text_copy_774:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_775
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_776
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_774
+cepl_resourceselect_text_copy_last_775:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_776
+    JMP cepl_resourceselect_text_copy_trunc_777
+cepl_resourceselect_text_copy_fit_776:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_778
+cepl_resourceselect_text_copy_trunc_777:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_778:
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_779
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_779:
+    MOV R0,[A3+52]
+    MOV R1,[A3+54]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_782
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_783
+cepl_resourceselect_u32_eq_zero_782:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_783:
+    JZ R0,cepl_resourceselect_if_else_780
+    MOV A1,A3
+    ADD A1,#52
+    MOV A0,[A1]
+    ADD A0,#-1
+    MOV [A1],A0
+    JMP cepl_resourceselect_if_end_781
+cepl_resourceselect_if_else_780:
+    MOV R0,[A3+16]
+    CALL A2,cepl_resourceselect_fn_detail_text
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_785
+    JMP cepl_resourceselect_if_end_784
+cepl_resourceselect_eq_true_785:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#44
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_787
+    JMP cepl_resourceselect_if_end_786
+cepl_resourceselect_eq_zero_true_787:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_786:
+cepl_resourceselect_if_end_784:
+    MOV A0,A3
+    ADD A0,#40
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+40]
+    MOV R1,[A3+44]
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_789
+    JMP cepl_resourceselect_if_end_788
+cepl_resourceselect_eq_true_789:
+    MOV R0,#0
+    MOV [A3+64],R0
+cepl_resourceselect_if_end_788:
+cepl_resourceselect_if_end_781:
+cepl_resourceselect_if_end_754:
+cepl_resourceselect_if_end_744:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_eq_zero_true_791
+    JMP cepl_resourceselect_if_end_790
+cepl_resourceselect_eq_zero_true_791:
+    MOV R0,#0
+    MOV [A3+64],R0
+cepl_resourceselect_if_end_790:
+    JMP cepl_resourceselect_while_begin_737
+cepl_resourceselect_while_end_738:
+    MOV R0,[A3+40]
+    JZ R0,cepl_resourceselect_eq_zero_true_793
+    JMP cepl_resourceselect_if_end_792
+cepl_resourceselect_eq_zero_true_793:
+    LEA A0,cepl_resourceselect_str_46
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_794
+    JMP A1
+cepl_resourceselect_abi_after_794:
+cepl_resourceselect_if_end_792:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_eq_zero_true_796
+    JMP cepl_resourceselect_if_end_795
+cepl_resourceselect_eq_zero_true_796:
+    LEA A0,cepl_resourceselect_str_47
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_797
+    JMP A1
+cepl_resourceselect_abi_after_797:
+cepl_resourceselect_if_end_795:
+    LEA A0,cepl_resourceselect_str_67
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_798
+    JMP A1
+cepl_resourceselect_abi_after_798:
+    MOV R0,#0
+    MOV [A3+68],R0
+cepl_resourceselect_while_begin_799:
+    MOV R0,[A3+68]
+    JZ R0,cepl_resourceselect_eq_zero_true_801
+    JMP cepl_resourceselect_while_end_800
+cepl_resourceselect_eq_zero_true_801:
+    CALL A2,cepl_resourceselect_fn_nav_event
+    MOV [A3+28],R0
+    MOV R0,[A3+28]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_803
+    JMP cepl_resourceselect_if_end_802
+cepl_resourceselect_eq_true_803:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_802:
+    MOV R0,[A3+28]
+    MOV R1,#41
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_805
+    JMP cepl_resourceselect_if_end_804
+cepl_resourceselect_eq_true_805:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_804:
+    MOV R0,[A3+28]
+    MOV R1,#322
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_807
+    JMP cepl_resourceselect_if_end_806
+cepl_resourceselect_eq_true_807:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_nav_detail_list_return_24
+cepl_resourceselect_if_end_806:
+    MOV R0,[A3+28]
+    MOV R1,#78
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_809
+    JMP cepl_resourceselect_if_end_808
+cepl_resourceselect_eq_true_809:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_if_end_810
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#52
+    MOV [A1],A0
+    MOV R0,#1
+    MOV [A3+68],R0
+cepl_resourceselect_if_end_810:
+cepl_resourceselect_if_end_808:
+    MOV R0,[A3+28]
+    MOV R1,#75
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_812
+    JMP cepl_resourceselect_if_end_811
+cepl_resourceselect_eq_true_812:
+    MOV R0,#1
+    MOV R1,#0
+    MOV R2,[A3+48]
+    MOV R3,[A3+50]
+    MOV R2,R1
+    SUB R2,R3
+    JZ R2,cepl_resourceselect_u32_lt_heq_814
+    LT R1,R3
+    MOV R0,R1
+    JMP cepl_resourceselect_u32_lt_done_815
+cepl_resourceselect_u32_lt_heq_814:
+    MOV R2,[A3+48]
+    MOV R3,[A3+50]
+    LT R0,R2
+cepl_resourceselect_u32_lt_done_815:
+    JZ R0,cepl_resourceselect_if_end_813
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    ADD A0,#-1
+    MOV [A1],A0
+    MOV R0,#1
+    MOV [A3+60],R0
+    MOV R0,#1
+    MOV [A3+68],R0
+cepl_resourceselect_if_end_813:
+cepl_resourceselect_if_end_811:
+    MOV R0,[A3+28]
+    MOV R1,#74
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_817
+    JMP cepl_resourceselect_if_end_816
+cepl_resourceselect_eq_true_817:
+    MOV R0,#1
+    MOV R1,#0
+    MOV R2,[A3+48]
+    MOV R3,[A3+50]
+    MOV R2,R1
+    SUB R2,R3
+    JZ R2,cepl_resourceselect_u32_lt_heq_819
+    LT R1,R3
+    MOV R0,R1
+    JMP cepl_resourceselect_u32_lt_done_820
+cepl_resourceselect_u32_lt_heq_819:
+    MOV R2,[A3+48]
+    MOV R3,[A3+50]
+    LT R0,R2
+cepl_resourceselect_u32_lt_done_820:
+    JZ R0,cepl_resourceselect_if_end_818
+    MOV A0,#1
+    MOV A1,A3
+    ADD A1,#48
+    MOV [A1],A0
+    MOV R0,#1
+    MOV [A3+60],R0
+    MOV R0,#1
+    MOV [A3+68],R0
+cepl_resourceselect_if_end_818:
+cepl_resourceselect_if_end_816:
+    JMP cepl_resourceselect_while_begin_799
+cepl_resourceselect_while_end_800:
+    JMP cepl_resourceselect_while_begin_720
+cepl_resourceselect_while_end_721:
+    MOV R0,#1
+cepl_resourceselect_fn_nav_detail_list_return_24:
+    MOV A2,[A3]
+    ADD A3,#72
+    RET A2
+cepl_resourceselect_fn_nav_detail_card:
+    ADD A3,#-44
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV R0,#0
+    MOV [A3+36],R0
+    MOV R0,#0
+    MOV [A3+40],R0
+cepl_resourceselect_while_begin_821:
+    TERMINAL CLEAR
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    MOV R0,#0
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_str_49
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_823
+    JMP A1
+cepl_resourceselect_abi_after_823:
+    LEA A0,cepl_resourceselect_str_68
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_824
+    JMP A1
+cepl_resourceselect_abi_after_824:
+    LEA A0,cepl_resourceselect_str_69
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_825
+    JMP A1
+cepl_resourceselect_abi_after_825:
+    LEA A0,cepl_resourceselect_str_70
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_826
+    JMP A1
+cepl_resourceselect_abi_after_826:
+    LEA A0,cepl_resourceselect_str_71
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_827
+    JMP A1
+cepl_resourceselect_abi_after_827:
+    LEA A0,cepl_resourceselect_str_72
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_828
+    JMP A1
+cepl_resourceselect_abi_after_828:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_829
+    JMP A1
+cepl_resourceselect_abi_after_829:
+    LEA A0,cepl_resourceselect_str_50
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_830
+    JMP A1
+cepl_resourceselect_abi_after_830:
+    MOV R1,#10
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_831
+    JMP A1
+cepl_resourceselect_abi_after_831:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_832
+    JMP A1
+cepl_resourceselect_abi_after_832:
+    MOV R0,[A3+28]
+    JZ R0,cepl_resourceselect_eq_zero_true_835
+    JMP cepl_resourceselect_if_else_833
+cepl_resourceselect_eq_zero_true_835:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    FILE NAME_GET A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_837
+    JMP cepl_resourceselect_if_end_836
+cepl_resourceselect_eq_zero_true_837:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_836:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE NAME_DATA A0 R0
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_839
+    JMP cepl_resourceselect_if_end_838
+cepl_resourceselect_eq_true_839:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_838:
+    LEA A0,cepl_resourceselect_str_52
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_840
+    JMP A1
+cepl_resourceselect_abi_after_840:
+    MOV R0,[A3+16]
+    CALL A2,cepl_resourceselect_fn_detail_text
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    FILE STAT A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_842
+    JMP cepl_resourceselect_if_end_841
+cepl_resourceselect_eq_zero_true_842:
+    CALL A2,cepl_resourceselect_fn_detail_missing
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_841:
+    FILE SIZE
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_53
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_843
+    JMP A1
+cepl_resourceselect_abi_after_843:
+    MOV R1,#10
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_844
+    JMP A1
+cepl_resourceselect_abi_after_844:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_845
+    JMP A1
+cepl_resourceselect_abi_after_845:
+    LEA A0,cepl_resourceselect_str_54
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_846
+    JMP A1
+cepl_resourceselect_abi_after_846:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_21
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_848
+    JMP cepl_resourceselect_if_end_847
+cepl_resourceselect_eq_zero_true_848:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_847:
+    LEA A0,cepl_resourceselect_str_55
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_849
+    JMP A1
+cepl_resourceselect_abi_after_849:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_23
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_851
+    JMP cepl_resourceselect_if_end_850
+cepl_resourceselect_eq_zero_true_851:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_850:
+    LEA A0,cepl_resourceselect_str_56
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_852
+    JMP A1
+cepl_resourceselect_abi_after_852:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_57
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_854
+    JMP cepl_resourceselect_if_end_853
+cepl_resourceselect_eq_zero_true_854:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_853:
+    JMP cepl_resourceselect_if_end_834
+cepl_resourceselect_if_else_833:
+    LEA A0,cepl_resourceselect_str_58
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_855
+    JMP A1
+cepl_resourceselect_abi_after_855:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_32
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_857
+    JMP cepl_resourceselect_if_end_856
+cepl_resourceselect_eq_zero_true_857:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_856:
+    LEA A0,cepl_resourceselect_str_59
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_858
+    JMP A1
+cepl_resourceselect_abi_after_858:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_60
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_860
+    JMP cepl_resourceselect_if_end_859
+cepl_resourceselect_eq_zero_true_860:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_859:
+    LEA A0,cepl_resourceselect_str_61
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_861
+    JMP A1
+cepl_resourceselect_abi_after_861:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_62
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_detail_meta
+    ADD A3,#8
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_863
+    JMP cepl_resourceselect_if_end_862
+cepl_resourceselect_eq_zero_true_863:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_862:
+cepl_resourceselect_if_end_834:
+    MOV R0,[A3+24]
+    MOV [A3+36],R0
+    MOV A0,A3
+    ADD A0,#36
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+36]
+    MOV R1,#1
+    CALL A2,cepl_resourceselect_fn_nav_mark
+    MOV R0,#6
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_str_73
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_864
+    JMP A1
+cepl_resourceselect_abi_after_864:
+    MOV R0,#0
+    MOV [A3+40],R0
+cepl_resourceselect_while_begin_865:
+    MOV R0,[A3+40]
+    JZ R0,cepl_resourceselect_eq_zero_true_867
+    JMP cepl_resourceselect_while_end_866
+cepl_resourceselect_eq_zero_true_867:
+    CALL A2,cepl_resourceselect_fn_nav_event
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_869
+    JMP cepl_resourceselect_if_end_868
+cepl_resourceselect_eq_true_869:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_868:
+    MOV R0,[A3+20]
+    MOV R1,#41
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_871
+    JMP cepl_resourceselect_if_end_870
+cepl_resourceselect_eq_true_871:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_870:
+    MOV R0,[A3+20]
+    MOV R1,#322
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_873
+    JMP cepl_resourceselect_if_end_872
+cepl_resourceselect_eq_true_873:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_872:
+    MOV R0,[A3+24]
+    MOV [A3+32],R0
+    MOV R0,[A3+20]
+    MOV R1,#82
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_875
+    JMP cepl_resourceselect_if_end_874
+cepl_resourceselect_eq_true_875:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_if_end_876
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+cepl_resourceselect_if_end_876:
+cepl_resourceselect_if_end_874:
+    MOV R0,[A3+20]
+    MOV R1,#81
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_878
+    JMP cepl_resourceselect_if_end_877
+cepl_resourceselect_eq_true_878:
+    MOV R0,[A3+24]
+    MOV R1,#4
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_879
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+cepl_resourceselect_if_end_879:
+cepl_resourceselect_if_end_877:
+    MOV R0,[A3+32]
+    MOV R1,[A3+24]
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_880
+    MOV R0,[A3+32]
+    MOV [A3+36],R0
+    MOV A0,A3
+    ADD A0,#36
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+36]
+    MOV R1,#0
+    CALL A2,cepl_resourceselect_fn_nav_mark
+    MOV R0,[A3+24]
+    MOV [A3+36],R0
+    MOV A0,A3
+    ADD A0,#36
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+36]
+    MOV R1,#1
+    CALL A2,cepl_resourceselect_fn_nav_mark
+    MOV R0,#6
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+cepl_resourceselect_if_end_880:
+    MOV R0,[A3+20]
+    MOV R1,#339
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_882
+    JMP cepl_resourceselect_if_end_881
+cepl_resourceselect_eq_true_882:
+    MOV R0,#2
+    MOV [A3+24],R0
+    MOV R0,#40
+    MOV [A3+20],R0
+cepl_resourceselect_if_end_881:
+    MOV R0,[A3+20]
+    MOV R1,#333
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_884
+    JMP cepl_resourceselect_if_end_883
+cepl_resourceselect_eq_true_884:
+    MOV R0,#3
+    MOV [A3+24],R0
+    MOV R0,#40
+    MOV [A3+20],R0
+cepl_resourceselect_if_end_883:
+    MOV R0,[A3+20]
+    MOV R1,#88
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_886
+    JMP cepl_resourceselect_if_end_885
+cepl_resourceselect_eq_true_886:
+    MOV R0,#40
+    MOV [A3+20],R0
+cepl_resourceselect_if_end_885:
+    MOV R0,[A3+20]
+    MOV R1,#40
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_888
+    JMP cepl_resourceselect_if_end_887
+cepl_resourceselect_eq_true_888:
+    MOV R0,[A3+24]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_890
+    JMP cepl_resourceselect_if_end_889
+cepl_resourceselect_eq_true_890:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_889:
+    MOV R0,[A3+24]
+    MOV R1,#2
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_891
+    MOV R0,[A3+24]
+    MOV [A3+28],R0
+    JMP cepl_resourceselect_if_end_892
+cepl_resourceselect_if_else_891:
+    MOV R0,[A3+24]
+    MOV [A3+36],R0
+    MOV A0,A3
+    ADD A0,#36
+    MOV R0,[A0]
+    ADD R0,#-2
+    MOV [A0],R0
+    MOV R0,[A3+36]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_nav_detail_list
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_894
+    JMP cepl_resourceselect_if_end_893
+cepl_resourceselect_eq_zero_true_894:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_detail_card_return_25
+cepl_resourceselect_if_end_893:
+cepl_resourceselect_if_end_892:
+    MOV R0,#1
+    MOV [A3+40],R0
+cepl_resourceselect_if_end_887:
+    JMP cepl_resourceselect_while_begin_865
+cepl_resourceselect_while_end_866:
+    JMP cepl_resourceselect_while_begin_821
+cepl_resourceselect_while_end_822:
+    MOV R0,#1
+cepl_resourceselect_fn_nav_detail_card_return_25:
+    MOV A2,[A3]
+    ADD A3,#44
+    RET A2
+cepl_resourceselect_fn_nav_event:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_while_begin_895:
+    MOV R2,#255
+    MOV R3,#255
+    LT R3,R2
+    JZ R3,cepl_resourceselect_event_bounded_897
+    MOV R0,#0
+    MOV R1,#0
+    MOV R3,#0
+    MOV R2,#1
+    JMP cepl_resourceselect_event_done_898
+cepl_resourceselect_event_bounded_897:
+    LEA A0,cepl_resourceselect_array_events
+    MOV A1,#ABI_EVENT_NEXT
+    LEA A2,cepl_resourceselect_abi_after_899
+    JMP A1
+cepl_resourceselect_abi_after_899:
+cepl_resourceselect_event_done_898:
+    LEA A1,cepl_resourceselect_data_ep
+    MOV [A1],R0
+    LEA A1,cepl_resourceselect_data_op
+    MOV [A1],R1
+    LEA A1,cepl_resourceselect_data_len
+    MOV [A1],R3
+    LEA A1,cepl_resourceselect_data_io
+    MOV [A1],R2
+    LEA A0,cepl_resourceselect_data_io
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_900
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    JMP cepl_resourceselect_fn_nav_event_return_26
+cepl_resourceselect_if_end_900:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_902
+    JMP cepl_resourceselect_if_end_901
+cepl_resourceselect_eq_zero_true_902:
+    LEA A0,cepl_resourceselect_data_op
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_904
+    JMP cepl_resourceselect_if_end_903
+cepl_resourceselect_eq_true_904:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    JMP cepl_resourceselect_fn_nav_event_return_26
+cepl_resourceselect_if_end_903:
+cepl_resourceselect_if_end_901:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_906
+    JMP cepl_resourceselect_if_end_905
+cepl_resourceselect_eq_true_906:
+    LEA A0,cepl_resourceselect_data_op
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_908
+    JMP cepl_resourceselect_if_end_907
+cepl_resourceselect_eq_true_908:
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_910
+    JMP cepl_resourceselect_if_end_909
+cepl_resourceselect_eq_true_910:
+    LEA A0,cepl_resourceselect_array_events
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#256
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_911
+    MOV R0,[A3+4]
+    JMP cepl_resourceselect_fn_nav_event_return_26
+cepl_resourceselect_if_end_911:
+cepl_resourceselect_if_end_909:
+cepl_resourceselect_if_end_907:
+cepl_resourceselect_if_end_905:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_913
+    JMP cepl_resourceselect_if_end_912
+cepl_resourceselect_eq_true_913:
+    LEA A0,cepl_resourceselect_data_op
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_915
+    JMP cepl_resourceselect_if_end_914
+cepl_resourceselect_eq_true_915:
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_917
+    JMP cepl_resourceselect_if_end_916
+cepl_resourceselect_eq_true_917:
+    LEA A0,cepl_resourceselect_array_events
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_918
+    MOV R0,#122
+    MOV R1,[A3+4]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_919
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-32
+    MOV [A0],R0
+cepl_resourceselect_if_end_919:
+cepl_resourceselect_if_end_918:
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#256
+    MOV [A0],R0
+    MOV R0,[A3+4]
+    JMP cepl_resourceselect_fn_nav_event_return_26
+cepl_resourceselect_if_end_916:
+cepl_resourceselect_if_end_914:
+cepl_resourceselect_if_end_912:
+    JMP cepl_resourceselect_while_begin_895
+cepl_resourceselect_while_end_896:
+    MOV R0,#65535
+cepl_resourceselect_fn_nav_event_return_26:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_nav_mark:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV [A3+8],R1
+    MOV R0,[A3+4]
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_922
+    JMP cepl_resourceselect_if_else_920
+cepl_resourceselect_eq_true_922:
+    LEA A0,cepl_resourceselect_str_74
+    TERMINAL TEXT A0
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_921
+cepl_resourceselect_if_else_920:
+    LEA A0,cepl_resourceselect_str_75
+    TERMINAL TEXT A0
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+cepl_resourceselect_if_end_921:
+cepl_resourceselect_fn_nav_mark_return_27:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_nav_visibility:
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV [A3+4],R0
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_924
+    JMP cepl_resourceselect_if_end_923
+cepl_resourceselect_eq_true_924:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_nav_vis_managed
+    MOV [A1],R0
+    MOV R0,[A3+4]
+    TERMINAL VISIBLE R0
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+cepl_resourceselect_if_end_923:
+cepl_resourceselect_fn_nav_visibility_return_28:
+    MOV A2,[A3]
+    ADD A3,#8
+    RET A2
+cepl_resourceselect_fn_at_slot:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV [A3+12],R1
+    MOV R0,[A3+8]
+    MOV R1,[A3+12]
+    MOV A1,#ABI_MUL
+    LEA A2,cepl_resourceselect_abi_after_925
+    JMP A1
+cepl_resourceselect_abi_after_925:
+    MOV [A3+8],R0
+    MOV R1,[A3+8]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R2,R1
+    MOV R3,#0x8000
+    LT R2,R3
+    JZ R2,cepl_resourceselect_addr_u16_low_926
+    ADD A0,R1
+    JMP cepl_resourceselect_addr_u16_done_927
+cepl_resourceselect_addr_u16_low_926:
+    ADD R1,#-32768
+    ADD A0,#16384
+    ADD A0,#16384
+    ADD A0,R1
+cepl_resourceselect_addr_u16_done_927:
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+cepl_resourceselect_fn_at_slot_return_29:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_copy_str:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A1
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+20],R0
+    LEA A0,cepl_resourceselect_array_tempbuf
+    MOV A1,A3
+    ADD A1,#8
+    MOV A1,[A1]
+    MOV R3,#180
+    JZ R3,cepl_resourceselect_text_copy_trunc_931
+cepl_resourceselect_text_copy_928:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_929
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_930
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_928
+cepl_resourceselect_text_copy_last_929:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_930
+    JMP cepl_resourceselect_text_copy_trunc_931
+cepl_resourceselect_text_copy_fit_930:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_932
+cepl_resourceselect_text_copy_trunc_931:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_932:
+    MOV [A3+20],R0
+    LEA A0,cepl_resourceselect_array_tempbuf
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+cepl_resourceselect_while_begin_933:
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_while_end_934
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R0,[A3+12]
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+    JMP cepl_resourceselect_while_begin_933
+cepl_resourceselect_while_end_934:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R0,#0
+    MOV [A0],R0
+cepl_resourceselect_fn_copy_str_return_30:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_write_num:
+    ADD A3,#-32
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A1
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+cepl_resourceselect_while_begin_935:
+    MOV R0,[A3+16]
+    MOV R1,#10
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_936
+    LEA A0,cepl_resourceselect_array_decplaces
+    MOV R1,[A3+16]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    MOV A0,A3
+    ADD A0,#12
+    MOV [A0],A1
+    MOV R0,#0
+    MOV [A3+20],R0
+cepl_resourceselect_while_begin_937:
+    MOV R0,[A3+8]
+    MOV R1,[A3+10]
+    MOV R2,[A3+12]
+    MOV R3,[A3+14]
+    MOV R2,R1
+    SUB R2,R3
+    JZ R2,cepl_resourceselect_u32_lt_heq_939
+    LT R1,R3
+    MOV R0,R1
+    JMP cepl_resourceselect_u32_lt_done_940
+cepl_resourceselect_u32_lt_heq_939:
+    MOV R2,[A3+12]
+    MOV R3,[A3+14]
+    LT R0,R2
+cepl_resourceselect_u32_lt_done_940:
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_while_end_938
+    MOV A0,A3
+    ADD A0,#8
+    ADD A3,#-4
+    MOV R1,[A3+16]
+    MOV R2,[A3+18]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    MOV R3,R2
+    LT R3,R1
+    SUB R0,R1
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    SUB R2,R1
+    SUB R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_937
+cepl_resourceselect_while_end_938:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_if_end_941
+    MOV R0,#1
+    MOV [A3+28],R0
+cepl_resourceselect_if_end_941:
+    MOV R0,[A3+16]
+    MOV R1,#9
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_943
+    JMP cepl_resourceselect_if_end_942
+cepl_resourceselect_eq_true_943:
+    MOV R0,#1
+    MOV [A3+28],R0
+cepl_resourceselect_if_end_942:
+    MOV R0,[A3+28]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_945
+    JMP cepl_resourceselect_if_end_944
+cepl_resourceselect_eq_true_945:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#48
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_tempbuf
+    MOV R0,[A3+20]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    LEA A0,cepl_resourceselect_array_tempbuf
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+24],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R0,[A3+24]
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+cepl_resourceselect_if_end_944:
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_935
+cepl_resourceselect_while_end_936:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R0,#0
+    MOV [A0],R0
+cepl_resourceselect_fn_write_num_return_31:
+    MOV A2,[A3]
+    ADD A3,#32
+    RET A2
+cepl_resourceselect_fn_open_form:
+    ADD A3,#-4
+    MOV [A3],A2
+    LEA A0,cepl_resourceselect_data_cols_ui
+    MOV R0,[A0]
+    LEA A0,cepl_resourceselect_data_rows_ui
+    MOV R1,[A0]
+    FORM BEGIN_UI R0 R1
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_947
+    JMP cepl_resourceselect_if_end_946
+cepl_resourceselect_eq_zero_true_947:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_opened
+    MOV [A1],R0
+    INPUT RESET
+cepl_resourceselect_if_end_946:
+cepl_resourceselect_fn_open_form_return_32:
+    MOV A2,[A3]
+    ADD A3,#4
+    RET A2
+cepl_resourceselect_fn_end_form:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    LEA A0,cepl_resourceselect_data_opened
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_949
+    JMP cepl_resourceselect_if_end_948
+cepl_resourceselect_eq_true_949:
+    FORM CLOSE
+    MOV [A3+8],R0
+    INPUT RESET
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_opened
+    MOV [A1],R0
+cepl_resourceselect_if_end_948:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_if_end_950
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_950:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_951
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_end_form_return_33
+cepl_resourceselect_if_end_951:
+    MOV R0,[A3+4]
+cepl_resourceselect_fn_end_form_return_33:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_add_label:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV [A3+8],R1
+    MOV [A3+12],R2
+    MOV [A3+16],R3
+    MOV A2,A3
+    ADD A2,#20
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_953
+    JMP cepl_resourceselect_if_end_952
+cepl_resourceselect_eq_zero_true_953:
+    MOV R0,[A3+4]
+    MOV R1,[A3+8]
+    MOV R2,[A3+12]
+    MOV R3,[A3+16]
+    FORM LABEL R0 R1 R2 R3
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_955
+    JMP cepl_resourceselect_if_end_954
+cepl_resourceselect_eq_zero_true_955:
+    MOV R0,[A3+4]
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_954:
+cepl_resourceselect_if_end_952:
+cepl_resourceselect_fn_add_label_return_34:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_add_field:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV [A3+8],R1
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],A0
+    MOV [A3+16],R2
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_957
+    JMP cepl_resourceselect_if_end_956
+cepl_resourceselect_eq_zero_true_957:
+    MOV R0,[A3+4]
+    MOV R1,[A3+8]
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    FORM FIELD R0 R1 R2 R3
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_959
+    JMP cepl_resourceselect_if_end_958
+cepl_resourceselect_eq_zero_true_959:
+    MOV R0,[A3+4]
+    MOV R1,[A3+16]
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    FORM BIND R0 A0 R1
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_958:
+cepl_resourceselect_if_end_956:
+cepl_resourceselect_fn_add_field_return_35:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_event_step:
+    ADD A3,#-28
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_keycode
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_textchar
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_act
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_960
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_960:
+    FORM PAINT
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_961
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_961:
+cepl_resourceselect_while_begin_962:
+    MOV R0,#255
+    LEA A0,cepl_resourceselect_array_events
+    TERMINAL POLL_UI A0 R0
+    LEA A1,cepl_resourceselect_data_len
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    MOV R1,#256
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_966
+    JMP cepl_resourceselect_if_else_964
+cepl_resourceselect_eq_true_966:
+    MOV R2,#255
+    MOV R3,#255
+    LT R3,R2
+    JZ R3,cepl_resourceselect_event_bounded_967
+    MOV R0,#0
+    MOV R1,#0
+    MOV R3,#0
+    MOV R2,#1
+    JMP cepl_resourceselect_event_done_968
+cepl_resourceselect_event_bounded_967:
+    LEA A0,cepl_resourceselect_array_events
+    MOV A1,#ABI_EVENT_NEXT
+    LEA A2,cepl_resourceselect_abi_after_969
+    JMP A1
+cepl_resourceselect_abi_after_969:
+cepl_resourceselect_event_done_968:
+    LEA A1,cepl_resourceselect_data_ep
+    MOV [A1],R0
+    LEA A1,cepl_resourceselect_data_op
+    MOV [A1],R1
+    LEA A1,cepl_resourceselect_data_len
+    MOV [A1],R3
+    LEA A1,cepl_resourceselect_data_io
+    MOV [A1],R2
+    JMP cepl_resourceselect_if_end_965
+cepl_resourceselect_if_else_964:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_io
+    MOV [A1],R0
+    TERMINAL UI_ENDPOINT
+    LEA A1,cepl_resourceselect_data_ep
+    MOV [A1],R0
+    TERMINAL UI_OPCODE
+    LEA A1,cepl_resourceselect_data_op
+    MOV [A1],R0
+cepl_resourceselect_if_end_965:
+    LEA A0,cepl_resourceselect_data_io
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_970
+    MOV R0,#8
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_970:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_973
+    JMP cepl_resourceselect_if_else_971
+cepl_resourceselect_eq_zero_true_973:
+    LEA A0,cepl_resourceselect_data_op
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_975
+    JMP cepl_resourceselect_if_end_974
+cepl_resourceselect_eq_true_975:
+    MOV R0,#8
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_974:
+    JMP cepl_resourceselect_if_end_972
+cepl_resourceselect_if_else_971:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_ep
+    MOV R1,[A1]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_976
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_978
+    JMP cepl_resourceselect_if_end_977
+cepl_resourceselect_eq_true_978:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_980
+    JMP cepl_resourceselect_if_end_979
+cepl_resourceselect_eq_true_980:
+    LEA A0,cepl_resourceselect_data_op
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_982
+    JMP cepl_resourceselect_if_end_981
+cepl_resourceselect_eq_true_982:
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_983
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    MOV [A3+16],R0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_events
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#10
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_985
+    JMP cepl_resourceselect_if_end_984
+cepl_resourceselect_eq_true_985:
+    MOV R0,[A3+16]
+    LEA A1,cepl_resourceselect_data_len
+    MOV [A1],R0
+    MOV R0,#1
+    MOV [A3+24],R0
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_987
+    JMP cepl_resourceselect_if_end_986
+cepl_resourceselect_eq_zero_true_987:
+    MOV R0,#40
+    LEA A1,cepl_resourceselect_data_keycode
+    MOV [A1],R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_986:
+cepl_resourceselect_if_end_984:
+cepl_resourceselect_if_end_983:
+cepl_resourceselect_if_end_981:
+cepl_resourceselect_if_end_979:
+cepl_resourceselect_if_end_977:
+    LEA A0,cepl_resourceselect_data_ep
+    MOV R0,[A0]
+    LEA A0,cepl_resourceselect_data_op
+    MOV R1,[A0]
+    LEA A0,cepl_resourceselect_data_len
+    MOV R2,[A0]
+    LEA A0,cepl_resourceselect_array_events
+    INPUT DECODE R0 R1 A0 R2
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_989
+    JMP cepl_resourceselect_if_end_988
+cepl_resourceselect_eq_zero_true_989:
+    INPUT KIND
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_991
+    JMP cepl_resourceselect_if_end_990
+cepl_resourceselect_eq_true_991:
+    INPUT KEY
+    LEA A1,cepl_resourceselect_data_keycode
+    MOV [A1],R0
+cepl_resourceselect_if_end_990:
+    MOV R0,[A3+8]
+    MOV R1,#10
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_993
+    JMP cepl_resourceselect_if_end_992
+cepl_resourceselect_eq_true_993:
+    LEA A0,cepl_resourceselect_data_len
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_995
+    JMP cepl_resourceselect_if_end_994
+cepl_resourceselect_eq_true_995:
+    LEA A0,cepl_resourceselect_array_events
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    LEA A1,cepl_resourceselect_data_textchar
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_996
+    MOV R0,#122
+    LEA A1,cepl_resourceselect_data_textchar
+    MOV R1,[A1]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_997
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    ADD R0,#-32
+    MOV [A0],R0
+cepl_resourceselect_if_end_997:
+cepl_resourceselect_if_end_996:
+cepl_resourceselect_if_end_994:
+cepl_resourceselect_if_end_992:
+    FORM STEP
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_998
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_998:
+    FORM ACTION
+    LEA A1,cepl_resourceselect_data_act
+    MOV [A1],R0
+    MOV R0,[A3+24]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1000
+    JMP cepl_resourceselect_if_end_999
+cepl_resourceselect_eq_true_1000:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1002
+    JMP cepl_resourceselect_if_end_1001
+cepl_resourceselect_eq_true_1002:
+    MOV R0,#40
+    LEA A1,cepl_resourceselect_data_keycode
+    MOV [A1],R0
+cepl_resourceselect_if_end_1001:
+cepl_resourceselect_if_end_999:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_event_step_return_36
+cepl_resourceselect_if_end_988:
+cepl_resourceselect_if_end_976:
+cepl_resourceselect_if_end_972:
+    JMP cepl_resourceselect_while_begin_962
+cepl_resourceselect_while_end_963:
+    MOV R0,#0
+cepl_resourceselect_fn_event_step_return_36:
+    MOV A2,[A3]
+    ADD A3,#28
+    RET A2
+cepl_resourceselect_fn_menu_row:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    MOV R0,[A3+4]
+    MOV [A3+16],R0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+    MOV R1,[A3+4]
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    MOV R2,R1
+    MOV R3,#0x8000
+    LT R2,R3
+    JZ R2,cepl_resourceselect_addr_u16_low_1003
+    ADD A0,R1
+    JMP cepl_resourceselect_addr_u16_done_1004
+cepl_resourceselect_addr_u16_low_1003:
+    ADD R1,#-32768
+    ADD A0,#16384
+    ADD A0,#16384
+    ADD A0,R1
+cepl_resourceselect_addr_u16_done_1004:
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_array_menu_ids
+    MOV R1,[A3+16]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A3,#-4
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#24
+    MOV A1,[A0]
+    MOV A0,[A3]
+    ADD A3,#4
+    MOV [A0],A1
+    MOV R0,[A3+4]
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_names
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+cepl_resourceselect_fn_menu_row_return_37:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_nav_menu:
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    CALL A2,cepl_resourceselect_fn_open_form
+    MOV R0,#1
+    MOV R1,#1
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_76
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#2
+    MOV R1,#14
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_77
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#3
+    MOV R1,#16
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_78
+    CALL A2,cepl_resourceselect_fn_add_label
+    ADD A3,#-8
+    LEA A0,cepl_resourceselect_array_names
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_79
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    MOV R0,#1
+    LEA A0,cepl_resourceselect_str_80
+    CALL A2,cepl_resourceselect_fn_menu_row
+    MOV R0,#2
+    LEA A0,cepl_resourceselect_str_81
+    CALL A2,cepl_resourceselect_fn_menu_row
+    MOV R0,#3
+    LEA A0,cepl_resourceselect_str_82
+    CALL A2,cepl_resourceselect_fn_menu_row
+    MOV R0,#4
+    LEA A0,cepl_resourceselect_str_83
+    CALL A2,cepl_resourceselect_fn_menu_row
+    MOV R0,#5
+    LEA A0,cepl_resourceselect_str_84
+    CALL A2,cepl_resourceselect_fn_menu_row
+    MOV R0,#6
+    LEA A0,cepl_resourceselect_str_85
+    CALL A2,cepl_resourceselect_fn_menu_row
+    MOV R0,#7
+    LEA A0,cepl_resourceselect_str_86
+    CALL A2,cepl_resourceselect_fn_menu_row
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1006
+    JMP cepl_resourceselect_if_end_1005
+cepl_resourceselect_eq_zero_true_1006:
+    MOV R0,#7
+    LISTVIEW INIT R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1005:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1008
+    JMP cepl_resourceselect_if_end_1007
+cepl_resourceselect_eq_zero_true_1008:
+    MOV R0,#161
+    MOV R1,#36
+    MOV R2,#0
+    LEA A0,cepl_resourceselect_array_names
+    LISTVIEW COLUMN A0 R0 R1 R2
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1007:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1010
+    JMP cepl_resourceselect_if_end_1009
+cepl_resourceselect_eq_zero_true_1010:
+    ADD A3,#-16
+    LEA A0,cepl_resourceselect_array_menu_ids
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#7
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    MOV R3,#0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R3
+    MOV A0,#0
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R1,[A2]
+    MOV A2,A3
+    ADD A2,#12
+    MOV A1,[A2]
+    LISTVIEW PAGE A0 R0 R1 A1
+    ADD A3,#16
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1009:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1012
+    JMP cepl_resourceselect_if_end_1011
+cepl_resourceselect_eq_zero_true_1012:
+    MOV R0,#4
+    MOV R1,#4
+    MOV R2,#2
+    FORM LIST R0 R1 R2
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1011:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1014
+    JMP cepl_resourceselect_if_end_1013
+cepl_resourceselect_eq_zero_true_1014:
+    MOV R0,#4
+    FORM START R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1013:
+cepl_resourceselect_while_begin_1015:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1017
+    JMP cepl_resourceselect_while_end_1016
+cepl_resourceselect_eq_zero_true_1017:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_event_step
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1019
+    JMP cepl_resourceselect_if_end_1018
+cepl_resourceselect_eq_zero_true_1019:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+4],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_menu_return_38
+cepl_resourceselect_if_end_1018:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#81
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1021
+    JMP cepl_resourceselect_if_end_1020
+cepl_resourceselect_eq_true_1021:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_act
+    MOV [A1],R0
+cepl_resourceselect_if_end_1020:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1023
+    JMP cepl_resourceselect_if_end_1022
+cepl_resourceselect_eq_true_1023:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+4],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_menu_return_38
+cepl_resourceselect_if_end_1022:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#9
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1025
+    JMP cepl_resourceselect_if_end_1024
+cepl_resourceselect_eq_true_1025:
+    LISTVIEW INDEX
+    LEA A1,cepl_resourceselect_data_mode
+    MOV [A1],R0
+    MOV R0,#1
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JMP cepl_resourceselect_fn_nav_menu_return_38
+cepl_resourceselect_if_end_1024:
+    JMP cepl_resourceselect_while_begin_1015
+cepl_resourceselect_while_end_1016:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+4],R0
+    MOV R0,#0
+cepl_resourceselect_fn_nav_menu_return_38:
+    MOV A2,[A3]
+    ADD A3,#8
+    RET A2
+cepl_resourceselect_fn_read_id:
+    ADD A3,#-20
+    MOV [A3],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+cepl_resourceselect_while_begin_1026:
+    MOV R0,[A3+12]
+    MOV R1,[A3]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_1027
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R1,[A3+12]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+16],R0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#-48
+    MOV [A0],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#4
+    ADD A3,#-4
+    MOV R1,[A3+8]
+    MOV R2,[A3+10]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#4
+    ADD A3,#-4
+    MOV R1,[A3+8]
+    MOV R2,[A3+10]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#4
+    ADD A3,#-4
+    MOV R1,[A3+12]
+    MOV R2,[A3+14]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#4
+    ADD A3,#-4
+    MOV R1,[A3+8]
+    MOV R2,[A3+10]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV R1,[A3+16]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R2,R1
+    MOV R3,#0x8000
+    LT R2,R3
+    JZ R2,cepl_resourceselect_addr_u16_low_1028
+    ADD A0,R1
+    JMP cepl_resourceselect_addr_u16_done_1029
+cepl_resourceselect_addr_u16_low_1028:
+    ADD R1,#-32768
+    ADD A0,#16384
+    ADD A0,#16384
+    ADD A0,R1
+cepl_resourceselect_addr_u16_done_1029:
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#12
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_1026
+cepl_resourceselect_while_end_1027:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+cepl_resourceselect_fn_read_id_return_39:
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_query_form:
+    ADD A3,#-52
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV [A3+8],R1
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#161
+    MOV [A3+32],R0
+    MOV R0,#0
+    MOV [A3+36],R0
+    MOV R0,#0
+    MOV [A3+40],R0
+    MOV R0,#0
+    MOV [A3+44],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#48
+    MOV [A1],A0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1031
+    JMP cepl_resourceselect_if_end_1030
+cepl_resourceselect_eq_zero_true_1031:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    LEA A0,cepl_resourceselect_array_metakey
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_resourceselect_if_end_1030:
+    LEA A0,cepl_resourceselect_str_87
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_88
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1033
+    JMP cepl_resourceselect_if_end_1032
+cepl_resourceselect_eq_true_1033:
+    MOV R0,#129
+    MOV [A3+32],R0
+    LEA A0,cepl_resourceselect_str_89
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_90
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1032:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1035
+    JMP cepl_resourceselect_if_end_1034
+cepl_resourceselect_eq_true_1035:
+    MOV R0,#129
+    MOV [A3+32],R0
+    MOV R0,#1
+    MOV [A3+36],R0
+    LEA A0,cepl_resourceselect_str_91
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_92
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1034:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1037
+    JMP cepl_resourceselect_if_end_1036
+cepl_resourceselect_eq_true_1037:
+    MOV R0,#11
+    MOV [A3+32],R0
+    LEA A0,cepl_resourceselect_str_93
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_94
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1036:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1039
+    JMP cepl_resourceselect_if_end_1038
+cepl_resourceselect_eq_true_1039:
+    MOV R0,#11
+    MOV [A3+32],R0
+    LEA A0,cepl_resourceselect_str_95
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_96
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1038:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1041
+    JMP cepl_resourceselect_if_end_1040
+cepl_resourceselect_eq_true_1041:
+    LEA A0,cepl_resourceselect_str_97
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_98
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1040:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#6
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1043
+    JMP cepl_resourceselect_if_end_1042
+cepl_resourceselect_eq_true_1043:
+    LEA A0,cepl_resourceselect_str_99
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_100
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1042:
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1045
+    JMP cepl_resourceselect_if_end_1044
+cepl_resourceselect_eq_true_1045:
+    MOV R0,#0
+    MOV [A3+36],R0
+    MOV R0,#11
+    MOV [A3+32],R0
+    LEA A0,cepl_resourceselect_str_101
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_str_102
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+cepl_resourceselect_if_end_1044:
+    CALL A2,cepl_resourceselect_fn_open_form
+    MOV R0,#1
+    MOV R1,#1
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_103
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#2
+    MOV R1,#4
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_field_id
+    MOV [A1],R0
+    MOV R0,[A3+36]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1048
+    JMP cepl_resourceselect_if_else_1046
+cepl_resourceselect_eq_true_1048:
+    MOV R0,#3
+    MOV R1,#6
+    MOV R2,#97
+    LEA A0,cepl_resourceselect_array_metakey
+    CALL A2,cepl_resourceselect_fn_add_field
+    MOV R0,#4
+    MOV R1,#9
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_104
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#5
+    MOV R1,#11
+    MOV R2,[A3+32]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_add_field
+    MOV R0,#6
+    MOV R1,#18
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_105
+    CALL A2,cepl_resourceselect_fn_add_label
+    JMP cepl_resourceselect_if_end_1047
+cepl_resourceselect_if_else_1046:
+    MOV R0,#3
+    MOV R1,#6
+    MOV R2,[A3+32]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_add_field
+    MOV R0,#6
+    MOV R1,#18
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_106
+    CALL A2,cepl_resourceselect_fn_add_label
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1050
+    JMP cepl_resourceselect_if_end_1049
+cepl_resourceselect_eq_zero_true_1050:
+    MOV R0,#1
+    FORM POLICY R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1049:
+cepl_resourceselect_if_end_1047:
+    MOV R0,#7
+    MOV R1,#14
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1053
+    JMP cepl_resourceselect_if_else_1051
+cepl_resourceselect_eq_true_1053:
+    MOV R0,#8
+    MOV R1,#16
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_107
+    CALL A2,cepl_resourceselect_fn_add_label
+    JMP cepl_resourceselect_if_end_1052
+cepl_resourceselect_if_else_1051:
+    MOV R0,#8
+    MOV R1,#16
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_36
+    CALL A2,cepl_resourceselect_fn_add_label
+cepl_resourceselect_if_end_1052:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1055
+    JMP cepl_resourceselect_if_end_1054
+cepl_resourceselect_eq_zero_true_1055:
+    MOV R0,#3
+    FORM START R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1054:
+cepl_resourceselect_while_begin_1056:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1058
+    JMP cepl_resourceselect_while_end_1057
+cepl_resourceselect_eq_zero_true_1058:
+    LEA A0,cepl_resourceselect_data_field_id
+    MOV R0,[A0]
+    MOV [A3+40],R0
+    MOV R0,#1
+    CALL A2,cepl_resourceselect_fn_event_step
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1060
+    JMP cepl_resourceselect_if_end_1059
+cepl_resourceselect_eq_zero_true_1060:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+20],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_query_form_return_40
+cepl_resourceselect_if_end_1059:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1062
+    JMP cepl_resourceselect_if_end_1061
+cepl_resourceselect_eq_true_1062:
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1064
+    JMP cepl_resourceselect_if_end_1063
+cepl_resourceselect_eq_zero_true_1064:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+cepl_resourceselect_if_end_1063:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+20],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_query_form_return_40
+cepl_resourceselect_if_end_1061:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1066
+    JMP cepl_resourceselect_if_end_1065
+cepl_resourceselect_eq_true_1066:
+    FORM SOURCE
+    LEA A1,cepl_resourceselect_data_field_id
+    MOV [A1],R0
+cepl_resourceselect_if_end_1065:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1068
+    JMP cepl_resourceselect_if_end_1067
+cepl_resourceselect_eq_true_1068:
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_36
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1067:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#6
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1070
+    JMP cepl_resourceselect_if_end_1069
+cepl_resourceselect_eq_true_1070:
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_108
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1069:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#7
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1072
+    JMP cepl_resourceselect_if_end_1071
+cepl_resourceselect_eq_true_1072:
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_109
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1071:
+    LEA A0,cepl_resourceselect_data_keycode
+    MOV R0,[A0]
+    MOV R1,#88
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1074
+    JMP cepl_resourceselect_if_end_1073
+cepl_resourceselect_eq_true_1074:
+    MOV R0,#40
+    LEA A1,cepl_resourceselect_data_keycode
+    MOV [A1],R0
+cepl_resourceselect_if_end_1073:
+    LEA A0,cepl_resourceselect_data_keycode
+    MOV R0,[A0]
+    MOV R1,#40
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1076
+    JMP cepl_resourceselect_if_end_1075
+cepl_resourceselect_eq_true_1076:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_act
+    MOV [A1],R0
+    MOV R0,[A3+36]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1078
+    JMP cepl_resourceselect_if_end_1077
+cepl_resourceselect_eq_true_1078:
+    MOV R0,[A3+40]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1080
+    JMP cepl_resourceselect_if_end_1079
+cepl_resourceselect_eq_true_1080:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_act
+    MOV [A1],R0
+    MOV R0,#5
+    LEA A1,cepl_resourceselect_data_field_id
+    MOV [A1],R0
+    MOV R0,#5
+    FORM FOCUS R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1079:
+cepl_resourceselect_if_end_1077:
+cepl_resourceselect_if_end_1075:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1082
+    JMP cepl_resourceselect_if_end_1081
+cepl_resourceselect_eq_true_1082:
+    MOV R0,#1
+    MOV [A3+20],R0
+    MOV R0,[A3+36]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1084
+    JMP cepl_resourceselect_if_end_1083
+cepl_resourceselect_eq_true_1084:
+    LEA A0,cepl_resourceselect_array_metakey
+    MOV R0,#0
+    MOV R3,#48
+cepl_resourceselect_text_len_pair_1087:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1086
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1086
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1085
+    JMP cepl_resourceselect_text_len_pair_1087
+cepl_resourceselect_text_len_1085:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1086
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1085
+cepl_resourceselect_text_len_done_1086:
+    MOV [A3+28],R0
+    MOV R0,[A3+28]
+    JZ R0,cepl_resourceselect_eq_zero_true_1090
+    JMP cepl_resourceselect_if_else_1088
+cepl_resourceselect_eq_zero_true_1090:
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_field_id
+    MOV [A1],R0
+    MOV R0,#3
+    FORM FOCUS R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_110
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_1089
+cepl_resourceselect_if_else_1088:
+    MOV R0,#5
+    LEA A1,cepl_resourceselect_data_field_id
+    MOV [A1],R0
+    MOV R0,#5
+    FORM FOCUS R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1089:
+cepl_resourceselect_if_end_1083:
+    MOV R0,[A3+20]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1092
+    JMP cepl_resourceselect_if_end_1091
+cepl_resourceselect_eq_true_1092:
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1095
+    JMP cepl_resourceselect_if_else_1093
+cepl_resourceselect_eq_true_1095:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_1098:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1097
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1097
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1096
+    JMP cepl_resourceselect_text_len_pair_1098
+cepl_resourceselect_text_len_1096:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1097
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1096
+cepl_resourceselect_text_len_done_1097:
+    MOV [A3+28],R0
+    MOV R0,[A3+28]
+    CALL A2,cepl_resourceselect_fn_decimal_ok
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1100
+    JMP cepl_resourceselect_if_end_1099
+cepl_resourceselect_eq_true_1100:
+    MOV R0,[A3+28]
+    CALL A2,cepl_resourceselect_fn_read_id
+    LEA A1,cepl_resourceselect_data_user_id
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+44],R0
+cepl_resourceselect_while_begin_1101:
+    MOV R0,[A3+24]
+    LEA A1,cepl_resourceselect_data_cnt
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_1102
+    LEA A0,cepl_resourceselect_array_ids
+    MOV R1,[A3+24]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    MOV A0,A3
+    ADD A0,#48
+    MOV [A0],A1
+    MOV R0,[A3+48]
+    MOV R1,[A3+50]
+    LEA A1,cepl_resourceselect_data_user_id
+    MOV R2,[A1]
+    MOV R3,[A1+2]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1104
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1105
+cepl_resourceselect_u32_eq_zero_1104:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1105:
+    JZ R0,cepl_resourceselect_if_end_1103
+    MOV R0,#1
+    MOV [A3+44],R0
+    MOV R0,[A3+24]
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+cepl_resourceselect_if_end_1103:
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_1101
+cepl_resourceselect_while_end_1102:
+    MOV R0,[A3+44]
+    MOV [A3+20],R0
+cepl_resourceselect_if_end_1099:
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1107
+    JMP cepl_resourceselect_if_end_1106
+cepl_resourceselect_eq_zero_true_1107:
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_111
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1106:
+    JMP cepl_resourceselect_if_end_1094
+cepl_resourceselect_if_else_1093:
+    CALL A2,cepl_resourceselect_fn_build_query
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1109
+    JMP cepl_resourceselect_if_end_1108
+cepl_resourceselect_eq_zero_true_1109:
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_112
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1108:
+cepl_resourceselect_if_end_1094:
+    MOV R0,[A3+20]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1111
+    JMP cepl_resourceselect_if_end_1110
+cepl_resourceselect_eq_true_1111:
+    MOV R0,#1
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JMP cepl_resourceselect_fn_query_form_return_40
+cepl_resourceselect_if_end_1110:
+cepl_resourceselect_if_end_1091:
+cepl_resourceselect_if_end_1081:
+    JMP cepl_resourceselect_while_begin_1056
+cepl_resourceselect_while_end_1057:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+20],R0
+    MOV R0,#0
+cepl_resourceselect_fn_query_form_return_40:
+    MOV A2,[A3]
+    ADD A3,#52
+    RET A2
+cepl_resourceselect_fn_clean_text:
+    ADD A3,#-40
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV [A3+12],R1
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#28
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#32
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+36],R0
+    LEA A0,cepl_resourceselect_data_label_limit
+    MOV R0,[A0]
+    MOV [A3+36],R0
+    MOV R0,[A3+12]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    CALL A2,cepl_resourceselect_fn_build_label
+    MOV [A3+16],R0
+    MOV R0,[A3+36]
+    LEA A1,cepl_resourceselect_data_label_limit
+    MOV [A1],R0
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_1113
+    JMP cepl_resourceselect_if_end_1112
+cepl_resourceselect_eq_zero_true_1113:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_113
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    JMP cepl_resourceselect_fn_clean_text_return_41
+cepl_resourceselect_if_end_1112:
+    LEA A0,cepl_resourceselect_array_browse_label
+    MOV A1,A3
+    ADD A1,#32
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#40
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    MOV R0,[A3+12]
+    MOV R1,#128
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_1114
+    MOV R0,[A3+16]
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1115
+    JMP cepl_resourceselect_fn_clean_text_return_41
+cepl_resourceselect_if_end_1115:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#28
+    MOV [A1],A0
+    MOV R1,[A3+16]
+    MOV A1,A3
+    ADD A1,#28
+    MOV A0,[A1]
+    MOV R2,R1
+    MOV R3,#0x8000
+    LT R2,R3
+    JZ R2,cepl_resourceselect_addr_u16_low_1116
+    ADD A0,R1
+    JMP cepl_resourceselect_addr_u16_done_1117
+cepl_resourceselect_addr_u16_low_1116:
+    ADD R1,#-32768
+    ADD A0,#16384
+    ADD A0,#16384
+    ADD A0,R1
+cepl_resourceselect_addr_u16_done_1117:
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#36
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_19
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+cepl_resourceselect_if_end_1114:
+cepl_resourceselect_fn_clean_text_return_41:
+    MOV A2,[A3]
+    ADD A3,#40
+    RET A2
+cepl_resourceselect_fn_optional:
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#2
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1119
+    JMP cepl_resourceselect_if_end_1118
+cepl_resourceselect_eq_true_1119:
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_optional_return_42
+cepl_resourceselect_if_end_1118:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1121
+    JMP cepl_resourceselect_if_end_1120
+cepl_resourceselect_eq_true_1121:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1123
+    JMP cepl_resourceselect_if_end_1122
+cepl_resourceselect_eq_true_1123:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    MOV R0,#2
+    JMP cepl_resourceselect_fn_optional_return_42
+cepl_resourceselect_if_end_1122:
+cepl_resourceselect_if_end_1120:
+    MOV R0,#0
+cepl_resourceselect_fn_optional_return_42:
+    MOV A2,[A3]
+    ADD A3,#8
+    RET A2
+cepl_resourceselect_fn_read_meta:
+    ADD A3,#-28
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A1
+    MOV A0,A3
+    ADD A0,#28
+    ADD A0,#8
+    MOV A1,[A0]
+    MOV A0,A3
+    ADD A0,#12
+    MOV [A0],A1
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_113
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    FILE META_GET_TYPED A0 A1
+    ADD A3,#8
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    CALL A2,cepl_resourceselect_fn_optional
+    MOV [A3+16],R0
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_1124
+    MOV R0,[A3+16]
+    JMP cepl_resourceselect_fn_read_meta_return_43
+cepl_resourceselect_if_end_1124:
+    FILE META_TYPE
+    MOV [A3+24],R0
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_if_end_1125
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_34
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_read_meta_return_43
+cepl_resourceselect_if_end_1125:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE META_TYPED_TEXT A0 R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1127
+    JMP cepl_resourceselect_if_end_1126
+cepl_resourceselect_eq_true_1127:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_meta_return_43
+cepl_resourceselect_if_end_1126:
+    MOV R0,[A3+20]
+    MOV R1,#128
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_clean_text
+    MOV R0,#1
+cepl_resourceselect_fn_read_meta_return_43:
+    MOV A2,[A3]
+    ADD A3,#28
+    RET A2
+cepl_resourceselect_fn_read_row:
+    ADD A3,#-68
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#28
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#32
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#36
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#40
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#44
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#48
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#52
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#56
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+60],R0
+    MOV R0,#0
+    MOV [A3+64],R0
+    LEA A0,cepl_resourceselect_array_ids
+    MOV R1,[A3+4]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    MOV A0,A3
+    ADD A0,#12
+    MOV [A0],A1
+    MOV R0,[A3+4]
+    MOV [A3+16],R0
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+16]
+    MOV R1,#12
+    LEA A0,cepl_resourceselect_array_id_text
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#48
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#56
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_write_num
+    ADD A3,#8
+    MOV R0,[A3+16]
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_names
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#32
+    MOV [A1],A0
+    MOV R0,[A3+16]
+    MOV R1,#129
+    LEA A0,cepl_resourceselect_array_kinds
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#28
+    MOV [A1],A0
+    MOV R0,[A3+16]
+    MOV R1,#12
+    LEA A0,cepl_resourceselect_array_sizes
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#44
+    MOV [A1],A0
+    MOV R0,[A3+4]
+    MOV R1,#129
+    LEA A0,cepl_resourceselect_array_descs
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#36
+    MOV [A1],A0
+    MOV R0,[A3+4]
+    MOV R1,#112
+    LEA A0,cepl_resourceselect_array_topics
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#40
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#36
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_113
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#44
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_113
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_113
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#52
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_113
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    FILE NAME_GET A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    CALL A2,cepl_resourceselect_fn_optional
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1129
+    JMP cepl_resourceselect_if_end_1128
+cepl_resourceselect_eq_zero_true_1129:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1128:
+    MOV R0,[A3+20]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1131
+    JMP cepl_resourceselect_if_end_1130
+cepl_resourceselect_eq_true_1131:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#40
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_17
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1130:
+    MOV R0,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE NAME_DATA A0 R0
+    MOV [A3+24],R0
+    MOV R0,[A3+24]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1133
+    JMP cepl_resourceselect_if_end_1132
+cepl_resourceselect_eq_true_1133:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1132:
+    MOV R0,[A3+24]
+    MOV R1,#160
+    MOV A1,A3
+    ADD A1,#32
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_clean_text
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    FILE STAT A0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    CALL A2,cepl_resourceselect_fn_optional
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1135
+    JMP cepl_resourceselect_if_end_1134
+cepl_resourceselect_eq_zero_true_1135:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1134:
+    MOV R0,[A3+20]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1137
+    JMP cepl_resourceselect_if_end_1136
+cepl_resourceselect_eq_true_1137:
+    FILE SIZE
+    MOV A1,A3
+    ADD A1,#56
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#52
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#64
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_write_num
+    ADD A3,#8
+cepl_resourceselect_if_end_1136:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#24
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_21
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#40
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_read_meta
+    ADD A3,#12
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1139
+    JMP cepl_resourceselect_if_end_1138
+cepl_resourceselect_eq_zero_true_1139:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1138:
+    MOV A1,A3
+    ADD A1,#28
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#52
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#52
+    MOV A0,[A0]
+    LEA A1,cepl_resourceselect_str_3
+cepl_resourceselect_text_cmp_1140:
+    MOV R0,[A0]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    MOV R1,[A1]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    MOV R2,R0
+    SUB R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_same_1141
+    MOV R2,R0
+    LT R2,R1
+    JZ R2,cepl_resourceselect_text_cmp_greater_1143
+cepl_resourceselect_text_cmp_less_1142:
+    MOV R0,#1
+    JMP cepl_resourceselect_text_cmp_done_1144
+cepl_resourceselect_text_cmp_greater_1143:
+    MOV R0,#2
+    JMP cepl_resourceselect_text_cmp_done_1144
+cepl_resourceselect_text_cmp_same_1141:
+    JZ R0,cepl_resourceselect_text_cmp_done_1144
+    ADD A0,#1
+    ADD A1,#1
+    JMP cepl_resourceselect_text_cmp_1140
+cepl_resourceselect_text_cmp_done_1144:
+    MOV [A3+24],R0
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_eq_zero_true_1147
+    JMP cepl_resourceselect_if_else_1145
+cepl_resourceselect_eq_zero_true_1147:
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#36
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_114
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    JMP cepl_resourceselect_if_end_1146
+cepl_resourceselect_if_else_1145:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#24
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_23
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#40
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_read_meta
+    ADD A3,#12
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1149
+    JMP cepl_resourceselect_if_end_1148
+cepl_resourceselect_eq_zero_true_1149:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1148:
+cepl_resourceselect_if_end_1146:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#24
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_32
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_read_meta
+    ADD A3,#12
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    JZ R0,cepl_resourceselect_eq_zero_true_1151
+    JMP cepl_resourceselect_if_end_1150
+cepl_resourceselect_eq_zero_true_1151:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1150:
+    ADD A3,#-12
+    MOV A1,A3
+    ADD A1,#24
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV R3,#2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    LEA A0,cepl_resourceselect_str_36
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A1,[A2]
+    FILE SUBJECT_LIST A0 R0 A1
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    CALL A2,cepl_resourceselect_fn_optional
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_1152
+    MOV R0,[A3+20]
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1152:
+    FILE SUBJECT_COUNT
+    MOV [A3+64],R0
+    FILE SUBJECT_MORE
+    MOV [A3+60],R0
+    MOV R0,#2
+    MOV R1,[A3+64]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_1153
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1153:
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV A1,A3
+    ADD A1,#40
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#48
+    MOV [A1],A0
+cepl_resourceselect_while_begin_1154:
+    MOV R0,[A3+16]
+    MOV R1,[A3+64]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_1155
+    MOV R0,[A3+16]
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_rbuf
+    FILE SUBJECT_DATA R0 A0 R1
+    MOV [A3+24],R0
+    MOV R0,[A3+24]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1157
+    JMP cepl_resourceselect_if_end_1156
+cepl_resourceselect_eq_true_1157:
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_read_row_return_44
+cepl_resourceselect_if_end_1156:
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_if_end_1158
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#56
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_39
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    ADD A0,#2
+    MOV [A1],A0
+cepl_resourceselect_if_end_1158:
+    MOV R0,[A3+24]
+    MOV R1,#48
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_clean_text
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+cepl_resourceselect_while_begin_1159:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_while_end_1160
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#48
+    MOV A0,[A1]
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    JMP cepl_resourceselect_while_begin_1159
+cepl_resourceselect_while_end_1160:
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_1154
+cepl_resourceselect_while_end_1155:
+    MOV R0,[A3+60]
+    JZ R0,cepl_resourceselect_if_end_1161
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#56
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_40
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+cepl_resourceselect_if_end_1161:
+    MOV R0,#1
+cepl_resourceselect_fn_read_row_return_44:
+    MOV A2,[A3]
+    ADD A3,#68
+    RET A2
+cepl_resourceselect_fn_preview:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+12],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_1162
+    JMP cepl_resourceselect_fn_preview_return_45
+cepl_resourceselect_if_end_1162:
+    LISTVIEW SELECTED
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_data_chosen
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1164
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1165
+cepl_resourceselect_u32_eq_zero_1164:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1165:
+    JZ R0,cepl_resourceselect_if_end_1163
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    MOV R0,#8
+    LEA A0,cepl_resourceselect_str_115
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    JMP cepl_resourceselect_fn_preview_return_45
+cepl_resourceselect_if_end_1163:
+    LISTVIEW INDEX
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_nav_row
+    MOV R0,[A0]
+    MOV [A3+12],R0
+    MOV A0,A3
+    ADD A0,#12
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,[A3+12]
+    MOV R1,#161
+    LEA A0,cepl_resourceselect_array_names
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#8
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1167
+    JMP cepl_resourceselect_if_end_1166
+cepl_resourceselect_eq_zero_true_1167:
+    LEA A0,cepl_resourceselect_data_nav_row
+    MOV R0,[A0]
+    MOV R1,#129
+    LEA A0,cepl_resourceselect_array_descs
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#9
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1166:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1169
+    JMP cepl_resourceselect_if_end_1168
+cepl_resourceselect_eq_zero_true_1169:
+    LEA A0,cepl_resourceselect_data_nav_row
+    MOV R0,[A0]
+    MOV R1,#112
+    LEA A0,cepl_resourceselect_array_topics
+    CALL A2,cepl_resourceselect_fn_at_slot
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#10
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    FORM CAPTION R0 A0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1168:
+cepl_resourceselect_fn_preview_return_45:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_reg_col:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV [A3+12],R1
+    MOV [A3+16],R2
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1171
+    JMP cepl_resourceselect_if_end_1170
+cepl_resourceselect_eq_zero_true_1171:
+    MOV R0,[A3+8]
+    MOV R1,[A3+12]
+    MOV R2,[A3+16]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    LISTVIEW COLUMN A0 R0 R1 R2
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1170:
+cepl_resourceselect_fn_reg_col_return_46:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_show_page:
+    ADD A3,#-36
+    MOV [A3],A2
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#22
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+28],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+    ADD A3,#-8
+    LEA A0,cepl_resourceselect_array_id_text
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_84
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    LEA A0,cepl_resourceselect_array_names
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_116
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    LEA A0,cepl_resourceselect_array_kinds
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_117
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    ADD A3,#-8
+    LEA A0,cepl_resourceselect_array_sizes
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_118
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+cepl_resourceselect_while_begin_1172:
+    MOV R0,[A3+12]
+    LEA A1,cepl_resourceselect_data_cnt
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_1173
+    MOV R0,[A3+12]
+    CALL A2,cepl_resourceselect_fn_read_row
+    MOV [A3+32],R0
+    MOV R0,[A3+32]
+    JZ R0,cepl_resourceselect_eq_zero_true_1175
+    JMP cepl_resourceselect_if_end_1174
+cepl_resourceselect_eq_zero_true_1175:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_show_page_return_47
+cepl_resourceselect_if_end_1174:
+    MOV A0,A3
+    ADD A0,#12
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_1172
+cepl_resourceselect_while_end_1173:
+    CALL A2,cepl_resourceselect_fn_open_form
+    LEA A0,cepl_resourceselect_array_titlebuf
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_str_119
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_copy_str
+    ADD A3,#8
+    LEA A0,cepl_resourceselect_array_titlebuf
+    MOV R0,#0
+    MOV R3,#40
+cepl_resourceselect_text_len_pair_1178:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1177
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1177
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1176
+    JMP cepl_resourceselect_text_len_pair_1178
+cepl_resourceselect_text_len_1176:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1177
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1176
+cepl_resourceselect_text_len_done_1177:
+    MOV [A3+12],R0
+    MOV R1,[A3+12]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    MOV R2,R1
+    MOV R3,#0x8000
+    LT R2,R3
+    JZ R2,cepl_resourceselect_addr_u16_low_1179
+    ADD A0,R1
+    JMP cepl_resourceselect_addr_u16_done_1180
+cepl_resourceselect_addr_u16_low_1179:
+    ADD R1,#-32768
+    ADD A0,#16384
+    ADD A0,#16384
+    ADD A0,R1
+cepl_resourceselect_addr_u16_done_1180:
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    ADD A0,#1
+    LEA A1,cepl_resourceselect_data_rid
+    MOV [A1],A0
+    ADD A3,#-8
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A1,cepl_resourceselect_data_rid
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    ; CEPR_FAR_A1_LIVE
+    CALL A2,cepl_resourceselect_fn_write_num
+    ADD A3,#8
+    LEA A0,cepl_resourceselect_array_titlebuf
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#1
+    MOV R1,#1
+    MOV R2,#2
+    MOV R3,#36
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_add_label
+    LEA A0,cepl_resourceselect_str_120
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1182
+    JMP cepl_resourceselect_if_end_1181
+cepl_resourceselect_eq_zero_true_1182:
+    LEA A0,cepl_resourceselect_str_121
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1181:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1184
+    JMP cepl_resourceselect_if_end_1183
+cepl_resourceselect_eq_true_1184:
+    LEA A0,cepl_resourceselect_str_122
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1183:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1186
+    JMP cepl_resourceselect_if_end_1185
+cepl_resourceselect_eq_true_1186:
+    LEA A0,cepl_resourceselect_str_123
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1185:
+    MOV R0,#2
+    MOV R1,#1
+    MOV R2,#40
+    MOV R3,#36
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_add_label
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R0,[A0]
+    MOV [A3+20],R0
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R0,[A0]
+    MOV R1,#120
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1187
+    MOV R0,#38
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_1187:
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#-28
+    MOV [A0],R0
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    MOV R1,[A3+24]
+    SUB R0,R1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1189
+    JMP cepl_resourceselect_if_end_1188
+cepl_resourceselect_eq_zero_true_1189:
+    LEA A0,cepl_resourceselect_data_page_limit
+    MOV R0,[A0]
+    LISTVIEW INIT R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1188:
+    MOV R0,#12
+    MOV R1,#10
+    MOV R2,#1
+    LEA A0,cepl_resourceselect_array_id_text
+    CALL A2,cepl_resourceselect_fn_reg_col
+    MOV R0,#161
+    MOV R1,[A3+20]
+    MOV R2,#0
+    LEA A0,cepl_resourceselect_array_names
+    CALL A2,cepl_resourceselect_fn_reg_col
+    MOV R0,#129
+    MOV R1,[A3+24]
+    MOV R2,#0
+    LEA A0,cepl_resourceselect_array_kinds
+    CALL A2,cepl_resourceselect_fn_reg_col
+    MOV R0,#12
+    MOV R1,#10
+    MOV R2,#1
+    LEA A0,cepl_resourceselect_array_sizes
+    CALL A2,cepl_resourceselect_fn_reg_col
+    LEA A0,cepl_resourceselect_data_page
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1191
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_1192
+cepl_resourceselect_u32_eq_zero_1191:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_1192:
+    JZ R0,cepl_resourceselect_if_end_1190
+    MOV R0,#1
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_1190:
+    LEA A0,cepl_resourceselect_data_nextcursor
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1194
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_1195
+cepl_resourceselect_u32_eq_zero_1194:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_1195:
+    JZ R0,cepl_resourceselect_if_end_1193
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#2
+    MOV [A0],R0
+cepl_resourceselect_if_end_1193:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1197
+    JMP cepl_resourceselect_if_end_1196
+cepl_resourceselect_eq_zero_true_1197:
+    ADD A3,#-16
+    LEA A0,cepl_resourceselect_array_ids
+    MOV A2,A3
+    MOV [A2],A0
+    LEA A0,cepl_resourceselect_data_cnt
+    MOV R3,[A0]
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R3
+    MOV R3,[A3+32]
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R3
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV A0,[A1]
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],A0
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R1,[A2]
+    MOV A2,A3
+    ADD A2,#12
+    MOV A1,[A2]
+    LISTVIEW PAGE A0 R0 R1 A1
+    ADD A3,#16
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1196:
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1199
+    JMP cepl_resourceselect_if_end_1198
+cepl_resourceselect_eq_zero_true_1199:
+    MOV R0,#3
+    MOV R1,#3
+    MOV R2,#2
+    FORM LIST R0 R1 R2
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1198:
+    LEA A0,cepl_resourceselect_data_page_limit
+    MOV R0,[A0]
+    MOV [A3+28],R0
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#5
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_str_124
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1201
+    JMP cepl_resourceselect_if_end_1200
+cepl_resourceselect_eq_true_1201:
+    LEA A0,cepl_resourceselect_str_125
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1200:
+    MOV R0,[A3+16]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1203
+    JMP cepl_resourceselect_if_end_1202
+cepl_resourceselect_eq_true_1203:
+    LEA A0,cepl_resourceselect_str_126
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1202:
+    MOV R0,[A3+16]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1205
+    JMP cepl_resourceselect_if_end_1204
+cepl_resourceselect_eq_true_1205:
+    LEA A0,cepl_resourceselect_str_127
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1204:
+    MOV R0,#5
+    MOV R1,[A3+28]
+    MOV R2,#2
+    MOV R3,#41
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#2
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R0,[A0]
+    MOV [A3+20],R0
+    MOV A0,A3
+    ADD A0,#20
+    MOV R0,[A0]
+    ADD R0,#-14
+    MOV [A0],R0
+    MOV R0,#6
+    MOV R1,[A3+28]
+    MOV R2,#2
+    MOV R3,#14
+    LEA A0,cepl_resourceselect_str_116
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#8
+    MOV R1,[A3+28]
+    MOV R2,#16
+    MOV R3,[A3+20]
+    LEA A0,cepl_resourceselect_str_36
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,#7
+    MOV R1,[A3+28]
+    MOV R2,#2
+    MOV R3,#14
+    LEA A0,cepl_resourceselect_str_128
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#9
+    MOV R1,[A3+28]
+    MOV R2,#16
+    MOV R3,[A3+20]
+    LEA A0,cepl_resourceselect_str_36
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,#11
+    MOV R1,[A3+28]
+    MOV R2,#2
+    MOV R3,#14
+    LEA A0,cepl_resourceselect_str_129
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV R0,#10
+    MOV R1,[A3+28]
+    MOV R2,#16
+    MOV R3,[A3+20]
+    LEA A0,cepl_resourceselect_str_36
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#2
+    MOV [A0],R0
+    MOV R0,#12
+    MOV R1,[A3+28]
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_130
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    MOV R0,#13
+    MOV R1,[A3+28]
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    LEA A0,cepl_resourceselect_str_131
+    CALL A2,cepl_resourceselect_fn_add_label
+    MOV A0,A3
+    ADD A0,#28
+    MOV R0,[A0]
+    ADD R0,#2
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_str_132
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_data_cnt
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1207
+    JMP cepl_resourceselect_if_end_1206
+cepl_resourceselect_eq_zero_true_1207:
+    LEA A0,cepl_resourceselect_str_133
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1206:
+    MOV R0,#14
+    MOV R1,[A3+28]
+    MOV R2,#2
+    LEA A0,cepl_resourceselect_data_wide
+    MOV R3,[A0]
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_add_label
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1209
+    JMP cepl_resourceselect_if_end_1208
+cepl_resourceselect_eq_zero_true_1209:
+    MOV R0,#3
+    FORM START R0
+    LEA A1,cepl_resourceselect_data_ui
+    MOV [A1],R0
+cepl_resourceselect_if_end_1208:
+    CALL A2,cepl_resourceselect_fn_preview
+    LEA A0,cepl_resourceselect_data_ui
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_1210
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+32],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_show_page_return_47
+cepl_resourceselect_if_end_1210:
+    MOV R0,#1
+cepl_resourceselect_fn_show_page_return_47:
+    MOV A2,[A3]
+    ADD A3,#36
+    RET A2
+cepl_resourceselect_fn_switch_page:
+    ADD A3,#-12
+    MOV [A3],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV R0,[A3]
+    MOV R1,#78
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1213
+    JMP cepl_resourceselect_if_else_1211
+cepl_resourceselect_eq_true_1213:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV R0,[A3+4]
+    MOV R1,[A3+6]
+    LEA A1,cepl_resourceselect_data_saved_next_page
+    MOV R2,[A1]
+    MOV R3,[A1+2]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1215
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1216
+cepl_resourceselect_u32_eq_zero_1215:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1216:
+    JZ R0,cepl_resourceselect_if_end_1214
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1214:
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_saved_page
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV [A1],A0
+    JMP cepl_resourceselect_if_end_1212
+cepl_resourceselect_if_else_1211:
+    LEA A0,cepl_resourceselect_data_page
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1218
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_1219
+cepl_resourceselect_u32_eq_zero_1218:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_1219:
+    JZ R0,cepl_resourceselect_if_end_1217
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#-1
+    MOV [A1],A0
+    MOV R0,[A3+4]
+    MOV R1,[A3+6]
+    LEA A1,cepl_resourceselect_data_saved_page
+    MOV R2,[A1]
+    MOV R3,[A1+2]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1221
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1222
+cepl_resourceselect_u32_eq_zero_1221:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1222:
+    JZ R0,cepl_resourceselect_if_end_1220
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_resourceselect_if_end_1220:
+cepl_resourceselect_if_end_1217:
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_saved_next_page
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV [A1],A0
+cepl_resourceselect_if_end_1212:
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+cepl_resourceselect_fn_switch_page_return_48:
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_nav_result:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    LEA A0,cepl_resourceselect_array_answer
+    ADD A0,#1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    CALL A2,cepl_resourceselect_fn_show_page
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1224
+    JMP cepl_resourceselect_if_end_1223
+cepl_resourceselect_eq_zero_true_1224:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_result_return_49
+cepl_resourceselect_if_end_1223:
+cepl_resourceselect_while_begin_1225:
+    MOV R0,[A3+16]
+    JZ R0,cepl_resourceselect_eq_zero_true_1227
+    JMP cepl_resourceselect_while_end_1226
+cepl_resourceselect_eq_zero_true_1227:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_event_step
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1229
+    JMP cepl_resourceselect_if_end_1228
+cepl_resourceselect_eq_zero_true_1229:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+4],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_result_return_49
+cepl_resourceselect_if_end_1228:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#8
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1231
+    JMP cepl_resourceselect_if_end_1230
+cepl_resourceselect_eq_true_1231:
+    CALL A2,cepl_resourceselect_fn_preview
+cepl_resourceselect_if_end_1230:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#9
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1233
+    JMP cepl_resourceselect_if_end_1232
+cepl_resourceselect_eq_true_1233:
+    MOV R0,#4
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_1232:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1235
+    JMP cepl_resourceselect_if_end_1234
+cepl_resourceselect_eq_true_1235:
+    MOV R0,#81
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1234:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#10
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1237
+    JMP cepl_resourceselect_if_end_1236
+cepl_resourceselect_eq_true_1237:
+    MOV R0,#80
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1236:
+    LEA A0,cepl_resourceselect_data_act
+    MOV R0,[A0]
+    MOV R1,#11
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1239
+    JMP cepl_resourceselect_if_end_1238
+cepl_resourceselect_eq_true_1239:
+    MOV R0,#78
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1238:
+    LEA A0,cepl_resourceselect_data_keycode
+    MOV R0,[A0]
+    MOV R1,#74
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1241
+    JMP cepl_resourceselect_if_end_1240
+cepl_resourceselect_eq_true_1241:
+    MOV R0,#70
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1240:
+    LEA A0,cepl_resourceselect_data_keycode
+    MOV R0,[A0]
+    MOV R1,#60
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1243
+    JMP cepl_resourceselect_if_end_1242
+cepl_resourceselect_eq_true_1243:
+    MOV R0,#82
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1242:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#82
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1245
+    JMP cepl_resourceselect_if_end_1244
+cepl_resourceselect_eq_true_1245:
+    MOV R0,#82
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1244:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#81
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1247
+    JMP cepl_resourceselect_if_end_1246
+cepl_resourceselect_eq_true_1247:
+    MOV R0,#81
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1246:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#84
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1249
+    JMP cepl_resourceselect_if_end_1248
+cepl_resourceselect_eq_true_1249:
+    MOV R0,#84
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1248:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#79
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1251
+    JMP cepl_resourceselect_if_end_1250
+cepl_resourceselect_eq_true_1251:
+    MOV R0,#79
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1250:
+    LEA A0,cepl_resourceselect_data_cnt
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1254
+    JMP cepl_resourceselect_if_else_1252
+cepl_resourceselect_eq_zero_true_1254:
+    LEA A0,cepl_resourceselect_data_keycode
+    MOV R0,[A0]
+    MOV R1,#40
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1256
+    JMP cepl_resourceselect_if_end_1255
+cepl_resourceselect_eq_true_1256:
+    MOV R0,#90
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1255:
+    LEA A0,cepl_resourceselect_data_keycode
+    MOV R0,[A0]
+    MOV R1,#88
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1258
+    JMP cepl_resourceselect_if_end_1257
+cepl_resourceselect_eq_true_1258:
+    MOV R0,#90
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1257:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#90
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1260
+    JMP cepl_resourceselect_if_end_1259
+cepl_resourceselect_eq_true_1260:
+    MOV R0,#90
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1259:
+    MOV R0,[A3+8]
+    MOV R1,#90
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1262
+    JMP cepl_resourceselect_if_end_1261
+cepl_resourceselect_eq_true_1262:
+    LEA A0,cepl_resourceselect_data_page
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1264
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_1265
+cepl_resourceselect_u32_eq_zero_1264:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_1265:
+    JZ R0,cepl_resourceselect_if_end_1263
+    MOV R0,#70
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1263:
+cepl_resourceselect_if_end_1261:
+    JMP cepl_resourceselect_if_end_1253
+cepl_resourceselect_if_else_1252:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#73
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1267
+    JMP cepl_resourceselect_if_end_1266
+cepl_resourceselect_eq_true_1267:
+    MOV R0,#3
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_1266:
+    LEA A0,cepl_resourceselect_data_textchar
+    MOV R0,[A0]
+    MOV R1,#68
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1269
+    JMP cepl_resourceselect_if_end_1268
+cepl_resourceselect_eq_true_1269:
+    MOV R0,#2
+    MOV [A3+16],R0
+cepl_resourceselect_if_end_1268:
+cepl_resourceselect_if_end_1253:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_if_end_1270
+    MOV R0,#1
+    MOV [A3+16],R0
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,[A3+8]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,[A3+8]
+    MOV R1,#78
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1272
+    JMP cepl_resourceselect_if_end_1271
+cepl_resourceselect_eq_true_1272:
+    MOV R0,[A3+8]
+    CALL A2,cepl_resourceselect_fn_switch_page
+cepl_resourceselect_if_end_1271:
+    MOV R0,[A3+8]
+    MOV R1,#80
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1274
+    JMP cepl_resourceselect_if_end_1273
+cepl_resourceselect_eq_true_1274:
+    MOV R0,[A3+8]
+    CALL A2,cepl_resourceselect_fn_switch_page
+cepl_resourceselect_if_end_1273:
+    MOV R0,[A3+8]
+    MOV R1,#84
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1276
+    JMP cepl_resourceselect_if_end_1275
+cepl_resourceselect_eq_true_1276:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV [A1],A0
+cepl_resourceselect_if_end_1275:
+    MOV R0,[A3+8]
+    MOV R1,#79
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1278
+    JMP cepl_resourceselect_if_end_1277
+cepl_resourceselect_eq_true_1278:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV [A1],A0
+cepl_resourceselect_if_end_1277:
+    MOV R0,[A3+8]
+    MOV R1,#70
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1280
+    JMP cepl_resourceselect_if_end_1279
+cepl_resourceselect_eq_true_1280:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV [A1],A0
+cepl_resourceselect_if_end_1279:
+cepl_resourceselect_if_end_1270:
+    JMP cepl_resourceselect_while_begin_1225
+cepl_resourceselect_while_end_1226:
+    MOV R0,[A3+16]
+    CALL A2,cepl_resourceselect_fn_end_form
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1282
+    JMP cepl_resourceselect_if_end_1281
+cepl_resourceselect_eq_true_1282:
+    MOV R0,#1
+    MOV R1,#0
+    CALL A2,cepl_resourceselect_fn_query_form
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1284
+    JMP cepl_resourceselect_if_end_1283
+cepl_resourceselect_eq_zero_true_1284:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_1285
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_nav_result_return_49
+cepl_resourceselect_if_end_1285:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_nav_result_return_49
+cepl_resourceselect_if_end_1283:
+    LEA A1,cepl_resourceselect_data_user_id
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    MOV R0,#4
+    JMP cepl_resourceselect_fn_nav_result_return_49
+cepl_resourceselect_if_end_1281:
+    MOV R0,[A3+12]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1287
+    JMP cepl_resourceselect_if_end_1286
+cepl_resourceselect_eq_true_1287:
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_nav_visibility
+cepl_resourceselect_if_end_1286:
+    MOV R0,[A3+12]
+cepl_resourceselect_fn_nav_result_return_49:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_menu_input:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1289
+    JMP cepl_resourceselect_if_end_1288
+cepl_resourceselect_eq_true_1289:
+    CALL A2,cepl_resourceselect_fn_nav_menu
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JMP cepl_resourceselect_fn_menu_input_return_50
+cepl_resourceselect_if_end_1288:
+    LEA A0,cepl_resourceselect_str_134
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1290
+    JMP A1
+cepl_resourceselect_abi_after_1290:
+cepl_resourceselect_while_begin_1291:
+    LEA A0,cepl_resourceselect_str_135
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1293
+    JMP A1
+cepl_resourceselect_abi_after_1293:
+    LEA A0,cepl_resourceselect_str_136
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1294
+    JMP A1
+cepl_resourceselect_abi_after_1294:
+    LEA A0,cepl_resourceselect_str_137
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1295
+    JMP A1
+cepl_resourceselect_abi_after_1295:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1297
+    JMP cepl_resourceselect_if_end_1296
+cepl_resourceselect_eq_true_1297:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_menu_input_return_50
+cepl_resourceselect_if_end_1296:
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1299
+    JMP cepl_resourceselect_if_end_1298
+cepl_resourceselect_eq_zero_true_1299:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_1302:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1301
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1301
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1300
+    JMP cepl_resourceselect_text_len_pair_1302
+cepl_resourceselect_text_len_1300:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1301
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1300
+cepl_resourceselect_text_len_done_1301:
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1304
+    JMP cepl_resourceselect_if_end_1303
+cepl_resourceselect_eq_zero_true_1304:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_mode
+    MOV [A1],R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_menu_input_return_50
+cepl_resourceselect_if_end_1303:
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1306
+    JMP cepl_resourceselect_if_end_1305
+cepl_resourceselect_eq_true_1306:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#81
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1308
+    JMP cepl_resourceselect_if_end_1307
+cepl_resourceselect_eq_true_1308:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_menu_input_return_50
+cepl_resourceselect_if_end_1307:
+    MOV R0,[A3+8]
+    MOV R1,#113
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1310
+    JMP cepl_resourceselect_if_end_1309
+cepl_resourceselect_eq_true_1310:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_menu_input_return_50
+cepl_resourceselect_if_end_1309:
+    MOV R0,[A3+8]
+    MOV R1,#48
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1311
+    MOV R0,#54
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1312
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#-48
+    MOV [A0],R0
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_mode
+    MOV [A1],R0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_menu_input_return_50
+cepl_resourceselect_if_end_1312:
+cepl_resourceselect_if_end_1311:
+cepl_resourceselect_if_end_1305:
+cepl_resourceselect_if_end_1298:
+    LEA A0,cepl_resourceselect_str_138
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1313
+    JMP A1
+cepl_resourceselect_abi_after_1313:
+    JMP cepl_resourceselect_while_begin_1291
+cepl_resourceselect_while_end_1292:
+    MOV R0,#0
+cepl_resourceselect_fn_menu_input_return_50:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_new_query:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    LEA A0,cepl_resourceselect_data_menu_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1315
+    JMP cepl_resourceselect_if_end_1314
+cepl_resourceselect_eq_true_1315:
+    CALL A2,cepl_resourceselect_fn_menu_input
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1317
+    JMP cepl_resourceselect_if_end_1316
+cepl_resourceselect_eq_zero_true_1317:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_new_query_return_51
+cepl_resourceselect_if_end_1316:
+cepl_resourceselect_if_end_1314:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_viewflags
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#4
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1318
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_viewflags
+    MOV [A1],R0
+cepl_resourceselect_if_end_1318:
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1320
+    JMP cepl_resourceselect_if_end_1319
+cepl_resourceselect_eq_true_1320:
+    MOV R0,#0
+    MOV R1,#0
+    CALL A2,cepl_resourceselect_fn_query_form
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_resourceselect_eq_zero_true_1322
+    JMP cepl_resourceselect_if_end_1321
+cepl_resourceselect_eq_zero_true_1322:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_new_query_return_51
+cepl_resourceselect_if_end_1321:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV [A1],A0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_new_query_return_51
+cepl_resourceselect_if_end_1319:
+cepl_resourceselect_while_begin_1323:
+    LEA A0,cepl_resourceselect_str_139
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1325
+    JMP A1
+cepl_resourceselect_abi_after_1325:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1327
+    JMP cepl_resourceselect_if_end_1326
+cepl_resourceselect_eq_zero_true_1327:
+    LEA A0,cepl_resourceselect_str_140
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1328
+    JMP A1
+cepl_resourceselect_abi_after_1328:
+cepl_resourceselect_if_end_1326:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1330
+    JMP cepl_resourceselect_if_end_1329
+cepl_resourceselect_eq_true_1330:
+    LEA A0,cepl_resourceselect_str_141
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1331
+    JMP A1
+cepl_resourceselect_abi_after_1331:
+cepl_resourceselect_if_end_1329:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1334
+    JMP cepl_resourceselect_if_else_1332
+cepl_resourceselect_eq_true_1334:
+    LEA A0,cepl_resourceselect_str_142
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1335
+    JMP A1
+cepl_resourceselect_abi_after_1335:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1337
+    JMP cepl_resourceselect_if_end_1336
+cepl_resourceselect_eq_true_1337:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_new_query_return_51
+cepl_resourceselect_if_end_1336:
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1339
+    JMP cepl_resourceselect_if_end_1338
+cepl_resourceselect_eq_zero_true_1339:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_1342:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1341
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1341
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1340
+    JMP cepl_resourceselect_text_len_pair_1342
+cepl_resourceselect_text_len_1340:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1341
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1340
+cepl_resourceselect_text_len_done_1341:
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    MOV R1,#1
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_else_1343
+    MOV R0,#96
+    MOV R1,[A3+8]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_else_1345
+    MOV R0,[A3+8]
+    LEA A0,cepl_resourceselect_array_answer
+    CALL A2,cepl_resourceselect_fn_utfok
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1349
+    JMP cepl_resourceselect_if_else_1347
+cepl_resourceselect_eq_true_1349:
+    LEA A0,cepl_resourceselect_array_metakey
+    LEA A1,cepl_resourceselect_array_answer
+    MOV R3,#97
+    JZ R3,cepl_resourceselect_text_copy_trunc_1353
+cepl_resourceselect_text_copy_1350:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_1351
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_1352
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_1350
+cepl_resourceselect_text_copy_last_1351:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_1352
+    JMP cepl_resourceselect_text_copy_trunc_1353
+cepl_resourceselect_text_copy_fit_1352:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_1354
+cepl_resourceselect_text_copy_trunc_1353:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_1354:
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1356
+    JMP cepl_resourceselect_if_end_1355
+cepl_resourceselect_eq_zero_true_1356:
+    LEA A0,cepl_resourceselect_str_143
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1357
+    JMP A1
+cepl_resourceselect_abi_after_1357:
+cepl_resourceselect_if_end_1355:
+    JMP cepl_resourceselect_if_end_1348
+cepl_resourceselect_if_else_1347:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_1348:
+    JMP cepl_resourceselect_if_end_1346
+cepl_resourceselect_if_else_1345:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_1346:
+    JMP cepl_resourceselect_if_end_1344
+cepl_resourceselect_if_else_1343:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_1344:
+cepl_resourceselect_if_end_1338:
+    JMP cepl_resourceselect_if_end_1333
+cepl_resourceselect_if_else_1332:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_1333:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1359
+    JMP cepl_resourceselect_if_end_1358
+cepl_resourceselect_eq_true_1359:
+    LEA A0,cepl_resourceselect_str_144
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1360
+    JMP A1
+cepl_resourceselect_abi_after_1360:
+cepl_resourceselect_if_end_1358:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1362
+    JMP cepl_resourceselect_if_end_1361
+cepl_resourceselect_eq_true_1362:
+    LEA A0,cepl_resourceselect_str_145
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1363
+    JMP A1
+cepl_resourceselect_abi_after_1363:
+cepl_resourceselect_if_end_1361:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1365
+    JMP cepl_resourceselect_if_end_1364
+cepl_resourceselect_eq_true_1365:
+    LEA A0,cepl_resourceselect_str_146
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1366
+    JMP A1
+cepl_resourceselect_abi_after_1366:
+cepl_resourceselect_if_end_1364:
+    LEA A0,cepl_resourceselect_data_mode
+    MOV R0,[A0]
+    MOV R1,#6
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1368
+    JMP cepl_resourceselect_if_end_1367
+cepl_resourceselect_eq_true_1368:
+    LEA A0,cepl_resourceselect_str_147
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1369
+    JMP A1
+cepl_resourceselect_abi_after_1369:
+cepl_resourceselect_if_end_1367:
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1371
+    JMP cepl_resourceselect_if_end_1370
+cepl_resourceselect_eq_zero_true_1371:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1373
+    JMP cepl_resourceselect_if_end_1372
+cepl_resourceselect_eq_true_1373:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_new_query_return_51
+cepl_resourceselect_if_end_1372:
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1375
+    JMP cepl_resourceselect_if_end_1374
+cepl_resourceselect_eq_zero_true_1375:
+    CALL A2,cepl_resourceselect_fn_build_query
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1377
+    JMP cepl_resourceselect_if_end_1376
+cepl_resourceselect_eq_true_1377:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    MOV R0,#0
+    CALL A2,cepl_resourceselect_fn_nav_visibility
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_new_query_return_51
+cepl_resourceselect_if_end_1376:
+cepl_resourceselect_if_end_1374:
+cepl_resourceselect_if_end_1370:
+    LEA A0,cepl_resourceselect_str_148
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1378
+    JMP A1
+cepl_resourceselect_abi_after_1378:
+    JMP cepl_resourceselect_while_begin_1323
+cepl_resourceselect_while_end_1324:
+    MOV R0,#0
+cepl_resourceselect_fn_new_query_return_51:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_previous:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+12],R0
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    ADD A0,#-1
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+cepl_resourceselect_while_begin_1379:
+    MOV R0,[A3+8]
+    MOV R1,[A3+10]
+    MOV R2,[A3+4]
+    MOV R3,[A3+6]
+    MOV R2,R1
+    SUB R2,R3
+    JZ R2,cepl_resourceselect_u32_lt_heq_1381
+    LT R1,R3
+    MOV R0,R1
+    JMP cepl_resourceselect_u32_lt_done_1382
+cepl_resourceselect_u32_lt_heq_1381:
+    MOV R2,[A3+4]
+    MOV R3,[A3+6]
+    LT R0,R2
+cepl_resourceselect_u32_lt_done_1382:
+    JZ R0,cepl_resourceselect_while_end_1380
+    CALL A2,cepl_resourceselect_fn_fetch
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_eq_zero_true_1384
+    JMP cepl_resourceselect_if_end_1383
+cepl_resourceselect_eq_zero_true_1384:
+    MOV R0,#0
+    JMP cepl_resourceselect_fn_previous_return_52
+cepl_resourceselect_if_end_1383:
+    LEA A0,cepl_resourceselect_data_nextcursor
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1386
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1387
+cepl_resourceselect_u32_eq_zero_1386:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1387:
+    JZ R0,cepl_resourceselect_if_end_1385
+    LEA A0,cepl_resourceselect_str_149
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1388
+    JMP A1
+cepl_resourceselect_abi_after_1388:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV R0,#1
+    JMP cepl_resourceselect_fn_previous_return_52
+cepl_resourceselect_if_end_1385:
+    LEA A1,cepl_resourceselect_data_nextcursor
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    JMP cepl_resourceselect_while_begin_1379
+cepl_resourceselect_while_end_1380:
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV R0,#1
+cepl_resourceselect_fn_previous_return_52:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_session:
+    ADD A3,#-44
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#28
+    MOV [A1],A0
+    MOV R0,#0
+    MOV [A3+32],R0
+    MOV R0,#0
+    MOV [A3+36],R0
+    MOV R0,#0
+    MOV [A3+40],R0
+    LEA A0,cepl_resourceselect_array_filterbuf
+    MOV A1,A3
+    ADD A1,#4
+    MOV A1,[A1]
+    MOV R3,#249
+    JZ R3,cepl_resourceselect_text_copy_trunc_1392
+cepl_resourceselect_text_copy_1389:
+    MOV R2,R3
+    ADD R2,#-1
+    JZ R2,cepl_resourceselect_text_copy_last_1390
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_1391
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    ADD A0,#1
+    ADD A1,#1
+    ADD R3,#-1
+    JMP cepl_resourceselect_text_copy_1389
+cepl_resourceselect_text_copy_last_1390:
+    MOV R0,[A1]
+    MOV R2,#0x00FF
+    NAND R0,R2
+    NAND R0,R0
+    JZ R0,cepl_resourceselect_text_copy_fit_1391
+    JMP cepl_resourceselect_text_copy_trunc_1392
+cepl_resourceselect_text_copy_fit_1391:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#0
+    JMP cepl_resourceselect_text_copy_done_1393
+cepl_resourceselect_text_copy_trunc_1392:
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,#1
+cepl_resourceselect_text_copy_done_1393:
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_1394
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1394:
+    LEA A0,cepl_resourceselect_array_filterbuf
+    MOV R0,#0
+    MOV R3,#124
+cepl_resourceselect_text_len_pair_1397:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1396
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1396
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1395
+    JMP cepl_resourceselect_text_len_pair_1397
+cepl_resourceselect_text_len_1395:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1396
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1395
+cepl_resourceselect_text_len_done_1396:
+    LEA A1,cepl_resourceselect_data_flen
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_array_filterbuf
+    LEA A1,cepl_resourceselect_data_filterstr
+    MOV [A1],A0
+    MOV R0,#220
+    LEA A1,cepl_resourceselect_data_flen
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_1398
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1398:
+    LEA A0,cepl_resourceselect_data_flen
+    MOV R0,[A0]
+    LEA A0,cepl_resourceselect_array_filterbuf
+    CALL A2,cepl_resourceselect_fn_utfok
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1400
+    JMP cepl_resourceselect_if_end_1399
+cepl_resourceselect_eq_zero_true_1400:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1399:
+    CALL A2,cepl_resourceselect_fn_filterok
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1402
+    JMP cepl_resourceselect_if_end_1401
+cepl_resourceselect_eq_zero_true_1402:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1401:
+    LEA A0,cepl_resourceselect_data_flen
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_1403
+    LEA A0,cepl_resourceselect_array_filterbuf
+    LEA A1,cepl_resourceselect_data_filterstr
+    MOV [A1],A0
+    ADD A3,#-12
+    LEA A1,cepl_resourceselect_data_filterstr
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R3,#1
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R3
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    SEARCH QUERY A0 A1 R0
+    ADD A3,#12
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#1
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1405
+    JMP cepl_resourceselect_if_end_1404
+cepl_resourceselect_eq_zero_true_1405:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1404:
+cepl_resourceselect_if_end_1403:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    CALL A2,cepl_resourceselect_fn_display_setup
+    CALL A2,cepl_resourceselect_fn_new_query
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1407
+    JMP cepl_resourceselect_if_end_1406
+cepl_resourceselect_eq_zero_true_1407:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1406:
+cepl_resourceselect_while_begin_1408:
+    CALL A2,cepl_resourceselect_fn_fetch
+    MOV [A3+8],R0
+cepl_resourceselect_while_begin_1410:
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1412
+    JMP cepl_resourceselect_while_end_1411
+cepl_resourceselect_eq_zero_true_1412:
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1414
+    JMP cepl_resourceselect_if_end_1413
+cepl_resourceselect_eq_zero_true_1414:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1413:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_1415
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1415:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_1416
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1416:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    MOV R0,#0
+    MOV R1,#1
+    CALL A2,cepl_resourceselect_fn_query_form
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1418
+    JMP cepl_resourceselect_if_end_1417
+cepl_resourceselect_eq_zero_true_1418:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1417:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_chosen
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_id
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_saved_next
+    MOV [A1],A0
+    CALL A2,cepl_resourceselect_fn_fetch
+    MOV [A3+8],R0
+    JMP cepl_resourceselect_while_begin_1410
+cepl_resourceselect_while_end_1411:
+    MOV R0,#0
+    MOV [A3+40],R0
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1421
+    JMP cepl_resourceselect_if_else_1419
+cepl_resourceselect_eq_true_1421:
+    CALL A2,cepl_resourceselect_fn_nav_result
+    MOV [A3+40],R0
+    MOV R0,[A3+40]
+    JZ R0,cepl_resourceselect_eq_zero_true_1423
+    JMP cepl_resourceselect_if_end_1422
+cepl_resourceselect_eq_zero_true_1423:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1422:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_1420
+cepl_resourceselect_if_else_1419:
+    LEA A0,cepl_resourceselect_str_150
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1424
+    JMP A1
+cepl_resourceselect_abi_after_1424:
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    ADD A0,#1
+    LEA A1,cepl_resourceselect_data_rid
+    MOV [A1],A0
+    MOV R1,#10
+    LEA A1,cepl_resourceselect_data_rid
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_1425
+    JMP A1
+cepl_resourceselect_abi_after_1425:
+    LEA A0,cepl_resourceselect_str_151
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1426
+    JMP A1
+cepl_resourceselect_abi_after_1426:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1429
+    JMP cepl_resourceselect_if_else_1427
+cepl_resourceselect_eq_true_1429:
+    LEA A0,cepl_resourceselect_str_152
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1430
+    JMP A1
+cepl_resourceselect_abi_after_1430:
+    JMP cepl_resourceselect_if_end_1428
+cepl_resourceselect_if_else_1427:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1433
+    JMP cepl_resourceselect_if_else_1431
+cepl_resourceselect_eq_true_1433:
+    LEA A0,cepl_resourceselect_str_152
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1434
+    JMP A1
+cepl_resourceselect_abi_after_1434:
+    JMP cepl_resourceselect_if_end_1432
+cepl_resourceselect_if_else_1431:
+    LEA A0,cepl_resourceselect_str_153
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1435
+    JMP A1
+cepl_resourceselect_abi_after_1435:
+cepl_resourceselect_if_end_1432:
+cepl_resourceselect_if_end_1428:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#2
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_else_1436
+    LEA A0,cepl_resourceselect_str_154
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1438
+    JMP A1
+cepl_resourceselect_abi_after_1438:
+    JMP cepl_resourceselect_if_end_1437
+cepl_resourceselect_if_else_1436:
+    LEA A0,cepl_resourceselect_str_155
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1439
+    JMP A1
+cepl_resourceselect_abi_after_1439:
+cepl_resourceselect_if_end_1437:
+    LEA A0,cepl_resourceselect_str_156
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1440
+    JMP A1
+cepl_resourceselect_abi_after_1440:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_1441
+    JMP A1
+cepl_resourceselect_abi_after_1441:
+    LEA A0,cepl_resourceselect_data_cnt
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1443
+    JMP cepl_resourceselect_if_end_1442
+cepl_resourceselect_eq_zero_true_1443:
+    LEA A0,cepl_resourceselect_str_157
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1444
+    JMP A1
+cepl_resourceselect_abi_after_1444:
+cepl_resourceselect_if_end_1442:
+    MOV R0,#0
+    MOV [A3+32],R0
+cepl_resourceselect_while_begin_1445:
+    MOV R0,[A3+32]
+    LEA A1,cepl_resourceselect_data_cnt
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_1446
+    LEA A0,cepl_resourceselect_array_ids
+    MOV R1,[A3+32]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    LEA A0,cepl_resourceselect_data_rid
+    MOV [A0],A1
+    LEA A0,cepl_resourceselect_str_158
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1447
+    JMP A1
+cepl_resourceselect_abi_after_1447:
+    MOV R1,#10
+    LEA A1,cepl_resourceselect_data_rid
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_resourceselect_abi_after_1448
+    JMP A1
+cepl_resourceselect_abi_after_1448:
+    LEA A0,cepl_resourceselect_str_75
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1449
+    JMP A1
+cepl_resourceselect_abi_after_1449:
+    LEA A1,cepl_resourceselect_data_rid
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_print_name
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1451
+    JMP cepl_resourceselect_if_end_1450
+cepl_resourceselect_eq_zero_true_1451:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_1452
+    JMP A1
+cepl_resourceselect_abi_after_1452:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1450:
+    LEA A0,cepl_resourceselect_data_info_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1454
+    JMP cepl_resourceselect_if_end_1453
+cepl_resourceselect_eq_true_1454:
+    LEA A1,cepl_resourceselect_data_rid
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_print_type
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1456
+    JMP cepl_resourceselect_if_end_1455
+cepl_resourceselect_eq_zero_true_1456:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_1457
+    JMP A1
+cepl_resourceselect_abi_after_1457:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1455:
+cepl_resourceselect_if_end_1453:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_abi_after_1458
+    JMP A1
+cepl_resourceselect_abi_after_1458:
+    LEA A0,cepl_resourceselect_data_info_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1460
+    JMP cepl_resourceselect_if_end_1459
+cepl_resourceselect_eq_true_1460:
+    LEA A1,cepl_resourceselect_data_rid
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_print_info
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1462
+    JMP cepl_resourceselect_if_end_1461
+cepl_resourceselect_eq_zero_true_1462:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1461:
+cepl_resourceselect_if_end_1459:
+    MOV A0,A3
+    ADD A0,#32
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_1445
+cepl_resourceselect_while_end_1446:
+    LEA A0,cepl_resourceselect_str_159
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1463
+    JMP A1
+cepl_resourceselect_abi_after_1463:
+    LEA A0,cepl_resourceselect_str_160
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1464
+    JMP A1
+cepl_resourceselect_abi_after_1464:
+    LEA A0,cepl_resourceselect_str_161
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1465
+    JMP A1
+cepl_resourceselect_abi_after_1465:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+cepl_resourceselect_if_end_1420:
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1467
+    JMP cepl_resourceselect_if_end_1466
+cepl_resourceselect_eq_true_1467:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1466:
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1469
+    JMP cepl_resourceselect_if_end_1468
+cepl_resourceselect_eq_zero_true_1469:
+    MOV R0,#0
+    MOV [A3+36],R0
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_1472:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1471
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1471
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1470
+    JMP cepl_resourceselect_text_len_pair_1472
+cepl_resourceselect_text_len_1470:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1471
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1470
+cepl_resourceselect_text_len_done_1471:
+    MOV [A3+12],R0
+    MOV R0,[A3+40]
+    MOV R1,#3
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1473
+    MOV R0,#0
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_1473:
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1475
+    JMP cepl_resourceselect_if_end_1474
+cepl_resourceselect_eq_true_1475:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    LEA A1,cepl_resourceselect_data_choice
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#97
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1476
+    MOV R0,#122
+    LEA A1,cepl_resourceselect_data_choice
+    MOV R1,[A1]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1477
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    ADD R0,#-32
+    MOV [A0],R0
+cepl_resourceselect_if_end_1477:
+cepl_resourceselect_if_end_1476:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#81
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1479
+    JMP cepl_resourceselect_if_end_1478
+cepl_resourceselect_eq_true_1479:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1478:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#90
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1481
+    JMP cepl_resourceselect_if_end_1480
+cepl_resourceselect_eq_true_1481:
+    LEA A0,cepl_resourceselect_data_cnt
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1483
+    JMP cepl_resourceselect_if_end_1482
+cepl_resourceselect_eq_zero_true_1483:
+    LEA A0,cepl_resourceselect_data_page
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1485
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1486
+cepl_resourceselect_u32_eq_zero_1485:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1486:
+    JZ R0,cepl_resourceselect_if_end_1484
+    MOV R0,#4
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1484:
+cepl_resourceselect_if_end_1482:
+cepl_resourceselect_if_end_1480:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#82
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1488
+    JMP cepl_resourceselect_if_end_1487
+cepl_resourceselect_eq_true_1488:
+    MOV R0,#0
+    MOV [A3+12],R0
+    CALL A2,cepl_resourceselect_fn_new_query
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1490
+    JMP cepl_resourceselect_if_end_1489
+cepl_resourceselect_eq_zero_true_1490:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1489:
+cepl_resourceselect_if_end_1487:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#84
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1492
+    JMP cepl_resourceselect_if_end_1491
+cepl_resourceselect_eq_true_1492:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_eq_zero_true_1495
+    JMP cepl_resourceselect_if_else_1493
+cepl_resourceselect_eq_zero_true_1495:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_viewflags
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_1494
+cepl_resourceselect_if_else_1493:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1498
+    JMP cepl_resourceselect_if_else_1496
+cepl_resourceselect_eq_true_1498:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_viewflags
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_1497
+cepl_resourceselect_if_else_1496:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1501
+    JMP cepl_resourceselect_if_else_1499
+cepl_resourceselect_eq_true_1501:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_viewflags
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_1500
+cepl_resourceselect_if_else_1499:
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_viewflags
+    MOV [A1],R0
+cepl_resourceselect_if_end_1500:
+cepl_resourceselect_if_end_1497:
+cepl_resourceselect_if_end_1494:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_1491:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#79
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1503
+    JMP cepl_resourceselect_if_end_1502
+cepl_resourceselect_eq_true_1503:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    MOV R1,#2
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_else_1504
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    ADD R0,#-2
+    MOV [A0],R0
+    JMP cepl_resourceselect_if_end_1505
+cepl_resourceselect_if_else_1504:
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R0,[A0]
+    ADD R0,#2
+    MOV [A0],R0
+cepl_resourceselect_if_end_1505:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_1502:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#70
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1507
+    JMP cepl_resourceselect_if_end_1506
+cepl_resourceselect_eq_true_1507:
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_page
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+cepl_resourceselect_if_end_1506:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#78
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1509
+    JMP cepl_resourceselect_if_end_1508
+cepl_resourceselect_eq_true_1509:
+    LEA A0,cepl_resourceselect_data_nextcursor
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1512
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_1513
+cepl_resourceselect_u32_eq_zero_1512:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_1513:
+    JZ R0,cepl_resourceselect_if_else_1510
+    LEA A1,cepl_resourceselect_data_nextcursor
+    MOV A0,[A1]
+    LEA A1,cepl_resourceselect_data_cursor
+    MOV [A1],A0
+    LEA A1,cepl_resourceselect_data_page
+    MOV A0,[A1]
+    ADD A0,#1
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    JMP cepl_resourceselect_if_end_1511
+cepl_resourceselect_if_else_1510:
+    LEA A0,cepl_resourceselect_str_162
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1514
+    JMP A1
+cepl_resourceselect_abi_after_1514:
+cepl_resourceselect_if_end_1511:
+cepl_resourceselect_if_end_1508:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#80
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1516
+    JMP cepl_resourceselect_if_end_1515
+cepl_resourceselect_eq_true_1516:
+    LEA A0,cepl_resourceselect_data_page
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1518
+    MOV R0,#1
+    JMP cepl_resourceselect_u32_eq_done_1519
+cepl_resourceselect_u32_eq_zero_1518:
+    MOV R0,#0
+cepl_resourceselect_u32_eq_done_1519:
+    JZ R0,cepl_resourceselect_if_end_1517
+    CALL A2,cepl_resourceselect_fn_previous
+    MOV [A3+8],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1521
+    JMP cepl_resourceselect_if_end_1520
+cepl_resourceselect_eq_zero_true_1521:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1520:
+cepl_resourceselect_if_end_1517:
+cepl_resourceselect_if_end_1515:
+cepl_resourceselect_if_end_1474:
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1523
+    JMP cepl_resourceselect_if_end_1522
+cepl_resourceselect_eq_true_1523:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#73
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1525
+    JMP cepl_resourceselect_if_end_1524
+cepl_resourceselect_eq_true_1525:
+    MOV R0,#1
+    MOV [A3+36],R0
+    LEA A0,cepl_resourceselect_str_163
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1526
+    JMP A1
+cepl_resourceselect_abi_after_1526:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#161
+    CALL A2,cepl_resourceselect_helper_readline
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1528
+    JMP cepl_resourceselect_if_end_1527
+cepl_resourceselect_eq_true_1528:
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1527:
+    LEA A0,cepl_resourceselect_array_answer
+    MOV R0,#0
+    MOV R3,#80
+cepl_resourceselect_text_len_pair_1531:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_resourceselect_text_len_done_1530
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_text_len_done_1530
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_resourceselect_text_len_1529
+    JMP cepl_resourceselect_text_len_pair_1531
+cepl_resourceselect_text_len_1529:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_resourceselect_text_len_done_1530
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_resourceselect_text_len_1529
+cepl_resourceselect_text_len_done_1530:
+    MOV [A3+12],R0
+    LEA A0,cepl_resourceselect_data_st
+    MOV R0,[A0]
+    JZ R0,cepl_resourceselect_if_end_1532
+    MOV R0,#0
+    MOV [A3+12],R0
+cepl_resourceselect_if_end_1532:
+cepl_resourceselect_if_end_1524:
+cepl_resourceselect_if_end_1522:
+    MOV R0,[A3+12]
+    CALL A2,cepl_resourceselect_fn_decimal_ok
+    MOV [A3+8],R0
+    MOV R0,[A3+40]
+    MOV R1,#3
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1533
+    MOV R0,#1
+    MOV [A3+8],R0
+cepl_resourceselect_if_end_1533:
+    MOV R0,[A3+8]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1536
+    JMP cepl_resourceselect_if_else_1534
+cepl_resourceselect_eq_true_1536:
+    MOV R0,[A3+12]
+    CALL A2,cepl_resourceselect_fn_read_id
+    MOV A1,A3
+    ADD A1,#28
+    MOV [A1],A0
+    MOV R0,[A3+40]
+    MOV R1,#3
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1537
+    LEA A0,cepl_resourceselect_array_ids
+    LEA A1,cepl_resourceselect_data_nav_row
+    MOV R1,[A1]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    MOV A0,A3
+    ADD A0,#28
+    MOV [A0],A1
+    MOV R0,[A3+40]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1539
+    JMP cepl_resourceselect_if_end_1538
+cepl_resourceselect_eq_true_1539:
+    MOV R0,#1
+    MOV [A3+36],R0
+cepl_resourceselect_if_end_1538:
+cepl_resourceselect_if_end_1537:
+    MOV R0,#0
+    MOV [A3+24],R0
+    MOV R0,#0
+    MOV [A3+32],R0
+cepl_resourceselect_while_begin_1540:
+    MOV R0,[A3+32]
+    LEA A1,cepl_resourceselect_data_cnt
+    MOV R1,[A1]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_while_end_1541
+    LEA A0,cepl_resourceselect_array_ids
+    MOV R1,[A3+32]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    MOV A1,[A0]
+    LEA A0,cepl_resourceselect_data_rid
+    MOV [A0],A1
+    LEA A0,cepl_resourceselect_data_rid
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,[A3+28]
+    MOV R3,[A3+30]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1543
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1544
+cepl_resourceselect_u32_eq_zero_1543:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1544:
+    JZ R0,cepl_resourceselect_if_end_1542
+    MOV R0,#1
+    MOV [A3+24],R0
+cepl_resourceselect_if_end_1542:
+    MOV A0,A3
+    ADD A0,#32
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_resourceselect_while_begin_1540
+cepl_resourceselect_while_end_1541:
+    MOV R0,[A3+24]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1547
+    JMP cepl_resourceselect_if_else_1545
+cepl_resourceselect_eq_true_1547:
+    MOV R0,[A3+36]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1550
+    JMP cepl_resourceselect_if_else_1548
+cepl_resourceselect_eq_true_1550:
+    MOV A1,A3
+    ADD A1,#28
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_detail_card
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1552
+    JMP cepl_resourceselect_if_end_1551
+cepl_resourceselect_eq_zero_true_1552:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1551:
+    JMP cepl_resourceselect_if_end_1549
+cepl_resourceselect_if_else_1548:
+    MOV A1,A3
+    ADD A1,#28
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_id_query
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1554
+    JMP cepl_resourceselect_if_end_1553
+cepl_resourceselect_eq_zero_true_1554:
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1553:
+    LEA A0,cepl_resourceselect_array_querybuf
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV [A1],A0
+    ADD A3,#-16
+    LEA A1,cepl_resourceselect_data_querystr
+    MOV A0,[A1]
+    MOV A2,A3
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV R3,#1
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R3
+    LEA A0,cepl_resourceselect_data_viewflags
+    MOV R3,[A0]
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],R3
+    MOV A2,A3
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#4
+    MOV A1,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#12
+    MOV R1,[A2]
+    SEARCH QUERY_VIEW A0 A1 R0 R1
+    ADD A3,#16
+    LEA A1,cepl_resourceselect_data_st
+    MOV [A1],R0
+    MOV R0,#1
+    CALL A2,cepl_resourceselect_fn_wait_reply
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1556
+    JMP cepl_resourceselect_if_end_1555
+cepl_resourceselect_eq_zero_true_1556:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1555:
+    SEARCH COUNT
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1558
+    JMP cepl_resourceselect_if_end_1557
+cepl_resourceselect_eq_true_1558:
+    MOV R0,#0
+    SEARCH ID R0
+    LEA A1,cepl_resourceselect_data_rid
+    MOV [A1],A0
+    MOV R0,[A3+28]
+    MOV R1,[A3+30]
+    LEA A1,cepl_resourceselect_data_rid
+    MOV R2,[A1]
+    MOV R3,[A1+2]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_resourceselect_u32_eq_zero_1560
+    MOV R0,#0
+    JMP cepl_resourceselect_u32_eq_done_1561
+cepl_resourceselect_u32_eq_zero_1560:
+    MOV R0,#1
+cepl_resourceselect_u32_eq_done_1561:
+    JZ R0,cepl_resourceselect_if_end_1559
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#28
+    MOV A0,[A1]
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1559:
+cepl_resourceselect_if_end_1557:
+    LEA A0,cepl_resourceselect_str_164
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1562
+    JMP A1
+cepl_resourceselect_abi_after_1562:
+    CALL A2,cepl_resourceselect_fn_new_query
+    MOV [A3+8],R0
+    MOV R0,[A3+8]
+    JZ R0,cepl_resourceselect_eq_zero_true_1564
+    JMP cepl_resourceselect_if_end_1563
+cepl_resourceselect_eq_zero_true_1564:
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_session_return_53
+cepl_resourceselect_if_end_1563:
+cepl_resourceselect_if_end_1549:
+    JMP cepl_resourceselect_if_end_1546
+cepl_resourceselect_if_else_1545:
+    LEA A0,cepl_resourceselect_str_165
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1565
+    JMP A1
+cepl_resourceselect_abi_after_1565:
+cepl_resourceselect_if_end_1546:
+    JMP cepl_resourceselect_if_end_1535
+cepl_resourceselect_if_else_1534:
+    MOV R0,#1
+    MOV R1,[A3+12]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_else_1566
+    LEA A0,cepl_resourceselect_str_166
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1568
+    JMP A1
+cepl_resourceselect_abi_after_1568:
+    LEA A0,cepl_resourceselect_str_167
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1569
+    JMP A1
+cepl_resourceselect_abi_after_1569:
+    JMP cepl_resourceselect_if_end_1567
+cepl_resourceselect_if_else_1566:
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1571
+    JMP cepl_resourceselect_if_end_1570
+cepl_resourceselect_eq_true_1571:
+    LEA A0,cepl_resourceselect_data_choice
+    MOV R0,[A0]
+    MOV R1,#48
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1572
+    MOV R0,#57
+    LEA A1,cepl_resourceselect_data_choice
+    MOV R1,[A1]
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_resourceselect_if_end_1573
+    LEA A0,cepl_resourceselect_str_168
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_resourceselect_abi_after_1574
+    JMP A1
+cepl_resourceselect_abi_after_1574:
+cepl_resourceselect_if_end_1573:
+cepl_resourceselect_if_end_1572:
+cepl_resourceselect_if_end_1570:
+cepl_resourceselect_if_end_1567:
+cepl_resourceselect_if_end_1535:
+cepl_resourceselect_if_end_1468:
+    JMP cepl_resourceselect_while_begin_1408
+cepl_resourceselect_while_end_1409:
+    MOV A0,#0
+cepl_resourceselect_fn_session_return_53:
+    MOV A2,[A3]
+    ADD A3,#44
+    RET A2
+cepl_resourceselect_fn_choose_core:
+    ADD A3,#-28
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_selected
+    MOV [A1],A0
+    MOV R0,#3
+    LEA A1,cepl_resourceselect_data_result
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV R0,#65535
+    LEA A1,cepl_resourceselect_data_remote
+    MOV [A1],R0
+    MOV R0,#6
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_resourceselect_if_end_1575
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_choose_core_return_54
+cepl_resourceselect_if_end_1575:
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_mode
+    MOV [A1],R0
+    FILE INFLIGHT
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_1576
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_choose_core_return_54
+cepl_resourceselect_if_end_1576:
+    SEARCH INFLIGHT
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_resourceselect_if_end_1577
+    MOV R0,#2
+    LEA A1,cepl_resourceselect_data_err
+    MOV [A1],R0
+    MOV A0,#0
+    JMP cepl_resourceselect_fn_choose_core_return_54
+cepl_resourceselect_if_end_1577:
+    MOV A0,#1
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    MOV R0,#9
+    MOV [A3+24],R0
+    LEA A0,cepl_resourceselect_array_decplaces
+    MOV R1,[A3+24]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A3,#-4
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#20
+    MOV A1,[A0]
+    MOV A0,[A3]
+    ADD A3,#4
+    MOV [A0],A1
+cepl_resourceselect_while_begin_1578:
+    MOV R0,[A3+24]
+    JZ R0,cepl_resourceselect_while_end_1579
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    MOV A0,A3
+    ADD A0,#16
+    ADD A3,#-4
+    MOV R1,[A3+20]
+    MOV R2,[A3+22]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#16
+    ADD A3,#-4
+    MOV R1,[A3+20]
+    MOV R2,[A3+22]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#16
+    ADD A3,#-4
+    MOV R1,[A3+24]
+    MOV R2,[A3+26]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#16
+    ADD A3,#-4
+    MOV R1,[A3+20]
+    MOV R2,[A3+22]
+    MOV [A3],R2
+    MOV R0,[A0]
+    MOV R2,R0
+    ADD R0,R1
+    MOV R3,R0
+    LT R3,R2
+    MOV R2,[A0+2]
+    MOV R1,[A3]
+    ADD R2,R1
+    ADD R2,R3
+    MOV [A0],R0
+    MOV [A0+2],R2
+    ADD A3,#4
+    MOV A0,A3
+    ADD A0,#24
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+    LEA A0,cepl_resourceselect_array_decplaces
+    MOV R1,[A3+24]
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A0,R1
+    ADD A3,#-4
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#20
+    MOV A1,[A0]
+    MOV A0,[A3]
+    ADD A3,#4
+    MOV [A0],A1
+    JMP cepl_resourceselect_while_begin_1578
+cepl_resourceselect_while_end_1579:
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_vis_managed
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_session
+    LEA A1,cepl_resourceselect_data_selected
+    MOV [A1],A0
+    LEA A0,cepl_resourceselect_data_nav_mode
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1581
+    JMP cepl_resourceselect_if_end_1580
+cepl_resourceselect_eq_true_1581:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_1582
+    TERMINAL CLEAR
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    MOV R0,#0
+    MOV R1,#0
+    TERMINAL CURSOR R0 R1
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+cepl_resourceselect_if_end_1582:
+cepl_resourceselect_if_end_1580:
+    LEA A0,cepl_resourceselect_data_nav_vis_managed
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_eq_true_1584
+    JMP cepl_resourceselect_if_end_1583
+cepl_resourceselect_eq_true_1584:
+    MOV R0,#1
+    TERMINAL VISIBLE R0
+    LEA A1,cepl_resourceselect_data_nav_io
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_vis_managed
+    MOV [A1],R0
+cepl_resourceselect_if_end_1583:
+    LEA A0,cepl_resourceselect_data_result
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_resourceselect_if_end_1585
+    MOV A0,#0
+    LEA A1,cepl_resourceselect_data_selected
+    MOV [A1],A0
+cepl_resourceselect_if_end_1585:
+    LEA A1,cepl_resourceselect_data_selected
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_core_return_54:
+    MOV A2,[A3]
+    ADD A3,#28
+    RET A2
+cepl_resourceselect_fn_choose_by:
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_own_geometry
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_menu_mode
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_core
+    MOV A1,A3
+    ADD A1,#12
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#12
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_by_return_55:
+    MOV A2,[A3]
+    ADD A3,#16
+    RET A2
+cepl_resourceselect_fn_choose_host:
+    ADD A3,#-24
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV [A3+12],R1
+    MOV [A3+16],R2
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_own_geometry
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_menu_mode
+    MOV [A1],R0
+    MOV R0,[A3+12]
+    LEA A1,cepl_resourceselect_data_host_cols
+    MOV [A1],R0
+    MOV R0,[A3+16]
+    LEA A1,cepl_resourceselect_data_host_rows
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_core
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_own_geometry
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_host_return_56:
+    MOV A2,[A3]
+    ADD A3,#24
+    RET A2
+cepl_resourceselect_fn_choose:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_by
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_return_57:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_choose_menu:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_menu_mode
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_own_geometry
+    MOV [A1],R0
+    MOV R0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_core
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_menu_mode
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_menu_return_58:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_choose_menu_host:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV [A3+12],R1
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_menu_mode
+    MOV [A1],R0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_own_geometry
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    LEA A1,cepl_resourceselect_data_host_cols
+    MOV [A1],R0
+    MOV R0,[A3+12]
+    LEA A1,cepl_resourceselect_data_host_rows
+    MOV [A1],R0
+    MOV R0,#0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_core
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_own_geometry
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_menu_mode
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_menu_host_return_59:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_choose_nav:
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_menu
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#8
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_nav_return_60:
+    MOV A2,[A3]
+    ADD A3,#12
+    RET A2
+cepl_resourceselect_fn_choose_nav_host:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV [A3+8],R0
+    MOV [A3+12],R1
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV R0,#1
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+    MOV R0,[A3+8]
+    MOV R1,[A3+12]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A0,[A1]
+    CALL A2,cepl_resourceselect_fn_choose_menu_host
+    MOV A1,A3
+    ADD A1,#16
+    MOV [A1],A0
+    MOV R0,#0
+    LEA A1,cepl_resourceselect_data_nav_mode
+    MOV [A1],R0
+    MOV A1,A3
+    ADD A1,#16
+    MOV A0,[A1]
+cepl_resourceselect_fn_choose_nav_host_return_61:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_resourceselect_fn_last_id:
+    LEA A1,cepl_resourceselect_data_selected
+    MOV A0,[A1]
+cepl_resourceselect_fn_last_id_return_62:
+    RET A2
+cepl_resourceselect_fn_last_status:
+    LEA A0,cepl_resourceselect_data_result
+    MOV R0,[A0]
+cepl_resourceselect_fn_last_status_return_63:
+    RET A2
+cepl_resourceselect_fn_last_error:
+    LEA A0,cepl_resourceselect_data_err
+    MOV R0,[A0]
+cepl_resourceselect_fn_last_error_return_64:
+    RET A2
+cepl_resourceselect_fn_last_remote:
+    LEA A0,cepl_resourceselect_data_remote
+    MOV R0,[A0]
+cepl_resourceselect_fn_last_remote_return_65:
+    RET A2
+; ---- shared CONSOLE READ helper ----
+cepl_resourceselect_helper_readline:
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV A1,A3
+    ADD A1,#4
+    MOV [A1],A0
+    MOV R1,R0
+    ADD R1,#-1
+    MOV [A3+8],R1
+    MOV R1,#0
+    MOV [A3+12],R1
+    MOV [A3+16],R1
+cepl_resourceselect_helper_readline_loop:
+    MOV A1,#ABI_GETC
+    LEA A2,cepl_resourceselect_helper_readline_loop_abi_getc_after
+    JMP A1
+cepl_resourceselect_helper_readline_loop_abi_getc_after:
+    JZ R2,cepl_resourceselect_helper_readline_iook
+    JMP cepl_resourceselect_helper_readline_ioerr
+cepl_resourceselect_helper_readline_iook:
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV R1,R0
+    ADD R1,#-10
+    JZ R1,cepl_resourceselect_helper_readline_lineend
+    MOV R1,R0
+    ADD R1,#-8
+    JZ R1,cepl_resourceselect_helper_readline_backspace
+    MOV R1,R0
+    ADD R1,#-127
+    JZ R1,cepl_resourceselect_helper_readline_backspace
+    MOV R1,[A3+12]
+    MOV R2,[A3+8]
+    SUB R1,R2
+    JZ R1,cepl_resourceselect_helper_readline_full
+    MOV A0,A3
+    ADD A0,#4
+    MOV A0,[A0]
+    MOV R1,[A3+12]
+    ADD A0,R1
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R1,[A3+12]
+    ADD R1,#1
+    MOV [A3+12],R1
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_helper_readline_loop_abi_putc_after
+    JMP A1
+cepl_resourceselect_helper_readline_loop_abi_putc_after:
+    JMP cepl_resourceselect_helper_readline_loop
+cepl_resourceselect_helper_readline_backspace:
+    MOV R1,[A3+12]
+    JZ R1,cepl_resourceselect_helper_readline_loop
+    ADD R1,#-1
+    MOV [A3+12],R1
+    MOV R0,#0x0008
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_helper_readline_backspace_abi1_after
+    JMP A1
+cepl_resourceselect_helper_readline_backspace_abi1_after:
+    MOV R0,#0x0020
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_helper_readline_backspace_abi2_after
+    JMP A1
+cepl_resourceselect_helper_readline_backspace_abi2_after:
+    MOV R0,#0x0008
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_helper_readline_backspace_abi3_after
+    JMP A1
+cepl_resourceselect_helper_readline_backspace_abi3_after:
+    JMP cepl_resourceselect_helper_readline_loop
+cepl_resourceselect_helper_readline_full:
+    MOV R1,#1
+    MOV [A3+16],R1
+    JMP cepl_resourceselect_helper_readline_loop
+cepl_resourceselect_helper_readline_ioerr:
+    MOV R1,#2
+    MOV [A3+16],R1
+    JMP cepl_resourceselect_helper_readline_finish
+cepl_resourceselect_helper_readline_lineend:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_resourceselect_helper_readline_lineend_abi_after
+    JMP A1
+cepl_resourceselect_helper_readline_lineend_abi_after:
+cepl_resourceselect_helper_readline_finish:
+    MOV A0,A3
+    ADD A0,#4
+    MOV A0,[A0]
+    MOV R1,[A3+12]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV R0,[A3+16]
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+; ---- language string literals ----
+cepl_resourceselect_str_0: .byte 0x6E,0x61,0x6D,0x65,0x00
+cepl_resourceselect_str_1: .byte 0x73,0x75,0x62,0x6A,0x65,0x63,0x74,0x00
+cepl_resourceselect_str_2: .byte 0x6D,0x65,0x74,0x61,0x00
+cepl_resourceselect_str_3: .byte 0x70,0x61,0x63,0x6B,0x61,0x67,0x65,0x00
+cepl_resourceselect_str_4: .byte 0x69,0x64,0x00
+cepl_resourceselect_str_5: .byte 0x61,0x6E,0x64,0x00
+cepl_resourceselect_str_6: .byte 0x6F,0x72,0x00
+cepl_resourceselect_str_7: .byte 0x6E,0x6F,0x74,0x00
+cepl_resourceselect_str_8: .byte 0x29,0x20,0x41,0x4E,0x44,0x20,0x00
+cepl_resourceselect_str_9: .byte 0x34,0x32,0x39,0x34,0x39,0x36,0x37,0x32,0x39,0x35,0x00
+cepl_resourceselect_str_10: .byte 0x28,0x69,0x64,0x3A,0x31,0x20,0x4F,0x52,0x20,0x4E,0x4F,0x54,0x20,0x69,0x64,0x3A,0x31,0x29,0x00
+cepl_resourceselect_str_11: .byte 0x6E,0x61,0x6D,0x65,0x3A,0x00
+cepl_resourceselect_str_12: .byte 0x73,0x75,0x62,0x6A,0x65,0x63,0x74,0x3A,0x00
+cepl_resourceselect_str_13: .byte 0x6D,0x65,0x74,0x61,0x3A,0x00
+cepl_resourceselect_str_14: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x3A,0x00
+cepl_resourceselect_str_15: .byte 0x70,0x61,0x63,0x6B,0x61,0x67,0x65,0x3A,0x00
+cepl_resourceselect_str_16: .byte 0x69,0x64,0x3A,0x00
+cepl_resourceselect_str_17: .byte 0x5B,0x64,0x65,0x6C,0x65,0x74,0x65,0x64,0x5D,0x00
+cepl_resourceselect_str_18: .byte 0x5B,0x75,0x6E,0x6E,0x61,0x6D,0x65,0x64,0x5D,0x00
+cepl_resourceselect_str_19: .byte 0x2E,0x2E,0x2E,0x00
+cepl_resourceselect_str_20: .byte 0x5B,0x65,0x6D,0x70,0x74,0x79,0x5D,0x00
+cepl_resourceselect_str_21: .byte 0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x2E,0x6B,0x69,0x6E,0x64,0x00
+cepl_resourceselect_str_22: .byte 0x20,0x5B,0x50,0x41,0x43,0x4B,0x41,0x47,0x45,0x5D,0x00
+cepl_resourceselect_str_23: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x00
+cepl_resourceselect_str_24: .byte 0x20,0x5B,0x74,0x79,0x70,0x65,0x20,0x6E,0x6F,0x74,0x20,0x73,0x65,0x74,0x5D,0x00
+cepl_resourceselect_str_25: .byte 0x20,0x5B,0x74,0x79,0x70,0x65,0x20,0x6E,0x6F,0x74,0x20,0x74,0x65,0x78,0x74,0x5D,0x00
+cepl_resourceselect_str_26: .byte 0x20,0x5B,0x74,0x79,0x70,0x65,0x20,0x65,0x6D,0x70,0x74,0x79,0x5D,0x00
+cepl_resourceselect_str_27: .byte 0x20,0x5B,0x00
+cepl_resourceselect_str_28: .byte 0x5D,0x00
+cepl_resourceselect_str_29: .byte 0x20,0x20,0x44,0x65,0x73,0x63,0x3A,0x20,0x00
+cepl_resourceselect_str_30: .byte 0x5B,0x64,0x65,0x6C,0x65,0x74,0x65,0x64,0x5D,0x0A,0x00
+cepl_resourceselect_str_31: .byte 0x20,0x20,0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x73,0x3A,0x20,0x5B,0x64,0x65,0x6C,0x65,0x74,0x65,0x64,0x5D,0x0A,0x00
+cepl_resourceselect_str_32: .byte 0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x2E,0x64,0x65,0x73,0x63,0x72,0x69,0x70,0x74,0x69,0x6F,0x6E,0x00
+cepl_resourceselect_str_33: .byte 0x5B,0x6E,0x6F,0x74,0x20,0x73,0x65,0x74,0x5D,0x00
+cepl_resourceselect_str_34: .byte 0x5B,0x6E,0x6F,0x74,0x20,0x74,0x65,0x78,0x74,0x5D,0x00
+cepl_resourceselect_str_35: .byte 0x20,0x20,0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x73,0x3A,0x20,0x00
+cepl_resourceselect_str_36: .byte 0x00
+cepl_resourceselect_str_37: .byte 0x5B,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x5D,0x0A,0x00
+cepl_resourceselect_str_38: .byte 0x5B,0x6E,0x6F,0x6E,0x65,0x5D,0x00
+cepl_resourceselect_str_39: .byte 0x2C,0x20,0x00
+cepl_resourceselect_str_40: .byte 0x20,0x28,0x2B,0x29,0x00
+cepl_resourceselect_str_41: .byte 0x5B,0x65,0x6D,0x70,0x74,0x79,0x5D,0x0A,0x00
+cepl_resourceselect_str_42: .byte 0x5B,0x6E,0x6F,0x74,0x20,0x73,0x65,0x74,0x5D,0x0A,0x00
+cepl_resourceselect_str_43: .byte 0x5B,0x6E,0x75,0x6D,0x62,0x65,0x72,0x5D,0x20,0x00
+cepl_resourceselect_str_44: .byte 0x2D,0x2D,0x20,0x53,0x55,0x42,0x4A,0x45,0x43,0x54,0x53,0x20,0x2D,0x2D,0x0A,0x00
+cepl_resourceselect_str_45: .byte 0x2D,0x2D,0x20,0x4D,0x45,0x54,0x41,0x44,0x41,0x54,0x41,0x20,0x2D,0x2D,0x0A,0x00
+cepl_resourceselect_str_46: .byte 0x5B,0x6E,0x6F,0x6E,0x65,0x20,0x6F,0x72,0x20,0x65,0x6E,0x64,0x20,0x6F,0x66,0x20,0x6C,0x69,0x73,0x74,0x5D,0x0A,0x00
+cepl_resourceselect_str_47: .byte 0x5B,0x65,0x6E,0x64,0x20,0x6F,0x66,0x20,0x6C,0x69,0x73,0x74,0x5D,0x0A,0x00
+cepl_resourceselect_str_48: .byte 0x44,0x65,0x74,0x61,0x69,0x6C,0x20,0x6C,0x69,0x73,0x74,0x20,0x28,0x4E,0x20,0x4E,0x65,0x78,0x74,0x20,0x7C,0x20,0x42,0x20,0x42,0x61,0x63,0x6B,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_49: .byte 0x2D,0x2D,0x20,0x52,0x45,0x53,0x4F,0x55,0x52,0x43,0x45,0x20,0x49,0x4E,0x46,0x4F,0x52,0x4D,0x41,0x54,0x49,0x4F,0x4E,0x20,0x2D,0x2D,0x0A,0x00
+cepl_resourceselect_str_50: .byte 0x49,0x44,0x3A,0x20,0x00
+cepl_resourceselect_str_51: .byte 0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x6E,0x6F,0x20,0x6C,0x6F,0x6E,0x67,0x65,0x72,0x20,0x65,0x78,0x69,0x73,0x74,0x73,0x2E,0x0A,0x00
+cepl_resourceselect_str_52: .byte 0x4E,0x61,0x6D,0x65,0x3A,0x0A,0x00
+cepl_resourceselect_str_53: .byte 0x53,0x69,0x7A,0x65,0x20,0x28,0x62,0x79,0x74,0x65,0x73,0x29,0x3A,0x20,0x00
+cepl_resourceselect_str_54: .byte 0x4B,0x69,0x6E,0x64,0x3A,0x0A,0x00
+cepl_resourceselect_str_55: .byte 0x54,0x79,0x70,0x65,0x3A,0x0A,0x00
+cepl_resourceselect_str_56: .byte 0x43,0x68,0x61,0x72,0x73,0x65,0x74,0x3A,0x0A,0x00
+cepl_resourceselect_str_57: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x63,0x68,0x61,0x72,0x73,0x65,0x74,0x00
+cepl_resourceselect_str_58: .byte 0x44,0x65,0x73,0x63,0x72,0x69,0x70,0x74,0x69,0x6F,0x6E,0x3A,0x0A,0x00
+cepl_resourceselect_str_59: .byte 0x43,0x72,0x65,0x61,0x74,0x65,0x64,0x3A,0x0A,0x00
+cepl_resourceselect_str_60: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x63,0x72,0x65,0x61,0x74,0x65,0x64,0x00
+cepl_resourceselect_str_61: .byte 0x4D,0x6F,0x64,0x69,0x66,0x69,0x65,0x64,0x3A,0x0A,0x00
+cepl_resourceselect_str_62: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x6D,0x6F,0x64,0x69,0x66,0x69,0x65,0x64,0x00
+cepl_resourceselect_str_63: .byte 0x44,0x65,0x74,0x61,0x69,0x6C,0x20,0x61,0x63,0x74,0x69,0x6F,0x6E,0x20,0x28,0x53,0x20,0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x73,0x20,0x7C,0x20,0x4D,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x7C,0x20,0x42,0x20,0x42,0x61,0x63,0x6B,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_64: .byte 0x2D,0x2D,0x20,0x53,0x55,0x42,0x4A,0x45,0x43,0x54,0x53,0x20,0x7C,0x20,0x50,0x61,0x67,0x65,0x20,0x00
+cepl_resourceselect_str_65: .byte 0x2D,0x2D,0x20,0x4D,0x45,0x54,0x41,0x44,0x41,0x54,0x41,0x20,0x7C,0x20,0x50,0x61,0x67,0x65,0x20,0x00
+cepl_resourceselect_str_66: .byte 0x20,0x2D,0x2D,0x0A,0x00
+cepl_resourceselect_str_67: .byte 0x44,0x65,0x74,0x61,0x69,0x6C,0x20,0x6C,0x69,0x73,0x74,0x20,0x28,0x50,0x67,0x55,0x70,0x2F,0x50,0x67,0x44,0x6E,0x20,0x50,0x61,0x67,0x65,0x20,0x7C,0x20,0x48,0x6F,0x6D,0x65,0x20,0x46,0x69,0x72,0x73,0x74,0x20,0x7C,0x20,0x45,0x73,0x63,0x20,0x42,0x61,0x63,0x6B,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_68: .byte 0x20,0x20,0x4F,0x76,0x65,0x72,0x76,0x69,0x65,0x77,0x0A,0x00
+cepl_resourceselect_str_69: .byte 0x20,0x20,0x44,0x65,0x73,0x63,0x72,0x69,0x70,0x74,0x69,0x6F,0x6E,0x20,0x61,0x6E,0x64,0x20,0x64,0x61,0x74,0x65,0x73,0x0A,0x00
+cepl_resourceselect_str_70: .byte 0x20,0x20,0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x73,0x0A,0x00
+cepl_resourceselect_str_71: .byte 0x20,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x0A,0x00
+cepl_resourceselect_str_72: .byte 0x20,0x20,0x42,0x61,0x63,0x6B,0x0A,0x00
+cepl_resourceselect_str_73: .byte 0x44,0x65,0x74,0x61,0x69,0x6C,0x20,0x6D,0x65,0x6E,0x75,0x20,0x72,0x65,0x61,0x64,0x79,0x20,0x7C,0x20,0x55,0x70,0x2F,0x44,0x6F,0x77,0x6E,0x20,0x4D,0x6F,0x76,0x65,0x20,0x7C,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x4F,0x70,0x65,0x6E,0x20,0x7C,0x20,0x45,0x73,0x63,0x20,0x42,0x61,0x63,0x6B,0x0A,0x00
+cepl_resourceselect_str_74: .byte 0x3E,0x20,0x00
+cepl_resourceselect_str_75: .byte 0x20,0x20,0x00
+cepl_resourceselect_str_76: .byte 0x43,0x65,0x50,0x72,0x55,0x67,0x6E,0x61,0x20,0x20,0x2F,0x20,0x20,0x52,0x45,0x53,0x4F,0x55,0x52,0x43,0x45,0x53,0x45,0x4C,0x45,0x43,0x54,0x20,0x73,0x65,0x61,0x72,0x63,0x68,0x20,0x73,0x65,0x74,0x75,0x70,0x00
+cepl_resourceselect_str_77: .byte 0x55,0x70,0x2F,0x44,0x6F,0x77,0x6E,0x20,0x20,0x4D,0x6F,0x76,0x65,0x20,0x20,0x20,0x20,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x20,0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x20,0x20,0x20,0x20,0x45,0x73,0x63,0x20,0x20,0x43,0x61,0x6E,0x63,0x65,0x6C,0x00
+cepl_resourceselect_str_78: .byte 0x43,0x68,0x6F,0x6F,0x73,0x65,0x20,0x4E,0x61,0x6D,0x65,0x20,0x2F,0x20,0x61,0x6C,0x6C,0x20,0x61,0x6E,0x64,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x74,0x77,0x69,0x63,0x65,0x20,0x74,0x6F,0x20,0x6C,0x69,0x73,0x74,0x20,0x61,0x6C,0x6C,0x20,0x6D,0x61,0x74,0x63,0x68,0x65,0x73,0x2E,0x00
+cepl_resourceselect_str_79: .byte 0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x62,0x79,0x00
+cepl_resourceselect_str_80: .byte 0x4E,0x61,0x6D,0x65,0x20,0x2F,0x20,0x61,0x6C,0x6C,0x00
+cepl_resourceselect_str_81: .byte 0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x00
+cepl_resourceselect_str_82: .byte 0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x00
+cepl_resourceselect_str_83: .byte 0x50,0x61,0x63,0x6B,0x61,0x67,0x65,0x00
+cepl_resourceselect_str_84: .byte 0x49,0x44,0x00
+cepl_resourceselect_str_85: .byte 0x43,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x00
+cepl_resourceselect_str_86: .byte 0x45,0x78,0x70,0x72,0x65,0x73,0x73,0x69,0x6F,0x6E,0x00
+cepl_resourceselect_str_87: .byte 0x4E,0x61,0x6D,0x65,0x20,0x63,0x6F,0x6E,0x74,0x61,0x69,0x6E,0x73,0x20,0x28,0x65,0x6D,0x70,0x74,0x79,0x20,0x3D,0x20,0x61,0x6C,0x6C,0x29,0x00
+cepl_resourceselect_str_88: .byte 0x4C,0x65,0x61,0x76,0x65,0x20,0x74,0x68,0x65,0x20,0x66,0x69,0x65,0x6C,0x64,0x20,0x65,0x6D,0x70,0x74,0x79,0x20,0x74,0x6F,0x20,0x6C,0x69,0x73,0x74,0x20,0x65,0x76,0x65,0x72,0x79,0x20,0x6D,0x61,0x74,0x63,0x68,0x69,0x6E,0x67,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x2E,0x00
+cepl_resourceselect_str_89: .byte 0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x20,0x28,0x65,0x78,0x61,0x63,0x74,0x29,0x00
+cepl_resourceselect_str_90: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x6F,0x6E,0x65,0x20,0x73,0x75,0x62,0x6A,0x65,0x63,0x74,0x2C,0x20,0x66,0x6F,0x72,0x20,0x65,0x78,0x61,0x6D,0x70,0x6C,0x65,0x20,0x52,0x6F,0x6D,0x61,0x2E,0x00
+cepl_resourceselect_str_91: .byte 0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x6B,0x65,0x79,0x00
+cepl_resourceselect_str_92: .byte 0x45,0x78,0x61,0x6D,0x70,0x6C,0x65,0x3A,0x20,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x20,0x61,0x6E,0x64,0x20,0x74,0x65,0x78,0x74,0x2F,0x70,0x6C,0x61,0x69,0x6E,0x2E,0x20,0x54,0x68,0x65,0x20,0x76,0x61,0x6C,0x75,0x65,0x20,0x6D,0x61,0x79,0x20,0x62,0x65,0x20,0x65,0x6D,0x70,0x74,0x79,0x2E,0x00
+cepl_resourceselect_str_93: .byte 0x50,0x61,0x63,0x6B,0x61,0x67,0x65,0x20,0x49,0x44,0x00
+cepl_resourceselect_str_94: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x74,0x68,0x65,0x20,0x6E,0x75,0x6D,0x65,0x72,0x69,0x63,0x20,0x49,0x44,0x20,0x6F,0x66,0x20,0x61,0x20,0x70,0x61,0x63,0x6B,0x61,0x67,0x65,0x2E,0x00
+cepl_resourceselect_str_95: .byte 0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x00
+cepl_resourceselect_str_96: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x61,0x6E,0x20,0x49,0x44,0x20,0x66,0x72,0x6F,0x6D,0x20,0x31,0x20,0x74,0x6F,0x20,0x34,0x32,0x39,0x34,0x39,0x36,0x37,0x32,0x39,0x35,0x2E,0x00
+cepl_resourceselect_str_97: .byte 0x43,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x20,0x63,0x6F,0x6E,0x74,0x61,0x69,0x6E,0x73,0x20,0x28,0x6E,0x6F,0x6E,0x65,0x6D,0x70,0x74,0x79,0x20,0x74,0x65,0x78,0x74,0x29,0x00
+cepl_resourceselect_str_98: .byte 0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x69,0x6E,0x73,0x69,0x64,0x65,0x20,0x69,0x6E,0x64,0x65,0x78,0x65,0x64,0x20,0x6F,0x72,0x20,0x72,0x65,0x61,0x64,0x61,0x62,0x6C,0x65,0x20,0x74,0x65,0x78,0x74,0x2E,0x00
+cepl_resourceselect_str_99: .byte 0x45,0x78,0x70,0x72,0x65,0x73,0x73,0x69,0x6F,0x6E,0x20,0x28,0x41,0x4E,0x44,0x20,0x2F,0x20,0x4F,0x52,0x20,0x2F,0x20,0x4E,0x4F,0x54,0x29,0x00
+cepl_resourceselect_str_100: .byte 0x45,0x78,0x61,0x6D,0x70,0x6C,0x65,0x3A,0x20,0x6E,0x61,0x6D,0x65,0x3A,0x22,0x41,0x70,0x70,0x75,0x6E,0x74,0x69,0x22,0x20,0x41,0x4E,0x44,0x20,0x73,0x75,0x62,0x6A,0x65,0x63,0x74,0x3A,0x22,0x72,0x6F,0x6D,0x61,0x22,0x00
+cepl_resourceselect_str_101: .byte 0x49,0x44,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x28,0x73,0x68,0x6F,0x77,0x6E,0x20,0x49,0x44,0x29,0x00
+cepl_resourceselect_str_102: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x61,0x6E,0x20,0x49,0x44,0x20,0x66,0x72,0x6F,0x6D,0x20,0x74,0x68,0x69,0x73,0x20,0x70,0x61,0x67,0x65,0x2E,0x20,0x45,0x73,0x63,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x73,0x20,0x74,0x6F,0x20,0x74,0x68,0x65,0x20,0x6C,0x69,0x73,0x74,0x2E,0x00
+cepl_resourceselect_str_103: .byte 0x43,0x65,0x50,0x72,0x55,0x67,0x6E,0x61,0x20,0x20,0x2F,0x20,0x20,0x52,0x45,0x53,0x4F,0x55,0x52,0x43,0x45,0x53,0x45,0x4C,0x45,0x43,0x54,0x20,0x20,0x2F,0x20,0x20,0x53,0x45,0x41,0x52,0x43,0x48,0x20,0x51,0x55,0x45,0x52,0x59,0x00
+cepl_resourceselect_str_104: .byte 0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x74,0x65,0x78,0x74,0x20,0x76,0x61,0x6C,0x75,0x65,0x20,0x28,0x65,0x6D,0x70,0x74,0x79,0x20,0x61,0x6C,0x6C,0x6F,0x77,0x65,0x64,0x29,0x00
+cepl_resourceselect_str_105: .byte 0x54,0x61,0x62,0x20,0x20,0x43,0x68,0x61,0x6E,0x67,0x65,0x20,0x66,0x69,0x65,0x6C,0x64,0x20,0x20,0x20,0x20,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x20,0x4E,0x65,0x78,0x74,0x20,0x2F,0x20,0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x20,0x20,0x20,0x20,0x45,0x73,0x63,0x20,0x20,0x43,0x61,0x6E,0x63,0x65,0x6C,0x00
+cepl_resourceselect_str_106: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x20,0x43,0x6F,0x6E,0x66,0x69,0x72,0x6D,0x20,0x20,0x20,0x20,0x20,0x45,0x73,0x63,0x20,0x20,0x43,0x61,0x6E,0x63,0x65,0x6C,0x00
+cepl_resourceselect_str_107: .byte 0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x72,0x65,0x6A,0x65,0x63,0x74,0x65,0x64,0x2E,0x20,0x43,0x68,0x65,0x63,0x6B,0x20,0x79,0x6F,0x75,0x72,0x20,0x71,0x75,0x65,0x72,0x79,0x20,0x6F,0x72,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x45,0x73,0x63,0x2E,0x00
+cepl_resourceselect_str_108: .byte 0x46,0x69,0x65,0x6C,0x64,0x20,0x66,0x75,0x6C,0x6C,0x2E,0x20,0x49,0x6E,0x70,0x75,0x74,0x20,0x77,0x61,0x73,0x20,0x6E,0x6F,0x74,0x20,0x69,0x6E,0x73,0x65,0x72,0x74,0x65,0x64,0x2E,0x00
+cepl_resourceselect_str_109: .byte 0x55,0x73,0x65,0x20,0x6F,0x6E,0x65,0x20,0x6C,0x69,0x6E,0x65,0x20,0x6F,0x66,0x20,0x55,0x54,0x46,0x2D,0x38,0x20,0x74,0x65,0x78,0x74,0x2E,0x00
+cepl_resourceselect_str_110: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x61,0x20,0x6D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x6B,0x65,0x79,0x2E,0x00
+cepl_resourceselect_str_111: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x61,0x6E,0x20,0x49,0x44,0x20,0x73,0x68,0x6F,0x77,0x6E,0x20,0x6F,0x6E,0x20,0x74,0x68,0x69,0x73,0x20,0x70,0x61,0x67,0x65,0x2E,0x00
+cepl_resourceselect_str_112: .byte 0x49,0x6E,0x76,0x61,0x6C,0x69,0x64,0x20,0x69,0x6E,0x70,0x75,0x74,0x20,0x6F,0x72,0x20,0x71,0x75,0x65,0x72,0x79,0x20,0x74,0x6F,0x6F,0x20,0x6C,0x6F,0x6E,0x67,0x2E,0x20,0x45,0x64,0x69,0x74,0x20,0x74,0x68,0x65,0x20,0x66,0x69,0x65,0x6C,0x64,0x20,0x61,0x6E,0x64,0x20,0x72,0x65,0x74,0x72,0x79,0x2E,0x00
+cepl_resourceselect_str_113: .byte 0x2D,0x00
+cepl_resourceselect_str_114: .byte 0x50,0x41,0x43,0x4B,0x41,0x47,0x45,0x00
+cepl_resourceselect_str_115: .byte 0x4E,0x6F,0x20,0x6D,0x61,0x74,0x63,0x68,0x69,0x6E,0x67,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x20,0x6F,0x6E,0x20,0x74,0x68,0x69,0x73,0x20,0x70,0x61,0x67,0x65,0x2E,0x00
+cepl_resourceselect_str_116: .byte 0x4E,0x61,0x6D,0x65,0x00
+cepl_resourceselect_str_117: .byte 0x43,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x20,0x74,0x79,0x70,0x65,0x00
+cepl_resourceselect_str_118: .byte 0x42,0x79,0x74,0x65,0x73,0x00
+cepl_resourceselect_str_119: .byte 0x52,0x45,0x53,0x4F,0x55,0x52,0x43,0x45,0x53,0x45,0x4C,0x45,0x43,0x54,0x20,0x20,0x2F,0x20,0x20,0x50,0x61,0x67,0x65,0x20,0x00
+cepl_resourceselect_str_120: .byte 0x4C,0x61,0x74,0x65,0x73,0x74,0x20,0x20,0x20,0x20,0x7C,0x20,0x20,0x20,0x20,0x49,0x44,0x20,0x61,0x73,0x63,0x65,0x6E,0x64,0x69,0x6E,0x67,0x00
+cepl_resourceselect_str_121: .byte 0x41,0x6C,0x6C,0x20,0x76,0x65,0x72,0x73,0x69,0x6F,0x6E,0x73,0x20,0x20,0x20,0x20,0x7C,0x20,0x20,0x20,0x20,0x49,0x44,0x20,0x61,0x73,0x63,0x65,0x6E,0x64,0x69,0x6E,0x67,0x00
+cepl_resourceselect_str_122: .byte 0x41,0x6C,0x6C,0x20,0x76,0x65,0x72,0x73,0x69,0x6F,0x6E,0x73,0x20,0x20,0x20,0x20,0x7C,0x20,0x20,0x20,0x20,0x49,0x44,0x20,0x64,0x65,0x73,0x63,0x65,0x6E,0x64,0x69,0x6E,0x67,0x00
+cepl_resourceselect_str_123: .byte 0x4C,0x61,0x74,0x65,0x73,0x74,0x20,0x20,0x20,0x20,0x7C,0x20,0x20,0x20,0x20,0x49,0x44,0x20,0x64,0x65,0x73,0x63,0x65,0x6E,0x64,0x69,0x6E,0x67,0x00
+cepl_resourceselect_str_124: .byte 0x4F,0x6E,0x6C,0x79,0x20,0x70,0x61,0x67,0x65,0x00
+cepl_resourceselect_str_125: .byte 0x50,0x67,0x55,0x70,0x20,0x20,0x50,0x72,0x65,0x76,0x69,0x6F,0x75,0x73,0x20,0x70,0x61,0x67,0x65,0x00
+cepl_resourceselect_str_126: .byte 0x50,0x67,0x44,0x6E,0x20,0x20,0x4E,0x65,0x78,0x74,0x20,0x70,0x61,0x67,0x65,0x00
+cepl_resourceselect_str_127: .byte 0x50,0x67,0x55,0x70,0x20,0x20,0x50,0x72,0x65,0x76,0x69,0x6F,0x75,0x73,0x20,0x70,0x61,0x67,0x65,0x20,0x20,0x20,0x20,0x50,0x67,0x44,0x6E,0x20,0x20,0x4E,0x65,0x78,0x74,0x20,0x70,0x61,0x67,0x65,0x00
+cepl_resourceselect_str_128: .byte 0x44,0x65,0x73,0x63,0x72,0x69,0x70,0x74,0x69,0x6F,0x6E,0x00
+cepl_resourceselect_str_129: .byte 0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x73,0x00
+cepl_resourceselect_str_130: .byte 0x55,0x70,0x2F,0x44,0x6F,0x77,0x6E,0x20,0x20,0x4D,0x6F,0x76,0x65,0x20,0x20,0x20,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x20,0x20,0x20,0x49,0x20,0x20,0x49,0x6E,0x66,0x6F,0x20,0x20,0x20,0x20,0x44,0x20,0x20,0x49,0x44,0x20,0x20,0x20,0x20,0x45,0x73,0x63,0x20,0x20,0x43,0x61,0x6E,0x63,0x65,0x6C,0x00
+cepl_resourceselect_str_131: .byte 0x52,0x20,0x20,0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x20,0x20,0x20,0x54,0x20,0x20,0x48,0x69,0x73,0x74,0x6F,0x72,0x79,0x20,0x20,0x20,0x20,0x4F,0x20,0x20,0x4F,0x72,0x64,0x65,0x72,0x20,0x20,0x20,0x20,0x48,0x6F,0x6D,0x65,0x20,0x20,0x46,0x69,0x72,0x73,0x74,0x20,0x70,0x61,0x67,0x65,0x20,0x20,0x20,0x20,0x45,0x6E,0x64,0x20,0x20,0x4C,0x61,0x73,0x74,0x20,0x72,0x6F,0x77,0x00
+cepl_resourceselect_str_132: .byte 0x4E,0x61,0x76,0x69,0x67,0x61,0x74,0x69,0x6F,0x6E,0x20,0x72,0x65,0x61,0x64,0x79,0x00
+cepl_resourceselect_str_133: .byte 0x4E,0x61,0x76,0x69,0x67,0x61,0x74,0x69,0x6F,0x6E,0x20,0x72,0x65,0x61,0x64,0x79,0x20,0x20,0x20,0x20,0x52,0x20,0x20,0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x61,0x67,0x61,0x69,0x6E,0x20,0x20,0x20,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x20,0x52,0x65,0x74,0x75,0x72,0x6E,0x20,0x65,0x6D,0x70,0x74,0x79,0x00
+cepl_resourceselect_str_134: .byte 0x2D,0x2D,0x20,0x52,0x45,0x53,0x4F,0x55,0x52,0x43,0x45,0x53,0x45,0x4C,0x45,0x43,0x54,0x20,0x73,0x65,0x61,0x72,0x63,0x68,0x20,0x73,0x65,0x74,0x75,0x70,0x20,0x2D,0x2D,0x0A,0x00
+cepl_resourceselect_str_135: .byte 0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x6D,0x6F,0x64,0x65,0x20,0x28,0x45,0x6E,0x74,0x65,0x72,0x20,0x3D,0x20,0x4E,0x61,0x6D,0x65,0x20,0x2F,0x20,0x61,0x6C,0x6C,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_136: .byte 0x30,0x20,0x4E,0x61,0x6D,0x65,0x20,0x7C,0x20,0x31,0x20,0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x20,0x7C,0x20,0x32,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x7C,0x20,0x33,0x20,0x50,0x61,0x63,0x6B,0x61,0x67,0x65,0x0A,0x00
+cepl_resourceselect_str_137: .byte 0x34,0x20,0x49,0x44,0x20,0x7C,0x20,0x35,0x20,0x43,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x20,0x7C,0x20,0x36,0x20,0x45,0x78,0x70,0x72,0x65,0x73,0x73,0x69,0x6F,0x6E,0x20,0x7C,0x20,0x51,0x20,0x43,0x61,0x6E,0x63,0x65,0x6C,0x0A,0x00
+cepl_resourceselect_str_138: .byte 0x49,0x6E,0x76,0x61,0x6C,0x69,0x64,0x20,0x73,0x65,0x61,0x72,0x63,0x68,0x20,0x6D,0x6F,0x64,0x65,0x3B,0x20,0x74,0x72,0x79,0x20,0x61,0x67,0x61,0x69,0x6E,0x2E,0x0A,0x00
+cepl_resourceselect_str_139: .byte 0x2D,0x2D,0x20,0x53,0x45,0x41,0x52,0x43,0x48,0x20,0x51,0x55,0x45,0x52,0x59,0x20,0x28,0x45,0x6E,0x74,0x65,0x72,0x20,0x74,0x6F,0x20,0x73,0x65,0x61,0x72,0x63,0x68,0x29,0x20,0x2D,0x2D,0x0A,0x00
+cepl_resourceselect_str_140: .byte 0x4E,0x61,0x6D,0x65,0x20,0x63,0x6F,0x6E,0x74,0x61,0x69,0x6E,0x73,0x20,0x28,0x65,0x6D,0x70,0x74,0x79,0x20,0x3D,0x20,0x61,0x6C,0x6C,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_141: .byte 0x53,0x75,0x62,0x6A,0x65,0x63,0x74,0x20,0x28,0x65,0x78,0x61,0x63,0x74,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_142: .byte 0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x6B,0x65,0x79,0x3A,0x0A,0x00
+cepl_resourceselect_str_143: .byte 0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x74,0x65,0x78,0x74,0x20,0x76,0x61,0x6C,0x75,0x65,0x20,0x28,0x65,0x6D,0x70,0x74,0x79,0x20,0x61,0x6C,0x6C,0x6F,0x77,0x65,0x64,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_144: .byte 0x50,0x61,0x63,0x6B,0x61,0x67,0x65,0x20,0x49,0x44,0x3A,0x0A,0x00
+cepl_resourceselect_str_145: .byte 0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x3A,0x0A,0x00
+cepl_resourceselect_str_146: .byte 0x43,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x20,0x63,0x6F,0x6E,0x74,0x61,0x69,0x6E,0x73,0x20,0x28,0x6E,0x6F,0x6E,0x65,0x6D,0x70,0x74,0x79,0x20,0x74,0x65,0x78,0x74,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_147: .byte 0x45,0x78,0x70,0x72,0x65,0x73,0x73,0x69,0x6F,0x6E,0x20,0x28,0x41,0x4E,0x44,0x20,0x2F,0x20,0x4F,0x52,0x20,0x2F,0x20,0x4E,0x4F,0x54,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_148: .byte 0x49,0x6E,0x76,0x61,0x6C,0x69,0x64,0x20,0x69,0x6E,0x70,0x75,0x74,0x20,0x6F,0x72,0x20,0x71,0x75,0x65,0x72,0x79,0x20,0x74,0x6F,0x6F,0x20,0x6C,0x6F,0x6E,0x67,0x3B,0x20,0x74,0x72,0x79,0x20,0x61,0x67,0x61,0x69,0x6E,0x2E,0x0A,0x00
+cepl_resourceselect_str_149: .byte 0x43,0x61,0x74,0x61,0x6C,0x6F,0x67,0x20,0x63,0x68,0x61,0x6E,0x67,0x65,0x64,0x3B,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x69,0x6E,0x67,0x20,0x74,0x6F,0x20,0x66,0x69,0x72,0x73,0x74,0x20,0x70,0x61,0x67,0x65,0x2E,0x0A,0x00
+cepl_resourceselect_str_150: .byte 0x2D,0x2D,0x20,0x52,0x45,0x53,0x4F,0x55,0x52,0x43,0x45,0x53,0x45,0x4C,0x45,0x43,0x54,0x20,0x72,0x65,0x73,0x75,0x6C,0x74,0x73,0x20,0x7C,0x20,0x50,0x61,0x67,0x65,0x20,0x00
+cepl_resourceselect_str_151: .byte 0x20,0x7C,0x20,0x00
+cepl_resourceselect_str_152: .byte 0x54,0x65,0x72,0x6D,0x69,0x6E,0x61,0x6C,0x00
+cepl_resourceselect_str_153: .byte 0x41,0x6C,0x6C,0x00
+cepl_resourceselect_str_154: .byte 0x20,0x49,0x44,0x20,0x64,0x65,0x73,0x63,0x00
+cepl_resourceselect_str_155: .byte 0x20,0x49,0x44,0x20,0x61,0x73,0x63,0x00
+cepl_resourceselect_str_156: .byte 0x20,0x2D,0x2D,0x00
+cepl_resourceselect_str_157: .byte 0x4E,0x6F,0x20,0x6D,0x61,0x74,0x63,0x68,0x69,0x6E,0x67,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x20,0x6F,0x6E,0x20,0x74,0x68,0x69,0x73,0x20,0x70,0x61,0x67,0x65,0x2E,0x0A,0x00
+cepl_resourceselect_str_158: .byte 0x49,0x44,0x20,0x00
+cepl_resourceselect_str_159: .byte 0x52,0x20,0x53,0x65,0x61,0x72,0x63,0x68,0x20,0x7C,0x20,0x4E,0x20,0x4E,0x65,0x78,0x74,0x20,0x7C,0x20,0x50,0x20,0x50,0x72,0x65,0x76,0x69,0x6F,0x75,0x73,0x20,0x7C,0x20,0x46,0x20,0x46,0x69,0x72,0x73,0x74,0x20,0x7C,0x20,0x54,0x20,0x48,0x69,0x73,0x74,0x6F,0x72,0x79,0x20,0x7C,0x20,0x4F,0x20,0x4F,0x72,0x64,0x65,0x72,0x0A,0x00
+cepl_resourceselect_str_160: .byte 0x49,0x20,0x49,0x6E,0x66,0x6F,0x20,0x7C,0x20,0x51,0x20,0x43,0x61,0x6E,0x63,0x65,0x6C,0x20,0x7C,0x20,0x5A,0x20,0x45,0x6D,0x70,0x74,0x79,0x0A,0x00
+cepl_resourceselect_str_161: .byte 0x49,0x44,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x28,0x73,0x68,0x6F,0x77,0x6E,0x20,0x49,0x44,0x20,0x6F,0x72,0x20,0x63,0x6F,0x6D,0x6D,0x61,0x6E,0x64,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_162: .byte 0x4C,0x61,0x73,0x74,0x20,0x70,0x61,0x67,0x65,0x2E,0x0A,0x00
+cepl_resourceselect_str_163: .byte 0x49,0x6E,0x66,0x6F,0x20,0x49,0x44,0x20,0x28,0x73,0x68,0x6F,0x77,0x6E,0x20,0x49,0x44,0x29,0x3A,0x0A,0x00
+cepl_resourceselect_str_164: .byte 0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x6E,0x6F,0x20,0x6C,0x6F,0x6E,0x67,0x65,0x72,0x20,0x65,0x6C,0x69,0x67,0x69,0x62,0x6C,0x65,0x3B,0x20,0x73,0x74,0x61,0x72,0x74,0x20,0x61,0x20,0x6E,0x65,0x77,0x20,0x73,0x65,0x61,0x72,0x63,0x68,0x2E,0x0A,0x00
+cepl_resourceselect_str_165: .byte 0x49,0x44,0x20,0x6E,0x6F,0x74,0x20,0x6F,0x6E,0x20,0x74,0x68,0x69,0x73,0x20,0x70,0x61,0x67,0x65,0x2E,0x0A,0x00
+cepl_resourceselect_str_166: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x61,0x6E,0x20,0x49,0x44,0x20,0x73,0x68,0x6F,0x77,0x6E,0x20,0x6F,0x6E,0x20,0x74,0x68,0x69,0x73,0x20,0x70,0x61,0x67,0x65,0x20,0x6F,0x72,0x20,0x61,0x20,0x6D,0x65,0x6E,0x75,0x20,0x63,0x6F,0x6D,0x6D,0x61,0x6E,0x64,0x2E,0x0A,0x00
+cepl_resourceselect_str_167: .byte 0x55,0x73,0x65,0x20,0x52,0x20,0x2B,0x20,0x45,0x6E,0x74,0x65,0x72,0x20,0x74,0x6F,0x20,0x65,0x6E,0x74,0x65,0x72,0x20,0x61,0x20,0x6E,0x65,0x77,0x20,0x71,0x75,0x65,0x72,0x79,0x2E,0x0A,0x00
+cepl_resourceselect_str_168: .byte 0x45,0x6E,0x74,0x65,0x72,0x20,0x61,0x20,0x76,0x61,0x6C,0x69,0x64,0x20,0x6E,0x6F,0x6E,0x7A,0x65,0x72,0x6F,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x2E,0x0A,0x00
+; ---- language scalar data ----
+cepl_resourceselect_data_mode: .word 0
+cepl_resourceselect_data_menu_mode: .word 0
+cepl_resourceselect_data_nav_mode: .word 0
+cepl_resourceselect_data_viewflags: .word 3
+cepl_resourceselect_data_nav_row: .word 0
+cepl_resourceselect_data_nav_key: .word 0
+cepl_resourceselect_data_nav_io: .word 0
+cepl_resourceselect_data_nav_vis_managed: .word 0
+cepl_resourceselect_data_page_limit: .word 8
+cepl_resourceselect_data_label_limit: .word 64
+cepl_resourceselect_data_info_mode: .word 0
+cepl_resourceselect_data_name_deleted: .word 0
+cepl_resourceselect_data_type_limit: .word 24
+cepl_resourceselect_data_desc_limit: .word 64
+cepl_resourceselect_data_sub_limit: .word 24
+cepl_resourceselect_data_row_budget: .word 0
+cepl_resourceselect_data_detail_sub_page: .word 1
+cepl_resourceselect_data_detail_meta_page: .word 1
+cepl_resourceselect_data_ep: .word 0
+cepl_resourceselect_data_op: .word 0
+cepl_resourceselect_data_len: .word 0
+cepl_resourceselect_data_io: .word 0
+cepl_resourceselect_data_st: .word 0
+cepl_resourceselect_data_accepted: .word 0
+cepl_resourceselect_data_remote: .word 65535
+cepl_resourceselect_data_err: .word 0
+cepl_resourceselect_data_result: .word 0
+cepl_resourceselect_data_selected: .word 0,0
+cepl_resourceselect_data_own_geometry: .word 0
+cepl_resourceselect_data_host_cols: .word 0
+cepl_resourceselect_data_host_rows: .word 0
+cepl_resourceselect_data_flen: .word 0
+cepl_resourceselect_data_qlen: .word 0
+cepl_resourceselect_data_cursor: .word 0,0
+cepl_resourceselect_data_nextcursor: .word 0,0
+cepl_resourceselect_data_page: .word 0,0
+cepl_resourceselect_data_cnt: .word 0
+cepl_resourceselect_data_choice: .word 0
+cepl_resourceselect_data_valid: .word 0
+cepl_resourceselect_data_rid: .word 0,0
+cepl_resourceselect_data_i: .word 0
+cepl_resourceselect_data_temp: .word 0
+cepl_resourceselect_data_filterstr: .word 0,0
+cepl_resourceselect_data_querystr: .word 0,0
+cepl_resourceselect_data_cols_ui: .word 0
+cepl_resourceselect_data_rows_ui: .word 0
+cepl_resourceselect_data_wide: .word 0
+cepl_resourceselect_data_opened: .word 0
+cepl_resourceselect_data_ui: .word 0
+cepl_resourceselect_data_act: .word 0
+cepl_resourceselect_data_keycode: .word 0
+cepl_resourceselect_data_textchar: .word 0
+cepl_resourceselect_data_field_id: .word 0
+cepl_resourceselect_data_chosen: .word 0,0
+cepl_resourceselect_data_saved_id: .word 0,0
+cepl_resourceselect_data_saved_page: .word 0,0
+cepl_resourceselect_data_saved_next: .word 0,0
+cepl_resourceselect_data_saved_next_page: .word 0,0
+cepl_resourceselect_data_user_id: .word 0,0
+; ---- language arrays ----
+cepl_resourceselect_array_events: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_filterbuf: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_querybuf: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_appbuf: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_answer: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_metakey: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_rbuf: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_detail_cursor: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_browse_label: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_ids: .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_tokenword: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_decplaces: .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_id_text: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_names: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_kinds: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_sizes: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_descs: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_topics: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_tempbuf: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_titlebuf: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cepl_resourceselect_array_menu_ids: .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0

@@ -1,0 +1,9 @@
+Baseline: CePrUgna Complete Suite v1.1.19 STABLE.
+Compiler: CePr Language 0.15.5 STABLE.
+Browser toolchain: Browser SDK 0.3.18 STABLE.
+OS runtime target: CePrUgna OS Shell 0.9.0 STABLE.
+GRID dependency: GRID 0.2.2 STABLE, copied byte-for-byte from the previous Sudoku package.
+
+SUDOKU 0.2.0 and SUDOKUGAME 0.2.0 are derived from the project's own 0.1.0 RC1 sources.
+Solver/rules lineage is preserved; fixed START/GIVEN/ANSWER front-end dependence was
+replaced by randomized GENERATE + caller-owned fixed/solution storage.

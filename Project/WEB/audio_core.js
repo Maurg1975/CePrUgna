@@ -1,0 +1,19 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.AudioCore=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){'use strict';
+const EP_SYSTEM=0,EP_AUDIO=7;
+const OP_GET_CAP=1,OP_CAP=2,OP_CONFIG=3,OP_CONFIG_STATUS=4,OP_PCM=5,OP_CREDIT=6,OP_START=7,OP_STOP=8,OP_FLUSH=9;
+const FORMAT_U8=1;
+function u16(a,o){return(a[o]|(a[o+1]<<8))>>>0}function put16(a,v){a.push(v&255,(v>>>8)&255)}
+function buildFrame(ep,op,payload){payload=payload instanceof Uint8Array?payload:Uint8Array.from(payload||[]);let n=payload.length;if(n>255)throw Error('payload >255');let out=new Uint8Array(10+n);out.set([0xCE,0x50,1,ep&255,op&255,0,n,(~n)&255]);out.set(payload,8);let s=0;for(let i=2;i<8+n;i++)s=(s+out[i])&65535;out[8+n]=s&255;out[9+n]=s>>>8;return out}
+class FrameParser{constructor(onFrame,onReject){this.onFrame=onFrame;this.onReject=onReject||(()=>{});this.buf=[]}push(bytes){for(const b of bytes)this.buf.push(b);this.drain()}drain(){while(1){while(this.buf.length&&this.buf[0]!==0xCE)this.buf.shift();if(this.buf.length<2)return;if(this.buf[1]!==0x50){this.onReject('sync');this.buf.shift();continue}if(this.buf.length<8)return;if(this.buf[2]!==1||this.buf[5]!==0){this.onReject('header');this.buf.shift();continue}let n=this.buf[6];if((n^this.buf[7])!==255){this.onReject('length');this.buf.shift();continue}let total=10+n;if(this.buf.length<total)return;let f=Uint8Array.from(this.buf.slice(0,total)),s=0;for(let i=2;i<8+n;i++)s=(s+f[i])&65535;let w=f[8+n]|(f[9+n]<<8);if(s!==w){this.onReject('checksum');this.buf.shift();continue}this.buf.splice(0,total);this.onFrame({endpoint:f[3],opcode:f[4],payload:f.slice(8,8+n),raw:f})}}}
+function capabilities({minRate=1000,maxRate=48000,maxData=240,recommendedBps=8000,maxBuffer=4096}={}){let p=[0,1];put16(p,1);put16(p,1);p.push(1,maxData);put16(p,minRate);put16(p,maxRate);put16(p,recommendedBps);put16(p,maxBuffer);return buildFrame(EP_AUDIO,OP_CAP,p)}
+function decodeCaps(p){if(p.length!==16)return null;return{major:p[0],minor:p[1],classMask:u16(p,2),formatMask:u16(p,4),channelMask:p[6],maxData:p[7],minRate:u16(p,8),maxRate:u16(p,10),recommendedBps:u16(p,12),maxBuffer:u16(p,14)}}
+function configure(rate=8000,buffer=960,format=1,channels=1,flags=0){let p=[format,channels];put16(p,rate);put16(p,buffer);put16(p,flags);return buildFrame(EP_AUDIO,OP_CONFIG,p)}
+function decodeConfig(p){if(p.length!==8)return null;return{format:p[0],channels:p[1],rate:u16(p,2),buffer:u16(p,4),flags:u16(p,6)}}
+function configStatus(status,c){let p=[status,c?.format||0,c?.channels||0,0];put16(p,c?.rate||0);put16(p,c?.buffer||0);return buildFrame(EP_AUDIO,OP_CONFIG_STATUS,p)}
+function decodeConfigStatus(p){if(p.length!==8)return null;return{status:p[0],format:p[1],channels:p[2],reserved:p[3],rate:u16(p,4),buffer:u16(p,6)}}
+function pcm(seq,bytes){bytes=bytes instanceof Uint8Array?bytes:Uint8Array.from(bytes||[]);if(bytes.length<1||bytes.length>253)throw Error('PCM bytes 1..253');let p=[seq&255,(seq>>>8)&255,...bytes];return buildFrame(EP_AUDIO,OP_PCM,p)}
+function decodePcm(p){if(p.length<3)return null;return{seq:u16(p,0),bytes:p.slice(2)}}
+function credit(n){return buildFrame(EP_AUDIO,OP_CREDIT,[n&255,(n>>>8)&255])}function decodeCredit(p){return p.length===2?u16(p,0):null}
+function empty(op){return buildFrame(EP_AUDIO,op)}function close(){return buildFrame(0,1)}function closeAck(){return buildFrame(0,2)}
+function hex(b){return Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join(' ')}
+return{EP_SYSTEM,EP_AUDIO,OP_GET_CAP,OP_CAP,OP_CONFIG,OP_CONFIG_STATUS,OP_PCM,OP_CREDIT,OP_START,OP_STOP,OP_FLUSH,FORMAT_U8,u16,put16,buildFrame,FrameParser,capabilities,decodeCaps,configure,decodeConfig,configStatus,decodeConfigStatus,pcm,decodePcm,credit,decodeCredit,empty,close,closeAck,hex};});

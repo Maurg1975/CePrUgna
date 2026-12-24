@@ -1,0 +1,136 @@
+{
+  "release": "0.7.1 STABLE",
+  "date": "2026-09-15",
+  "type": "promotion-only",
+  "baseline": "0.7.0 STABLE",
+  "applicationCount": 10,
+  "promotedLabels": [
+    "DAMAGAME 0.2.5 RC2 -> 0.2.5 STABLE",
+    "SUDOKUGAME 0.2.0 RC1 -> 0.2.0 STABLE"
+  ],
+  "binaryRebuilds": 0,
+  "binaryByteChanges": 0,
+  "allApplicationsStable": true,
+  "applications": [
+    {
+      "name": "BRAZILGAME",
+      "v070ArtifactDirectory": "03_APPS/BRAZILGAME_v0.1.2_STABLE",
+      "v071ArtifactDirectory": "03_APPS/BRAZILGAME_v0.1.2_STABLE",
+      "v070Binary": "BRAZILGAME_v0.1.2_STABLE.bin",
+      "v071Binary": "BRAZILGAME_v0.1.2_STABLE.bin",
+      "bytes": 32219,
+      "sum16": "0x5BC6",
+      "sha256": "dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "CHECKERSGAME",
+      "v070ArtifactDirectory": "03_APPS/CHECKERSGAME_v0.1.0_STABLE",
+      "v071ArtifactDirectory": "03_APPS/CHECKERSGAME_v0.1.0_STABLE",
+      "v070Binary": "CHECKERSGAME_v0.1.0_STABLE.bin",
+      "v071Binary": "CHECKERSGAME_v0.1.0_STABLE.bin",
+      "bytes": 27843,
+      "sum16": "0xE087",
+      "sha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "DAMAGAME",
+      "v070ArtifactDirectory": "03_APPS/DAMAGAME_v0.2.5_RC2",
+      "v071ArtifactDirectory": "03_APPS/DAMAGAME_v0.2.5_STABLE",
+      "v070Binary": "DAMAGAME_v0.2.5_RC2.bin",
+      "v071Binary": "DAMAGAME_v0.2.5_STABLE.bin",
+      "bytes": 28156,
+      "sum16": "0x20A4",
+      "sha256": "b8732d3a25d19b851b566bf2df2d244813c140a978c65f12cfd2263a5cba749a",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "FOURGAME",
+      "v070ArtifactDirectory": "03_APPS/FOURGAME_v0.2.2_STABLE",
+      "v071ArtifactDirectory": "03_APPS/FOURGAME_v0.2.2_STABLE",
+      "v070Binary": "FOURGAME_v0.2.2_STABLE.bin",
+      "v071Binary": "FOURGAME_v0.2.2_STABLE.bin",
+      "bytes": 19928,
+      "sum16": "0x69CE",
+      "sha256": "2b76cd859e4a81c33c17024d2916da10bc49f5aeec46943123064ffd82c98b89",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "INTERNATIONALGAME",
+      "v070ArtifactDirectory": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE",
+      "v071ArtifactDirectory": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE",
+      "v070Binary": "INTERNATIONALGAME_v0.1.2_STABLE.bin",
+      "v071Binary": "INTERNATIONALGAME_v0.1.2_STABLE.bin",
+      "bytes": 37217,
+      "sum16": "0x3BB0",
+      "sha256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "NAVALGAME",
+      "v070ArtifactDirectory": "03_APPS/NAVALGAME_v0.1.3_STABLE",
+      "v071ArtifactDirectory": "03_APPS/NAVALGAME_v0.1.3_STABLE",
+      "v070Binary": "NAVALGAME_v0.1.3_STABLE.bin",
+      "v071Binary": "NAVALGAME_v0.1.3_STABLE.bin",
+      "bytes": 15114,
+      "sum16": "0xEC80",
+      "sha256": "e1d9877465ef0f6685e4b87e5aa41b455aae94644661d293d72b53713557b736",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "REVERSIGAME",
+      "v070ArtifactDirectory": "03_APPS/REVERSIGAME_v0.3.0_STABLE",
+      "v071ArtifactDirectory": "03_APPS/REVERSIGAME_v0.3.0_STABLE",
+      "v070Binary": "REVERSIGAME_v0.3.0_STABLE.bin",
+      "v071Binary": "REVERSIGAME_v0.3.0_STABLE.bin",
+      "bytes": 19176,
+      "sum16": "0x263B",
+      "sha256": "42d3df7f12eef9cbb8d0abe960e3c44876c9fb7e0d651fe01a36c4400d9295c8",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "RUSSIANGAME",
+      "v070ArtifactDirectory": "03_APPS/RUSSIANGAME_v0.1.2_STABLE",
+      "v071ArtifactDirectory": "03_APPS/RUSSIANGAME_v0.1.2_STABLE",
+      "v070Binary": "RUSSIANGAME_v0.1.2_STABLE.bin",
+      "v071Binary": "RUSSIANGAME_v0.1.2_STABLE.bin",
+      "bytes": 37559,
+      "sum16": "0x757F",
+      "sha256": "02811ed3d1b1b83f48417d5d773f0ac8e4e8036f3a71d2728bd8e58a6bd78edb",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "SUDOKUGAME",
+      "v070ArtifactDirectory": "03_APPS/SUDOKUGAME_v0.2.0_RC1",
+      "v071ArtifactDirectory": "03_APPS/SUDOKUGAME_v0.2.0_STABLE",
+      "v070Binary": "SUDOKUGAME_v0.2.0_RC1.bin",
+      "v071Binary": "SUDOKUGAME_v0.2.0_STABLE.bin",
+      "bytes": 10163,
+      "sum16": "0x5A31",
+      "sha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    },
+    {
+      "name": "TRISGAME",
+      "v070ArtifactDirectory": "03_APPS/TRISGAME_v0.2.0_STABLE",
+      "v071ArtifactDirectory": "03_APPS/TRISGAME_v0.2.0_STABLE",
+      "v070Binary": "TRISGAME_v0.2.0_STABLE.bin",
+      "v071Binary": "TRISGAME_v0.2.0_STABLE.bin",
+      "bytes": 7065,
+      "sum16": "0x027E",
+      "sha256": "459bf3e58025d8a00d70d44b4980961cf755e44751ced9459cc450b76049a000",
+      "identityPreserved": true,
+      "statusV071": "STABLE"
+    }
+  ]
+}

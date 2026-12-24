@@ -1,0 +1,438 @@
+; CePrUgna RESOURCE PICKER v0.1.2 FILE053 RC1
+; Standalone, generic metadata filter -> stable ID. Never reads BLOB.
+; UI is synchronous and owns EVENT AWAIT only during its CHOOSE call.
+; ID 0 means no selection; LAST_STATUS distinguishes cancel, empty and errors.
+ARRAY EVENTS BYTE 255 0
+ARRAY RBUF BYTE 192 0
+ARRAY BROWSE_LABEL BYTE 65 0
+ARRAY BROWSE_IDS U32 8 0
+ARRAY BROWSE_HISTORY U32 32 0
+ARRAY ANSWER BYTE 32 0
+ARRAY FILTER_KEY BYTE 129 0
+ARRAY FILTER_VALUE BYTE 193 0
+VAR KEY_NAME STR 0
+VAR VALUE_NAME STR 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR ST U16 0
+VAR OK U16 0
+VAR ACTIVE U16 0
+VAR RESP U16 0
+VAR INFLIGHT U16 0
+VAR PAGE U16 0
+VAR PAGE_COUNT U16 0
+VAR PAGE_INDEX U16 0
+VAR PAGE_READY U16 0
+VAR PAGE_MORE U16 0
+VAR PAGE_NEXT U32 0
+VAR PAGE_AFTER U32 0
+VAR ENTRY_ID U32 0
+VAR CHOICE BYTE 0
+VAR SELECTED_ID U32 0
+VAR SELECT_STATUS U16 0
+VAR NAMES_UNSUPPORTED U16 0
+VAR TEMP U16 0
+
+DEFINE WAITFILE
+    SET OK 0
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            LINE "PICKER: LINK error"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        IF EQ ACCEPTED 2
+            LINE "PICKER: malformed FILE response"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET ACTIVE 0
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                LINE "PICKER: system error"
+                RETURN
+            END
+        END
+    END
+    FILE STATUS ST
+    SET OK 1
+    RETURN
+END
+
+DEFINE BUILD_LABEL U16 COUNT U16
+    VAR READP U16 0
+    VAR WRITEP U16 0
+    VAR NEED U16 0
+    VAR P U16 0
+    VAR TESTP U16 0
+    VAR CODE_BYTES U16 0
+    VAR J U16 0
+    VAR BAD U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR C BYTE 0
+    VAR D BYTE 0
+    WHILE LT READP COUNT
+        IF LT WRITEP 64
+            LOAD C RBUF READP
+            IF EQ C 10
+                SET READP COUNT
+            ELSE
+                IF EQ C 13
+                    SET READP COUNT
+                ELSE
+                    IF LT C 128
+                        IF LT C 32
+                            SET C 63
+                        END
+                        IF EQ C 127
+                            SET C 63
+                        END
+                        STORE BROWSE_LABEL WRITEP C
+                        ADD WRITEP 1
+                        ADD READP 1
+                    ELSE
+                        SET NEED 0
+                        SET BAD 0
+                        IF LT C 194
+                            SET BAD 1
+                        ELSE
+                            IF LT C 224
+                                SET NEED 1
+                            ELSE
+                                IF LT C 240
+                                    SET NEED 2
+                                ELSE
+                                    IF LT C 245
+                                        SET NEED 3
+                                    ELSE
+                                        SET BAD 1
+                                    END
+                                END
+                            END
+                        END
+                        SET CODE_BYTES NEED
+                        ADD CODE_BYTES 1
+                        SET P READP
+                        ADD P CODE_BYTES
+                        IF LT COUNT P
+                            SET BAD 1
+                        END
+                        SET P WRITEP
+                        ADD P CODE_BYTES
+                        IF LT 64 P
+                            SET BAD 1
+                        END
+                        SET LO 128
+                        SET HI 191
+                        IF EQ C 224
+                            SET LO 160
+                        END
+                        IF EQ C 237
+                            SET HI 159
+                        END
+                        IF EQ C 240
+                            SET LO 144
+                        END
+                        IF EQ C 244
+                            SET HI 143
+                        END
+                        IF EQ BAD 0
+                            SET J 0
+                            WHILE LT J NEED
+                                SET TESTP READP
+                                ADD TESTP 1
+                                ADD TESTP J
+                                LOAD D RBUF TESTP
+                                IF LT D LO
+                                    SET BAD 1
+                                END
+                                IF LT HI D
+                                    SET BAD 1
+                                END
+                                SET LO 128
+                                SET HI 191
+                                ADD J 1
+                            END
+                        END
+                        IF EQ BAD 1
+                            STORE BROWSE_LABEL WRITEP 63
+                            ADD WRITEP 1
+                            ADD READP 1
+                        ELSE
+                            SET J 0
+                            WHILE LT J CODE_BYTES
+                                SET TESTP READP
+                                ADD TESTP J
+                                LOAD D RBUF TESTP
+                                STORE BROWSE_LABEL WRITEP D
+                                ADD WRITEP 1
+                                ADD J 1
+                            END
+                            ADD READP CODE_BYTES
+                        END
+                    END
+                END
+            END
+        ELSE
+            SET READP COUNT
+        END
+    END
+    STORE BROWSE_LABEL WRITEP 0
+    RETURN WRITEP
+END
+
+
+DEFINE PRINT_NAME DOCID U32
+    VAR N U16 0
+    FILE NAME_GET RESP DOCID
+    IF NE RESP 0
+        CONSOLE WRITE "[name send error]"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        CONSOLE WRITE "[name response error]"
+        RETURN
+    END
+    IF NE ST 0
+        IF EQ ST 9
+            SET NAMES_UNSUPPORTED 1
+            CONSOLE WRITE "[name unsupported]"
+        ELSE
+            IF EQ ST 11
+                CONSOLE WRITE "[name too long]"
+            ELSE
+                CONSOLE WRITE "[name unavailable]"
+            END
+        END
+        RETURN
+    END
+    FILE NAME_DATA N RBUF 161
+    IF EQ N 0xFFFF
+        CONSOLE WRITE "[invalid name]"
+        RETURN
+    END
+    IF EQ N 0
+        CONSOLE WRITE "[unnamed]"
+        RETURN
+    END
+    CALL N BUILD_LABEL N
+    IF EQ N 0
+        CONSOLE WRITE "[unnamed]"
+    ELSE
+        CONSOLE WRITE BROWSE_LABEL
+    END
+    RETURN
+END
+
+DEFINE FETCH_PAGE KEY STR VALUE STR
+    SET PAGE_READY 0
+    LOAD PAGE_AFTER BROWSE_HISTORY PAGE
+    FILE META_CURSOR RESP PAGE_AFTER
+    IF NE RESP 0
+        LINE "PICKER: invalid cursor"
+        RETURN
+    END
+    FILE META_FIND RESP 8 KEY VALUE
+    IF NE RESP 0
+        LINE "PICKER: META_FIND send error"
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    IF NE ST 0
+        CONSOLE WRITE "PICKER: META_FIND status "
+        CONSOLE PRINT ST 10
+        CONSOLE NL
+        RETURN
+    END
+    FILE META_COUNT PAGE_COUNT
+    FILE META_NEXT PAGE_NEXT
+    SET PAGE_INDEX 0
+    WHILE LT PAGE_INDEX PAGE_COUNT
+        FILE META_ID ENTRY_ID PAGE_INDEX
+        STORE BROWSE_IDS PAGE_INDEX ENTRY_ID
+        ADD PAGE_INDEX 1
+    END
+    SET PAGE_READY 1
+    RETURN
+END
+
+; External ABI: returns stable resource ID, or zero on cancel/error.
+; No BLOB inspection and no consumer application dependency.
+DEFINE CHOOSE U32 KEY STR VALUE STR
+    SET SELECTED_ID 0
+    SET SELECT_STATUS 2
+    FILE INFLIGHT INFLIGHT
+    IF NE INFLIGHT 0
+        LINE "PICKER: FILE request already active"
+        SET SELECT_STATUS 3
+        RETURN 0
+    END
+    SET PAGE 0
+    STORE BROWSE_HISTORY 0 0
+    SET PAGE_MORE 1
+    WHILE EQ PAGE_MORE 1
+        CALL FETCH_PAGE KEY VALUE
+        IF EQ PAGE_READY 0
+            SET SELECT_STATUS 3
+            RETURN 0
+        END
+        CONSOLE NL
+        LINE "PICKER: RESOURCES (filtered by metadata)"
+        CONSOLE WRITE "Filter: "
+        CONSOLE WRITE KEY
+        CONSOLE WRITE " = "
+        CONSOLE WRITE VALUE
+        CONSOLE NL
+        IF EQ PAGE_COUNT 0
+            IF EQ PAGE 0
+                LINE "PICKER: No matching resources"
+                SET SELECT_STATUS 4
+                RETURN 0
+            ELSE
+                ; A stale or exhausted next page: transparently return to previous.
+                LINE "PICKER: End of results"
+                SUB PAGE 1
+            END
+        ELSE
+            SET NAMES_UNSUPPORTED 0
+            SET PAGE_INDEX 0
+            WHILE LT PAGE_INDEX PAGE_COUNT
+                LOAD ENTRY_ID BROWSE_IDS PAGE_INDEX
+                SET TEMP PAGE_INDEX
+                ADD TEMP 1
+                CONSOLE PRINT TEMP 10
+                CONSOLE WRITE ") ID "
+                CONSOLE PRINT ENTRY_ID 10
+                CONSOLE WRITE "  "
+                CALL PRINT_NAME ENTRY_ID
+                CONSOLE NL
+                ADD PAGE_INDEX 1
+            END
+            IF EQ NAMES_UNSUPPORTED 1
+                LINE "PICKER: NAME_GET unavailable (update Browser Client)"
+            END
+            LINE "1-8 Select | N Next | P Previous | Q Cancel"
+            CONSOLE READ ANSWER ST
+            IF NE ST 0
+                LINE "PICKER: invalid input"
+            ELSE
+                LOAD CHOICE ANSWER 0
+                IF EQ CHOICE 81
+                    SET PAGE_MORE 0
+                END
+                IF EQ CHOICE 113
+                    SET PAGE_MORE 0
+                END
+                IF EQ CHOICE 78
+                    IF NE PAGE_NEXT 0
+                        IF LT PAGE 31
+                            ADD PAGE 1
+                            STORE BROWSE_HISTORY PAGE PAGE_NEXT
+                        ELSE
+                            LINE "PICKER: page limit (32)"
+                        END
+                    ELSE
+                        LINE "PICKER: last page"
+                    END
+                END
+                IF EQ CHOICE 110
+                    IF NE PAGE_NEXT 0
+                        IF LT PAGE 31
+                            ADD PAGE 1
+                            STORE BROWSE_HISTORY PAGE PAGE_NEXT
+                        ELSE
+                            LINE "PICKER: page limit (32)"
+                        END
+                    ELSE
+                        LINE "PICKER: last page"
+                    END
+                END
+                IF EQ CHOICE 80
+                    IF NE PAGE 0
+                        SUB PAGE 1
+                    END
+                END
+                IF EQ CHOICE 112
+                    IF NE PAGE 0
+                        SUB PAGE 1
+                    END
+                END
+                IF LT 48 CHOICE
+                    IF LT CHOICE 57
+                        SET PAGE_INDEX CHOICE
+                        SUB PAGE_INDEX 49
+                        IF LT PAGE_INDEX PAGE_COUNT
+                            LOAD SELECTED_ID BROWSE_IDS PAGE_INDEX
+                            SET SELECT_STATUS 1
+                            RETURN SELECTED_ID
+                        ELSE
+                            LINE "PICKER: invalid selection"
+                        END
+                    END
+                END
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE LAST_ID U32
+    RETURN SELECTED_ID
+END
+
+; 1 SELECTED, 2 CANCEL, 3 ERROR, 4 NO_MATCH
+DEFINE LAST_STATUS U16
+    RETURN SELECT_STATUS
+END
+
+DEFINE PRINT_LAST
+    IF EQ SELECT_STATUS 4
+        ; CHOOSE already reported the empty query; avoid duplicate output.
+        RETURN
+    END
+    IF EQ SELECT_STATUS 1
+        CONSOLE WRITE "PICKER: Selected ID "
+        CONSOLE PRINT SELECTED_ID 10
+        CONSOLE NL
+    ELSE
+        LINE "PICKER: No selected ID"
+    END
+    RETURN
+END
+
+DEFINE SELECT_TEXT
+    CALL ENTRY_ID CHOOSE "content.type" "text/plain"
+    CALL PRINT_LAST
+    RETURN
+END
+
+DEFINE SELECT_INTERACTIVE
+    LINE "PICKER: Metadata key (e.g. content.type):"
+    CONSOLE READ FILTER_KEY ST
+    IF NE ST 0
+        LINE "PICKER: Invalid key"
+        RETURN
+    END
+    LINE "PICKER: Metadata value (e.g. application/octet-stream):"
+    CONSOLE READ FILTER_VALUE ST
+    IF NE ST 0
+        LINE "PICKER: Invalid value"
+        RETURN
+    END
+    SET KEY_NAME FILTER_KEY
+    SET VALUE_NAME FILTER_VALUE
+    CALL ENTRY_ID CHOOSE KEY_NAME VALUE_NAME
+    CALL PRINT_LAST
+    RETURN
+END

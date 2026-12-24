@@ -1,0 +1,13 @@
+CePrUgna SUDOKU 0.2.0 RC1
+Copyright / licensing note
+==========================
+
+No third-party Sudoku implementation, generator, solver, puzzle database, book puzzle,
+web puzzle or application code was copied or adapted.
+
+The solver, generator and the three base clue masks are original CePrUgna project
+material. Runtime puzzles are generated through original code by transformations of
+those base masks.
+
+The Sudoku rules themselves are game rules/methods rather than copied expressive
+content. The package does not include third-party branding or artwork.

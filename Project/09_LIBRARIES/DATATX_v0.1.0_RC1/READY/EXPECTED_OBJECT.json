@@ -1,0 +1,7 @@
+{
+  "file": "DATADEMO_EXPECTED.bin",
+  "bytes": 1024,
+  "formula": "(19 + 73*i) mod 256",
+  "crc32": "32289109",
+  "sha256": "e051d1007607de494c073da3c29903d6c0abfee7a4c0609f560a340a1947b470"
+}

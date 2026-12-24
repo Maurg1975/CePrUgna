@@ -1,0 +1,26 @@
+{
+  "artifact": "CePrUgna_SUDOKUGAME_v0.2.0_RC1_Browser.html",
+  "browserSDK": "0.3.18 STABLE",
+  "ceprLanguage": "0.15.5 STABLE",
+  "embeddedOS": "0.9.0 STABLE",
+  "offlineSingleHTML": true,
+  "embeddedRuntimeLibraries": ["GRID 0.2.2 STABLE", "SUDOKU 0.2.0 RC1"],
+  "defaultCommand": "SUDOKUGAME RUN",
+  "javascriptSyntax": "PASS",
+  "browserToolchainBuild": {
+    "status": "PASS",
+    "size": 10163,
+    "sum16": "0x5A31",
+    "sha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20",
+    "picAudit": "PASS",
+    "symbolicChecks": 3256,
+    "warnings": 0,
+    "linked": ["SUDOKUGAME 0.2.0", "GRID 0.2.2", "SUDOKU 0.2.0"]
+  },
+  "binaryIdentityWithPackagedArtifact": {
+    "status": "PASS",
+    "byteForByte": true,
+    "size": 10163,
+    "sha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20"
+  }
+}

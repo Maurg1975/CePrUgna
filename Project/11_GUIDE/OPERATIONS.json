@@ -1,0 +1,153 @@
+[
+  {
+    "name": "DATA",
+    "description": "Typed data with BYTE/U16/S16/U32/STR scalars and BYTE/U16/S16/U32 arrays. VAR/ARRAY bind to the nearest allocatable compiler-library scope.",
+    "operations": [
+      "CONST",
+      "VAR",
+      "ARRAY",
+      "SET"
+    ]
+  },
+  {
+    "name": "MATH",
+    "description": "Type-directed integer arithmetic. U16/S16 use 16-bit wrap semantics; U32 ADD/SUB are full-width; signed MUL/DIV/MOD reuse Base ABI unsigned primitives with sign normalization.",
+    "operations": [
+      "ADD",
+      "SUB",
+      "MUL",
+      "DIV",
+      "MOD"
+    ]
+  },
+  {
+    "name": "BIT",
+    "description": "Type-directed bit operations over BYTE/U16/S16/U32. S16 shifts are logical bit shifts; BYTE results are masked to 8 bits.",
+    "operations": [
+      "NAND",
+      "NOT",
+      "AND",
+      "OR",
+      "XOR",
+      "SHL",
+      "SHR"
+    ]
+  },
+  {
+    "name": "CMP",
+    "description": "Type-directed conditions. S16 uses signed ordering; U32 EQ/NE/LT/NZ operate on the full 32-bit value.",
+    "operations": [
+      "LT",
+      "EQ",
+      "NE",
+      "NZ"
+    ]
+  },
+  {
+    "name": "FLOW",
+    "description": "General IF/ELSE/WHILE block expansion; condition semantics remain delegated.",
+    "operations": [
+      "IF",
+      "ELSE",
+      "WHILE"
+    ]
+  },
+  {
+    "name": "MEM",
+    "description": "Typed BYTE/U16/S16/U32 array and raw-memory access. COPY has memmove semantics and is safe for overlapping regions. FILL infers array width/length.",
+    "operations": [
+      "LOAD",
+      "STORE",
+      "COPY",
+      "FILL"
+    ]
+  },
+  {
+    "name": "SEQ",
+    "description": "General sequence algorithms over BYTE/U16/S16 arrays or explicit 16-bit address/count ranges. U32 arrays remain available through MEM operations; FIND returns the sequence length when no match exists.",
+    "operations": [
+      "SUM",
+      "COUNT",
+      "FIND"
+    ]
+  },
+  {
+    "name": "TEXT",
+    "description": "Minimal byte-string operations over NUL-terminated text: byte length, bounded text copy, lexical compare, and typed numeric parse.",
+    "operations": [
+      "LENGTH",
+      "TEXTCOPY",
+      "COMPARE",
+      "PARSE"
+    ]
+  },
+  {
+    "name": "FUNC",
+    "description": "Typed functions with register-first internal calls and transparent stack passing for excess parameters. DEFINE is an allocatable-scope provider; function semantics stay in FUNC while local DATA allocation is supplied through the generic scope contract.",
+    "operations": [
+      "DEFINE",
+      "RETURN",
+      "CALL"
+    ]
+  },
+  {
+    "name": "CONSOLE",
+    "description": "General console I/O over Base ABI 0.5. PRINT is typed; GETC is primitive input; READ performs canonical interactive line input with remote echo, BS/DEL editing and bounded NUL termination (status 0 OK, 1 truncated, 2 I/O).",
+    "operations": [
+      "WRITE",
+      "LINE",
+      "NL",
+      "PRINT",
+      "PUTC",
+      "GETC",
+      "READ"
+    ]
+  },
+  {
+    "name": "ENDPOINT",
+    "description": "OS-owned LINK payloads. TRANSMIT/RECEIVE never open or close a session.",
+    "operations": [
+      "TRANSMIT",
+      "RECEIVE"
+    ]
+  },
+  {
+    "name": "EVENT",
+    "description": "ABI 0.9 ordered LINK events and explicit input interest.",
+    "operations": [
+      "AWAIT",
+      "PUBLISH",
+      "INTEREST"
+    ]
+  },
+  {
+    "name": "STREAM",
+    "description": "Transparent explicit-length byte stream over Base ABI 0.5. Unlike CONSOLE, SEND/RECV never translate CR/LF, interpret NUL, echo or edit bytes.",
+    "operations": [
+      "SEND",
+      "RECV"
+    ]
+  },
+  {
+    "name": "DYNMEM",
+    "description": "CePr bridge for Dynamic Memory Extension ABI v0.1. Canonical syntax uses DYNMEM <operation> ...; STATUS 0 means success and 0xFFFF means the DMA1 extension is absent.",
+    "operations": [
+      "INFO",
+      "ALLOC",
+      "MARK",
+      "RELEASE",
+      "RESET",
+      "POOLCREATE",
+      "POOLGET",
+      "POOLFREE",
+      "POOLDESTROY"
+    ]
+  },
+  {
+    "name": "ASM",
+    "description": "Explicit R4A32 escape hatch.",
+    "operations": [
+      "EMIT"
+    ]
+  }
+]

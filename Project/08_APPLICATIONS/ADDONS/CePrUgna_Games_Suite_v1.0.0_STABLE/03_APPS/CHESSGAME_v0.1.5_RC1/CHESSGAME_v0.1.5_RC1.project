@@ -1,0 +1,6 @@
+REM "CePrUgna interactive orthodox chess with heuristic/tactical AI"
+MODULE CHESSGAME
+VERSION 0 1 5
+USE CHESS 0.1.2
+USE CHESSAI 0.1.4
+COMMAND RUN RUN

@@ -1,0 +1,21 @@
+{
+  "from": "v0.8.1 RC2",
+  "to": "v0.8.1 STABLE",
+  "date": "2026-11-02",
+  "mode": "exact binaries retained",
+  "games": {
+    "INTERNATIONALGAME_v0.1.3_RC2": "6596d412e2c34639644e25301107fcaf3db31c2bfb21c573d5f5909d53d34938",
+    "SUDOKUGAME_v0.2.1_RC1": "e2df2ae15c1005ad9ca629534280be2a18db740057a10f3c3027ab6930a43ecf",
+    "CHECKERSGAME_v0.1.1_RC1": "5087dc76e1f79f596eaa42fce97ff145b4e4858e092ea32d8e07a934da149d75",
+    "TRISGAME_v0.2.1_RC1": "4a39815900c3a6fdad24e2606c00992809969971a637ade78a84bbc3d6d08b41",
+    "RUSSIANGAME_v0.1.3_RC2": "2ac16a1501880053a84a41874594346aa00a32490fa6c4defa9aae5f396af2c1",
+    "CHESSGAME_v0.1.5_RC1": "2c06c24249f9e159687e10c4c8a41da3e71f8f4d6180c3c6f065bc665272c791",
+    "DAMAGAME_v0.2.6_RC1": "fcebbfe8b56e4bc60980b437b83df496c3eb6b1e05c14165245bb3657893c04e",
+    "FOURGAME_v0.2.3_RC1": "0239fc4e4af1dc4622876de6b6726651ab0b5f9a99e6a905ce5ffca27eea7200",
+    "REVERSIGAME_v0.3.1_RC1": "11d13d74b7b47acfd69b820277b7a3cb582fde65feb96eaa273f7f6a3f689c88",
+    "BRAZILGAME_v0.1.3_RC2": "08f98a26247ef5fcbc50bffeae8baa0074c86bbe42a26e73cd9f009cefbefe5c",
+    "NAVALGAME_v0.1.4_RC1": "9f88b420ce49826b43d7f190fe88b52b36e41e93efd851a47480ca59d07ba04f"
+  },
+  "os_binary_sha256": "4210a8382719dc03e12f23959b906b1bff8d19b42770f32c9a7f9153603e9f3d",
+  "scope": "7 distinct games Tang-confirmed; 4 separately emulator-validated; official full rule matrix not retested on Tang"
+}

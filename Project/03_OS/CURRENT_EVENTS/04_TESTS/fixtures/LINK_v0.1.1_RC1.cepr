@@ -1,0 +1,854 @@
+; CePrUgna LINK v0.1.1 RC1 - standalone reference target implementation.
+; Protocol basis: CePrUgna LINK Protocol v1.1 RC1, 26 September 2026.
+; No Complete Suite component is modified by this package.
+;
+; Scope of this standalone module:
+; - LINK OPEN 1 CONSOLE -> LINK ownership transition
+; - LINK v1 frame parser/resynchronization above STREAM
+; - SYSTEM CLOSE / CLOSE_ACK
+; - INPUT/Keyboard v1 semantic validation, sparse U16 key-state diagnostics
+; - TEXT/UTF-8 v1 validation and diagnostic counters
+; - post-session STATS for hardware/emulator validation
+;
+; This reference module is an endpoint exerciser, not a final application input
+; dispatcher. For diagnostics it stores only currently-DOWN U16 key codes in a
+; bounded sparse table; the wire protocol itself remains full 16-bit KEY_CODE.
+
+ARRAY RX1 BYTE 1 0
+ARRAY RX2 BYTE 2 0
+ARRAY PAYLOAD BYTE 255 0
+ARRAY ACK BYTE 10 0
+ARRAY ERROR_FRAME BYTE 16 0
+; Diagnostic sparse set of currently-DOWN U16 key codes. 256 simultaneous
+; pressed keys is intentionally an implementation/tester capacity, not a LINK
+; wire-format restriction. Empty/all-up is represented by KEY_COUNT=0.
+ARRAY KEY_DOWN_LIST U16 256 0
+VAR KEY_COUNT U16 0
+
+VAR STATE U16 0
+VAR OLDSTATE U16 0
+VAR ACTIVE U16 0
+VAR BYTEV BYTE 0
+VAR IO U16 0
+VAR GOT U16 0
+VAR ENDPOINT BYTE 0
+VAR OPCODE BYTE 0
+VAR CONTROL BYTE 0
+VAR LENGTHV BYTE 0
+VAR LENGTH_INV BYTE 0
+VAR CHECKSUM U16 0
+VAR WIRESUM U16 0
+VAR TMP U16 0
+VAR I U16 0
+VAR PBYTE BYTE 0
+VAR FIRST BYTE 0
+VAR FOUND U16 0
+VAR KEYCODE U16 0
+VAR VALID U16 0
+
+; Per-session diagnostic counters. These are intentionally not LINK wire fields.
+VAR ST_VALID_FRAMES U16 0
+VAR ST_FRAMING_REJECTS U16 0
+VAR ST_CHECKSUM_REJECTS U16 0
+VAR ST_TRANSPORT_ERRORS U16 0
+VAR ST_UNSUPPORTED U16 0
+VAR ST_SEMANTIC_ERRORS U16 0
+VAR ST_KEY_DOWN U16 0
+VAR ST_KEY_UP U16 0
+VAR ST_ALL_KEYS_UP U16 0
+VAR ST_TEXT_FRAMES U16 0
+VAR ST_TEXT_BYTES U16 0
+VAR ST_UTF8_INVALID U16 0
+VAR ST_CLOSE U16 0
+VAR ST_ERROR_TX U16 0
+VAR ST_ERROR_RX U16 0
+VAR ST_LAST_KEY U16 0
+VAR ST_LAST_TEXT_LEN U16 0
+
+DEFINE CLEAR_STATS
+    SET ST_VALID_FRAMES 0
+    SET ST_FRAMING_REJECTS 0
+    SET ST_CHECKSUM_REJECTS 0
+    SET ST_TRANSPORT_ERRORS 0
+    SET ST_UNSUPPORTED 0
+    SET ST_SEMANTIC_ERRORS 0
+    SET ST_KEY_DOWN 0
+    SET ST_KEY_UP 0
+    SET ST_ALL_KEYS_UP 0
+    SET ST_TEXT_FRAMES 0
+    SET ST_TEXT_BYTES 0
+    SET ST_UTF8_INVALID 0
+    SET ST_CLOSE 0
+    SET ST_ERROR_TX 0
+    SET ST_ERROR_RX 0
+    SET ST_LAST_KEY 0
+    SET ST_LAST_TEXT_LEN 0
+    RETURN
+END
+
+
+DEFINE KEY_RESET_ALL
+    ; Atomic logical reset for the diagnostic consumer.
+    SET KEY_COUNT 0
+    RETURN
+END
+
+DEFINE KEY_APPLY_DOWN U16 CODE U16
+    VAR POS U16 0
+    VAR V U16 0
+
+    ; Idempotent assignment: do not duplicate an already-DOWN key.
+    SET POS 0
+    WHILE LT POS KEY_COUNT
+        LOAD V KEY_DOWN_LIST POS
+        IF EQ V CODE
+            RETURN 1
+        END
+        ADD POS 1
+    END
+
+    ; Reference-target diagnostic capacity. A real endpoint consumer may use a
+    ; different representation; KEY_CODE on the wire remains unrestricted U16.
+    IF LT KEY_COUNT 256
+        STORE KEY_DOWN_LIST KEY_COUNT CODE
+        ADD KEY_COUNT 1
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE KEY_APPLY_UP CODE U16
+    VAR POS U16 0
+    VAR V U16 0
+    VAR LAST U16 0
+    VAR LASTPOS U16 0
+
+    ; Idempotent assignment: an already-UP key needs no action.
+    SET POS 0
+    WHILE LT POS KEY_COUNT
+        LOAD V KEY_DOWN_LIST POS
+        IF EQ V CODE
+            SET LASTPOS KEY_COUNT
+            SUB LASTPOS 1
+            LOAD LAST KEY_DOWN_LIST LASTPOS
+            STORE KEY_DOWN_LIST POS LAST
+            SET KEY_COUNT LASTPOS
+            RETURN
+        END
+        ADD POS 1
+    END
+    RETURN
+END
+
+DEFINE KEY_IS_DOWN U16 CODE U16
+    VAR POS U16 0
+    VAR V U16 0
+    SET POS 0
+    WHILE LT POS KEY_COUNT
+        LOAD V KEY_DOWN_LIST POS
+        IF EQ V CODE
+            RETURN 1
+        END
+        ADD POS 1
+    END
+    RETURN 0
+END
+
+DEFINE RAWBYTE
+    SET GOT 0
+    SET IO 0
+    RECV RX1 1 GOT IO
+    IF EQ IO 0
+        LOAD BYTEV RX1 0
+    ELSE
+        ADD ST_TRANSPORT_ERRORS 1
+    END
+    RETURN
+END
+
+DEFINE RESYNC_FROM U16 B U16
+    IF EQ B 206
+        SET STATE 1
+    ELSE
+        SET STATE 0
+    END
+    RETURN 0
+END
+
+DEFINE CONT_BYTE U16 POS U16
+    VAR C BYTE 0
+    LOAD C PAYLOAD POS
+    IF LT C 128
+        RETURN 0
+    END
+    IF LT C 192
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE UTF8_VALID U16 N U16
+    VAR POS U16 0
+    VAR J1 U16 0
+    VAR J2 U16 0
+    VAR J3 U16 0
+    VAR B0 BYTE 0
+    VAR B1 BYTE 0
+    VAR OK U16 0
+
+    SET POS 0
+    WHILE LT POS N
+        LOAD B0 PAYLOAD POS
+
+        IF LT B0 128
+            ADD POS 1
+        ELSE
+            ; C0/C1 and stray continuation bytes are invalid leaders.
+            IF LT B0 194
+                RETURN 0
+            END
+
+            ; 2-byte sequence: C2..DF 80..BF
+            IF LT B0 224
+                SET J1 POS
+                ADD J1 1
+                IF LT J1 N
+                    CALL OK CONT_BYTE J1
+                    IF EQ OK 0
+                        RETURN 0
+                    END
+                ELSE
+                    RETURN 0
+                END
+                ADD POS 2
+            ELSE
+                ; 3-byte sequence: E0..EF, with overlong/surrogate exclusions.
+                IF LT B0 240
+                    SET J1 POS
+                    ADD J1 1
+                    SET J2 POS
+                    ADD J2 2
+                    IF LT J2 N
+                        CALL OK CONT_BYTE J1
+                        IF EQ OK 0
+                            RETURN 0
+                        END
+                        CALL OK CONT_BYTE J2
+                        IF EQ OK 0
+                            RETURN 0
+                        END
+                        LOAD B1 PAYLOAD J1
+                        IF EQ B0 224
+                            IF LT B1 160
+                                RETURN 0
+                            END
+                        END
+                        IF EQ B0 237
+                            IF LT B1 160
+                                SET OK 1
+                            ELSE
+                                RETURN 0
+                            END
+                        END
+                    ELSE
+                        RETURN 0
+                    END
+                    ADD POS 3
+                ELSE
+                    ; 4-byte sequence: F0..F4, constrained to U+10FFFF.
+                    IF LT B0 245
+                        SET J1 POS
+                        ADD J1 1
+                        SET J2 POS
+                        ADD J2 2
+                        SET J3 POS
+                        ADD J3 3
+                        IF LT J3 N
+                            CALL OK CONT_BYTE J1
+                            IF EQ OK 0
+                                RETURN 0
+                            END
+                            CALL OK CONT_BYTE J2
+                            IF EQ OK 0
+                                RETURN 0
+                            END
+                            CALL OK CONT_BYTE J3
+                            IF EQ OK 0
+                                RETURN 0
+                            END
+                            LOAD B1 PAYLOAD J1
+                            IF EQ B0 240
+                                IF LT B1 144
+                                    RETURN 0
+                                END
+                            END
+                            IF EQ B0 244
+                                IF LT B1 144
+                                    SET OK 1
+                                ELSE
+                                    RETURN 0
+                                END
+                            END
+                        ELSE
+                            RETURN 0
+                        END
+                        ADD POS 4
+                    ELSE
+                        RETURN 0
+                    END
+                END
+            END
+        END
+    END
+    RETURN 1
+END
+
+DEFINE SEND_CLOSE_ACK
+    VAR STATUS U16 0
+    STORE ACK 0 206
+    STORE ACK 1 80
+    STORE ACK 2 1
+    STORE ACK 3 0
+    STORE ACK 4 2
+    STORE ACK 5 0
+    STORE ACK 6 0
+    STORE ACK 7 255
+    ; SUM16 = 01 + 00 + 02 + 00 + 00 + FF = 0x0102, little-endian.
+    STORE ACK 8 2
+    STORE ACK 9 1
+    SEND ACK 10 STATUS
+    IF NE STATUS 0
+        ADD ST_TRANSPORT_ERRORS 1
+    END
+    RETURN
+END
+
+
+DEFINE SEND_ERROR KIND U16
+    VAR STATUS U16 0
+
+    ; SYSTEM/ERROR MUST NEVER cause SYSTEM/ERROR, even if malformed.
+    IF EQ ENDPOINT 0
+        IF EQ OPCODE 3
+            RETURN
+        END
+    END
+
+    ; Current core profiles assign no DETAIL/INFO values, therefore both are 0.
+    ; Frames are literal reference vectors so this small target does not need a
+    ; second generic frame encoder merely to report service-level diagnostics.
+
+    ; KIND 1: SYSTEM/CLOSE INVALID_PAYLOAD.
+    IF EQ KIND 1
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 0
+        STORE ERROR_FRAME 9 1
+        STORE ERROR_FRAME 10 3
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 7
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 2: SYSTEM/CLOSE_ACK INVALID_PAYLOAD.
+    IF EQ KIND 2
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 0
+        STORE ERROR_FRAME 9 2
+        STORE ERROR_FRAME 10 3
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 8
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 3: SYSTEM/CLOSE_ACK INVALID_STATE.
+    IF EQ KIND 3
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 0
+        STORE ERROR_FRAME 9 2
+        STORE ERROR_FRAME 10 4
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 9
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 4: INPUT/KEY_DOWN INVALID_PAYLOAD.
+    IF EQ KIND 4
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 1
+        STORE ERROR_FRAME 9 1
+        STORE ERROR_FRAME 10 3
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 8
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 5: INPUT/KEY_DOWN RESOURCE_LIMIT.
+    IF EQ KIND 5
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 1
+        STORE ERROR_FRAME 9 1
+        STORE ERROR_FRAME 10 5
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 10
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 6: INPUT/KEY_UP INVALID_PAYLOAD.
+    IF EQ KIND 6
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 1
+        STORE ERROR_FRAME 9 2
+        STORE ERROR_FRAME 10 3
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 9
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 7: INPUT/ALL_KEYS_UP INVALID_PAYLOAD.
+    IF EQ KIND 7
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 1
+        STORE ERROR_FRAME 9 3
+        STORE ERROR_FRAME 10 3
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 10
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 8: TEXT/UTF8 INVALID_PAYLOAD.
+    IF EQ KIND 8
+        STORE ERROR_FRAME 0 206
+        STORE ERROR_FRAME 1 80
+        STORE ERROR_FRAME 2 1
+        STORE ERROR_FRAME 3 0
+        STORE ERROR_FRAME 4 3
+        STORE ERROR_FRAME 5 0
+        STORE ERROR_FRAME 6 6
+        STORE ERROR_FRAME 7 249
+        STORE ERROR_FRAME 8 2
+        STORE ERROR_FRAME 9 1
+        STORE ERROR_FRAME 10 3
+        STORE ERROR_FRAME 11 0
+        STORE ERROR_FRAME 12 0
+        STORE ERROR_FRAME 13 0
+        STORE ERROR_FRAME 14 9
+        STORE ERROR_FRAME 15 1
+    END
+
+    ; KIND 0 or unknown is a programming error in this reference target: emit nothing.
+    IF EQ KIND 0
+        RETURN
+    END
+    IF LT KIND 9
+        SEND ERROR_FRAME 16 STATUS
+        IF NE STATUS 0
+            ADD ST_TRANSPORT_ERRORS 1
+        ELSE
+            ADD ST_ERROR_TX 1
+        END
+    END
+    RETURN
+END
+
+DEFINE DISPATCH_FRAME
+    VAR LO BYTE 0
+    VAR HI BYTE 0
+    VAR OK U16 0
+    VAR APPLIED U16 0
+
+    ; SYSTEM endpoint 0x00.
+    IF EQ ENDPOINT 0
+        IF EQ OPCODE 1
+            IF EQ LENGTHV 0
+                ADD ST_CLOSE 1
+                CALL SEND_CLOSE_ACK
+                SET ACTIVE 0
+            ELSE
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 1
+            END
+            RETURN
+        END
+        IF EQ OPCODE 2
+            ; CLOSE_ACK is defined, but this target never has an outstanding
+            ; locally-originated CLOSE while its OPEN handler owns the stream.
+            IF NE LENGTHV 0
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 2
+            ELSE
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 3
+            END
+            RETURN
+        END
+        IF EQ OPCODE 3
+            ; Never diagnose a diagnostic. Consume it as a valid frame boundary
+            ; regardless of payload contents to guarantee non-recursion.
+            ADD ST_ERROR_RX 1
+            RETURN
+        END
+        ADD ST_UNSUPPORTED 1
+        RETURN
+    END
+
+    ; INPUT / Keyboard v1 endpoint 0x01.
+    IF EQ ENDPOINT 1
+        IF EQ OPCODE 1
+            IF EQ LENGTHV 2
+                LOAD LO PAYLOAD 0
+                LOAD HI PAYLOAD 1
+                SET KEYCODE HI
+                MUL KEYCODE 256
+                ADD KEYCODE LO
+                SET ST_LAST_KEY KEYCODE
+                CALL APPLIED KEY_APPLY_DOWN KEYCODE
+                IF NZ APPLIED
+                    ADD ST_KEY_DOWN 1
+                ELSE
+                    ADD ST_SEMANTIC_ERRORS 1
+                    CALL SEND_ERROR 5
+                END
+            ELSE
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 4
+            END
+            RETURN
+        END
+        IF EQ OPCODE 2
+            IF EQ LENGTHV 2
+                LOAD LO PAYLOAD 0
+                LOAD HI PAYLOAD 1
+                SET KEYCODE HI
+                MUL KEYCODE 256
+                ADD KEYCODE LO
+                SET ST_LAST_KEY KEYCODE
+                CALL KEY_APPLY_UP KEYCODE
+                ADD ST_KEY_UP 1
+            ELSE
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 6
+            END
+            RETURN
+        END
+        IF EQ OPCODE 3
+            IF EQ LENGTHV 0
+                CALL KEY_RESET_ALL
+                ADD ST_ALL_KEYS_UP 1
+            ELSE
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 7
+            END
+            RETURN
+        END
+        ADD ST_UNSUPPORTED 1
+        RETURN
+    END
+
+    ; TEXT / UTF-8 v1 endpoint 0x02.
+    IF EQ ENDPOINT 2
+        IF EQ OPCODE 1
+            CALL OK UTF8_VALID LENGTHV
+            IF NZ OK
+                ADD ST_TEXT_FRAMES 1
+                ADD ST_TEXT_BYTES LENGTHV
+                SET ST_LAST_TEXT_LEN LENGTHV
+            ELSE
+                ADD ST_UTF8_INVALID 1
+                ADD ST_SEMANTIC_ERRORS 1
+                CALL SEND_ERROR 8
+            END
+            RETURN
+        END
+        ADD ST_UNSUPPORTED 1
+        RETURN
+    END
+
+    ; Unknown endpoint: complete frame remains valid but service is unsupported.
+    ; SYSTEM/ERROR is optional, so this compact reference target counts and ignores
+    ; arbitrary unsupported endpoint/opcode values rather than adding a second
+    ; generic frame encoder solely for those dynamic diagnostics.
+    ADD ST_UNSUPPORTED 1
+    RETURN
+END
+
+DEFINE RECEIVE_BODY
+    VAR SUMLO BYTE 0
+    VAR SUMHI BYTE 0
+
+    ; Header has already passed fixed validation through LENGTH_INV.
+    SET GOT 0
+    SET IO 0
+    RECV PAYLOAD LENGTHV GOT IO
+    IF NE IO 0
+        ADD ST_TRANSPORT_ERRORS 1
+        SET STATE 0
+        RETURN
+    END
+
+    SET I 0
+    WHILE LT I LENGTHV
+        LOAD PBYTE PAYLOAD I
+        ADD CHECKSUM PBYTE
+        ADD I 1
+    END
+
+    SET GOT 0
+    SET IO 0
+    RECV RX2 2 GOT IO
+    IF NE IO 0
+        ADD ST_TRANSPORT_ERRORS 1
+        SET STATE 0
+        RETURN
+    END
+
+    LOAD SUMLO RX2 0
+    LOAD SUMHI RX2 1
+    SET WIRESUM SUMHI
+    MUL WIRESUM 256
+    ADD WIRESUM SUMLO
+
+    IF EQ WIRESUM CHECKSUM
+        ADD ST_VALID_FRAMES 1
+        CALL DISPATCH_FRAME
+    ELSE
+        ADD ST_CHECKSUM_REJECTS 1
+    END
+    SET STATE 0
+    RETURN
+END
+
+DEFINE OPEN VERSION U16
+    IF NE VERSION 1
+        LINE "ERR LINK VERSION"
+        RETURN
+    END
+
+    ; Prepare all session diagnostics before announcing readiness. Once the OK
+    ; line is sent, the client is allowed to transmit the first CE immediately.
+    CALL CLEAR_STATS
+    CALL KEY_RESET_ALL
+    SET STATE 0
+    SET ACTIVE 1
+    SET FOUND 0
+    LINE "OK LINK 1"
+
+    ; CONSOLE/STREAM boundary: acquire the first CE through canonical GETC.
+    WHILE EQ FOUND 0
+        SET IO 0
+        GETC FIRST IO
+        IF EQ IO 0
+            IF EQ FIRST 206
+                SET FOUND 1
+                SET STATE 1
+            END
+        ELSE
+            ADD ST_TRANSPORT_ERRORS 1
+        END
+    END
+
+    ; Raw LINK parser. Each state consumes exactly one raw header/sync byte.
+    WHILE NZ ACTIVE
+        CALL RAWBYTE
+        IF NE IO 0
+            SET STATE 0
+        ELSE
+            SET OLDSTATE STATE
+
+            IF EQ OLDSTATE 0
+                IF EQ BYTEV 206
+                    SET STATE 1
+                END
+            END
+
+            IF EQ OLDSTATE 1
+                IF EQ BYTEV 80
+                    SET STATE 2
+                ELSE
+                    ADD ST_FRAMING_REJECTS 1
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+
+            IF EQ OLDSTATE 2
+                IF EQ BYTEV 1
+                    SET CHECKSUM 1
+                    SET STATE 3
+                ELSE
+                    ADD ST_FRAMING_REJECTS 1
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+
+            IF EQ OLDSTATE 3
+                SET ENDPOINT BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 4
+            END
+
+            IF EQ OLDSTATE 4
+                SET OPCODE BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 5
+            END
+
+            IF EQ OLDSTATE 5
+                SET CONTROL BYTEV
+                IF EQ CONTROL 0
+                    ADD CHECKSUM BYTEV
+                    SET STATE 6
+                ELSE
+                    ADD ST_FRAMING_REJECTS 1
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+
+            IF EQ OLDSTATE 6
+                SET LENGTHV BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 7
+            END
+
+            IF EQ OLDSTATE 7
+                SET LENGTH_INV BYTEV
+                SET TMP LENGTHV
+                XOR TMP LENGTH_INV
+                IF EQ TMP 255
+                    ADD CHECKSUM BYTEV
+                    CALL RECEIVE_BODY
+                ELSE
+                    ADD ST_FRAMING_REJECTS 1
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+        END
+    END
+    RETURN
+END
+
+DEFINE STATS
+    WRITE "LINK v0.1.1 RC1 last session"
+    NL
+    WRITE "valid="
+    PRINT ST_VALID_FRAMES 10
+    WRITE " framing="
+    PRINT ST_FRAMING_REJECTS 10
+    WRITE " checksum="
+    PRINT ST_CHECKSUM_REJECTS 10
+    WRITE " io="
+    PRINT ST_TRANSPORT_ERRORS 10
+    NL
+    WRITE "unsupported="
+    PRINT ST_UNSUPPORTED 10
+    WRITE " semantic="
+    PRINT ST_SEMANTIC_ERRORS 10
+    WRITE " utf8bad="
+    PRINT ST_UTF8_INVALID 10
+    NL
+    WRITE "keydown="
+    PRINT ST_KEY_DOWN 10
+    WRITE " keyup="
+    PRINT ST_KEY_UP 10
+    WRITE " allup="
+    PRINT ST_ALL_KEYS_UP 10
+    WRITE " lastkey="
+    PRINT ST_LAST_KEY 16
+    NL
+    WRITE "textframes="
+    PRINT ST_TEXT_FRAMES 10
+    WRITE " textbytes="
+    PRINT ST_TEXT_BYTES 10
+    WRITE " lasttext="
+    PRINT ST_LAST_TEXT_LEN 10
+    WRITE " close="
+    PRINT ST_CLOSE 10
+    NL
+    WRITE "errtx="
+    PRINT ST_ERROR_TX 10
+    WRITE " errrx="
+    PRINT ST_ERROR_RX 10
+    NL
+    RETURN
+END
+
+
+DEFINE KEY CODE U16
+    VAR DOWN U16 0
+    CALL DOWN KEY_IS_DOWN CODE
+    WRITE "KEY "
+    PRINT CODE 16
+    IF NZ DOWN
+        LINE " DOWN"
+    ELSE
+        LINE " UP"
+    END
+    RETURN
+END
+
+DEFINE RESET
+    CALL CLEAR_STATS
+    LINE "OK LINK RESET"
+    RETURN
+END

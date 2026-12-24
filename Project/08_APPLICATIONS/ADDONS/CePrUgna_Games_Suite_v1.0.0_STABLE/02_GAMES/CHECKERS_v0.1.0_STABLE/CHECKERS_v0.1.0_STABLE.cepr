@@ -1,0 +1,884 @@
+; CePrUgna Draughts Variants - CHECKERS 0.1.0 STABLE
+; English draughts / American checkers rules engine, entirely in CePr over GRID 0.2.2.
+;
+; Authoritative game profile: WCDF English Draughts (Checkers).
+; Board: 8x8, 32 active squares numbered 1..32.
+;
+; Piece encoding:
+;   0 = empty
+;   1 = white man
+;   2 = red/dark man
+;   3 = white king
+;   4 = red/dark king
+;
+; White men move/capture toward row 0; red/dark men toward row 7.
+; The front-end starts with Red/Dark (player 2), as in the WCDF profile.
+;
+; Rules implemented:
+;   - capture is mandatory;
+;   - men move and capture forward only;
+;   - men may capture an opposing man or king;
+;   - kings are short kings and move/capture in both diagonal directions;
+;   - if more than one capture is available, the player may choose any one;
+;   - once started, a multiple capture must be completed with the same piece;
+;   - captured pieces remain blocked until the complete capture finishes;
+;   - a man reaching the king row by capture is crowned and the turn ends;
+;   - win when the side to move has no pieces or no legal move.
+;
+; PLAY performs the first step of a move.
+; Return values: 0 illegal, 1 move complete, 2 mandatory continuation.
+; CONT performs a subsequent jump of the same multiple capture with the same
+; return convention. The caller must pass the current square as FROM.
+
+DEFINE NEXT U16 PLAYER U16
+    IF EQ PLAYER 1
+        RETURN 2
+    END
+    IF EQ PLAYER 2
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE OWNER U16 P U16
+    IF EQ P 1
+        RETURN 1
+    END
+    IF EQ P 3
+        RETURN 1
+    END
+    IF EQ P 2
+        RETURN 2
+    END
+    IF EQ P 4
+        RETURN 2
+    END
+    ; 5..8 are transient captured-piece markers retained until a multiple
+    ; capture is complete. They still belong to their original side for
+    ; display/counting but cannot move or be captured again.
+    IF EQ P 5
+        RETURN 1
+    END
+    IF EQ P 7
+        RETURN 1
+    END
+    IF EQ P 6
+        RETURN 2
+    END
+    IF EQ P 8
+        RETURN 2
+    END
+    RETURN 0
+END
+
+DEFINE ISKING U16 P U16
+    IF EQ P 3
+        RETURN 1
+    END
+    IF EQ P 4
+        RETURN 1
+    END
+    IF EQ P 7
+        RETURN 1
+    END
+    IF EQ P 8
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE SQY U16 S U16
+    VAR V U16 0
+    VAR STATUS U16 0
+    IF LT S 1
+        RETURN 99
+    END
+    IF LT 32 S
+        RETURN 99
+    END
+    SET V S
+    SUB V 1
+    DIV V 4 STATUS
+    RETURN V
+END
+
+DEFINE SQX U16 S U16
+    VAR V U16 0
+    VAR Y U16 0
+    VAR K U16 0
+    VAR STATUS U16 0
+    IF LT S 1
+        RETURN 99
+    END
+    IF LT 32 S
+        RETURN 99
+    END
+    SET V S
+    SUB V 1
+    SET Y V
+    DIV Y 4 STATUS
+    SET K V
+    MOD K 4 STATUS
+    MUL K 2
+    SET V Y
+    MOD V 2 STATUS
+    ADD K V
+    RETURN K
+END
+
+DEFINE TOSQ U16 X U16 Y U16
+    VAR P U16 0
+    VAR K U16 0
+    VAR R U16 0
+    VAR STATUS U16 0
+    IF LT X 8
+    ELSE
+        RETURN 0
+    END
+    IF LT Y 8
+    ELSE
+        RETURN 0
+    END
+    SET P X
+    ADD P Y
+    MOD P 2 STATUS
+    IF NZ P
+        RETURN 0
+    END
+    SET K X
+    DIV K 2 STATUS
+    SET R Y
+    MUL R 4
+    ADD R K
+    ADD R 1
+    RETURN R
+END
+
+DEFINE RAWPIECE U16 G U32 S U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR P U16 0
+    IF LT S 1
+        RETURN 0
+    END
+    IF LT 32 S
+        RETURN 0
+    END
+    CALL X SQX S
+    CALL Y SQY S
+    GRID FETCH P G X Y
+    RETURN P
+END
+
+; Public piece view. Transient captured markers (5..8) are intentionally hidden
+; and reported as their original piece type until the full capture is complete.
+DEFINE PIECE U16 G U32 S U16
+    VAR P U16 0
+    CALL P RAWPIECE G S
+    IF EQ P 5
+        RETURN 1
+    END
+    IF EQ P 6
+        RETURN 2
+    END
+    IF EQ P 7
+        RETURN 3
+    END
+    IF EQ P 8
+        RETURN 4
+    END
+    RETURN P
+END
+
+DEFINE PUTSQ G U32 S U16 P U16
+    VAR X U16 0
+    VAR Y U16 0
+    IF LT S 1
+        RETURN
+    END
+    IF LT 32 S
+        RETURN
+    END
+    CALL X SQX S
+    CALL Y SQY S
+    GRID PLACE G X Y P
+    RETURN
+END
+
+DEFINE START G U32 DATA U32
+    VAR X U16 0
+    VAR Y U16 0
+    VAR S U16 0
+
+    GRID INIT G DATA 8 8
+    SET Y 0
+    WHILE LT Y 8
+        SET X 0
+        WHILE LT X 8
+            GRID PLACE G X Y 0
+            ADD X 1
+        END
+        ADD Y 1
+    END
+
+    SET S 1
+    WHILE LT S 13
+        CALL PUTSQ G S 2
+        ADD S 1
+    END
+    SET S 21
+    WHILE LT S 33
+        CALL PUTSQ G S 1
+        ADD S 1
+    END
+    RETURN
+END
+
+; Return the adjacent diagonal destination for an ordinary move in DIR:
+;   0 up-left, 1 up-right, 2 down-left, 3 down-right.
+; 0 means illegal.
+DEFINE MOVEDEST U16 G U32 S U16 DIR U16
+    VAR P U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR NX U16 0
+    VAR NY U16 0
+    VAR D U16 0
+    VAR V U16 0
+
+    CALL P RAWPIECE G S
+    IF EQ P 0
+        RETURN 0
+    END
+    IF LT P 5
+    ELSE
+        RETURN 0
+    END
+    IF LT DIR 4
+    ELSE
+        RETURN 0
+    END
+
+    IF EQ P 1
+        IF LT DIR 2
+        ELSE
+            RETURN 0
+        END
+    END
+    IF EQ P 2
+        IF LT DIR 2
+            RETURN 0
+        END
+    END
+
+    CALL X SQX S
+    CALL Y SQY S
+    SET NX X
+    SET NY Y
+
+    IF EQ DIR 0
+        IF LT X 1
+            RETURN 0
+        END
+        IF LT Y 1
+            RETURN 0
+        END
+        SUB NX 1
+        SUB NY 1
+    END
+    IF EQ DIR 1
+        IF LT X 7
+        ELSE
+            RETURN 0
+        END
+        IF LT Y 1
+            RETURN 0
+        END
+        ADD NX 1
+        SUB NY 1
+    END
+    IF EQ DIR 2
+        IF LT X 1
+            RETURN 0
+        END
+        IF LT Y 7
+        ELSE
+            RETURN 0
+        END
+        SUB NX 1
+        ADD NY 1
+    END
+    IF EQ DIR 3
+        IF LT X 7
+        ELSE
+            RETURN 0
+        END
+        IF LT Y 7
+        ELSE
+            RETURN 0
+        END
+        ADD NX 1
+        ADD NY 1
+    END
+
+    CALL D TOSQ NX NY
+    IF EQ D 0
+        RETURN 0
+    END
+    CALL V RAWPIECE G D
+    IF NZ V
+        RETURN 0
+    END
+    RETURN D
+END
+
+; Return midpoint active square for a two-square jump in DIR.
+DEFINE MIDDIR U16 S U16 DIR U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR MX U16 0
+    VAR MY U16 0
+    CALL X SQX S
+    CALL Y SQY S
+    SET MX X
+    SET MY Y
+
+    IF EQ DIR 0
+        IF LT X 1
+            RETURN 0
+        END
+        IF LT Y 1
+            RETURN 0
+        END
+        SUB MX 1
+        SUB MY 1
+    END
+    IF EQ DIR 1
+        IF LT X 7
+        ELSE
+            RETURN 0
+        END
+        IF LT Y 1
+            RETURN 0
+        END
+        ADD MX 1
+        SUB MY 1
+    END
+    IF EQ DIR 2
+        IF LT X 1
+            RETURN 0
+        END
+        IF LT Y 7
+        ELSE
+            RETURN 0
+        END
+        SUB MX 1
+        ADD MY 1
+    END
+    IF EQ DIR 3
+        IF LT X 7
+        ELSE
+            RETURN 0
+        END
+        IF LT Y 7
+        ELSE
+            RETURN 0
+        END
+        ADD MX 1
+        ADD MY 1
+    END
+    CALL X TOSQ MX MY
+    RETURN X
+END
+
+; Return landing square for a legal capture in DIR, otherwise 0.
+DEFINE CAPDIR U16 G U32 S U16 DIR U16
+    VAR P U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR MX U16 0
+    VAR MY U16 0
+    VAR NX U16 0
+    VAR NY U16 0
+    VAR M U16 0
+    VAR D U16 0
+    VAR V U16 0
+    VAR OK U16 0
+
+    CALL P RAWPIECE G S
+    IF EQ P 0
+        RETURN 0
+    END
+    IF LT P 5
+    ELSE
+        RETURN 0
+    END
+    IF LT DIR 4
+    ELSE
+        RETURN 0
+    END
+
+    ; Men capture forward only.
+    IF EQ P 1
+        IF LT DIR 2
+        ELSE
+            RETURN 0
+        END
+    END
+    IF EQ P 2
+        IF LT DIR 2
+            RETURN 0
+        END
+    END
+
+    CALL X SQX S
+    CALL Y SQY S
+    SET MX X
+    SET MY Y
+    SET NX X
+    SET NY Y
+
+    IF EQ DIR 0
+        IF LT X 2
+            RETURN 0
+        END
+        IF LT Y 2
+            RETURN 0
+        END
+        SUB MX 1
+        SUB MY 1
+        SUB NX 2
+        SUB NY 2
+    END
+    IF EQ DIR 1
+        IF LT X 6
+        ELSE
+            RETURN 0
+        END
+        IF LT Y 2
+            RETURN 0
+        END
+        ADD MX 1
+        SUB MY 1
+        ADD NX 2
+        SUB NY 2
+    END
+    IF EQ DIR 2
+        IF LT X 2
+            RETURN 0
+        END
+        IF LT Y 6
+        ELSE
+            RETURN 0
+        END
+        SUB MX 1
+        ADD MY 1
+        SUB NX 2
+        ADD NY 2
+    END
+    IF EQ DIR 3
+        IF LT X 6
+        ELSE
+            RETURN 0
+        END
+        IF LT Y 6
+        ELSE
+            RETURN 0
+        END
+        ADD MX 1
+        ADD MY 1
+        ADD NX 2
+        ADD NY 2
+    END
+
+    CALL M TOSQ MX MY
+    CALL D TOSQ NX NY
+    IF EQ M 0
+        RETURN 0
+    END
+    IF EQ D 0
+        RETURN 0
+    END
+
+    CALL V RAWPIECE G D
+    IF NZ V
+        RETURN 0
+    END
+    CALL V RAWPIECE G M
+    IF EQ V 0
+        RETURN 0
+    END
+
+    SET OK 0
+    ; In English draughts/checkers, a man may capture an opposing man or king.
+    IF EQ P 1
+        IF EQ V 2
+            SET OK 1
+        END
+        IF EQ V 4
+            SET OK 1
+        END
+    END
+    IF EQ P 2
+        IF EQ V 1
+            SET OK 1
+        END
+        IF EQ V 3
+            SET OK 1
+        END
+    END
+    ; Kings capture both opposing piece types.
+    IF EQ P 3
+        IF EQ V 2
+            SET OK 1
+        END
+        IF EQ V 4
+            SET OK 1
+        END
+    END
+    IF EQ P 4
+        IF EQ V 1
+            SET OK 1
+        END
+        IF EQ V 3
+            SET OK 1
+        END
+    END
+
+    IF EQ OK 0
+        RETURN 0
+    END
+    RETURN D
+END
+
+; Return 1 if the piece on S has at least one legal capture.
+DEFINE FROMCAP U16 G U32 S U16
+    VAR DIR U16 0
+    VAR D U16 0
+    SET DIR 0
+    WHILE LT DIR 4
+        CALL D CAPDIR G S DIR
+        IF NZ D
+            RETURN 1
+        END
+        ADD DIR 1
+    END
+    RETURN 0
+END
+
+DEFINE DOJUMP U16 G U32 S U16 DIR U16
+    VAR D U16 0
+    VAR M U16 0
+    VAR P U16 0
+    VAR C U16 0
+    VAR MARK U16 0
+    CALL D CAPDIR G S DIR
+    IF EQ D 0
+        RETURN 0
+    END
+    CALL M MIDDIR S DIR
+    CALL P RAWPIECE G S
+    CALL C RAWPIECE G M
+    SET MARK C
+    ADD MARK 4
+    CALL PUTSQ G S 0
+    CALL PUTSQ G M MARK
+    CALL PUTSQ G D P
+    RETURN D
+END
+
+; Remove transient captured-piece markers after the complete capture sequence.
+DEFINE CLEAN G U32
+    VAR S U16 1
+    VAR P U16 0
+    SET S 1
+    WHILE LT S 33
+        CALL P RAWPIECE G S
+        IF LT P 5
+        ELSE
+            CALL PUTSQ G S 0
+        END
+        ADD S 1
+    END
+    RETURN
+END
+DEFINE PROMOTE G U32 S U16
+    VAR P U16 0
+    VAR Y U16 0
+    CALL P RAWPIECE G S
+    CALL Y SQY S
+    IF EQ P 1
+        IF EQ Y 0
+            CALL PUTSQ G S 3
+        END
+    END
+    IF EQ P 2
+        IF EQ Y 7
+            CALL PUTSQ G S 4
+        END
+    END
+    RETURN
+END
+
+DEFINE HASCAP U16 G U32 PLAYER U16
+    VAR S U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR H U16 0
+    SET S 1
+    WHILE LT S 33
+        CALL P RAWPIECE G S
+        CALL O OWNER P
+        IF EQ O PLAYER
+            CALL H FROMCAP G S
+            IF NZ H
+                RETURN 1
+            END
+        END
+        ADD S 1
+    END
+    RETURN 0
+END
+
+DEFINE HASMOVE U16 G U32 PLAYER U16
+    VAR H U16 0
+    VAR S U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR D U16 0
+    VAR DIR U16 0
+    CALL H HASCAP G PLAYER
+    IF NZ H
+        RETURN 1
+    END
+    SET S 1
+    WHILE LT S 33
+        CALL P RAWPIECE G S
+        CALL O OWNER P
+        IF EQ O PLAYER
+            SET DIR 0
+            WHILE LT DIR 4
+                CALL D MOVEDEST G S DIR
+                IF NZ D
+                    RETURN 1
+                END
+                ADD DIR 1
+            END
+        END
+        ADD S 1
+    END
+    RETURN 0
+END
+
+DEFINE COUNT U16 G U32 PLAYER U16
+    VAR S U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR C U16 0
+    SET S 1
+    SET C 0
+    WHILE LT S 33
+        CALL P RAWPIECE G S
+        CALL O OWNER P
+        IF EQ O PLAYER
+            ADD C 1
+        END
+        ADD S 1
+    END
+    RETURN C
+END
+
+DEFINE KINGCOUNT U16 G U32 PLAYER U16
+    VAR S U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR K U16 0
+    VAR C U16 0
+    SET S 1
+    SET C 0
+    WHILE LT S 33
+        CALL P RAWPIECE G S
+        CALL O OWNER P
+        IF EQ O PLAYER
+            CALL K ISKING P
+            ADD C K
+        END
+        ADD S 1
+    END
+    RETURN C
+END
+
+; TURN is the player who is due to move. Returns 0 while in progress,
+; otherwise the winning player 1 or 2.
+DEFINE STATE U16 G U32 TURN U16
+    VAR C U16 0
+    VAR H U16 0
+    VAR W U16 0
+    CALL C COUNT G TURN
+    IF EQ C 0
+        CALL W NEXT TURN
+        RETURN W
+    END
+    CALL H HASMOVE G TURN
+    IF EQ H 0
+        CALL W NEXT TURN
+        RETURN W
+    END
+    RETURN 0
+END
+
+; First step of a move. Capture is compulsory, but when more than one
+; capturing line exists English draughts allows the player to choose any one.
+DEFINE PLAY U16 G U32 FROM U16 TO U16 PLAYER U16
+    VAR P U16 0
+    VAR O U16 0
+    VAR H U16 0
+    VAR DIR U16 0
+    VAR D U16 0
+    VAR LANDED U16 0
+    VAR MORE U16 0
+    VAR Y U16 0
+
+    IF LT FROM 1
+        RETURN 0
+    END
+    IF LT 32 FROM
+        RETURN 0
+    END
+    IF LT TO 1
+        RETURN 0
+    END
+    IF LT 32 TO
+        RETURN 0
+    END
+    CALL P RAWPIECE G FROM
+    CALL O OWNER P
+    IF NE O PLAYER
+        RETURN 0
+    END
+
+    CALL H HASCAP G PLAYER
+    IF NZ H
+        SET DIR 0
+        SET LANDED 0
+        WHILE LT DIR 4
+            CALL D CAPDIR G FROM DIR
+            IF EQ D TO
+                CALL LANDED DOJUMP G FROM DIR
+            END
+            IF NZ LANDED
+                SET DIR 4
+            ELSE
+                ADD DIR 1
+            END
+        END
+        IF EQ LANDED 0
+            RETURN 0
+        END
+
+        ; A man crowned by a jump may not continue jumping in the same turn.
+        IF LT P 3
+            CALL Y SQY LANDED
+            IF EQ P 1
+                IF EQ Y 0
+                    CALL CLEAN G
+                    CALL PROMOTE G LANDED
+                    RETURN 1
+                END
+            ELSE
+                IF EQ Y 7
+                    CALL CLEAN G
+                    CALL PROMOTE G LANDED
+                    RETURN 1
+                END
+            END
+        END
+
+        CALL MORE FROMCAP G LANDED
+        IF NZ MORE
+            RETURN 2
+        END
+        CALL CLEAN G
+        CALL PROMOTE G LANDED
+        RETURN 1
+    END
+
+    ; No capture exists: ordinary one-step move.
+    SET DIR 0
+    WHILE LT DIR 4
+        CALL D MOVEDEST G FROM DIR
+        IF EQ D TO
+            CALL PUTSQ G FROM 0
+            CALL PUTSQ G TO P
+            CALL PROMOTE G TO
+            RETURN 1
+        END
+        ADD DIR 1
+    END
+    RETURN 0
+END
+
+; Continue a multiple capture from the current square. Any legal jump from
+; the same piece is selectable; continuation remains compulsory until exhausted.
+DEFINE CONT U16 G U32 FROM U16 TO U16 PLAYER U16
+    VAR P U16 0
+    VAR O U16 0
+    VAR DIR U16 0
+    VAR D U16 0
+    VAR LANDED U16 0
+    VAR MORE U16 0
+    VAR Y U16 0
+
+    CALL P RAWPIECE G FROM
+    CALL O OWNER P
+    IF NE O PLAYER
+        RETURN 0
+    END
+    CALL MORE FROMCAP G FROM
+    IF EQ MORE 0
+        RETURN 0
+    END
+
+    SET DIR 0
+    SET LANDED 0
+    WHILE LT DIR 4
+        CALL D CAPDIR G FROM DIR
+        IF EQ D TO
+            CALL LANDED DOJUMP G FROM DIR
+        END
+        IF NZ LANDED
+            SET DIR 4
+        ELSE
+            ADD DIR 1
+        END
+    END
+    IF EQ LANDED 0
+        RETURN 0
+    END
+
+    ; Defensive completeness: if a man reaches the crown row, end the turn.
+    IF LT P 3
+        CALL Y SQY LANDED
+        IF EQ P 1
+            IF EQ Y 0
+                CALL CLEAN G
+                CALL PROMOTE G LANDED
+                RETURN 1
+            END
+        ELSE
+            IF EQ Y 7
+                CALL CLEAN G
+                CALL PROMOTE G LANDED
+                RETURN 1
+            END
+        END
+    END
+
+    CALL MORE FROMCAP G LANDED
+    IF NZ MORE
+        RETURN 2
+    END
+    CALL CLEAN G
+    CALL PROMOTE G LANDED
+    RETURN 1
+END

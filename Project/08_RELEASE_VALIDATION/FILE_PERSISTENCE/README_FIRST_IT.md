@@ -1,0 +1,1 @@
+Test autonomo di regressione della persistenza FILE 0.5.3. Dal root: python 08_RELEASE_VALIDATION/FILE_PERSISTENCE/run_from_suite.py. ISA3/OS reale in emulatore, provider FILE simulato; non sostituisce i test IndexedDB del vecchio benchmark. Accettazione hardware in ../ACCEPTANCE/FILE053.

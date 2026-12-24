@@ -1,0 +1,27 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "DOUBLELIB",
+  "version": "1.0.0",
+  "uses": [],
+  "functions": {
+    "TWICE": {
+      "name": "TWICE",
+      "args": [
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_doublelib_fn_twice",
+      "inline": false
+    }
+  },
+  "source": "cepl_doublelib_fn_twice:\n    ADD A3,#-4\n    MOV [A3],R0\n    MOV A0,A3\n    MOV R0,[A0]\n    MOV R1,[A3]\n    ADD R0,R1\n    MOV [A0],R0\n    MOV R0,[A3]\ncepl_doublelib_fn_twice_return_0:\n    ADD A3,#4\n    RET A2\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    1,
+    0,
+    0
+  ]
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "module": "AUDIOLAB_v0.2.0_EVENTS_RC1",
+    "bytes": 2829,
+    "sum16": "0x2EE1",
+    "sha256": "0b62f0b0ba20225f6a8f2a137db04341df6201eee89909a176bd13969a6c73eb",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "module": "DATALAB_v0.2.0_EVENTS_RC1",
+    "bytes": 2050,
+    "sum16": "0x0F61",
+    "sha256": "686674dc4e44aef754bd00d8a252d18aae2eb1447dd8bb1bae640b2fce104094",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "module": "GAMEPADLAB_v0.2.0_EVENTS_RC1",
+    "bytes": 2705,
+    "sum16": "0x2E12",
+    "sha256": "2378b493183d3a784d2d8f034ab5ee64172bee571d932db424b2627d4c6c06b1",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "module": "POINTERLAB_v0.2.0_EVENTS_RC1",
+    "bytes": 3766,
+    "sum16": "0x7308",
+    "sha256": "8eef1d8ab3cc3b3dfbdac209ae17f617a0a54cf9e380217580d1c1cf67950075",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "module": "RASTERLAB_v0.3.0_ENDPOINT_RC1",
+    "bytes": 13861,
+    "sum16": "0x6755",
+    "sha256": "781b174e51c5819246707232a47b910629f64398bc5dedc7b6d3b2d1075e81af",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "module": "SOUNDLAB_v0.2.0_EVENTS_RC1",
+    "bytes": 1860,
+    "sum16": "0x17DF",
+    "sha256": "374217a9f098b2b62f43c9dd3306c4f39d41432a1c122f7a6903c7155dcd1078",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "module": "SYNTHLAB_v0.2.0_EVENTS_RC1",
+    "bytes": 2966,
+    "sum16": "0xA6D2",
+    "sha256": "0c4148f5209dd08d4fb4e7c221219e54ad7d30a8a29bf7bc571857e02eac2341",
+    "abi": {
+      "major": 0,
+      "minor": 9,
+      "features": 1551
+    }
+  },
+  {
+    "module": "TERMLAB_v0.2.1_CAPS_RC1",
+    "bytes": 4010,
+    "sum16": "0x310E",
+    "sha256": "4d46213c6bb9ec1459743ff66de73e53ca2f2cbeb366dbf9b05cde551824a824",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  },
+  {
+    "module": "VECTORLAB_v0.3.0_ENDPOINT_RC1",
+    "bytes": 3481,
+    "sum16": "0xABFE",
+    "sha256": "2c7b512a45a2e83c06578dce9d77dc5c3cd0e61c330eaf7bbb0ba592d8271272",
+    "abi": {
+      "major": 0,
+      "minor": 8,
+      "features": 527
+    }
+  }
+]

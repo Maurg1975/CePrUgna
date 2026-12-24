@@ -1,0 +1,22 @@
+CePrUgna RUSSIAN 0.1.2 STABLE - runtime rule proofs
+================================================
+
+After loading the module, run:
+
+  RUSSIANGAME PROOFALL
+
+Expected final PASS lines:
+
+  PASS PROOFCHOICE: Russian free-capture-choice rule verified.
+  PASS midpoint: after C6-E8, E8 is already a king and must continue.
+  PASS PROOFPROMOTE: C6-E8-H5 completed with mid-sequence promotion.
+
+Why these are discriminating
+-----------------------------
+PROOFCHOICE accepts C4-A6 (one capture) even though the same initial position
+also has C4-E6-G8 (two captures). Russian rules allow the player to choose among
+available captures; Brazilian rules require the maximum number of pieces.
+
+PROOFPROMOTE executes C6-E8-H5. At E8 the piece is immediately promoted to a
+king and the same capture continues with flying-king movement to H5. This is the
+Russian mid-capture promotion behavior being tested.

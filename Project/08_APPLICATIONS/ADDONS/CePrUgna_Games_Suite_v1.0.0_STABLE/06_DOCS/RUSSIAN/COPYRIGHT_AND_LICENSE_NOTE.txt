@@ -1,0 +1,11 @@
+CePrUgna RUSSIAN v0.1.0 STABLE - copyright / licensing note
+=========================================================
+
+The RUSSIAN rules, RUSSIANAI search/evaluation code, RUSSIANDRAW adjudicator and
+RUSSIANGAME frontend in this package are newly written CePr sources for the
+CePrUgna project. No third-party draughts engine source code, opening database,
+tablebase, or 780-position IDF tournament table is embedded.
+
+The implementation uses published game rules as a factual specification. This
+note is a project provenance statement, not legal advice and not a claim about
+trademarks or rights in third-party publications.

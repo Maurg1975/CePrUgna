@@ -1,0 +1,52 @@
+SUDOKU 0.2.0 RC1 - randomized generator design
+================================================
+
+Goal
+----
+Produce a visibly different Sudoku every run without making startup expensive on the
+minimal R4A32 CPU.
+
+Base puzzles
+------------
+There are three original base clue masks (Easy 40, Medium 32, Hard 26). Each base
+puzzle was previously verified to have exactly one solution.
+
+Randomization
+-------------
+SUDOKUGAME reads the low 16 bits of the 1 MHz platform timer at 0xFFFFFF10 after the
+user chooses the difficulty. The seed is passed to SUDOKU GENERATE.
+
+SUDOKU uses a 16-bit LCG:
+  state = state * 25173 + 13849  (mod 65536)
+This PRNG is for game shuffling only; it is not cryptographic.
+
+The generated parameters choose box-preserving transformations:
+  3 choices: rotate bands
+  3^3 choices: independently rotate rows inside each original band
+  3 choices: rotate stacks
+  3^3 choices: independently rotate columns inside each original stack
+  2 choices: transpose
+  9 choices: digit shift
+  2 choices: digit reversal
+
+This gives 236196 parameter combinations per difficulty before considering possible
+symmetry-equivalent duplicates. In the validation sample, the first 1000 seeds for
+each difficulty produced 1000 distinct visible puzzles.
+
+Why uniqueness is preserved
+---------------------------
+Each operation is a bijection that maps a legal Sudoku solution to another legal
+Sudoku solution and maps the clue coordinates with the same bijection. If a transformed
+puzzle had two solutions, applying the inverse transformation would give two solutions
+for the base puzzle. Since the base puzzle has exactly one solution, every transformed
+puzzle also has exactly one solution.
+
+Memory layout
+-------------
+The public GENERATE function accepts only two U32 arguments to remain within the PUBLIC
+library ABI. Caller STORAGE is 243 U16 cells:
+  [0..80]    board
+  [81..161]  fixed-clue bitmap as U16 cells
+  [162..242] complete solution
+GENERATECORE derives these pointers internally and intentionally exercises the CePr
+0.15.5 register-first INTERNAL calling convention with transparent A3 spill.

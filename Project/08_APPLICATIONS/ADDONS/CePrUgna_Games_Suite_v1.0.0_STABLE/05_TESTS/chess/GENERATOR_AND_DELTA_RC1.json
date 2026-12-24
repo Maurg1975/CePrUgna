@@ -1,0 +1,193 @@
+{
+  "positions": 31,
+  "legalMovesAndDeltas": 616,
+  "result": "PASS",
+  "cases": [
+    {
+      "label": "start",
+      "pseudo": 22,
+      "legal": 20,
+      "delta": "PASS"
+    },
+    {
+      "label": "italian",
+      "pseudo": 34,
+      "legal": 33,
+      "delta": "PASS"
+    },
+    {
+      "label": "rook_tension",
+      "pseudo": 17,
+      "legal": 17,
+      "delta": "PASS"
+    },
+    {
+      "label": "queen_rook_activity",
+      "pseudo": 20,
+      "legal": 20,
+      "delta": "PASS"
+    },
+    {
+      "label": "en_passant",
+      "pseudo": 7,
+      "legal": 7,
+      "delta": "PASS"
+    },
+    {
+      "label": "promotion",
+      "pseudo": 6,
+      "legal": 6,
+      "delta": "PASS"
+    },
+    {
+      "label": "castling",
+      "pseudo": 26,
+      "legal": 26,
+      "delta": "PASS"
+    },
+    {
+      "label": "black_castling",
+      "pseudo": 26,
+      "legal": 26,
+      "delta": "PASS"
+    },
+    {
+      "label": "pinned_ep",
+      "pseudo": 7,
+      "legal": 6,
+      "delta": "PASS"
+    },
+    {
+      "label": "black_ep",
+      "pseudo": 7,
+      "legal": 7,
+      "delta": "PASS"
+    },
+    {
+      "label": "black_promotion",
+      "pseudo": 6,
+      "legal": 6,
+      "delta": "PASS"
+    },
+    {
+      "label": "edges_knights",
+      "pseudo": 5,
+      "legal": 5,
+      "delta": "PASS"
+    },
+    {
+      "label": "in_check",
+      "pseudo": 5,
+      "legal": 3,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_0",
+      "pseudo": 22,
+      "legal": 20,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_1",
+      "pseudo": 22,
+      "legal": 20,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_2",
+      "pseudo": 24,
+      "legal": 22,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_3",
+      "pseudo": 21,
+      "legal": 19,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_4",
+      "pseudo": 24,
+      "legal": 22,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_5",
+      "pseudo": 22,
+      "legal": 20,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_6",
+      "pseudo": 25,
+      "legal": 23,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_7",
+      "pseudo": 29,
+      "legal": 27,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_8",
+      "pseudo": 29,
+      "legal": 27,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_9",
+      "pseudo": 27,
+      "legal": 25,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_10",
+      "pseudo": 30,
+      "legal": 28,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_11",
+      "pseudo": 24,
+      "legal": 23,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_12",
+      "pseudo": 38,
+      "legal": 36,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_13",
+      "pseudo": 23,
+      "legal": 22,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_14",
+      "pseudo": 37,
+      "legal": 35,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_15",
+      "pseudo": 24,
+      "legal": 23,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_16",
+      "pseudo": 37,
+      "legal": 7,
+      "delta": "PASS"
+    },
+    {
+      "label": "random_ply_17",
+      "pseudo": 36,
+      "legal": 35,
+      "delta": "PASS"
+    }
+  ]
+}

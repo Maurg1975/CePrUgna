@@ -1,0 +1,3823 @@
+; CePrUgna REGEX 0.6.0 RC2: optimized output scratch + extended 32-bit search.
+; Legacy REGEX v0.5.0 APIs are preserved; REPLACEALL output storage is optimized.
+; All matching is iterative and backtracking-free. No allocation/recursion.
+; Byte-oriented, explicit buffer capacities, 96-byte pattern, 4096-byte text.
+; One private workspace: NOT REENTRANT. 127 states max; postfix cap 192.
+; Accepts grouping/alternation, *, +, ?, {m}, {m,n}, {m,} with m,n <= 8.
+; Captures are supported in extended contexts (8 groups); lookarounds/Unicode are not.
+; User-provided 1024-byte compiled contexts, interleavable but NOT concurrent/reentrant.
+;
+; Postfix opcodes 20 CONCAT, 21 ALT, 22 STAR, 23 PLUS, 24 OPTIONAL.
+; NFA opcodes 0 JUMP, 10 SPLIT, 11 BOL, 12 EOL, 13 WORD-BOUNDARY,
+; 14 NON-WORD-BOUNDARY, 15 ACCEPT; 1..9 consume one input byte.
+ARRAY RX_PT BYTE 192 0
+ARRAY RX_PA BYTE 192 0
+ARRAY RX_PE BYTE 192 0
+ARRAY RX_NT BYTE 128 0
+ARRAY RX_NA BYTE 128 0
+ARRAY RX_NE BYTE 128 0
+ARRAY RX_EDGE U16 256 0
+ARRAY RX_LINK U16 256 0
+ARRAY RX_FS U16 192 0
+ARRAY RX_FH U16 192 0
+ARRAY RX_FT U16 192 0
+ARRAY RX_GALT U16 16 0
+ARRAY RX_GATOM U16 16 0
+ARRAY RX_GSTART U16 16 0
+ARRAY RX_GID U16 16 0
+VAR RX_NGROUP U16 0
+ARRAY RX_CUR U16 128 0
+ARRAY RX_NEXT U16 128 0
+VAR RX_OUTN U16 0
+VAR RX_NSTATE U16 0
+VAR RX_SP U16 0
+VAR RX_ENTRY U16 0
+VAR RX_ACCEPT U16 0
+VAR RX_ALT U16 0
+VAR RX_ATOM U16 0
+VAR RX_DEPTH U16 0
+VAR RX_LSTART U16 0
+VAR RX_CAN U16 0
+VAR RX_NUMBERPOS U16 0
+VAR RX_IGNORE U16 0
+VAR RX_NEED_EPS U16 0
+VAR RX_LAST_END U16 0xFFFF
+; Capture trace: one bounded vector per active NFA state, two transition sets.
+; Groups are 1..8, 0 is the entire match (stored separately in context).
+ARRAY RX_CS0 U16 1024 0xFFFF
+ARRAY RX_CE0 U16 1024 0xFFFF
+ARRAY RX_CS1 U16 1024 0xFFFF
+ARRAY RX_CE1 U16 1024 0xFFFF
+ARRAY RX_ACTIVE0 U16 128 0xFFFF
+ARRAY RX_ACTIVE1 U16 128 0xFFFF
+; v0.5 output is private: commit only after a full capacity check.
+; Fast path: up to 512 output bytes never asks the SDRAM allocator.
+; Larger REPLACEALL output spills once into a scoped DMA1 arena allocation.
+; Captures and NFA arrays remain static for zero-overhead matching.
+ARRAY RX_OUTPUT BYTE 512 0
+VAR RX_OUTPTR U32 0
+VAR RX_OUTPUT_SPILLED U16 0
+VAR RX_WRITE U16 0
+VAR RX_LIMIT U16 0
+VAR RX_CAP_ASRC U32 0
+VAR RX_CAP_ADST U32 0
+VAR RX_CAP_SSRC U32 0
+VAR RX_CAP_ESRC U32 0
+VAR RX_CAP_SDST U32 0
+VAR RX_CAP_EDST U32 0
+
+; Bound input reads even for unterminated, foreign or malformed strings.
+DEFINE SCAN U16 SOURCE U32 CAP U16 LIMIT U16
+    VAR I U16 0
+    VAR STOP U16 0
+    VAR P U32 0
+    VAR C BYTE 0
+    IF EQ SOURCE 0
+        RETURN 0xFFFF
+    END
+    IF EQ CAP 0
+        RETURN 0xFFFF
+    END
+    SET STOP LIMIT
+    ADD STOP 1
+    IF LT CAP STOP
+        SET STOP CAP
+    END
+    SET P SOURCE
+    WHILE LT I STOP
+        LOAD C P 0
+        IF EQ C 0
+            RETURN I
+        END
+        ADD I 1
+        ADD P 1
+    END
+    IF LT LIMIT CAP
+        RETURN 0xFFFE
+    END
+    RETURN 0xFFFF
+END
+
+; Only recognized escapes are accepted: no silent interpretation of \q.
+; 1..9 = shorthand classes, 10 = LF, 13 = CR, 9 = TAB, other = literal.
+; Returns 0xFFFF for invalid escapes. Shortcuts are recognized by caller.
+DEFINE ESC_LITERAL U16 C BYTE
+    IF EQ C 110
+        RETURN 10
+    END
+    IF EQ C 114
+        RETURN 13
+    END
+    IF EQ C 116
+        RETURN 9
+    END
+    IF EQ C 92
+        RETURN 92
+    END
+    IF EQ C 46
+        RETURN 46
+    END
+    IF EQ C 42
+        RETURN 42
+    END
+    IF EQ C 43
+        RETURN 43
+    END
+    IF EQ C 63
+        RETURN 63
+    END
+    IF EQ C 91
+        RETURN 91
+    END
+    IF EQ C 93
+        RETURN 93
+    END
+    IF EQ C 45
+        RETURN 45
+    END
+    IF EQ C 94
+        RETURN 94
+    END
+    IF EQ C 36
+        RETURN 36
+    END
+    IF EQ C 40
+        RETURN 40
+    END
+    IF EQ C 41
+        RETURN 41
+    END
+    IF EQ C 123
+        RETURN 123
+    END
+    IF EQ C 125
+        RETURN 125
+    END
+    IF EQ C 124
+        RETURN 124
+    END
+    RETURN 0xFFFF
+END
+
+; Narrow a U16 offset only after proving it fits the 0..96 byte pattern.
+DEFINE TOBYTE BYTE VALUE U16
+    ARRAY TEMP U16 1 0
+    VAR P U32 0
+    VAR B BYTE 0
+    STORE TEMP 0 VALUE
+    SET P TEMP
+    LOAD B P 0
+    RETURN B
+END
+
+; Classification: 3 digit, 4 word, 5 space, 6 non-digit, 7 non-word,
+; 8 non-space. ASCII only. All characters >=128 are ordinary bytes.
+DEFINE SHORTCUT U16 TYPE BYTE C BYTE
+    VAR V U16 0
+    IF EQ TYPE 3
+        IF LT C 48
+            RETURN 0
+        END
+        IF LT 57 C
+            RETURN 0
+        END
+        RETURN 1
+    END
+    IF EQ TYPE 6
+        CALL V SHORTCUT 3 C
+        IF EQ V 1
+            RETURN 0
+        END
+        RETURN 1
+    END
+    IF EQ TYPE 4
+        IF EQ C 95
+            RETURN 1
+        END
+        IF LT 47 C
+            IF LT C 58
+                RETURN 1
+            END
+        END
+        IF LT 64 C
+            IF LT C 91
+                RETURN 1
+            END
+        END
+        IF LT 96 C
+            IF LT C 123
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+    IF EQ TYPE 7
+        CALL V SHORTCUT 4 C
+        IF EQ V 1
+            RETURN 0
+        END
+        RETURN 1
+    END
+    IF EQ TYPE 5
+        IF EQ C 32
+            RETURN 1
+        END
+        IF LT 8 C
+            IF LT C 14
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+    IF EQ TYPE 8
+        CALL V SHORTCUT 5 C
+        IF EQ V 1
+            RETURN 0
+        END
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; CLASS atom spans PAT[START] == '[' ... PAT[END] == ']'.
+; Return 0/1, or 2 on invalid class (checked before execution).
+DEFINE CLASS_CHAR U16 PAT U32 START U16 ENDP U16 C BYTE
+    VAR I U16 0
+    VAR NEG U16 0
+    VAR GOT U16 0
+    VAR HIT U16 0
+    VAR X BYTE 0
+    VAR Y BYTE 0
+    VAR Z BYTE 0
+    VAR V U16 0
+    VAR P U32 0
+    IF LT ENDP START
+        RETURN 2
+    END
+    SET I START
+    ADD I 1
+    IF EQ I ENDP
+        RETURN 2
+    END
+    SET P PAT
+    ADD P I
+    LOAD X P 0
+    IF EQ X 94
+        SET NEG 1
+        ADD I 1
+    END
+    IF EQ I ENDP
+        RETURN 2
+    END
+    WHILE LT I ENDP
+        SET P PAT
+        ADD P I
+        LOAD X P 0
+        IF EQ X 92
+            ADD I 1
+            IF EQ I ENDP
+                RETURN 2
+            END
+            SET P PAT
+            ADD P I
+            LOAD X P 0
+            CALL V ESC_LITERAL X
+            IF EQ V 0xFFFF
+                RETURN 2
+            END
+            CALL X TOBYTE V
+        END
+        ADD I 1
+        ADD GOT 1
+        ; Dash starts a range if it has a following class character.
+        IF LT I ENDP
+            SET P PAT
+            ADD P I
+            LOAD Z P 0
+            IF EQ Z 45
+                SET V I
+                ADD V 1
+                IF LT V ENDP
+                    ADD I 1
+                    SET P PAT
+                    ADD P I
+                    LOAD Y P 0
+                    IF EQ Y 92
+                        ADD I 1
+                        IF EQ I ENDP
+                            RETURN 2
+                        END
+                        SET P PAT
+                        ADD P I
+                        LOAD Y P 0
+                        CALL V ESC_LITERAL Y
+                        IF EQ V 0xFFFF
+                            RETURN 2
+                        END
+                        CALL Y TOBYTE V
+                    END
+                    IF LT Y X
+                        RETURN 2
+                    END
+                    IF LT C X
+                        ; no match
+                    ELSE
+                        IF LT Y C
+                            ; no match
+                        ELSE
+                            SET HIT 1
+                        END
+                    END
+                    ADD I 1
+                ELSE
+                    IF EQ C X
+                        SET HIT 1
+                    END
+                END
+            ELSE
+                IF EQ C X
+                    SET HIT 1
+                END
+            END
+        ELSE
+            IF EQ C X
+                SET HIT 1
+            END
+        END
+    END
+    IF EQ GOT 0
+        RETURN 2
+    END
+    IF EQ NEG 1
+        IF EQ HIT 1
+            RETURN 0
+        END
+        RETURN 1
+    END
+    RETURN HIT
+END
+
+
+DEFINE BYTE_AT BYTE BUFFER U32 INDEX U16
+    VAR P U32 0
+    VAR V BYTE 0
+    SET P BUFFER
+    ADD P INDEX
+    LOAD V P 0
+    RETURN V
+END
+
+; Returns 1 if emitted, 0 if postfix capacity exceeded.
+DEFINE POST_ADD U16 T BYTE A BYTE E BYTE
+    IF LT 191 RX_OUTN
+        RETURN 0
+    END
+    STORE RX_PT RX_OUTN T
+    STORE RX_PA RX_OUTN A
+    STORE RX_PE RX_OUTN E
+    ADD RX_OUTN 1
+    RETURN 1
+END
+
+DEFINE POST_DUP U16 START U16 COUNT U16
+    VAR I U16 0
+    VAR J U16 0
+    VAR T BYTE 0
+    VAR A BYTE 0
+    VAR E BYTE 0
+    VAR OK U16 0
+    WHILE LT I COUNT
+        SET J START
+        ADD J I
+        LOAD T RX_PT J
+        LOAD A RX_PA J
+        LOAD E RX_PE J
+        CALL OK POST_ADD T A E
+        IF EQ OK 0
+            RETURN 0
+        END
+        ADD I 1
+    END
+    RETURN 1
+END
+
+DEFINE REDUCE_EXPR U16
+    VAR OK U16 0
+    IF EQ RX_ATOM 0
+        RETURN 0xFFFD
+    END
+    WHILE LT 1 RX_ATOM
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SUB RX_ATOM 1
+    END
+    WHILE LT 0 RX_ALT
+        CALL OK POST_ADD 21 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SUB RX_ALT 1
+    END
+    RETURN 0
+END
+
+DEFINE GROUP_OPEN U16
+    VAR OK U16 0
+    IF LT 15 RX_DEPTH
+        RETURN 0xFFFE
+    END
+    IF LT 1 RX_ATOM
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SUB RX_ATOM 1
+    END
+    STORE RX_GALT RX_DEPTH RX_ALT
+    STORE RX_GATOM RX_DEPTH RX_ATOM
+    STORE RX_GSTART RX_DEPTH RX_OUTN
+    IF LT 7 RX_NGROUP
+        RETURN 0xFFFE
+    END
+    ADD RX_NGROUP 1
+    STORE RX_GID RX_DEPTH RX_NGROUP
+    ADD RX_DEPTH 1
+    SET RX_ALT 0
+    SET RX_ATOM 0
+    SET RX_CAN 0
+    RETURN 0
+END
+
+DEFINE GROUP_CLOSE U16
+    VAR R U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR G U16 0
+    VAR K BYTE 0
+    VAR A BYTE 0
+    VAR E BYTE 0
+    VAR OK U16 0
+    IF EQ RX_DEPTH 0
+        RETURN 0xFFFD
+    END
+    CALL R REDUCE_EXPR
+    IF NE R 0
+        RETURN R
+    END
+    SUB RX_DEPTH 1
+    LOAD RX_LSTART RX_GSTART RX_DEPTH
+    LOAD G RX_GID RX_DEPTH
+    ; Add four postfix items around the complete alternative expression:
+    ; CAP_START, full group, CONCAT, CAP_END, CONCAT.
+    ; Moving from the end preserves nested groups and branch semantics.
+    SET I RX_OUTN
+    ADD I 4
+    IF LT 192 I
+        RETURN 0xFFFE
+    END
+    SET I RX_OUTN
+    WHILE LT RX_LSTART I
+        SET J I
+        SUB J 1
+        LOAD K RX_PT J
+        LOAD A RX_PA J
+        LOAD E RX_PE J
+        STORE RX_PT I K
+        STORE RX_PA I A
+        STORE RX_PE I E
+        SUB I 1
+    END
+    STORE RX_PT RX_LSTART 16
+    CALL A TOBYTE G
+    STORE RX_PA RX_LSTART A
+    STORE RX_PE RX_LSTART 0
+    ADD RX_OUTN 1
+    CALL OK POST_ADD 20 0 0
+    IF EQ OK 0
+        RETURN 0xFFFE
+    END
+    CALL OK POST_ADD 17 A 0
+    IF EQ OK 0
+        RETURN 0xFFFE
+    END
+    CALL OK POST_ADD 20 0 0
+    IF EQ OK 0
+        RETURN 0xFFFE
+    END
+    LOAD RX_ALT RX_GALT RX_DEPTH
+    LOAD RX_ATOM RX_GATOM RX_DEPTH
+    ADD RX_ATOM 1
+    SET RX_CAN 1
+    RETURN 0
+END
+
+DEFINE GROUP_OR U16
+    VAR OK U16 0
+    IF EQ RX_ATOM 0
+        RETURN 0xFFFD
+    END
+    WHILE LT 1 RX_ATOM
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SUB RX_ATOM 1
+    END
+    ADD RX_ALT 1
+    SET RX_ATOM 0
+    SET RX_CAN 0
+    RETURN 0
+END
+
+; Return offset immediately after parsed atom, or error 0xFFFD/0xFFFE.
+DEFINE PARSE_ATOM U16 PAT U32 L U16 IDX U16
+    VAR K BYTE 0
+    VAR T BYTE 1
+    VAR A BYTE 0
+    VAR E BYTE 0
+    VAR X BYTE 0
+    VAR P U32 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR V U16 0
+    VAR OK U16 0
+    VAR FOUND U16 0
+    SET I IDX
+    SET P PAT
+    ADD P I
+    LOAD K P 0
+    SET A K
+    IF EQ K 46
+        SET T 2
+        ADD I 1
+    ELSE
+        IF EQ K 94
+            IF NE I 0
+                RETURN 0xFFFD
+            END
+            SET T 11
+            ADD I 1
+        ELSE
+            IF EQ K 36
+                SET J I
+                ADD J 1
+                IF NE J L
+                    RETURN 0xFFFD
+                END
+                SET T 12
+                ADD I 1
+            ELSE
+                IF EQ K 91
+                    SET T 9
+                    ADD I 1
+                    WHILE LT I L
+                        SET P PAT
+                        ADD P I
+                        LOAD X P 0
+                        IF EQ X 92
+                            ADD I 1
+                            IF EQ I L
+                                RETURN 0xFFFD
+                            END
+                            ADD I 1
+                        ELSE
+                            IF EQ X 93
+                                SET FOUND 1
+                                SET J I
+                                ADD I 1
+                                SET I L
+                            ELSE
+                                ADD I 1
+                            END
+                        END
+                    END
+                    IF EQ FOUND 0
+                        RETURN 0xFFFD
+                    END
+                    ; Scan the terminator again to calculate next pattern position.
+                    SET I J
+                    ADD I 1
+                    CALL V CLASS_CHAR PAT IDX J 0
+                    IF EQ V 2
+                        RETURN 0xFFFD
+                    END
+                    CALL A TOBYTE IDX
+                    CALL E TOBYTE J
+                ELSE
+                    IF EQ K 92
+                        ADD I 1
+                        IF EQ I L
+                            RETURN 0xFFFD
+                        END
+                        SET P PAT
+                        ADD P I
+                        LOAD K P 0
+                        IF EQ K 100
+                            SET T 3
+                        ELSE
+                            IF EQ K 119
+                                SET T 4
+                            ELSE
+                                IF EQ K 115
+                                    SET T 5
+                                ELSE
+                                    IF EQ K 68
+                                        SET T 6
+                                    ELSE
+                                        IF EQ K 87
+                                            SET T 7
+                                        ELSE
+                                            IF EQ K 83
+                                                SET T 8
+                                            ELSE
+                                                IF EQ K 98
+                                                    SET T 13
+                                                ELSE
+                                                    IF EQ K 66
+                                                        SET T 14
+                                                    ELSE
+                                                        CALL V ESC_LITERAL K
+                                                        IF EQ V 0xFFFF
+                                                            RETURN 0xFFFD
+                                                        END
+                                                        CALL A TOBYTE V
+                                                    END
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                        ADD I 1
+                    ELSE
+                        IF EQ K 42
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 43
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 63
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 40
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 41
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 124
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 123
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 125
+                            RETURN 0xFFFD
+                        END
+                        IF EQ K 93
+                            RETURN 0xFFFD
+                        END
+                        ADD I 1
+                    END
+                END
+            END
+        END
+    END
+    IF LT 1 RX_ATOM
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SUB RX_ATOM 1
+    END
+    SET RX_LSTART RX_OUTN
+    CALL OK POST_ADD T A E
+    IF EQ OK 0
+        RETURN 0xFFFE
+    END
+    ADD RX_ATOM 1
+    SET RX_CAN 1
+    IF EQ T 11
+        SET RX_CAN 0
+    END
+    IF EQ T 12
+        SET RX_CAN 0
+    END
+    IF EQ T 13
+        SET RX_CAN 0
+    END
+    IF EQ T 14
+        SET RX_CAN 0
+    END
+    RETURN I
+END
+
+; Expanded bounded repetitions (up to 8) are compiled to ordinary NFA
+; operators. LASTSTART refers to a complete postfix subexpression, so the
+; same expansion works on a literal, a class, or an entire grouped branch.
+DEFINE EXPAND_REPEAT U16 MINV U16 MAXV U16 INF U16
+    VAR COUNT U16 0
+    VAR I U16 0
+    VAR K U16 0
+    VAR OK U16 0
+    SET COUNT RX_OUTN
+    SUB COUNT RX_LSTART
+    IF EQ COUNT 0
+        RETURN 0xFFFD
+    END
+    IF EQ MINV 0
+        IF EQ INF 1
+            CALL OK POST_ADD 22 0 0
+            IF EQ OK 0
+                RETURN 0xFFFE
+            END
+            RETURN 0
+        END
+        IF EQ MAXV 0
+            SET RX_OUTN RX_LSTART
+            CALL OK POST_ADD 0 0 0
+            IF EQ OK 0
+                RETURN 0xFFFE
+            END
+            RETURN 0
+        END
+        CALL OK POST_ADD 24 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SET I 1
+        WHILE LT I MAXV
+            CALL OK POST_DUP RX_LSTART COUNT
+            IF EQ OK 0
+                RETURN 0xFFFE
+            END
+            CALL OK POST_ADD 24 0 0
+            IF EQ OK 0
+                RETURN 0xFFFE
+            END
+            CALL OK POST_ADD 20 0 0
+            IF EQ OK 0
+                RETURN 0xFFFE
+            END
+            ADD I 1
+        END
+        RETURN 0
+    END
+    SET I 1
+    WHILE LT I MINV
+        CALL OK POST_DUP RX_LSTART COUNT
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        ADD I 1
+    END
+    IF EQ INF 1
+        IF EQ MINV 1
+            ; Equivalent to the initial atom followed by PLUS, no cloning.
+            CALL OK POST_ADD 23 0 0
+            IF EQ OK 0
+                RETURN 0xFFFE
+            END
+            RETURN 0
+        END
+        CALL OK POST_DUP RX_LSTART COUNT
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        CALL OK POST_ADD 22 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        RETURN 0
+    END
+    SET K MINV
+    WHILE LT K MAXV
+        CALL OK POST_DUP RX_LSTART COUNT
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        CALL OK POST_ADD 24 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        CALL OK POST_ADD 20 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        ADD K 1
+    END
+    RETURN 0
+END
+
+; Decimal counter parser with strict syntax, maximum 8 copies.
+DEFINE READ_NUMBER U16 PAT U32 L U16 POS U16
+    VAR X BYTE 0
+    VAR DIG U16 0
+    VAR SEEN U16 0
+    VAR TEN U16 0
+    VAR DIGIT U16 0
+    SET RX_NUMBERPOS POS
+    WHILE LT RX_NUMBERPOS L
+        CALL X BYTE_AT PAT RX_NUMBERPOS
+        IF LT X 48
+            IF EQ SEEN 0
+                RETURN 0xFFFD
+            END
+            RETURN DIG
+        END
+        IF LT 57 X
+            IF EQ SEEN 0
+                RETURN 0xFFFD
+            END
+            RETURN DIG
+        END
+        SET SEEN 1
+        SET DIGIT X
+        SUB DIGIT 48
+        SET TEN DIG
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG TEN
+        ADD DIG DIGIT
+        IF LT 8 DIG
+            RETURN 0xFFFE
+        END
+        ADD RX_NUMBERPOS 1
+    END
+    IF EQ SEEN 0
+        RETURN 0xFFFD
+    END
+    RETURN DIG
+END
+
+; Returns index after } on success, or syntax/limit sentinel.
+DEFINE COUNTED U16 PAT U32 L U16 POS U16
+    VAR I U16 0
+    VAR LOW U16 0
+    VAR HIGH U16 0
+    VAR INF U16 0
+    VAR C BYTE 0
+    VAR R U16 0
+    SET I POS
+    ADD I 1
+    CALL LOW READ_NUMBER PAT L I
+    IF EQ LOW 0xFFFD
+        RETURN LOW
+    END
+    IF EQ LOW 0xFFFE
+        RETURN LOW
+    END
+    SET I RX_NUMBERPOS
+    IF EQ I L
+        RETURN 0xFFFD
+    END
+    CALL C BYTE_AT PAT I
+    IF EQ C 125
+        SET HIGH LOW
+        ADD I 1
+    ELSE
+        IF NE C 44
+            RETURN 0xFFFD
+        END
+        ADD I 1
+        IF EQ I L
+            RETURN 0xFFFD
+        END
+        CALL C BYTE_AT PAT I
+        IF EQ C 125
+            SET INF 1
+            SET HIGH LOW
+            ADD I 1
+        ELSE
+            CALL HIGH READ_NUMBER PAT L I
+            IF EQ HIGH 0xFFFD
+                RETURN HIGH
+            END
+            IF EQ HIGH 0xFFFE
+                RETURN HIGH
+            END
+            SET I RX_NUMBERPOS
+            IF EQ I L
+                RETURN 0xFFFD
+            END
+            CALL C BYTE_AT PAT I
+            IF NE C 125
+                RETURN 0xFFFD
+            END
+            ADD I 1
+        END
+    END
+    IF LT HIGH LOW
+        RETURN 0xFFFD
+    END
+    CALL R EXPAND_REPEAT LOW HIGH INF
+    IF NE R 0
+        RETURN R
+    END
+    SET RX_CAN 0
+    RETURN I
+END
+
+; Converts infix input to bounded postfix, rejects unsupported syntax.
+DEFINE PARSE U16 PAT U32 CAP U16
+    VAR L U16 0
+    VAR I U16 0
+    VAR R U16 0
+    VAR OK U16 0
+    VAR K BYTE 0
+    CALL L SCAN PAT CAP 96
+    IF EQ L 0xFFFF
+        RETURN L
+    END
+    IF EQ L 0xFFFE
+        RETURN L
+    END
+    SET RX_OUTN 0
+    SET RX_ALT 0
+    SET RX_ATOM 0
+    SET RX_DEPTH 0
+    SET RX_CAN 0
+    SET RX_LSTART 0
+    SET RX_NGROUP 0
+    WHILE LT I L
+        CALL K BYTE_AT PAT I
+        IF EQ K 40
+            CALL R GROUP_OPEN
+            IF NE R 0
+                RETURN R
+            END
+            ADD I 1
+        ELSE
+            IF EQ K 41
+                CALL R GROUP_CLOSE
+                IF NE R 0
+                    RETURN R
+                END
+                ADD I 1
+            ELSE
+                IF EQ K 124
+                    CALL R GROUP_OR
+                    IF NE R 0
+                        RETURN R
+                    END
+                    ADD I 1
+                ELSE
+                    IF EQ K 42
+                        IF EQ RX_CAN 0
+                            RETURN 0xFFFD
+                        END
+                        CALL OK POST_ADD 22 0 0
+                        IF EQ OK 0
+                            RETURN 0xFFFE
+                        END
+                        SET RX_CAN 0
+                        ADD I 1
+                    ELSE
+                        IF EQ K 43
+                            IF EQ RX_CAN 0
+                                RETURN 0xFFFD
+                            END
+                            CALL OK POST_ADD 23 0 0
+                            IF EQ OK 0
+                                RETURN 0xFFFE
+                            END
+                            SET RX_CAN 0
+                            ADD I 1
+                        ELSE
+                            IF EQ K 63
+                                IF EQ RX_CAN 0
+                                    RETURN 0xFFFD
+                                END
+                                CALL OK POST_ADD 24 0 0
+                                IF EQ OK 0
+                                    RETURN 0xFFFE
+                                END
+                                SET RX_CAN 0
+                                ADD I 1
+                            ELSE
+                                IF EQ K 123
+                                    IF EQ RX_CAN 0
+                                        RETURN 0xFFFD
+                                    END
+                                    CALL I COUNTED PAT L I
+                                    IF EQ I 0xFFFD
+                                        RETURN I
+                                    END
+                                    IF EQ I 0xFFFE
+                                        RETURN I
+                                    END
+                                ELSE
+                                    CALL I PARSE_ATOM PAT L I
+                                    IF EQ I 0xFFFD
+                                        RETURN I
+                                    END
+                                    IF EQ I 0xFFFE
+                                        RETURN I
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    IF NE RX_DEPTH 0
+        RETURN 0xFFFD
+    END
+    IF EQ RX_ATOM 0
+        IF NE RX_OUTN 0
+            RETURN 0xFFFD
+        END
+        CALL OK POST_ADD 0 0 0
+        IF EQ OK 0
+            RETURN 0xFFFE
+        END
+        SET RX_ATOM 1
+    END
+    CALL R REDUCE_EXPR
+    IF NE R 0
+        RETURN R
+    END
+    RETURN 0
+END
+
+DEFINE NEW_STATE U16 T BYTE A BYTE E BYTE
+    VAR I U16 0
+    VAR EDGE U16 0
+    IF LT 127 RX_NSTATE
+        RETURN 0xFFFE
+    END
+    SET I RX_NSTATE
+    ADD RX_NSTATE 1
+    STORE RX_NT I T
+    IF EQ T 0
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 10
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 11
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 12
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 13
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 14
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 16
+        SET RX_NEED_EPS 1
+    END
+    IF EQ T 17
+        SET RX_NEED_EPS 1
+    END
+    STORE RX_NA I A
+    STORE RX_NE I E
+    SET EDGE I
+    ADD EDGE I
+    STORE RX_EDGE EDGE 0xFFFF
+    STORE RX_LINK EDGE 0xFFFF
+    ADD EDGE 1
+    STORE RX_EDGE EDGE 0xFFFF
+    STORE RX_LINK EDGE 0xFFFF
+    RETURN I
+END
+
+DEFINE PATCH U16 HEAD U16 TARGET U16
+    VAR E U16 0
+    VAR LINK U16 0
+    SET E HEAD
+    WHILE NE E 0xFFFF
+        IF LT 255 E
+            RETURN 0xFFFE
+        END
+        LOAD LINK RX_LINK E
+        STORE RX_EDGE E TARGET
+        SET E LINK
+    END
+    RETURN 0
+END
+
+DEFINE FRAGMENT U16 START U16 HEAD U16 TAIL U16
+    IF LT 191 RX_SP
+        RETURN 0xFFFE
+    END
+    STORE RX_FS RX_SP START
+    STORE RX_FH RX_SP HEAD
+    STORE RX_FT RX_SP TAIL
+    ADD RX_SP 1
+    RETURN 0
+END
+
+DEFINE BUILD_NFA U16
+    VAR I U16 0
+    VAR T BYTE 0
+    VAR A BYTE 0
+    VAR E BYTE 0
+    VAR R U16 0
+    VAR S U16 0
+    VAR EDGE U16 0
+    VAR STARTA U16 0
+    VAR HEADA U16 0
+    VAR TAILA U16 0
+    VAR STARTB U16 0
+    VAR HEADB U16 0
+    VAR TAILB U16 0
+    SET RX_NSTATE 0
+    SET RX_NEED_EPS 0
+    SET RX_SP 0
+    WHILE LT I RX_OUTN
+        LOAD T RX_PT I
+        IF LT T 20
+            LOAD A RX_PA I
+            LOAD E RX_PE I
+            CALL S NEW_STATE T A E
+            IF EQ S 0xFFFE
+                RETURN S
+            END
+            SET EDGE S
+            ADD EDGE S
+            CALL R FRAGMENT S EDGE EDGE
+            IF NE R 0
+                RETURN R
+            END
+        ELSE
+            IF EQ RX_SP 0
+                RETURN 0xFFFD
+            END
+            SUB RX_SP 1
+            LOAD STARTB RX_FS RX_SP
+            LOAD HEADB RX_FH RX_SP
+            LOAD TAILB RX_FT RX_SP
+            IF EQ T 22
+                CALL S NEW_STATE 10 0 0
+                IF EQ S 0xFFFE
+                    RETURN S
+                END
+                SET EDGE S
+                ADD EDGE S
+                STORE RX_EDGE EDGE STARTB
+                CALL R PATCH HEADB S
+                IF NE R 0
+                    RETURN R
+                END
+                ADD EDGE 1
+                CALL R FRAGMENT S EDGE EDGE
+                IF NE R 0
+                    RETURN R
+                END
+            ELSE
+                IF EQ T 23
+                    CALL S NEW_STATE 10 0 0
+                    IF EQ S 0xFFFE
+                        RETURN S
+                    END
+                    SET EDGE S
+                    ADD EDGE S
+                    STORE RX_EDGE EDGE STARTB
+                    CALL R PATCH HEADB S
+                    IF NE R 0
+                        RETURN R
+                    END
+                    ADD EDGE 1
+                    CALL R FRAGMENT STARTB EDGE EDGE
+                    IF NE R 0
+                        RETURN R
+                    END
+                ELSE
+                    IF EQ T 24
+                        CALL S NEW_STATE 10 0 0
+                        IF EQ S 0xFFFE
+                            RETURN S
+                        END
+                        SET EDGE S
+                        ADD EDGE S
+                        STORE RX_EDGE EDGE STARTB
+                        ADD EDGE 1
+                        STORE RX_LINK TAILB EDGE
+                        CALL R FRAGMENT S HEADB EDGE
+                        IF NE R 0
+                            RETURN R
+                        END
+                    ELSE
+                        IF EQ RX_SP 0
+                            RETURN 0xFFFD
+                        END
+                        SUB RX_SP 1
+                        LOAD STARTA RX_FS RX_SP
+                        LOAD HEADA RX_FH RX_SP
+                        LOAD TAILA RX_FT RX_SP
+                        IF EQ T 20
+                            CALL R PATCH HEADA STARTB
+                            IF NE R 0
+                                RETURN R
+                            END
+                            CALL R FRAGMENT STARTA HEADB TAILB
+                            IF NE R 0
+                                RETURN R
+                            END
+                        ELSE
+                            IF EQ T 21
+                                CALL S NEW_STATE 10 0 0
+                                IF EQ S 0xFFFE
+                                    RETURN S
+                                END
+                                SET EDGE S
+                                ADD EDGE S
+                                STORE RX_EDGE EDGE STARTA
+                                ADD EDGE 1
+                                STORE RX_EDGE EDGE STARTB
+                                STORE RX_LINK TAILA HEADB
+                                CALL R FRAGMENT S HEADA TAILB
+                                IF NE R 0
+                                    RETURN R
+                                END
+                            ELSE
+                                RETURN 0xFFFD
+                            END
+                        END
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    IF NE RX_SP 1
+        RETURN 0xFFFD
+    END
+    CALL S NEW_STATE 15 0 0
+    IF EQ S 0xFFFE
+        RETURN S
+    END
+    SET RX_ACCEPT S
+    LOAD RX_ENTRY RX_FS 0
+    LOAD HEADA RX_FH 0
+    CALL R PATCH HEADA S
+    IF NE R 0
+        RETURN R
+    END
+    RETURN 0
+END
+
+DEFINE STATE_GET U16 STATES U32 INDEX U16
+    VAR P U32 0
+    VAR V U16 0
+    SET P STATES
+    ADD P INDEX
+    ADD P INDEX
+    LOAD V P 0
+    RETURN V
+END
+
+DEFINE STATE_MIN U16 STATES U32 INDEX U16 STARTV U16
+    VAR P U32 0
+    VAR V U16 0
+    IF EQ INDEX 0xFFFF
+        RETURN 0
+    END
+    IF LT 127 INDEX
+        RETURN 0
+    END
+    SET P STATES
+    ADD P INDEX
+    ADD P INDEX
+    LOAD V P 0
+    IF LT STARTV V
+        STORE P 0 STARTV
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE STATE_CLEAR STATES U32
+    VAR I U16 0
+    VAR P U32 0
+    SET P STATES
+    WHILE LT I 128
+        STORE P 0 0xFFFF
+        ADD P 2
+        ADD I 1
+    END
+    RETURN
+END
+
+; Fold only Latin ASCII A..Z, never locale-dependent byte sequences.
+DEFINE ASCII_LOWER BYTE C BYTE
+    VAR V U16 0
+    SET V C
+    IF LT 64 V
+        IF LT V 91
+            ADD V 32
+        END
+    END
+    VAR R BYTE 0
+    CALL R TOBYTE V
+    RETURN R
+END
+
+DEFINE TOKEN_MATCH U16 PAT U32 ST U16 C BYTE
+    VAR T BYTE 0
+    VAR A BYTE 0
+    VAR E BYTE 0
+    VAR V U16 0
+    VAR FC BYTE 0
+    VAR FA BYTE 0
+    VAR ALT BYTE 0
+    VAR B U16 0
+    LOAD T RX_NT ST
+    LOAD A RX_NA ST
+    IF EQ T 1
+        IF EQ A C
+            RETURN 1
+        END
+        IF EQ RX_IGNORE 1
+            CALL FA ASCII_LOWER A
+            CALL FC ASCII_LOWER C
+            IF EQ FA FC
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+    IF EQ T 2
+        IF EQ C 10
+            RETURN 0
+        END
+        RETURN 1
+    END
+    IF EQ T 9
+        LOAD E RX_NE ST
+        CALL V CLASS_CHAR PAT A E C
+        IF EQ V 1
+            RETURN 1
+        END
+        IF EQ RX_IGNORE 1
+            SET ALT C
+            IF LT 64 C
+                IF LT C 91
+                    VAR NEW U16 0
+                    SET NEW C
+                    ADD NEW 32
+                    CALL ALT TOBYTE NEW
+                END
+            END
+            IF LT 96 C
+                IF LT C 123
+                    VAR NEW2 U16 0
+                    SET NEW2 C
+                    SUB NEW2 32
+                    CALL ALT TOBYTE NEW2
+                END
+            END
+            IF NE ALT C
+                CALL B CLASS_CHAR PAT A E ALT
+                IF EQ B 1
+                    RETURN 1
+                END
+            END
+        END
+        RETURN 0
+    END
+    CALL V SHORTCUT T C
+    RETURN V
+END
+
+; Iterative Bellman-Ford-style epsilon closure. A path's start index never
+; changes on epsilon edges, so all minima converge in <= number-of-states
+; passes even with * and + cycles. Explicit iteration budget fails closed.
+DEFINE EPS_CLOSE U16 STATES U32 POS U16 LEN U16 TEXT U32
+    VAR CHANGED U16 1
+    VAR PASSES U16 0
+    VAR I U16 0
+    VAR S U16 0
+    VAR T BYTE 0
+    VAR E U16 0
+    VAR DEST U16 0
+    VAR UPD U16 0
+    VAR ENABLE U16 0
+    VAR B BYTE 0
+    VAR A BYTE 0
+    VAR PREV U16 0
+    VAR NEXTV U16 0
+    VAR PREV_INDEX U16 0
+    WHILE EQ CHANGED 1
+        SET CHANGED 0
+        ADD PASSES 1
+        IF LT 128 PASSES
+            RETURN 0xFFFE
+        END
+        SET I 0
+        WHILE LT I RX_NSTATE
+            CALL S STATE_GET STATES I
+            IF NE S 0xFFFF
+                LOAD T RX_NT I
+                SET ENABLE 0
+                IF EQ T 0
+                    SET ENABLE 1
+                END
+                IF EQ T 10
+                    SET ENABLE 1
+                END
+                IF EQ T 11
+                    IF EQ POS 0
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 12
+                    IF EQ POS LEN
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 13
+                    SET PREV 0
+                    SET NEXTV 0
+                    IF LT 0 POS
+                        SET PREV_INDEX POS
+                        SUB PREV_INDEX 1
+                        CALL B BYTE_AT TEXT PREV_INDEX
+                        CALL PREV SHORTCUT 4 B
+                    END
+                    IF LT POS LEN
+                        CALL A BYTE_AT TEXT POS
+                        CALL NEXTV SHORTCUT 4 A
+                    END
+                    IF NE PREV NEXTV
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 16
+                    SET ENABLE 1
+                END
+                IF EQ T 17
+                    SET ENABLE 1
+                END
+                IF EQ T 14
+                    SET PREV 0
+                    SET NEXTV 0
+                    IF LT 0 POS
+                        SET PREV_INDEX POS
+                        SUB PREV_INDEX 1
+                        CALL B BYTE_AT TEXT PREV_INDEX
+                        CALL PREV SHORTCUT 4 B
+                    END
+                    IF LT POS LEN
+                        CALL A BYTE_AT TEXT POS
+                        CALL NEXTV SHORTCUT 4 A
+                    END
+                    IF EQ PREV NEXTV
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ ENABLE 1
+                    SET E I
+                    ADD E I
+                    LOAD DEST RX_EDGE E
+                    CALL UPD STATE_MIN STATES DEST S
+                    IF EQ UPD 1
+                        SET CHANGED 1
+                    END
+                    IF EQ T 10
+                        ADD E 1
+                        LOAD DEST RX_EDGE E
+                        CALL UPD STATE_MIN STATES DEST S
+                        IF EQ UPD 1
+                            SET CHANGED 1
+                        END
+                    END
+                END
+            END
+            ADD I 1
+        END
+    END
+    RETURN 0
+END
+
+DEFINE STEP PAT U32 STATES U32 NEXTST U32 C BYTE
+    VAR I U16 0
+    VAR S U16 0
+    VAR OK U16 0
+    VAR T BYTE 0
+    VAR E U16 0
+    VAR DEST U16 0
+    CALL STATE_CLEAR NEXTST
+    WHILE LT I RX_NSTATE
+        CALL S STATE_GET STATES I
+        IF NE S 0xFFFF
+            LOAD T RX_NT I
+            IF LT 0 T
+                IF LT T 10
+                    CALL OK TOKEN_MATCH PAT I C
+                    IF EQ OK 1
+                        SET E I
+                        ADD E I
+                        LOAD DEST RX_EDGE E
+                        CALL OK STATE_MIN NEXTST DEST S
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE COMPILE U16 PAT U32 PATCAP U16
+    VAR R U16 0
+    CALL R PARSE PAT PATCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL R BUILD_NFA
+    RETURN R
+END
+
+ ; MODE=0 leftmost-longest SEARCH; MODE=1 whole-input MATCH.
+; FROM is the first candidate start. Regex anchors always refer to the
+; original text, NOT to FROM. RX_LAST_END contains the exclusive end on hit.
+DEFINE EXECUTE_LOADED U16 PAT U32 TEXT U32 TEXTCAP U16 MODE U16 IGNORE U16 FROM U16
+    VAR R U16 0
+    VAR L U16 0
+    VAR POS U16 0
+    VAR BEST U16 0xFFFC
+    VAR STARTV U16 0
+    VAR CUR U32 0
+    VAR NEXTST U32 0
+    VAR TMP U32 0
+    VAR C BYTE 0
+    SET RX_LAST_END 0xFFFF
+    SET RX_IGNORE IGNORE
+    CALL L SCAN TEXT TEXTCAP 4096
+    IF EQ L 0xFFFF
+        RETURN L
+    END
+    IF EQ L 0xFFFE
+        RETURN L
+    END
+    IF LT L FROM
+        RETURN 0xFFFF
+    END
+    SET CUR RX_CUR
+    SET NEXTST RX_NEXT
+    CALL STATE_CLEAR CUR
+    CALL STATE_CLEAR NEXTST
+    WHILE LT POS L
+        IF EQ MODE 0
+            IF LT FROM POS
+                CALL R STATE_MIN CUR RX_ENTRY POS
+            ELSE
+                IF EQ POS FROM
+                    CALL R STATE_MIN CUR RX_ENTRY POS
+                END
+            END
+        ELSE
+            IF EQ POS 0
+                CALL R STATE_MIN CUR RX_ENTRY POS
+            END
+        END
+        IF EQ RX_NEED_EPS 1
+            CALL R EPS_CLOSE CUR POS L TEXT
+            IF NE R 0
+                RETURN R
+            END
+        END
+        CALL STARTV STATE_GET CUR RX_ACCEPT
+        IF NE STARTV 0xFFFF
+            IF EQ MODE 0
+                IF LT STARTV BEST
+                    SET BEST STARTV
+                    SET RX_LAST_END POS
+                ELSE
+                    IF EQ STARTV BEST
+                        SET RX_LAST_END POS
+                    END
+                END
+            END
+        END
+        CALL C BYTE_AT TEXT POS
+        CALL STEP PAT CUR NEXTST C
+        SET TMP CUR
+        SET CUR NEXTST
+        SET NEXTST TMP
+        ADD POS 1
+    END
+    IF EQ MODE 0
+        IF LT FROM POS
+            CALL R STATE_MIN CUR RX_ENTRY POS
+        ELSE
+            IF EQ POS FROM
+                CALL R STATE_MIN CUR RX_ENTRY POS
+            END
+        END
+    ELSE
+        IF EQ POS 0
+            CALL R STATE_MIN CUR RX_ENTRY POS
+        END
+    END
+    IF EQ RX_NEED_EPS 1
+        CALL R EPS_CLOSE CUR POS L TEXT
+        IF NE R 0
+            RETURN R
+        END
+    END
+    CALL STARTV STATE_GET CUR RX_ACCEPT
+    IF NE STARTV 0xFFFF
+        IF EQ MODE 1
+            IF EQ STARTV 0
+                SET RX_LAST_END POS
+                RETURN 1
+            END
+        ELSE
+            IF LT STARTV BEST
+                SET BEST STARTV
+                SET RX_LAST_END POS
+            ELSE
+                IF EQ STARTV BEST
+                    SET RX_LAST_END POS
+                END
+            END
+        END
+    END
+    IF EQ MODE 1
+        RETURN 0
+    END
+    RETURN BEST
+END
+
+DEFINE EXECUTE U16 PAT U32 PATCAP U16 TEXT U32 TEXTCAP U16 MODE U16 IGNORE U16
+    VAR R U16 0
+    CALL R COMPILE PAT PATCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL R EXECUTE_LOADED PAT TEXT TEXTCAP MODE IGNORE 0
+    RETURN R
+END
+
+DEFINE SEARCH U16 PAT U32 PATCAP U16 TEXT U32 TEXTCAP U16
+    VAR RESULT U16 0
+    CALL RESULT EXECUTE PAT PATCAP TEXT TEXTCAP 0 0
+    RETURN RESULT
+END
+
+DEFINE MATCH U16 PAT U32 PATCAP U16 TEXT U32 TEXTCAP U16
+    VAR RESULT U16 0
+    CALL RESULT EXECUTE PAT PATCAP TEXT TEXTCAP 1 0
+    RETURN RESULT
+END
+
+DEFINE SEARCHI U16 PAT U32 PATCAP U16 TEXT U32 TEXTCAP U16
+    VAR RESULT U16 0
+    CALL RESULT EXECUTE PAT PATCAP TEXT TEXTCAP 0 1
+    RETURN RESULT
+END
+
+DEFINE MATCHI U16 PAT U32 PATCAP U16 TEXT U32 TEXTCAP U16
+    VAR RESULT U16 0
+    CALL RESULT EXECUTE PAT PATCAP TEXT TEXTCAP 1 1
+    RETURN RESULT
+END
+
+DEFINE VALID U16 PAT U32 PATCAP U16
+    VAR RESULT U16 0
+    CALL RESULT COMPILE PAT PATCAP
+    IF EQ RESULT 0xFFFF
+        RETURN 1
+    END
+    IF EQ RESULT 0xFFFE
+        RETURN 3
+    END
+    IF EQ RESULT 0xFFFD
+        RETURN 2
+    END
+    RETURN 0
+END
+
+; ==== REGEX 0.3: immutable compiled contexts ============================
+; 1024 real writable/readable bytes supplied by the caller.
+; Byte layout: magic[0:2], patlen[2:4], entry[4:6], accept[6:8],
+; nstates[8:10], needeps[10:12], sum[12:14], mutable last_end[14:16],
+; pattern[16:113], padding[113:128], NT[128:256], NA[256:384],
+; NE[384:512], EDGE[512:1024]. No heap, no implicit allocations.
+; Context copies can be freely interleaved in one execution thread.
+; Shared compile/match scratch is still NON-REENTRANT.
+DEFINE CTX_BYTE BYTE CTX U32 OFF U16
+    VAR P U32 0
+    VAR V BYTE 0
+    SET P CTX
+    ADD P OFF
+    LOAD V P 0
+    RETURN V
+END
+DEFINE CTX_PUT CTX U32 OFF U16 VALUE BYTE
+    VAR P U32 0
+    SET P CTX
+    ADD P OFF
+    STORE P 0 VALUE
+    RETURN
+END
+DEFINE CTX_WORD U16 CTX U32 OFF U16
+    VAR P U32 0
+    VAR V U16 0
+    SET P CTX
+    ADD P OFF
+    LOAD V P 0
+    RETURN V
+END
+DEFINE CTX_PUTW CTX U32 OFF U16 VALUE U16
+    VAR P U32 0
+    SET P CTX
+    ADD P OFF
+    STORE P 0 VALUE
+    RETURN
+END
+; Sum only meaningful immutable bytes: header, pattern, live states and
+; live edges. This detects accidental single-byte corruption in used data.
+; Not a cryptographic checksum; padding and last_end are excluded.
+DEFINE CTX_CHECKSUM U16 CTX U32
+    VAR I U16 0
+    VAR S U16 0
+    VAR V BYTE 0
+    VAR PL U16 0
+    VAR NS U16 0
+    VAR P U32 0
+    VAR PA U32 0
+    VAR PB U32 0
+    VAR PC U32 0
+    VAR PE U32 0
+    ; Header bytes 0..11, excluding mutable end and checksum.
+    CALL V CTX_BYTE CTX 113
+    ADD S V
+    SET P CTX
+    SET I 0
+    WHILE LT I 12
+        LOAD V P 0
+        ADD S V
+        ADD P 1
+        ADD I 1
+    END
+    CALL PL CTX_WORD CTX 2
+    ADD PL 1
+    SET P CTX
+    ADD P 16
+    SET I 0
+    WHILE LT I PL
+        LOAD V P 0
+        ADD S V
+        ADD P 1
+        ADD I 1
+    END
+    CALL NS CTX_WORD CTX 8
+    SET PA CTX
+    ADD PA 128
+    SET PB CTX
+    ADD PB 256
+    SET PC CTX
+    ADD PC 384
+    SET PE CTX
+    ADD PE 512
+    SET I 0
+    WHILE LT I NS
+        LOAD V PA 0
+        ADD S V
+        ADD PA 1
+        LOAD V PB 0
+        ADD S V
+        ADD PB 1
+        LOAD V PC 0
+        ADD S V
+        ADD PC 1
+        LOAD V PE 0
+        ADD S V
+        ADD PE 1
+        LOAD V PE 0
+        ADD S V
+        ADD PE 1
+        LOAD V PE 0
+        ADD S V
+        ADD PE 1
+        LOAD V PE 0
+        ADD S V
+        ADD PE 1
+        ADD I 1
+    END
+    RETURN S
+END
+DEFINE CTX_PRECHECK U16 CTX U32 CAP U16
+    IF EQ CTX 0
+        RETURN 0xFFFF
+    END
+    IF LT CAP 1024
+        RETURN 0xFFFF
+    END
+    RETURN 0
+END
+; Caller must supply a true 1024-byte allocation, separate from PAT.
+; A failed PREPARE invalidates the previous context if CTX capacity is valid.
+DEFINE PREPARE U16 CTX U32 CTXCAP U16 PAT U32 PATCAP U16
+    VAR R U16 0
+    VAR I U16 0
+    VAR PLEN U16 0
+    VAR V BYTE 0
+    VAR E U16 0
+    VAR S U16 0
+    VAR TMP U16 0
+    VAR DP U32 0
+    VAR SUMP U16 0
+    VAR CTXEND U32 0
+    VAR PATEND U32 0
+    CALL R CTX_PRECHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    IF EQ PAT 0
+        RETURN 0xFFFF
+    END
+    IF EQ PATCAP 0
+        RETURN 0xFFFF
+    END
+    ; Reject any overlap (including when the caller passes an interior pointer).
+    SET CTXEND CTX
+    ADD CTXEND 1024
+    SET PATEND PAT
+    ADD PATEND PATCAP
+    IF LT PAT CTXEND
+        IF LT CTX PATEND
+            RETURN 0xFFFF
+        END
+    END
+    CALL CTX_PUTW CTX 0 0
+    CALL PLEN SCAN PAT PATCAP 96
+    IF LT 0xFFFC PLEN
+        RETURN PLEN
+    END
+    CALL R COMPILE PAT PATCAP
+    IF NE R 0
+        RETURN R
+    END
+    ; Populate fixed-size snapshot. Fully initialize all bytes for checksum.
+    SET I 0
+    WHILE LT I 1024
+        CALL CTX_PUT CTX I 0
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    CALL CTX_PUTW CTX 2 PLEN
+    CALL CTX_PUTW CTX 4 RX_ENTRY
+    CALL CTX_PUTW CTX 6 RX_ACCEPT
+    CALL CTX_PUTW CTX 8 RX_NSTATE
+    CALL CTX_PUTW CTX 10 RX_NEED_EPS
+    CALL V TOBYTE RX_NGROUP
+    CALL CTX_PUT CTX 113 V
+    SET I 0
+    WHILE LT I PLEN
+        CALL V BYTE_AT PAT I
+        SET E I
+        ADD E 16
+        CALL CTX_PUT CTX E V
+        ADD I 1
+    END
+    SET I 0
+    WHILE LT I RX_NSTATE
+        LOAD V RX_NT I
+        SET E I
+        ADD E 128
+        CALL CTX_PUT CTX E V
+        LOAD V RX_NA I
+        SET E I
+        ADD E 256
+        CALL CTX_PUT CTX E V
+        LOAD V RX_NE I
+        SET E I
+        ADD E 384
+        CALL CTX_PUT CTX E V
+        ADD I 1
+    END
+    SET I 0
+    SET S RX_NSTATE
+    ADD S RX_NSTATE
+    WHILE LT I S
+        LOAD TMP RX_EDGE I
+        SET E I
+        ADD E I
+        ADD E 512
+        CALL CTX_PUTW CTX E TMP
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 0 0xC3A7
+    CALL SUMP CTX_CHECKSUM CTX
+    CALL CTX_PUTW CTX 12 SUMP
+    RETURN 0
+END
+
+; Validate magic, bounds, checksum before loading executable NFA state.
+; 0xFFFB means invalid/corrupt context, 0xFFFF invalid pointer/cap.
+DEFINE CTX_RESTORE U16 CTX U32 CTXCAP U16
+    VAR R U16 0
+    VAR I U16 0
+    VAR S U16 0
+    VAR C U16 0
+    VAR V BYTE 0
+    VAR E U16 0
+    CALL R CTX_PRECHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL S CTX_WORD CTX 0
+    IF NE S 0xC3A7
+        RETURN 0xFFFB
+    END
+    CALL S CTX_WORD CTX 2
+    IF LT 96 S
+        RETURN 0xFFFB
+    END
+    CALL V CTX_BYTE CTX 16
+    ; verify terminating NUL exactly at the declared pattern length
+    SET E S
+    ADD E 16
+    CALL V CTX_BYTE CTX E
+    IF NE V 0
+        RETURN 0xFFFB
+    END
+    CALL S CTX_WORD CTX 8
+    IF EQ S 0
+        RETURN 0xFFFB
+    END
+    IF LT 128 S
+        RETURN 0xFFFB
+    END
+    CALL R CTX_WORD CTX 4
+    IF LT 127 R
+        RETURN 0xFFFB
+    END
+    IF EQ R 0xFFFF
+        RETURN 0xFFFB
+    END
+    IF LT S R
+        RETURN 0xFFFB
+    END
+    IF EQ R S
+        RETURN 0xFFFB
+    END
+    CALL R CTX_WORD CTX 6
+    IF LT 127 R
+        RETURN 0xFFFB
+    END
+    IF LT S R
+        RETURN 0xFFFB
+    END
+    IF EQ R S
+        RETURN 0xFFFB
+    END
+    CALL R CTX_WORD CTX 10
+    IF LT 1 R
+        RETURN 0xFFFB
+    END
+    CALL V CTX_BYTE CTX 113
+    IF LT 8 V
+        RETURN 0xFFFB
+    END
+    CALL S CTX_WORD CTX 12
+    CALL C CTX_CHECKSUM CTX
+    IF NE S C
+        RETURN 0xFFFB
+    END
+    CALL RX_ENTRY CTX_WORD CTX 4
+    CALL RX_ACCEPT CTX_WORD CTX 6
+    CALL RX_NSTATE CTX_WORD CTX 8
+    CALL RX_NEED_EPS CTX_WORD CTX 10
+    CALL RX_NGROUP CTX_BYTE CTX 113
+    SET I 0
+    WHILE LT I RX_NSTATE
+        SET E I
+        ADD E 128
+        CALL V CTX_BYTE CTX E
+        STORE RX_NT I V
+        SET E I
+        ADD E 256
+        CALL V CTX_BYTE CTX E
+        STORE RX_NA I V
+        SET E I
+        ADD E 384
+        CALL V CTX_BYTE CTX E
+        STORE RX_NE I V
+        ADD I 1
+    END
+    SET I 0
+    SET C RX_NSTATE
+    ADD C RX_NSTATE
+    WHILE LT I C
+        SET E I
+        ADD E I
+        ADD E 512
+        CALL S CTX_WORD CTX E
+        STORE RX_EDGE I S
+        ADD I 1
+    END
+    ; Structural validation in addition to the non-authenticating checksum.
+    SET I 0
+    WHILE LT I RX_NSTATE
+        LOAD V RX_NT I
+        IF LT 17 V
+            RETURN 0xFFFB
+        END
+        IF EQ V 16
+            LOAD V RX_NA I
+            IF EQ V 0
+                RETURN 0xFFFB
+            END
+            IF LT RX_NGROUP V
+                RETURN 0xFFFB
+            END
+        END
+        LOAD V RX_NT I
+        IF EQ V 17
+            LOAD V RX_NA I
+            IF EQ V 0
+                RETURN 0xFFFB
+            END
+            IF LT RX_NGROUP V
+                RETURN 0xFFFB
+            END
+        END
+        ADD I 1
+    END
+    SET I 0
+    SET C RX_NSTATE
+    ADD C RX_NSTATE
+    WHILE LT I C
+        LOAD S RX_EDGE I
+        IF NE S 0xFFFF
+            IF LT RX_NSTATE S
+                RETURN 0xFFFB
+            END
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+
+ ; Find leftmost-longest match at/after FROM; return start and save
+; exclusive END offset in two mutable bytes of the caller-owned context.
+; ENDC reads that end. On no match or error, end is 0xFFFF.
+; The checksum excludes last_end; all other context bytes are immutable.
+DEFINE FINDNEXTC U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16 FROM U16
+    VAR R U16 0
+    VAR PAT U32 0
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    SET PAT CTX
+    ADD PAT 16
+    CALL R EXECUTE_LOADED PAT TEXT TEXTCAP 0 0 FROM
+    IF LT R 0xFFFB
+        CALL CTX_PUTW CTX 14 RX_LAST_END
+    END
+    RETURN R
+END
+DEFINE SEARCHC U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    CALL R FINDNEXTC CTX CTXCAP TEXT TEXTCAP 0
+    RETURN R
+END
+DEFINE FINDNEXTCI U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16 FROM U16
+    VAR R U16 0
+    VAR PAT U32 0
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    SET PAT CTX
+    ADD PAT 16
+    CALL R EXECUTE_LOADED PAT TEXT TEXTCAP 0 1 FROM
+    IF LT R 0xFFFB
+        CALL CTX_PUTW CTX 14 RX_LAST_END
+    END
+    RETURN R
+END
+DEFINE SEARCHCI U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    CALL R FINDNEXTCI CTX CTXCAP TEXT TEXTCAP 0
+    RETURN R
+END
+DEFINE MATCHC U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    VAR PAT U32 0
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    SET PAT CTX
+    ADD PAT 16
+    CALL R EXECUTE_LOADED PAT TEXT TEXTCAP 1 0 0
+    IF EQ R 1
+        CALL CTX_PUTW CTX 14 RX_LAST_END
+    END
+    RETURN R
+END
+DEFINE MATCHCI U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    VAR PAT U32 0
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    SET PAT CTX
+    ADD PAT 16
+    CALL R EXECUTE_LOADED PAT TEXT TEXTCAP 1 1 0
+    IF EQ R 1
+        CALL CTX_PUTW CTX 14 RX_LAST_END
+    END
+    RETURN R
+END
+
+; ==== REGEX 0.4: tagged-NFA capture tracing with 1088-byte contexts ====
+; Legacy contexts (1024) and their APIs remain supported unchanged.
+; Layout of extended mutable result area: groups at 1024+4*(g-1)
+; (start,end, 16-bit), whole-match start at 1056. Unused slots = 0xFFFF.
+; Capture ambiguity policy: compare groups in numerical order; prefer a
+; participating group, then earlier start, then later end. This is NOT
+; Perl/PCRE group priority. The same selection rule applies at every merge.
+DEFINE CAP_INDEX U16 STATE U16 GROUP U16
+    VAR I U16 0
+    SET I STATE
+    ADD I I
+    ADD I I
+    ADD I I
+    ADD I GROUP
+    RETURN I
+END
+DEFINE CAP_WORD U16 BUFFER U32 INDEX U16
+    VAR P U32 0
+    VAR R U16 0
+    SET P BUFFER
+    ADD P INDEX
+    ADD P INDEX
+    LOAD R P 0
+    RETURN R
+END
+DEFINE CAP_PUT BUFFER U32 INDEX U16 VALUE U16
+    VAR P U32 0
+    SET P BUFFER
+    ADD P INDEX
+    ADD P INDEX
+    STORE P 0 VALUE
+    RETURN
+END
+DEFINE CAP_BIND MODE U16
+    IF EQ MODE 0
+        SET RX_CAP_ASRC RX_ACTIVE0
+        SET RX_CAP_ADST RX_ACTIVE1
+        SET RX_CAP_SSRC RX_CS0
+        SET RX_CAP_ESRC RX_CE0
+        SET RX_CAP_SDST RX_CS1
+        SET RX_CAP_EDST RX_CE1
+    ELSE
+        SET RX_CAP_ASRC RX_ACTIVE1
+        SET RX_CAP_ADST RX_ACTIVE0
+        SET RX_CAP_SSRC RX_CS1
+        SET RX_CAP_ESRC RX_CE1
+        SET RX_CAP_SDST RX_CS0
+        SET RX_CAP_EDST RX_CE0
+    END
+    RETURN
+END
+DEFINE CAP_CLEAR TARGET U16
+    VAR I U16 0
+    VAR J U16 0
+    VAR ACTIVE U32 0
+    VAR PS U32 0
+    VAR PE U32 0
+    IF EQ TARGET 0
+        SET ACTIVE RX_ACTIVE0
+        SET PS RX_CS0
+        SET PE RX_CE0
+    ELSE
+        SET ACTIVE RX_ACTIVE1
+        SET PS RX_CS1
+        SET PE RX_CE1
+    END
+    WHILE LT I RX_NSTATE
+        CALL CAP_PUT ACTIVE I 0xFFFF
+        SET J 0
+        WHILE LT J RX_NGROUP
+            VAR IDX U16 0
+            CALL IDX CAP_INDEX I J
+            CALL CAP_PUT PS IDX 0xFFFF
+            CALL CAP_PUT PE IDX 0xFFFF
+            ADD J 1
+        END
+        ADD I 1
+    END
+    RETURN
+END
+; Copy tags from source state to destination (possibly modifying a capture
+; boundary). A destination is updated only if the new tag tuple is preferred.
+DEFINE CAP_RELAY U16 SOURCE U16 DEST U16 MARK U16 GROUP U16 POS U16
+    VAR S U16 0
+    VAR D U16 0
+    VAR I U16 0
+    VAR SRCIDX U16 0
+    VAR DSTIDX U16 0
+    VAR CS U16 0
+    VAR CE U16 0
+    VAR DS U16 0
+    VAR DE U16 0
+    VAR CHOOSE U16 0
+    VAR DECIDED U16 0
+    IF EQ DEST 0xFFFF
+        RETURN 0
+    END
+    CALL D CAP_WORD RX_CAP_ADST DEST
+    IF EQ D 0xFFFF
+        SET CHOOSE 1
+    ELSE
+        SET I 0
+        WHILE LT I RX_NGROUP
+            CALL SRCIDX CAP_INDEX SOURCE I
+            CALL DSTIDX CAP_INDEX DEST I
+            CALL CS CAP_WORD RX_CAP_SSRC SRCIDX
+            CALL CE CAP_WORD RX_CAP_ESRC SRCIDX
+            CALL DS CAP_WORD RX_CAP_SDST DSTIDX
+            CALL DE CAP_WORD RX_CAP_EDST DSTIDX
+            SET S I
+            ADD S 1
+            IF EQ S GROUP
+                IF EQ MARK 16
+                    SET CS POS
+                    SET CE 0xFFFF
+                END
+                IF EQ MARK 17
+                    SET CE POS
+                END
+            END
+            IF EQ DECIDED 0
+                IF NE CS DS
+                    SET DECIDED 1
+                    IF EQ DS 0xFFFF
+                        SET CHOOSE 1
+                    ELSE
+                        IF NE CS 0xFFFF
+                            IF LT CS DS
+                                SET CHOOSE 1
+                            END
+                        END
+                    END
+                ELSE
+                    IF NE CE DE
+                        SET DECIDED 1
+                        IF EQ DE 0xFFFF
+                            IF NE CE 0xFFFF
+                                SET CHOOSE 1
+                            END
+                        ELSE
+                            IF NE CE 0xFFFF
+                                IF LT DE CE
+                                    SET CHOOSE 1
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+            ADD I 1
+        END
+    END
+    IF EQ CHOOSE 0
+        RETURN 0
+    END
+    CALL CAP_PUT RX_CAP_ADST DEST 1
+    SET I 0
+    WHILE LT I RX_NGROUP
+        CALL SRCIDX CAP_INDEX SOURCE I
+        CALL DSTIDX CAP_INDEX DEST I
+        CALL CS CAP_WORD RX_CAP_SSRC SRCIDX
+        CALL CE CAP_WORD RX_CAP_ESRC SRCIDX
+        SET S I
+        ADD S 1
+        IF EQ S GROUP
+            IF EQ MARK 16
+                SET CS POS
+                SET CE 0xFFFF
+            END
+            IF EQ MARK 17
+                SET CE POS
+            END
+        END
+        CALL CAP_PUT RX_CAP_SDST DSTIDX CS
+        CALL CAP_PUT RX_CAP_EDST DSTIDX CE
+        ADD I 1
+    END
+    RETURN 1
+END
+; Epsilon closure uses the current set as both source and destination.
+; At most 128 strict improvement passes, fails closed on budget overrun.
+DEFINE CAP_CLOSE U16 POS U16 LEN U16 TEXT U32
+    VAR I U16 0
+    VAR CHANGED U16 1
+    VAR PASSES U16 0
+    VAR SEEN U16 0
+    VAR T BYTE 0
+    VAR G BYTE 0
+    VAR ENABLE U16 0
+    VAR E U16 0
+    VAR DEST U16 0
+    VAR R U16 0
+    VAR PREV U16 0
+    VAR NEXTV U16 0
+    VAR B BYTE 0
+    VAR P U16 0
+    SET RX_CAP_ADST RX_CAP_ASRC
+    SET RX_CAP_SDST RX_CAP_SSRC
+    SET RX_CAP_EDST RX_CAP_ESRC
+    WHILE EQ CHANGED 1
+        SET CHANGED 0
+        ADD PASSES 1
+        IF LT 128 PASSES
+            RETURN 0xFFFE
+        END
+        SET I 0
+        WHILE LT I RX_NSTATE
+            CALL SEEN CAP_WORD RX_CAP_ASRC I
+            IF NE SEEN 0xFFFF
+                LOAD T RX_NT I
+                SET ENABLE 0
+                IF EQ T 0
+                    SET ENABLE 1
+                END
+                IF EQ T 10
+                    SET ENABLE 1
+                END
+                IF EQ T 16
+                    SET ENABLE 1
+                END
+                IF EQ T 17
+                    SET ENABLE 1
+                END
+                IF EQ T 11
+                    IF EQ POS 0
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 12
+                    IF EQ POS LEN
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 13
+                    SET PREV 0
+                    SET NEXTV 0
+                    IF LT 0 POS
+                        SET P POS
+                        SUB P 1
+                        CALL B BYTE_AT TEXT P
+                        CALL PREV SHORTCUT 4 B
+                    END
+                    IF LT POS LEN
+                        CALL B BYTE_AT TEXT POS
+                        CALL NEXTV SHORTCUT 4 B
+                    END
+                    IF NE PREV NEXTV
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 14
+                    SET PREV 0
+                    SET NEXTV 0
+                    IF LT 0 POS
+                        SET P POS
+                        SUB P 1
+                        CALL B BYTE_AT TEXT P
+                        CALL PREV SHORTCUT 4 B
+                    END
+                    IF LT POS LEN
+                        CALL B BYTE_AT TEXT POS
+                        CALL NEXTV SHORTCUT 4 B
+                    END
+                    IF EQ PREV NEXTV
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ ENABLE 1
+                    SET E I
+                    ADD E I
+                    LOAD DEST RX_EDGE E
+                    SET G 0
+                    IF EQ T 16
+                        LOAD G RX_NA I
+                    END
+                    IF EQ T 17
+                        LOAD G RX_NA I
+                    END
+                    CALL R CAP_RELAY I DEST T G POS
+                    IF EQ R 1
+                        SET CHANGED 1
+                    END
+                    IF EQ T 10
+                        ADD E 1
+                        LOAD DEST RX_EDGE E
+                        CALL R CAP_RELAY I DEST 0 0 POS
+                        IF EQ R 1
+                            SET CHANGED 1
+                        END
+                    END
+                END
+            END
+            ADD I 1
+        END
+    END
+    RETURN 0
+END
+DEFINE CAP_STEP POS U16 PAT U32 TEXT U32
+    VAR I U16 0
+    VAR SEEN U16 0
+    VAR T BYTE 0
+    VAR C BYTE 0
+    VAR OK U16 0
+    VAR E U16 0
+    VAR DEST U16 0
+    VAR R U16 0
+    CALL C BYTE_AT TEXT POS
+    SET I 0
+    WHILE LT I RX_NSTATE
+        CALL SEEN CAP_WORD RX_CAP_ASRC I
+        IF NE SEEN 0xFFFF
+            LOAD T RX_NT I
+            IF LT 0 T
+                IF LT T 10
+                    CALL OK TOKEN_MATCH PAT I C
+                    IF EQ OK 1
+                        SET E I
+                        ADD E I
+                        LOAD DEST RX_EDGE E
+                        CALL R CAP_RELAY I DEST 0 0 POS
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    RETURN
+END
+; Trace exactly [BEGIN,END), with all positions interpreted against full text.
+; No backtracking or input writes. Returns 0 on success or resource error.
+DEFINE CAP_TRACE U16 CTX U32 TEXT U32 TEXTCAP U16 BEGIN U16 ENDV U16 IGNORE U16
+    VAR POS U16 0
+    VAR LEN U16 0
+    VAR R U16 0
+    VAR I U16 0
+    VAR IDX U16 0
+    VAR STARTV U16 0
+    VAR ENDG U16 0
+    VAR OFF U16 0
+    VAR PAT U32 0
+    CALL LEN SCAN TEXT TEXTCAP 4096
+    IF LT 0xFFFC LEN
+        RETURN LEN
+    END
+    CALL CAP_CLEAR 0
+    CALL CAP_CLEAR 1
+    CALL CAP_BIND 0
+    VAR MODE U16 0
+    CALL CAP_PUT RX_ACTIVE0 RX_ENTRY 1
+    SET RX_IGNORE IGNORE
+    SET PAT CTX
+    ADD PAT 16
+    SET POS BEGIN
+    WHILE LT POS ENDV
+        CALL R CAP_CLOSE POS LEN TEXT
+        IF NE R 0
+            RETURN R
+        END
+        IF EQ MODE 0
+            CALL CAP_CLEAR 1
+        ELSE
+            CALL CAP_CLEAR 0
+        END
+        CALL CAP_BIND MODE
+        CALL CAP_STEP POS PAT TEXT
+        IF EQ MODE 0
+            SET MODE 1
+        ELSE
+            SET MODE 0
+        END
+        CALL CAP_BIND MODE
+        ADD POS 1
+    END
+    CALL R CAP_CLOSE POS LEN TEXT
+    IF NE R 0
+        RETURN R
+    END
+    CALL R CAP_WORD RX_CAP_ASRC RX_ACCEPT
+    IF EQ R 0xFFFF
+        RETURN 0xFFFE
+    END
+    SET I 0
+    WHILE LT I RX_NGROUP
+        CALL IDX CAP_INDEX RX_ACCEPT I
+        CALL STARTV CAP_WORD RX_CAP_SSRC IDX
+        CALL ENDG CAP_WORD RX_CAP_ESRC IDX
+        SET OFF I
+        ADD OFF OFF
+        ADD OFF OFF
+        ADD OFF 1024
+        CALL CTX_PUTW CTX OFF STARTV
+        ADD OFF 2
+        CALL CTX_PUTW CTX OFF ENDG
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 1056 BEGIN
+    RETURN 0
+END
+DEFINE PREPAREX U16 CTX U32 CTXCAP U16 PAT U32 PATCAP U16
+    VAR R U16 0
+    VAR I U16 1024
+    VAR E U32 0
+    VAR F U32 0
+    IF EQ CTX 0
+        RETURN 0xFFFF
+    END
+    IF LT CTXCAP 1088
+        RETURN 0xFFFF
+    END
+    IF EQ PAT 0
+        RETURN 0xFFFF
+    END
+    SET E CTX
+    ADD E 1088
+    SET F PAT
+    ADD F PATCAP
+    IF LT PAT E
+        IF LT CTX F
+            RETURN 0xFFFF
+        END
+    END
+    CALL R PREPARE CTX CTXCAP PAT PATCAP
+    IF NE R 0
+        RETURN R
+    END
+    WHILE LT I 1088
+        CALL CTX_PUT CTX I 255
+        ADD I 1
+    END
+    RETURN 0
+END
+; New capturing search: result is match start; group getters return byte offsets.
+DEFINE FINDNEXTX U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16 FROM U16
+    VAR R U16 0
+    VAR STARTV U16 0
+    VAR ENDV U16 0
+    VAR PAT U32 0
+    IF EQ CTX 0
+        RETURN 0xFFFF
+    END
+    IF LT CTXCAP 1088
+        RETURN 0xFFFF
+    END
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    VAR I U16 1024
+    WHILE LT I 1088
+        CALL CTX_PUT CTX I 255
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    SET PAT CTX
+    ADD PAT 16
+    CALL STARTV EXECUTE_LOADED PAT TEXT TEXTCAP 0 0 FROM
+    IF LT STARTV 0xFFFB
+        SET ENDV RX_LAST_END
+        CALL R CAP_TRACE CTX TEXT TEXTCAP STARTV ENDV 0
+        IF NE R 0
+            RETURN R
+        END
+        CALL CTX_PUTW CTX 14 ENDV
+    END
+    RETURN STARTV
+END
+DEFINE SEARCHX U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    CALL R FINDNEXTX CTX CTXCAP TEXT TEXTCAP 0
+    RETURN R
+END
+DEFINE MATCHX U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    VAR PAT U32 0
+    VAR LEN U16 0
+    IF EQ CTX 0
+        RETURN 0xFFFF
+    END
+    IF LT CTXCAP 1088
+        RETURN 0xFFFF
+    END
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    VAR I U16 1024
+    WHILE LT I 1088
+        CALL CTX_PUT CTX I 255
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    SET PAT CTX
+    ADD PAT 16
+    CALL R EXECUTE_LOADED PAT TEXT TEXTCAP 1 0 0
+    IF EQ R 1
+        SET LEN RX_LAST_END
+        CALL R CAP_TRACE CTX TEXT TEXTCAP 0 LEN 0
+        IF NE R 0
+            RETURN R
+        END
+        CALL CTX_PUTW CTX 14 LEN
+        RETURN 1
+    END
+    RETURN R
+END
+DEFINE GROUPCOUNT U16 CTX U32 CTXCAP U16
+    VAR R U16 0
+    VAR V BYTE 0
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL V CTX_BYTE CTX 113
+    RETURN V
+END
+DEFINE GROUPSTART U16 CTX U32 CTXCAP U16 GROUP U16
+    VAR R U16 0
+    VAR G BYTE 0
+    VAR OFF U16 0
+    IF LT CTXCAP 1088
+        RETURN 0xFFFF
+    END
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    IF EQ GROUP 0
+        CALL R CTX_WORD CTX 1056
+        RETURN R
+    END
+    CALL G CTX_BYTE CTX 113
+    IF LT G GROUP
+        RETURN 0xFFFD
+    END
+    SET OFF GROUP
+    SUB OFF 1
+    ADD OFF OFF
+    ADD OFF OFF
+    ADD OFF 1024
+    CALL R CTX_WORD CTX OFF
+    RETURN R
+END
+DEFINE GROUPEND U16 CTX U32 CTXCAP U16 GROUP U16
+    VAR R U16 0
+    VAR G BYTE 0
+    VAR OFF U16 0
+    IF LT CTXCAP 1088
+        RETURN 0xFFFF
+    END
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    IF EQ GROUP 0
+        CALL R CTX_WORD CTX 14
+        RETURN R
+    END
+    CALL G CTX_BYTE CTX 113
+    IF LT G GROUP
+        RETURN 0xFFFD
+    END
+    SET OFF GROUP
+    SUB OFF 1
+    ADD OFF OFF
+    ADD OFF OFF
+    ADD OFF 1026
+    CALL R CTX_WORD CTX OFF
+    RETURN R
+END
+DEFINE ENDC U16 CTX U32 CTXCAP U16
+    VAR R U16 0
+    VAR CHECKED U16 0
+    VAR STORED U16 0
+    CALL R CTX_PRECHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL R CTX_WORD CTX 0
+    IF NE R 0xC3A7
+        RETURN 0xFFFB
+    END
+    CALL R CTX_WORD CTX 2
+    IF LT 96 R
+        RETURN 0xFFFB
+    END
+    CALL R CTX_WORD CTX 8
+    IF EQ R 0
+        RETURN 0xFFFB
+    END
+    IF LT 128 R
+        RETURN 0xFFFB
+    END
+    CALL STORED CTX_WORD CTX 12
+    CALL CHECKED CTX_CHECKSUM CTX
+    IF NE STORED CHECKED
+        RETURN 0xFFFB
+    END
+    CALL R CTX_WORD CTX 14
+    RETURN R
+END
+
+; ==== v0.5: caller-owned 1280-byte replace / iteration context ====
+; Layout: the first 1088 bytes remain fully compatible with v0.4.
+; 1088 magic 0xB501; 1090 template length (0..127);
+; 1092 iteration cursor or 0xFFFF exhausted; 1094 output length or FFFF;
+; 1096 last replace count; 1098 template checksum; 1100..1227 template.
+; The remaining bytes 1228..1279 are reserved.
+; The text is NUL-terminated and must be in a distinct caller allocation.
+DEFINE Y_CHECK U16 CTX U32 CTXCAP U16
+    VAR R U16 0
+    VAR M U16 0
+    IF EQ CTX 0
+        RETURN 0xFFFF
+    END
+    IF LT CTXCAP 1280
+        RETURN 0xFFFF
+    END
+    CALL R CTX_RESTORE CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL M CTX_WORD CTX 1088
+    IF NE M 0xB501
+        RETURN 0xFFFB
+    END
+    RETURN 0
+END
+DEFINE Y_SUM U16 CTX U32
+    VAR I U16 0
+    VAR L U16 0
+    VAR S U16 0
+    VAR V BYTE 0
+    VAR O U16 0
+    CALL L CTX_WORD CTX 1090
+    SET S L
+    ADD S 0x5A19
+    WHILE LT I L
+        SET O I
+        ADD O 1100
+        CALL V CTX_BYTE CTX O
+        ADD S V
+        ADD I 1
+    END
+    RETURN S
+END
+DEFINE Y_TEMPLATE_OK U16 CTX U32
+    VAR L U16 0
+    VAR I U16 0
+    VAR O U16 0
+    VAR V BYTE 0
+    VAR G BYTE 0
+    VAR D U16 0
+    VAR R U16 0
+    VAR S U16 0
+    CALL L CTX_WORD CTX 1090
+    IF LT 127 L
+        RETURN 0xFFFB
+    END
+    CALL S CTX_WORD CTX 1098
+    CALL R Y_SUM CTX
+    IF NE R S
+        RETURN 0xFFFB
+    END
+    CALL G CTX_BYTE CTX 113
+    WHILE LT I L
+        SET O I
+        ADD O 1100
+        CALL V CTX_BYTE CTX O
+        IF EQ V 36
+            ADD I 1
+            IF EQ I L
+                RETURN 0xFFFB
+            END
+            SET O I
+            ADD O 1100
+            CALL V CTX_BYTE CTX O
+            IF NE V 36
+                IF LT V 48
+                    RETURN 0xFFFB
+                END
+                IF LT 56 V
+                    RETURN 0xFFFB
+                END
+                SET D V
+                SUB D 48
+                IF LT G D
+                    RETURN 0xFFFB
+                END
+            END
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+DEFINE PREPAREY U16 CTX U32 CTXCAP U16 PAT U32 PATCAP U16
+    VAR R U16 0
+    VAR I U16 1088
+    VAR S U16 0
+    VAR E U32 0
+    VAR F U32 0
+    IF EQ CTX 0
+        RETURN 0xFFFF
+    END
+    IF LT CTXCAP 1280
+        RETURN 0xFFFF
+    END
+    ; PREPAREX already checks overlap of the first 1088 bytes.
+    ; Here extend the exclusion to the whole caller context.
+    IF EQ PAT 0
+        RETURN 0xFFFF
+    END
+    SET E CTX
+    ADD E 1280
+    SET F PAT
+    ADD F PATCAP
+    IF LT PAT E
+        IF LT CTX F
+            RETURN 0xFFFF
+        END
+    END
+    ; Invalidate any prior v0.5 metadata before compilation.
+    CALL CTX_PUTW CTX 1088 0
+    CALL R PREPAREX CTX CTXCAP PAT PATCAP
+    IF NE R 0
+        RETURN R
+    END
+    WHILE LT I 1280
+        CALL CTX_PUT CTX I 0
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 1088 0xB501
+    CALL CTX_PUTW CTX 1092 0
+    CALL CTX_PUTW CTX 1094 0xFFFF
+    CALL CTX_PUTW CTX 1096 0
+    CALL S Y_SUM CTX
+    CALL CTX_PUTW CTX 1098 S
+    RETURN 0
+END
+; Install replacement template atomically. No unsupported $ references.
+DEFINE SETREPL U16 CTX U32 CTXCAP U16 REPL U32 REPLCAP U16
+    VAR R U16 0
+    VAR L U16 0
+    VAR I U16 0
+    VAR O U16 0
+    VAR V BYTE 0
+    VAR G BYTE 0
+    VAR D U16 0
+    VAR E U32 0
+    VAR F U32 0
+    VAR S U16 0
+    CALL R Y_CHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    IF EQ REPL 0
+        RETURN 0xFFFF
+    END
+    IF EQ REPLCAP 0
+        RETURN 0xFFFF
+    END
+    SET E CTX
+    ADD E 1280
+    SET F REPL
+    ADD F REPLCAP
+    IF LT REPL E
+        IF LT CTX F
+            RETURN 0xFFFF
+        END
+    END
+    CALL L SCAN REPL REPLCAP 127
+    IF LT 0xFFFC L
+        RETURN L
+    END
+    CALL G CTX_BYTE CTX 113
+    SET I 0
+    WHILE LT I L
+        CALL V BYTE_AT REPL I
+        IF EQ V 36
+            ADD I 1
+            IF EQ I L
+                RETURN 0xFFFD
+            END
+            CALL V BYTE_AT REPL I
+            IF NE V 36
+                IF LT V 48
+                    RETURN 0xFFFD
+                END
+                IF LT 56 V
+                    RETURN 0xFFFD
+                END
+                SET D V
+                SUB D 48
+                IF LT G D
+                    RETURN 0xFFFD
+                END
+            END
+        END
+        ADD I 1
+    END
+    ; Template validated; now copy and update its checksum.
+    CALL CTX_PUTW CTX 1090 L
+    SET I 0
+    WHILE LT I L
+        CALL V BYTE_AT REPL I
+        SET O I
+        ADD O 1100
+        CALL CTX_PUT CTX O V
+        ADD I 1
+    END
+    CALL S Y_SUM CTX
+    CALL CTX_PUTW CTX 1098 S
+    RETURN 0
+END
+DEFINE Y_CLEAR_CAP CTX U32
+    VAR I U16 1024
+    WHILE LT I 1088
+        CALL CTX_PUT CTX I 255
+        ADD I 1
+    END
+    CALL CTX_PUTW CTX 14 0xFFFF
+    RETURN
+END
+DEFINE BEGINALL U16 CTX U32 CTXCAP U16
+    VAR R U16 0
+    CALL R Y_CHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL CTX_PUTW CTX 1092 0
+    CALL CTX_PUTW CTX 1096 0
+    CALL Y_CLEAR_CAP CTX
+    RETURN 0
+END
+; Return next nonoverlapping match start; result group intervals via
+; GROUPSTART/GROUPEND. Empty matches advance one byte, including at EOF.
+DEFINE NEXTALL U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    VAR CUR U16 0
+    VAR STARTV U16 0
+    VAR ENDV U16 0
+    VAR LEN U16 0
+    VAR E U32 0
+    VAR F U32 0
+    VAR N U16 0
+    CALL R Y_CHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    IF EQ TEXT 0
+        RETURN 0xFFFF
+    END
+    IF EQ TEXTCAP 0
+        RETURN 0xFFFF
+    END
+    SET E CTX
+    ADD E 1280
+    SET F TEXT
+    ADD F TEXTCAP
+    IF LT TEXT E
+        IF LT CTX F
+            RETURN 0xFFFF
+        END
+    END
+    CALL LEN SCAN TEXT TEXTCAP 4096
+    IF LT 0xFFFC LEN
+        RETURN LEN
+    END
+    CALL CUR CTX_WORD CTX 1092
+    IF EQ CUR 0xFFFF
+        CALL Y_CLEAR_CAP CTX
+        RETURN 0xFFFC
+    END
+    IF LT LEN CUR
+        RETURN 0xFFFF
+    END
+    CALL STARTV FINDNEXTX CTX CTXCAP TEXT TEXTCAP CUR
+    IF LT 0xFFFB STARTV
+        CALL CTX_PUTW CTX 1092 0xFFFF
+        RETURN STARTV
+    END
+    CALL ENDV CTX_WORD CTX 14
+    SET CUR ENDV
+    IF EQ STARTV ENDV
+        IF EQ CUR LEN
+            SET CUR 0xFFFF
+        ELSE
+            ADD CUR 1
+        END
+    END
+    CALL CTX_PUTW CTX 1092 CUR
+    CALL N CTX_WORD CTX 1096
+    ADD N 1
+    CALL CTX_PUTW CTX 1096 N
+    RETURN STARTV
+END
+; Count all nonoverlapping matches (zero-width matches are not skipped).
+DEFINE FINDALL U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    VAR N U16 0
+    CALL R BEGINALL CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    SET N 0
+    WHILE LT N 4098
+        CALL R NEXTALL CTX CTXCAP TEXT TEXTCAP
+        IF EQ R 0xFFFC
+            RETURN N
+        END
+        IF LT 0xFFFB R
+            RETURN R
+        END
+        ADD N 1
+    END
+    RETURN 0xFFFE
+END
+; Atomic output assembly helpers. Never write caller text until success.
+; Spill only after the 512-byte local output buffer has actually filled.
+; MARK belongs to the REPLACEALL call and is released by its wrapper.
+DEFINE Y_SPILL U16
+    VAR TOKEN U32 0
+    VAR WORK U32 0
+    VAR ST U16 0
+    VAR I U16 0
+    VAR NEED U16 0
+    VAR V BYTE 0
+    VAR P U32 0
+    MEMORY MARK TOKEN
+    MEMORY STATUS ST
+    IF NE ST 0
+        RETURN 0xFFFE
+    END
+    IF EQ TOKEN 0
+        RETURN 0xFFFE
+    END
+    SET NEED RX_LIMIT
+    ADD NEED 1
+    MEMORY ALLOC WORK NEED
+    MEMORY STATUS ST
+    IF NE ST 0
+        MEMORY RELEASE ST
+        RETURN 0xFFFE
+    END
+    IF EQ WORK 0
+        MEMORY RELEASE ST
+        RETURN 0xFFFE
+    END
+    SET I 0
+    SET P WORK
+    WHILE LT I RX_WRITE
+        LOAD V RX_OUTPUT I
+        STORE P 0 V
+        ADD P 1
+        ADD I 1
+    END
+    SET RX_OUTPTR WORK
+    SET RX_OUTPUT_SPILLED 1
+    RETURN 0
+END
+DEFINE Y_EMIT U16 V BYTE
+    VAR R U16 0
+    VAR P U32 0
+    IF LT RX_WRITE RX_LIMIT
+        IF EQ RX_WRITE 512
+            IF EQ RX_OUTPUT_SPILLED 0
+                CALL R Y_SPILL
+                IF NE R 0
+                    RETURN R
+                END
+            END
+        END
+        SET P RX_OUTPTR
+        ADD P RX_WRITE
+        STORE P 0 V
+        ADD RX_WRITE 1
+        RETURN 0
+    END
+    RETURN 0xFFFE
+END
+DEFINE Y_SPAN U16 TEXT U32 FROM U16 TO U16 LEN U16
+    VAR I U16 0
+    VAR V BYTE 0
+    VAR R U16 0
+    IF LT TO FROM
+        RETURN 0xFFFB
+    END
+    IF LT LEN TO
+        RETURN 0xFFFB
+    END
+    SET I FROM
+    WHILE LT I TO
+        CALL V BYTE_AT TEXT I
+        CALL R Y_EMIT V
+        IF NE R 0
+            RETURN R
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+DEFINE Y_SUBST U16 CTX U32 TEXT U32 LEN U16
+    VAR L U16 0
+    VAR I U16 0
+    VAR O U16 0
+    VAR V BYTE 0
+    VAR G U16 0
+    VAR S U16 0
+    VAR E U16 0
+    VAR R U16 0
+    CALL L CTX_WORD CTX 1090
+    SET I 0
+    WHILE LT I L
+        SET O I
+        ADD O 1100
+        CALL V CTX_BYTE CTX O
+        IF EQ V 36
+            ADD I 1
+            SET O I
+            ADD O 1100
+            CALL V CTX_BYTE CTX O
+            IF NE V 36
+                SET G V
+                SUB G 48
+                IF EQ G 0
+                    CALL S CTX_WORD CTX 1056
+                    CALL E CTX_WORD CTX 14
+                ELSE
+                    SET O G
+                    SUB O 1
+                    ADD O O
+                    ADD O O
+                    ADD O 1024
+                    CALL S CTX_WORD CTX O
+                    ADD O 2
+                    CALL E CTX_WORD CTX O
+                END
+                IF NE S 0xFFFF
+                    CALL R Y_SPAN TEXT S E LEN
+                    IF NE R 0
+                        RETURN R
+                    END
+                END
+            ELSE
+                CALL R Y_EMIT 36
+                IF NE R 0
+                    RETURN R
+                END
+            END
+        ELSE
+            CALL R Y_EMIT V
+            IF NE R 0
+                RETURN R
+            END
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+DEFINE Y_COMMIT TEXT U32
+    VAR P U32 0
+    VAR Q U32 0
+    VAR I U16 0
+    VAR V BYTE 0
+    VAR ZERO BYTE 0
+    SET P TEXT
+    SET Q RX_OUTPTR
+    WHILE LT I RX_WRITE
+        LOAD V Q 0
+        STORE P 0 V
+        ADD Q 1
+        ADD P 1
+        ADD I 1
+    END
+    STORE P 0 ZERO
+    RETURN
+END
+; REPLACEALL mutates the caller text only after an entire successful build.
+; An exhausted output buffer => 0xFFFE, and input remains byte-for-byte.
+; Returns number of substitutions and leaves replacement text NUL terminated.
+; Internal replacement engine: its caller handles spill cleanup for all exits.
+DEFINE Y_BUILD U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16 LEN U16
+    VAR R U16 0
+    VAR STARTV U16 0
+    VAR ENDV U16 0
+    VAR PREV U16 0
+    VAR CUR U16 0
+    VAR N U16 0
+    SET N 0
+    SET CUR 0
+    SET PREV 0
+    WHILE LT N 4097
+        CALL STARTV FINDNEXTX CTX CTXCAP TEXT TEXTCAP CUR
+        IF EQ STARTV 0xFFFC
+            ; Copy tail and commit atomically.
+            CALL R Y_SPAN TEXT PREV LEN LEN
+            IF NE R 0
+                RETURN R
+            END
+            CALL Y_COMMIT TEXT
+            CALL CTX_PUTW CTX 1094 RX_WRITE
+            CALL CTX_PUTW CTX 1096 N
+            RETURN N
+        END
+        IF LT 0xFFFB STARTV
+            RETURN STARTV
+        END
+        CALL ENDV CTX_WORD CTX 14
+        CALL R Y_SPAN TEXT PREV STARTV LEN
+        IF NE R 0
+            RETURN R
+        END
+        CALL R Y_SUBST CTX TEXT LEN
+        IF NE R 0
+            RETURN R
+        END
+        SET PREV ENDV
+        SET CUR ENDV
+        ADD N 1
+        IF EQ STARTV ENDV
+            ; Preserve the intervening character on empty matches.
+            IF EQ CUR LEN
+                ; Only one empty match at EOF, then commit after loop.
+                CALL R Y_SPAN TEXT PREV LEN LEN
+                IF NE R 0
+                    RETURN R
+                END
+                CALL Y_COMMIT TEXT
+                CALL CTX_PUTW CTX 1094 RX_WRITE
+                CALL CTX_PUTW CTX 1096 N
+                RETURN N
+            END
+            ADD CUR 1
+            CALL R Y_SPAN TEXT PREV CUR LEN
+            IF NE R 0
+                RETURN R
+            END
+            SET PREV CUR
+        END
+    END
+    RETURN 0xFFFE
+END
+; Public API unchanged: all exit paths restore the arena MARK after spill.
+DEFINE REPLACEALL U16 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U16 0
+    VAR LEN U16 0
+    VAR STARTV U16 0
+    VAR ENDV U16 0
+    VAR PREV U16 0
+    VAR CUR U16 0
+    VAR N U16 0
+    VAR ST U16 0
+    VAR E U32 0
+    VAR F U32 0
+    CALL R Y_CHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL R Y_TEMPLATE_OK CTX
+    IF NE R 0
+        RETURN R
+    END
+    CALL CTX_PUTW CTX 1094 0xFFFF
+    IF EQ TEXT 0
+        RETURN 0xFFFF
+    END
+    IF EQ TEXTCAP 0
+        RETURN 0xFFFF
+    END
+    SET E CTX
+    ADD E 1280
+    SET F TEXT
+    ADD F TEXTCAP
+    IF LT TEXT E
+        IF LT CTX F
+            RETURN 0xFFFF
+        END
+    END
+    CALL LEN SCAN TEXT TEXTCAP 4096
+    IF LT 0xFFFC LEN
+        RETURN LEN
+    END
+    SET RX_WRITE 0
+    SET RX_LIMIT TEXTCAP
+    SUB RX_LIMIT 1
+    IF LT 4096 RX_LIMIT
+        SET RX_LIMIT 4096
+    END
+    SET RX_OUTPTR RX_OUTPUT
+    SET RX_OUTPUT_SPILLED 0
+    CALL R Y_BUILD CTX CTXCAP TEXT TEXTCAP LEN
+    IF EQ RX_OUTPUT_SPILLED 1
+        MEMORY RELEASE ST
+        SET RX_OUTPUT_SPILLED 0
+        SET RX_OUTPTR RX_OUTPUT
+        IF NE ST 0
+            ; Cannot guarantee clean memory ownership after an OS error.
+            RETURN 0xFFFE
+        END
+    END
+    RETURN R
+END
+
+DEFINE REPLEN U16 CTX U32 CTXCAP U16
+    VAR R U16 0
+    CALL R Y_CHECK CTX CTXCAP
+    IF NE R 0
+        RETURN R
+    END
+    CALL R CTX_WORD CTX 1094
+    RETURN R
+END
+
+
+; ===== REGEX 0.6.0 RC1: U32 text offsets, DMA1-backed NFA worksets =====
+; Original v0.5 APIs are unchanged. Extended SEARCHL/FINDNEXTL/MATCHL
+; accept up to 65532 text bytes (+ NUL within TEXTCAP). The new engine
+; uses two 128*4-byte state/start vectors obtained from MEMORY; there is no
+; static 64 KiB scratch and no U16 offset/sentinel ambiguity.
+; LONGEND gives exclusive end after a successful long search or match.
+; No group extraction in the extended mode: all v0.5 group offsets are
+; explicitly invalidated, even if the pattern contains capture groups.
+; Return for SEARCHL/FINDNEXTL: start U32, or FFFFFFFC no match,
+; FFFFFFFB bad context, FFFFFFFE resource limit, FFFFFFFF bad argument.
+; MATCHL returns 1/0 or above error. All paths RELEASE our MARK exactly
+; once. No RESET, no ownership assumptions beyond a single-threaded ABI.
+VAR RX_LEND U32 0xFFFFFFFF
+VAR RX_LPAT U32 0
+VAR RX_LTEXT U32 0
+VAR RX_LLEN U32 0
+VAR RX_LFROM U32 0
+VAR RX_LWORK U32 0
+VAR RX_LMODE U16 0
+VAR RX_LIGNORE U16 0
+
+DEFINE L_BYTE BYTE BUFFER U32 INDEX U32
+    VAR P U32 0
+    VAR V BYTE 0
+    SET P BUFFER
+    ADD P INDEX
+    LOAD V P 0
+    RETURN V
+END
+
+DEFINE L_SCAN U32 TEXT U32 CAP U16
+    VAR P U32 0
+    VAR I U32 0
+    VAR LEFT U16 0
+    VAR B BYTE 0
+    IF EQ TEXT 0
+        RETURN 0xFFFFFFFF
+    END
+    IF EQ CAP 0
+        RETURN 0xFFFFFFFF
+    END
+    SET LEFT CAP
+    IF LT 0xFFFD LEFT
+        SET LEFT 0xFFFD
+    END
+    SET P TEXT
+    WHILE NE LEFT 0
+        LOAD B P 0
+        IF EQ B 0
+            RETURN I
+        END
+        ADD I 1
+        ADD P 1
+        SUB LEFT 1
+    END
+    IF LT 0xFFFC CAP
+        RETURN 0xFFFFFFFE
+    END
+    IF LT 0xFFFC I
+        RETURN 0xFFFFFFFE
+    END
+    RETURN 0xFFFFFFFF
+END
+
+DEFINE L_GET U32 STATES U32 INDEX U16
+    VAR P U32 0
+    VAR VAL U32 0
+    SET P STATES
+    ADD P INDEX
+    ADD P INDEX
+    ADD P INDEX
+    ADD P INDEX
+    LOAD VAL P 0
+    RETURN VAL
+END
+DEFINE L_PUT STATES U32 INDEX U16 VALUE U32
+    VAR P U32 0
+    SET P STATES
+    ADD P INDEX
+    ADD P INDEX
+    ADD P INDEX
+    ADD P INDEX
+    STORE P 0 VALUE
+    RETURN
+END
+DEFINE L_CLEAR STATES U32
+    VAR I U16 0
+    WHILE LT I RX_NSTATE
+        CALL L_PUT STATES I 0xFFFFFFFF
+        ADD I 1
+    END
+    RETURN
+END
+DEFINE L_MIN U16 STATES U32 INDEX U16 STARTV U32
+    VAR V U32 0
+    IF EQ INDEX 0xFFFF
+        RETURN 0
+    END
+    CALL V L_GET STATES INDEX
+    IF LT STARTV V
+        CALL L_PUT STATES INDEX STARTV
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE L_CLOSE U16 STATES U32 POS U32
+    VAR CHANGED U16 1
+    VAR PASSES U16 0
+    VAR I U16 0
+    VAR S U32 0
+    VAR T BYTE 0
+    VAR E U16 0
+    VAR DEST U16 0
+    VAR UPD U16 0
+    VAR ENABLE U16 0
+    VAR B BYTE 0
+    VAR PREV U16 0
+    VAR NEXTV U16 0
+    VAR PREV_INDEX U32 0
+    WHILE EQ CHANGED 1
+        SET CHANGED 0
+        ADD PASSES 1
+        IF LT 128 PASSES
+            RETURN 0xFFFE
+        END
+        SET I 0
+        WHILE LT I RX_NSTATE
+            CALL S L_GET STATES I
+            IF NE S 0xFFFFFFFF
+                LOAD T RX_NT I
+                SET ENABLE 0
+                IF EQ T 0
+                    SET ENABLE 1
+                END
+                IF EQ T 10
+                    SET ENABLE 1
+                END
+                IF EQ T 11
+                    IF EQ POS 0
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 12
+                    IF EQ POS RX_LLEN
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 13
+                    SET PREV 0
+                    SET NEXTV 0
+                    IF LT 0 POS
+                        SET PREV_INDEX POS
+                        SUB PREV_INDEX 1
+                        CALL B L_BYTE RX_LTEXT PREV_INDEX
+                        CALL PREV SHORTCUT 4 B
+                    END
+                    IF LT POS RX_LLEN
+                        CALL B L_BYTE RX_LTEXT POS
+                        CALL NEXTV SHORTCUT 4 B
+                    END
+                    IF NE PREV NEXTV
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ T 16
+                    SET ENABLE 1
+                END
+                IF EQ T 17
+                    SET ENABLE 1
+                END
+                IF EQ T 14
+                    SET PREV 0
+                    SET NEXTV 0
+                    IF LT 0 POS
+                        SET PREV_INDEX POS
+                        SUB PREV_INDEX 1
+                        CALL B L_BYTE RX_LTEXT PREV_INDEX
+                        CALL PREV SHORTCUT 4 B
+                    END
+                    IF LT POS RX_LLEN
+                        CALL B L_BYTE RX_LTEXT POS
+                        CALL NEXTV SHORTCUT 4 B
+                    END
+                    IF EQ PREV NEXTV
+                        SET ENABLE 1
+                    END
+                END
+                IF EQ ENABLE 1
+                    SET E I
+                    ADD E I
+                    LOAD DEST RX_EDGE E
+                    CALL UPD L_MIN STATES DEST S
+                    IF EQ UPD 1
+                        SET CHANGED 1
+                    END
+                    IF EQ T 10
+                        ADD E 1
+                        LOAD DEST RX_EDGE E
+                        CALL UPD L_MIN STATES DEST S
+                        IF EQ UPD 1
+                            SET CHANGED 1
+                        END
+                    END
+                END
+            END
+            ADD I 1
+        END
+    END
+    RETURN 0
+END
+
+DEFINE L_STEP STATES U32 NEXTST U32 C BYTE
+    VAR I U16 0
+    VAR S U32 0
+    VAR OK U16 0
+    VAR T BYTE 0
+    VAR E U16 0
+    VAR DEST U16 0
+    CALL L_CLEAR NEXTST
+    WHILE LT I RX_NSTATE
+        CALL S L_GET STATES I
+        IF NE S 0xFFFFFFFF
+            LOAD T RX_NT I
+            IF LT 0 T
+                IF LT T 10
+                    CALL OK TOKEN_MATCH RX_LPAT I C
+                    IF EQ OK 1
+                        SET E I
+                        ADD E I
+                        LOAD DEST RX_EDGE E
+                        CALL OK L_MIN NEXTST DEST S
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    RETURN
+END
+
+; Internal matcher uses caller's allocated 1024-byte NFA workspace.
+; The first 512 bytes and second 512 bytes contain the two state vectors.
+DEFINE L_EXEC U32
+    VAR R U16 0
+    VAR POS U32 0
+    VAR BEST U32 0xFFFFFFFC
+    VAR STARTV U32 0
+    VAR CUR U32 0
+    VAR NEXTST U32 0
+    VAR TMP U32 0
+    VAR C BYTE 0
+    SET RX_LEND 0xFFFFFFFF
+    SET RX_IGNORE RX_LIGNORE
+    SET CUR RX_LWORK
+    SET NEXTST RX_LWORK
+    ADD NEXTST 512
+    CALL L_CLEAR CUR
+    CALL L_CLEAR NEXTST
+    WHILE LT POS RX_LLEN
+        IF EQ RX_LMODE 0
+            IF LT RX_LFROM POS
+                CALL R L_MIN CUR RX_ENTRY POS
+            ELSE
+                IF EQ POS RX_LFROM
+                    CALL R L_MIN CUR RX_ENTRY POS
+                END
+            END
+        ELSE
+            IF EQ POS 0
+                CALL R L_MIN CUR RX_ENTRY POS
+            END
+        END
+        IF EQ RX_NEED_EPS 1
+            CALL R L_CLOSE CUR POS
+            IF NE R 0
+                RETURN 0xFFFFFFFE
+            END
+        END
+        CALL STARTV L_GET CUR RX_ACCEPT
+        IF NE STARTV 0xFFFFFFFF
+            IF EQ RX_LMODE 0
+                IF LT STARTV BEST
+                    SET BEST STARTV
+                    SET RX_LEND POS
+                ELSE
+                    IF EQ STARTV BEST
+                        SET RX_LEND POS
+                    END
+                END
+            END
+        END
+        CALL C L_BYTE RX_LTEXT POS
+        CALL L_STEP CUR NEXTST C
+        SET TMP CUR
+        SET CUR NEXTST
+        SET NEXTST TMP
+        ADD POS 1
+    END
+    IF EQ RX_LMODE 0
+        IF LT RX_LFROM POS
+            CALL R L_MIN CUR RX_ENTRY POS
+        ELSE
+            IF EQ POS RX_LFROM
+                CALL R L_MIN CUR RX_ENTRY POS
+            END
+        END
+    ELSE
+        IF EQ POS 0
+            CALL R L_MIN CUR RX_ENTRY POS
+        END
+    END
+    IF EQ RX_NEED_EPS 1
+        CALL R L_CLOSE CUR POS
+        IF NE R 0
+            RETURN 0xFFFFFFFE
+        END
+    END
+    CALL STARTV L_GET CUR RX_ACCEPT
+    IF NE STARTV 0xFFFFFFFF
+        IF EQ RX_LMODE 1
+            IF EQ STARTV 0
+                SET RX_LEND POS
+                RETURN 1
+            END
+        ELSE
+            IF LT STARTV BEST
+                SET BEST STARTV
+                SET RX_LEND POS
+            ELSE
+                IF EQ STARTV BEST
+                    SET RX_LEND POS
+                END
+            END
+        END
+    END
+    IF EQ RX_LMODE 1
+        RETURN 0
+    END
+    RETURN BEST
+END
+
+; Context: 1280 bytes, prepared using PREPAREY. MODE=0 search, MODE=1 match.
+; Memory allocation is scoped with MARK/RELEASE; the caller's arena contents
+; remain valid. This is intentionally not thread-safe or reentrant.
+DEFINE L_RUN U32 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16 FROM U16 MODE U16 IGNORE U16
+    VAR V U16 0
+    VAR LEN U32 0
+    VAR RESULT U32 0
+    VAR TOKEN U32 0
+    VAR WORK U32 0
+    VAR ST U16 0
+    VAR PAT U32 0
+    VAR E U32 0
+    VAR F U32 0
+    SET RX_LEND 0xFFFFFFFF
+    CALL V Y_CHECK CTX CTXCAP
+    IF NE V 0
+        IF EQ V 0xFFFF
+            RETURN 0xFFFFFFFF
+        END
+        IF EQ V 0xFFFE
+            RETURN 0xFFFFFFFE
+        END
+        RETURN 0xFFFFFFFB
+    END
+    IF EQ TEXT 0
+        RETURN 0xFFFFFFFF
+    END
+    IF EQ TEXTCAP 0
+        RETURN 0xFFFFFFFF
+    END
+    SET E CTX
+    ADD E 1280
+    SET F TEXT
+    ADD F TEXTCAP
+    IF LT TEXT E
+        IF LT CTX F
+            RETURN 0xFFFFFFFF
+        END
+    END
+    CALL LEN L_SCAN TEXT TEXTCAP
+    IF LT 0xFFFFFFFA LEN
+        RETURN LEN
+    END
+    SET RX_LFROM 0
+    ADD RX_LFROM FROM
+    IF LT LEN RX_LFROM
+        RETURN 0xFFFFFFFF
+    END
+    ; Invalidate legacy 16-bit capture bounds before any long matching.
+    CALL Y_CLEAR_CAP CTX
+    CALL V CTX_RESTORE CTX CTXCAP
+    IF NE V 0
+        RETURN 0xFFFFFFFB
+    END
+    SET PAT CTX
+    ADD PAT 16
+    MEMORY MARK TOKEN
+    MEMORY STATUS ST
+    IF NE ST 0
+        RETURN 0xFFFFFFFE
+    END
+    IF EQ TOKEN 0
+        RETURN 0xFFFFFFFE
+    END
+    MEMORY ALLOC WORK 1024
+    MEMORY STATUS ST
+    IF NE ST 0
+        MEMORY RELEASE ST
+        RETURN 0xFFFFFFFE
+    END
+    IF EQ WORK 0
+        MEMORY RELEASE ST
+        RETURN 0xFFFFFFFE
+    END
+    SET RX_LPAT PAT
+    SET RX_LTEXT TEXT
+    SET RX_LLEN LEN
+    ; FROM is U16 and widened by the pointer arithmetic convention.
+    SET RX_LFROM 0
+    ADD RX_LFROM FROM
+    SET RX_LWORK WORK
+    SET RX_LMODE MODE
+    SET RX_LIGNORE IGNORE
+    CALL RESULT L_EXEC
+    MEMORY RELEASE ST
+    IF NE ST 0
+        SET RX_LEND 0xFFFFFFFF
+        RETURN 0xFFFFFFFE
+    END
+    RETURN RESULT
+END
+
+DEFINE FINDNEXTL U32 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16 FROM U16
+    VAR R U32 0
+    CALL R L_RUN CTX CTXCAP TEXT TEXTCAP FROM 0 0
+    RETURN R
+END
+DEFINE SEARCHL U32 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U32 0
+    CALL R L_RUN CTX CTXCAP TEXT TEXTCAP 0 0 0
+    RETURN R
+END
+DEFINE MATCHL U32 CTX U32 CTXCAP U16 TEXT U32 TEXTCAP U16
+    VAR R U32 0
+    CALL R L_RUN CTX CTXCAP TEXT TEXTCAP 0 1 0
+    RETURN R
+END
+DEFINE LONGEND U32
+    RETURN RX_LEND
+END

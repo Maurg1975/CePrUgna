@@ -1,0 +1,3 @@
+FIXTURE / FILLFIX / SEQFIX: current compiler output compared byte-for-byte with verified test fixtures: PASS.
+COMPILERTEST independently recompiled: byte-identical PASS.
+Compiler core byte-identical to packaged RC5; baseline core byte-identical to suite 2.5.39.

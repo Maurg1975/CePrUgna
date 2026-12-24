@@ -1,0 +1,51 @@
+DEFINE DECODE U16 VALUE U16
+    IF GE VALUE 48
+        IF LE VALUE 57
+            SUB VALUE 48
+            RETURN VALUE
+        END
+    END
+    IF GE VALUE 65
+        IF LE VALUE 70
+            SUB VALUE 55
+            RETURN VALUE
+        END
+    END
+    IF GE VALUE 97
+        IF LE VALUE 102
+            SUB VALUE 87
+            RETURN VALUE
+        END
+    END
+    RETURN 256
+END
+DEFINE UNRES U16 VALUE U16
+    IF GE VALUE 65
+        IF LE VALUE 90
+            RETURN 1
+        END
+    END
+    IF GE VALUE 97
+        IF LE VALUE 122
+            RETURN 1
+        END
+    END
+    IF GE VALUE 48
+        IF LE VALUE 57
+            RETURN 1
+        END
+    END
+    IF EQ VALUE 45
+        RETURN 1
+    END
+    IF EQ VALUE 46
+        RETURN 1
+    END
+    IF EQ VALUE 95
+        RETURN 1
+    END
+    IF EQ VALUE 126
+        RETURN 1
+    END
+    RETURN 0
+END

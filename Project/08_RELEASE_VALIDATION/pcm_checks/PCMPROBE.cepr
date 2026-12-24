@@ -1,0 +1,140 @@
+; Test-only control endpoint 250. Production PCM never receives.
+ARRAY FRAME BYTE 255 0
+ARRAY SAMPLES BYTE 253 0
+ARRAY WORD U16 1 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR ST U16 0
+DEFINE STEP
+    VAR P U32 0
+    VAR Q U32 0
+    VAR A U16 0
+    VAR B U16 0
+    VAR V U16 0
+    VAR I U16 0
+    VAR SAMPLE BYTE 0
+    EVENT AWAIT FRAME 255 EP OP LENGTH IO
+    SET P FRAME
+    IF EQ EP 250
+        SET ST 0
+        IF EQ OP 1
+            PCM RESET
+            WHILE LT I 253
+                STORE WORD 0 I
+                SET Q WORD
+                LOAD SAMPLE Q 0
+                STORE SAMPLES I SAMPLE
+                ADD I 1
+            END
+        END
+        IF EQ OP 2
+            PCM REQUEST ST
+        END
+        IF EQ OP 3
+            LOAD A P 0
+            LOAD B P 2
+            PCM CONFIG ST A B
+        END
+        IF EQ OP 4
+            LOAD A P 0
+            LOAD B P 2
+            PCM SEND ST SAMPLES A B
+        END
+        IF EQ OP 5
+            PCM START ST
+        END
+        IF EQ OP 6
+            PCM STOP ST
+        END
+        IF EQ OP 7
+            PCM FLUSH ST
+        END
+        IF EQ OP 8
+            LOAD A P 0
+            LOAD B P 2
+            PCM SEND ST 0 A B
+        END
+        IF EQ OP 9
+            LOAD A P 0
+            LOAD B P 2
+            PCM DECODE ST 7 A 0 B
+        END
+    ELSE
+        PCM DECODE ST EP OP FRAME LENGTH
+    END
+    CONSOLE LINE "STATE"
+    CONSOLE PRINT IO 10
+    CONSOLE NL
+    CONSOLE PRINT ST 10
+    CONSOLE NL
+    PCM READY V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM STATE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM MAJOR V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM MINOR V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM CLASSES V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM FORMATS V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM CHANNELS V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM MAXDATA V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM MINRATE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM MAXRATE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM RECOMMENDED V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM MAXBUFFER V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM RATE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM BUFFER V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM BLOCKMAX V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM CREDIT V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM SEQUENCE V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM OUTSTANDING V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM DRAINED V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM KIND V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM STATUS V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    PCM DELTA V
+    CONSOLE PRINT V 10
+    CONSOLE NL
+    CONSOLE LINE "ENDSTATE"
+    RETURN
+END

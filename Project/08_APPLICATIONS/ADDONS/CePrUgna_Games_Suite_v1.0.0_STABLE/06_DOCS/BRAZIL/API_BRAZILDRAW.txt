@@ -1,0 +1,24 @@
+BRAZILDRAW 0.1.0 STABLE public API
+===============================
+RESET G
+    Initialize all draw counters/profiles from board G.
+
+AFTERMOVE G MOVER STARTPIECE -> draw code
+    Call exactly once after a completed legal move and after all captures/promotions are reflected on G.
+    MOVER: 1 White, 2 Black.
+    STARTPIECE: BRAZIL public piece code at the start of the move (1/2 man, 3/4 king).
+
+Return codes
+------------
+0 no automatic draw
+2 IDF 7.2.5: 15 full moves with kings only, no man move/capture
+3 IDF 7.2.6: 30 full moves, 4-5 pieces, both sides have king(s), no capture/promotion
+4 IDF 7.2.6: 60 full moves, 6-7 pieces, both sides have king(s), no capture/promotion
+5 IDF 7.2.4: three or more kings (and no men) vs one king, stronger side's 15th own move
+6 IDF 7.2.7/7.2.8: regulation five-move ending
+
+Threefold repetition is returned/displayed by BRAZILGAME as draw kind 1 using BRAZILAI NOTE/REPCOUNT history.
+
+Performance
+-----------
+RESET and AFTERMOVE each perform one board scan over the 32 active squares. No BRAZILDRAW call occurs inside negamax/alpha-beta.

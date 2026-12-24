@@ -1,0 +1,3 @@
+Johann Sebastian Bach, BWV 147, corali 6/10; trascrizione Vladimír Váša (2018), IMSLP #563034, https://imslp.org/wiki/Special:ImagefromIndex/563034 — CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Modifiche CePrUgna: estrazione digitale, riduzione a quattro voci, legature, semplificazione ritmica del secondo violino, tempo 62 BPM, sintesi e rendering. La partitura derivata e l'anteprima sono distribuite secondo CC BY 4.0. Nessun dato musicale AmigaBASIC usato.
+
+Audio: rendering WebAudio offline integrale RC13, stesso eseguibile musicale e stessi parametri di sintesi della RC14. Non e una registrazione dal browser dell utente.

@@ -1,0 +1,8 @@
+REM "CePrUgna Brazilian Draughts interactive game optimized + full IDF draw STABLE"
+MODULE BRAZILGAME
+VERSION 0 1 3
+USE GRID 0.2.2
+USE BRAZIL 0.1.0
+USE BRAZILAI 0.1.1
+USE BRAZILDRAW 0.1.0
+COMMAND RUN RUN

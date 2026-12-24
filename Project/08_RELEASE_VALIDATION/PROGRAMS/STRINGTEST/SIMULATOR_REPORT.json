@@ -1,0 +1,17 @@
+{
+  "component": "STRING",
+  "version": "0.1.0_RC1",
+  "compiler": "CePr 0.17.6 STABLE",
+  "environment": "CPU16 ISA3 simulator + actual OS Shell 0.15.2 stable",
+  "hardware_tested": false,
+  "checks": 74,
+  "passed": 74,
+  "failed": 0,
+  "negative_control": "PASS",
+  "module_sha256": "a502629253ffc3ff5a875c3d0f3b52220c5864d307a6b748668dcb096c879ad6",
+  "cpu_instructions": 1844067,
+  "min_module_stack_address": "0x17fff68",
+  "stack_guard": "0x5A39",
+  "stack_fault": 0,
+  "output": "STRINGTEST RUN\nCePrUgna STRINGTEST v0.1.0 RC1\nTOTAL 74 PASSED=74 FAILED=0 FIRST=0\nSTRINGTEST COMPLETE - PASS\n> "
+}

@@ -1,0 +1,694 @@
+; TERMINAL 0.1.0 RC1: LINK TERMINAL profile 0.3, OS-owned ENDPOINT.
+; All operations require QUERY. FORGET at every application/new session start.
+; QUERY commits only a valid complete record; failed refresh preserves cache.
+; Serialize calls. Buffers/cache are private to the linked module.
+ARRAY TX BYTE 255 0
+ARRAY RX BYTE 255 0
+ARRAY CAPS BYTE 255 0
+ARRAY TEXTBUF BYTE 256 0
+VAR READY U16 0
+VAR CAP_COLS U16 0
+VAR CAP_ROWS U16 0
+VAR CAP_MODEL U16 0
+VAR CAP_COLORS U16 0
+VAR CAP_PALETTE U16 0
+VAR CAP_ACTIVE U16 0
+VAR CAP_COUNT U16 0
+
+DEFINE FORGET
+    SET READY 0
+    SET CAP_COLS 0
+    SET CAP_ROWS 0
+    SET CAP_MODEL 0
+    SET CAP_COLORS 0
+    SET CAP_PALETTE 0
+    SET CAP_ACTIVE 0
+    SET CAP_COUNT 0
+    RETURN
+END
+
+DEFINE PACK16 OFFSET U16 VALUE U16
+    ARRAY WORD U16 1 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    VAR J U16 0
+    STORE WORD 0 VALUE
+    SET PTR WORD
+    SET J OFFSET
+    LOAD B PTR 0
+    STORE TX J B
+    ADD J 1
+    LOAD B PTR 1
+    STORE TX J B
+    RETURN
+END
+
+DEFINE PACK8 OFFSET U16 VALUE U16
+    ARRAY WORD U16 1 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    STORE WORD 0 VALUE
+    SET PTR WORD
+    LOAD B PTR 0
+    STORE TX OFFSET B
+    RETURN
+END
+
+DEFINE COPY_TX OFFSET U16 SOURCE U32 N U16
+    VAR I U16 0
+    VAR J U16 0
+    VAR PTR U32 0
+    VAR B BYTE 0
+    SET J OFFSET
+    SET PTR SOURCE
+    WHILE LT I N
+        LOAD B PTR 0
+        STORE TX J B
+        ADD I 1
+        ADD J 1
+        ADD PTR 1
+    END
+    RETURN
+END
+
+DEFINE QUERY U16
+    VAR ST U16 0
+    VAR GOT U16 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR COLS U16 0
+    VAR ROWS U16 0
+    VAR MODEL BYTE 0
+    VAR COLORS U16 0
+    VAR PALETTE U16 0
+    VAR ACTIVE U16 0
+    VAR COUNT BYTE 0
+    VAR NEED U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR ID U16 0
+    VAR OTHER U16 0
+    VAR W BYTE 0
+    VAR H BYTE 0
+    VAR CODES U16 0
+    VAR FORMAT BYTE 0
+    VAR FOUND U16 0
+    VAR B BYTE 0
+    ENDPOINT TRANSMIT 3 10 TX 0 ST
+    IF NE ST 0
+        RETURN ST
+    END
+    ENDPOINT RECEIVE 3 11 RX 255 GOT ST
+    IF NE ST 0
+        RETURN ST
+    END
+    IF LT GOT 12
+        RETURN 257
+    END
+    SET P RX
+    LOAD COLS P 0
+    LOAD ROWS P 2
+    LOAD MODEL P 4
+    LOAD COLORS P 5
+    LOAD PALETTE P 7
+    LOAD ACTIVE P 9
+    LOAD COUNT P 11
+    IF EQ COLS 0
+        RETURN 257
+    END
+    IF EQ ROWS 0
+        RETURN 257
+    END
+    IF LT 3 MODEL
+        RETURN 257
+    END
+    IF EQ MODEL 0
+        IF NE COLORS 0
+            RETURN 257
+        END
+        IF NE PALETTE 0
+            RETURN 257
+        END
+    ELSE
+        IF EQ COLORS 0
+            RETURN 257
+        END
+        IF NE PALETTE 0xFFFF
+            IF NE COLORS 16
+                RETURN 257
+            END
+            IF NE PALETTE 1
+                IF NE PALETTE 256
+                    RETURN 257
+                END
+            END
+        END
+    END
+    IF LT 34 COUNT
+        RETURN 257
+    END
+    SET NEED COUNT
+    MUL NEED 7
+    ADD NEED 12
+    IF NE GOT NEED
+        RETURN 257
+    END
+    IF EQ COUNT 0
+        IF NE ACTIVE 0
+            RETURN 257
+        END
+        SET FOUND 1
+    END
+    ADD P 12
+    WHILE LT I COUNT
+        LOAD ID P 0
+        LOAD W P 2
+        LOAD H P 3
+        LOAD CODES P 4
+        LOAD FORMAT P 6
+        IF EQ ID 0
+            RETURN 257
+        END
+        IF EQ W 0
+            RETURN 257
+        END
+        IF EQ H 0
+            RETURN 257
+        END
+        IF EQ CODES 0
+            RETURN 257
+        END
+        IF LT 256 CODES
+            RETURN 257
+        END
+        IF LT 1 FORMAT
+            RETURN 257
+        END
+        IF EQ FORMAT 1
+            IF LT 8 W
+                RETURN 257
+            END
+        END
+        IF EQ ID 1
+            IF NE W 8
+                RETURN 257
+            END
+            IF NE H 8
+                RETURN 257
+            END
+            IF NE CODES 256
+                RETURN 257
+            END
+            IF NE FORMAT 1
+                RETURN 257
+            END
+        END
+        SET Q RX
+        ADD Q 12
+        SET J 0
+        WHILE LT J I
+            LOAD OTHER Q 0
+            IF EQ ID OTHER
+                RETURN 257
+            END
+            ADD Q 7
+            ADD J 1
+        END
+        IF EQ ID ACTIVE
+            SET FOUND 1
+        END
+        ADD P 7
+        ADD I 1
+    END
+    IF EQ FOUND 0
+        RETURN 257
+    END
+    ; Atomic cache replacement after complete structural validation.
+    SET I 0
+    WHILE LT I GOT
+        LOAD B RX I
+        STORE CAPS I B
+        ADD I 1
+    END
+    SET CAP_COLS COLS
+    SET CAP_ROWS ROWS
+    SET CAP_MODEL MODEL
+    SET CAP_COLORS COLORS
+    SET CAP_PALETTE PALETTE
+    SET CAP_ACTIVE ACTIVE
+    SET CAP_COUNT COUNT
+    SET READY 1
+    RETURN 0
+END
+
+; Return descriptor byte offset, or 0xFFFF when unavailable.
+DEFINE FIND U16 ID U16
+    VAR P U32 0
+    VAR I U16 0
+    VAR OFFSET U16 12
+    VAR OTHER U16 0
+    SET P CAPS
+    ADD P 12
+    WHILE LT I CAP_COUNT
+        LOAD OTHER P 0
+        IF EQ OTHER ID
+            RETURN OFFSET
+        END
+        ADD P 7
+        ADD OFFSET 7
+        ADD I 1
+    END
+    RETURN 0xFFFF
+END
+
+; OUT is five U16 words: ID, width, height, code count, glyph format.
+DEFINE DESCRIBE U16 INDEX U16 OUT U32 BYTES U16
+    VAR P U32 0
+    VAR OFFSET U16 0
+    VAR WORD U16 0
+    VAR B BYTE 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    IF LT INDEX CAP_COUNT
+    ELSE
+        RETURN 261
+    END
+    IF LT BYTES 10
+        RETURN 260
+    END
+    IF EQ OUT 0
+        RETURN 262
+    END
+    SET OFFSET INDEX
+    MUL OFFSET 7
+    ADD OFFSET 12
+    SET P CAPS
+    ADD P OFFSET
+    LOAD WORD P 0
+    STORE OUT 0 WORD
+    LOAD B P 2
+    SET WORD B
+    STORE OUT 2 WORD
+    LOAD B P 3
+    SET WORD B
+    STORE OUT 4 WORD
+    LOAD WORD P 4
+    STORE OUT 6 WORD
+    LOAD B P 6
+    SET WORD B
+    STORE OUT 8 WORD
+    RETURN 0
+END
+
+DEFINE COLUMNS U16
+    RETURN CAP_COLS
+END
+
+DEFINE ROWS U16
+    RETURN CAP_ROWS
+END
+
+DEFINE COLORMODEL U16
+    RETURN CAP_MODEL
+END
+
+DEFINE COLORCOUNT U16
+    RETURN CAP_COLORS
+END
+
+DEFINE PALETTE U16
+    RETURN CAP_PALETTE
+END
+
+DEFINE ACTIVE U16
+    RETURN CAP_ACTIVE
+END
+
+DEFINE CHARSETS U16
+    RETURN CAP_COUNT
+END
+
+DEFINE CLEAR U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    ENDPOINT TRANSMIT 3 8 TX 0 ST
+    RETURN ST
+END
+
+DEFINE CLEARLINE U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    ENDPOINT TRANSMIT 3 9 TX 0 ST
+    RETURN ST
+END
+
+DEFINE CURSOR U16 ROW U16 COLUMN U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL PACK16 0 ROW
+    CALL PACK16 2 COLUMN
+    ENDPOINT TRANSMIT 3 2 TX 4 ST
+    RETURN ST
+END
+
+DEFINE UP U16 COUNT U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL PACK16 0 COUNT
+    ENDPOINT TRANSMIT 3 3 TX 2 ST
+    RETURN ST
+END
+
+DEFINE DOWN U16 COUNT U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL PACK16 0 COUNT
+    ENDPOINT TRANSMIT 3 4 TX 2 ST
+    RETURN ST
+END
+
+DEFINE LEFT U16 COUNT U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL PACK16 0 COUNT
+    ENDPOINT TRANSMIT 3 5 TX 2 ST
+    RETURN ST
+END
+
+DEFINE RIGHT U16 COUNT U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL PACK16 0 COUNT
+    ENDPOINT TRANSMIT 3 6 TX 2 ST
+    RETURN ST
+END
+
+DEFINE VISIBLE U16 VALUE U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    IF LT 1 VALUE
+        RETURN 259
+    END
+    CALL PACK8 0 VALUE
+    ENDPOINT TRANSMIT 3 7 TX 1 ST
+    RETURN ST
+END
+
+DEFINE COLORS U16 FG U16 BG U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    IF EQ CAP_MODEL 0
+        RETURN 261
+    END
+    IF NE FG 0xFFFF
+        IF LT FG CAP_COLORS
+        ELSE
+            RETURN 256
+        END
+    END
+    IF NE BG 0xFFFF
+        IF LT BG CAP_COLORS
+        ELSE
+            RETURN 256
+        END
+    END
+    CALL PACK16 0 FG
+    CALL PACK16 2 BG
+    ENDPOINT TRANSMIT 3 12 TX 4 ST
+    RETURN ST
+END
+
+DEFINE CHARSET U16 ID U16
+    VAR ST U16 0
+    VAR OFFSET U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL OFFSET FIND ID
+    IF EQ OFFSET 0xFFFF
+        RETURN 261
+    END
+    CALL PACK16 0 ID
+    ENDPOINT TRANSMIT 3 13 TX 2 ST
+    IF EQ ST 0
+        SET CAP_ACTIVE ID
+    END
+    RETURN ST
+END
+
+; Validate one complete UTF-8 frame in TX, including forbidden C0/C1 controls.
+DEFINE CHECK_UTF8 U16 N U16
+    VAR I U16 0
+    VAR A BYTE 0
+    VAR B BYTE 0
+    VAR NEED U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR J U16 0
+    VAR REMAIN U16 0
+    WHILE LT I N
+        LOAD A TX I
+        ADD I 1
+        IF LT A 128
+            IF LT A 32
+                IF NE A 10
+                    RETURN 263
+                END
+            END
+            IF EQ A 127
+                RETURN 263
+            END
+        ELSE
+            SET LO 128
+            SET HI 191
+            IF LT A 194
+                RETURN 263
+            END
+            IF LT A 224
+                SET NEED 1
+                IF EQ A 194
+                    SET LO 160
+                END
+            ELSE
+                IF LT A 240
+                    SET NEED 2
+                    IF EQ A 224
+                        SET LO 160
+                    END
+                    IF EQ A 237
+                        SET HI 159
+                    END
+                ELSE
+                    IF LT 244 A
+                        RETURN 263
+                    END
+                    SET NEED 3
+                    IF EQ A 240
+                        SET LO 144
+                    END
+                    IF EQ A 244
+                        SET HI 143
+                    END
+                END
+            END
+            SET REMAIN N
+            SUB REMAIN I
+            IF LT REMAIN NEED
+                RETURN 263
+            END
+            SET J 0
+            WHILE LT J NEED
+                LOAD B TX I
+                IF LT B LO
+                    RETURN 263
+                END
+                IF LT HI B
+                    RETURN 263
+                END
+                SET LO 128
+                SET HI 191
+                ADD J 1
+                ADD I 1
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE UTF8 U16 SOURCE U32 BYTES U16
+    VAR ST U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    IF LT 255 BYTES
+        RETURN 260
+    END
+    IF NE BYTES 0
+        IF EQ SOURCE 0
+            RETURN 262
+        END
+    END
+    CALL COPY_TX 0 SOURCE BYTES
+    CALL ST CHECK_UTF8 BYTES
+    IF NE ST 0
+        RETURN ST
+    END
+    ENDPOINT TRANSMIT 3 1 TX BYTES ST
+    RETURN ST
+END
+
+; MESSAGE must be a valid NUL-terminated STR. Bounded copy rejects >255 bytes.
+DEFINE WRITE_TEXT U16 MESSAGE STR
+    VAR ST U16 0
+    VAR N U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    TEXT TEXTCOPY TEXTBUF MESSAGE ST
+    IF NE ST 0
+        RETURN 260
+    END
+    TEXT LENGTH N TEXTBUF
+    CALL ST UTF8 TEXTBUF N
+    RETURN ST
+END
+
+DEFINE NATIVE U16 SOURCE U32 BYTES U16
+    VAR ST U16 0
+    VAR OFFSET U16 0
+    VAR CODES U16 0
+    VAR P U32 0
+    VAR I U16 0
+    VAR B BYTE 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL OFFSET FIND CAP_ACTIVE
+    IF EQ OFFSET 0xFFFF
+        RETURN 261
+    END
+    IF LT 255 BYTES
+        RETURN 260
+    END
+    IF NE BYTES 0
+        IF EQ SOURCE 0
+            RETURN 262
+        END
+    END
+    SET P CAPS
+    ADD P OFFSET
+    LOAD CODES P 4
+    CALL COPY_TX 0 SOURCE BYTES
+    WHILE LT I BYTES
+        LOAD B TX I
+        IF LT B CODES
+        ELSE
+            RETURN 264
+        END
+        ADD I 1
+    END
+    ENDPOINT TRANSMIT 3 14 TX BYTES ST
+    RETURN ST
+END
+
+DEFINE GLYPHS U16 ID U16 START U16 COUNT U16 SOURCE U32 BYTES U16
+    VAR ST U16 0
+    VAR OFFSET U16 0
+    VAR P U32 0
+    VAR W BYTE 0
+    VAR H BYTE 0
+    VAR FORMAT BYTE 0
+    VAR CODES U16 0
+    VAR NEED U16 0
+    VAR REMAIN U16 0
+    VAR MASK U16 0
+    VAR I U16 0
+    VAR B BYTE 0
+    VAR V U16 0
+    IF EQ READY 0
+        RETURN 258
+    END
+    CALL OFFSET FIND ID
+    IF EQ OFFSET 0xFFFF
+        RETURN 261
+    END
+    SET P CAPS
+    ADD P OFFSET
+    LOAD W P 2
+    LOAD H P 3
+    LOAD CODES P 4
+    LOAD FORMAT P 6
+    IF NE FORMAT 1
+        RETURN 261
+    END
+    IF EQ COUNT 0
+        RETURN 260
+    END
+    IF LT 255 COUNT
+        RETURN 260
+    END
+    IF LT START CODES
+    ELSE
+        RETURN 260
+    END
+    SET REMAIN CODES
+    SUB REMAIN START
+    IF LT REMAIN COUNT
+        RETURN 260
+    END
+    ; COUNT and H <=255, so the product cannot wrap U16.
+    SET NEED COUNT
+    MUL NEED H
+    IF LT 251 NEED
+        RETURN 260
+    END
+    IF NE BYTES NEED
+        RETURN 260
+    END
+    IF EQ SOURCE 0
+        RETURN 262
+    END
+    SET MASK 255
+    WHILE LT I W
+        BIT SHR MASK
+        ADD I 1
+    END
+    SET I 0
+    SET P SOURCE
+    WHILE LT I NEED
+        LOAD B P 0
+        SET V B
+        BIT AND V MASK
+        IF NE V 0
+            RETURN 265
+        END
+        ADD P 1
+        ADD I 1
+    END
+    CALL PACK16 0 ID
+    CALL PACK8 2 START
+    CALL PACK8 3 COUNT
+    CALL COPY_TX 4 SOURCE BYTES
+    ADD NEED 4
+    ENDPOINT TRANSMIT 3 15 TX NEED ST
+    RETURN ST
+END

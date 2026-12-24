@@ -1,0 +1,1 @@
+Select Files from the home screen. The client loads EDITOR and FILES, then runs FILES RUN.

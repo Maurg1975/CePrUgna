@@ -1,0 +1,1 @@
+CPM6: upload FIXTURE_OLD.bin using Browser Client v0.7.0 LOAD MODULE FILE (.bin) with LINK DATA.

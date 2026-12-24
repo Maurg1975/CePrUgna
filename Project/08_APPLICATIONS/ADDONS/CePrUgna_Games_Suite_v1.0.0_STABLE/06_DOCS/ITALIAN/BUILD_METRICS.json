@@ -1,0 +1,87 @@
+{
+  "release": "CePrUgna DRAUGHTS standalone v0.2.5 STABLE",
+  "baseline": "CePrUgna DRAUGHTS standalone v0.2.4 STABLE",
+  "toolchain": {
+    "CePr Language": "0.15.4 STABLE",
+    "Browser SDK": "0.3.17 STABLE",
+    "OS Shell": "0.9.0 STABLE",
+    "R4A32 ISA": "3.0",
+    "Base ABI": "0.5",
+    "Module Format": "5"
+  },
+  "components": {
+    "DRAUGHTS": "0.1.0 STABLE unchanged",
+    "DRAUGHTSAI": "0.2.1 STABLE unchanged",
+    "DAMAGAME": "0.2.5 STABLE (exact RC2 implementation)"
+  },
+  "damagame": {
+    "bytes": 28156,
+    "sum16": "0x20A4",
+    "sha256": "b8732d3a25d19b851b566bf2df2d244813c140a978c65f12cfd2263a5cba749a",
+    "pic": "PASS",
+    "warnings": []
+  },
+  "browser": {
+    "sha256": "dde541fcd18becea38c48046cee150e82eb9e9201c88e078d3f2e270b01fffdc",
+    "embedded_build_exact": true
+  },
+  "validation": {
+    "compile": "PASS",
+    "pic": "PASS",
+    "warnings": 0,
+    "default_board_xpercent_oat": "PASS",
+    "board_coordinate_lowercase": "PASS",
+    "invalid_light_square_rejection": "PASS",
+    "advanced_official_profile_wW_bB": "PASS",
+    "official_numeric_move_21_17": "PASS",
+    "advanced_board_profile_xX_oO": "PASS",
+    "emulator_ill": 0,
+    "emulator_fault_lock": 0,
+    "tang_nano_20k": "PASS (user-reported on v0.2.5 RC2)",
+    "real_browser": "PASS (user-reported on v0.2.5 RC2)"
+  },
+  "compiler_stats": {
+    "sourceOperations": 575,
+    "blocks": 132,
+    "conditions": 115,
+    "compilerLibraries": [
+      "CMP",
+      "CONSOLE",
+      "DATA",
+      "DRAUGHTS",
+      "DRAUGHTSAI",
+      "FLOW",
+      "FUNC",
+      "MATH",
+      "MEM",
+      "TEXT"
+    ],
+    "runtimeLibraries": [
+      "DRAUGHTS",
+      "DRAUGHTSAI"
+    ],
+    "peepholeRemoved": 17,
+    "directAbiCalls": 127,
+    "branchFusions": 115,
+    "readOccurrences": 4,
+    "stackRelativeStores": 237,
+    "stackRelativeLoads": 241,
+    "constantMulLowered": 3,
+    "readHelperCalls": 4,
+    "sharedReadHelpers": 1,
+    "constants": 0,
+    "variables": 0,
+    "arrays": 0,
+    "localVariables": 81,
+    "localArrays": 6,
+    "allocatableScopes": 17,
+    "functions": 17,
+    "stringLiterals": 78
+  },
+  "promotion": {
+    "from": "CePrUgna DRAUGHTS standalone v0.2.5 RC2",
+    "functional_changes": "NONE",
+    "module_binary_changes": "NONE",
+    "date": "2026-09-10"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "acceptance": {
+    "date": "2026-12-24",
+    "evidence": "COLLAUDO350.md",
+    "hardware": "no new qualification",
+    "physical_mobile": "no new qualification",
+    "scope": "English Virtual client",
+    "user": "accepted 3.5.0 RC2"
+  },
+  "accepted_files": {
+    "08_APPLICATIONS/DEV/DEV.asm": "f3462a85b979e6233a5283a320d56404e3504be5849d7899157509230be785c6",
+    "08_APPLICATIONS/DEV/DEV.bin": "1bcdee52de53d38d3a47ac4f3b09f7e8095a2c8cc48a5d4fbbe3e5cc1dac3b8d",
+    "08_APPLICATIONS/DEV/DEV.cepr": "51a638ab88151ed3c0b6174daba0de744fa78ceba5ff1726745b0848250b05a7",
+    "08_APPLICATIONS/DEV/DEV.project": "b036686ecc8f53168c49d26b1c72693e2eef5142bd376d1972b9476bac41d92e",
+    "08_APPLICATIONS/DEV/DEV.sdk-project": "fe5383d16d8a2a1653a77630192eeb1e7b67a7b4caad3222b82dc6a15ec21eac",
+    "09_LIBRARIES/BUILD_v0.4.0/BUILD.asm": "0148a576fbf5d72d7381333c19e6647684c8f5bc3071b1907f730c4950e46c1a",
+    "09_LIBRARIES/BUILD_v0.4.0/BUILD.cepr": "8c12393650cf9ca2ddb2fc1e0f8f709f8852ab8086786719d901c5868b55c42f",
+    "09_LIBRARIES/BUILD_v0.4.0/BUILD.cpl.json": "b6b572c089c23504cca00790446fcc3320c58be12ec26e6ee6add139a3a3e7d8",
+    "09_LIBRARIES/BUILD_v0.4.0/BUILD.project": "c2fd037df22a3a883ea6aa08ccaf22d44b16664f01d81076dff61e48e26de1fa",
+    "09_LIBRARIES/BUILD_v0.4.0/BUILD.sdk-project": "50148fed1e1e3c0ba13a66e025472737d48e90a89af9a6a69a862d5c5c9fe792",
+    "WEB/CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js": "8dd0c8ee664bef55a5f22dde867c0c3e08ca49ceaca0e630840b09cd6d6c0fe8",
+    "WEB/build_core.js": "c2b4e54fe89c04bf1075747575c730b684bc041c61b0fb77d62092c1a07bea91",
+    "WEB/bundled/DEV.bin": "1bcdee52de53d38d3a47ac4f3b09f7e8095a2c8cc48a5d4fbbe3e5cc1dac3b8d",
+    "WEB/client.js": "eb779ddb5a37a967587555a14d83b95e75192033d97eebc768d75e6aae6addc6",
+    "WEB/dev_catalog.js": "d5e0d2a116588d00aa1d317ffa6b76d3d1f0249ba93c842066a292dfa463e3a5",
+    "WEB/dev_isa.js": "7dee2d9ff1bef999d5e01d7609699c0792b033c570e43dde244faabafc075fae",
+    "WEB/dev_tools.js": "071ae3ed1ed1c78b915e5fe06c2e7c693770c029f3e3fed00bfab3c4bca5aba6"
+  },
+  "component_packages": {
+    "DEV": "DEV080",
+    "EDITOR": "APPS020",
+    "FILES": "FILES090",
+    "RIDEMO": "RINFO010",
+    "RSCALL": "APPS010",
+    "RSDEMO": "RSEL013",
+    "SAVEDEMO": "APPS010"
+  },
+  "database": {
+    "backup_format": 3,
+    "schema": 4
+  },
+  "date": "2026-12-24",
+  "library_packages": {
+    "ACTIONMENU_v0.1.0": "APPS010",
+    "BUILD_v0.4.0": "BUILD040",
+    "DIALOG_v0.1.0": "DLG010",
+    "EDITOR_v0.9.0": "APPS020",
+    "FORM_v0.2.0": "APPS010",
+    "LISTVIEW_v0.1.0": "APPS010",
+    "RESOURCEINFO_v0.1.0": "RINFO010",
+    "RESOURCEINFO_v0.1.1": "APPS020",
+    "RESOURCESAVE_v0.2.0": "APPS010",
+    "RESOURCESELECT_v0.12.0": "RSEL012",
+    "RESOURCESELECT_v0.13.0": "RSEL013",
+    "RESOURCESELECT_v0.13.1": "FILES090",
+    "RESOURCESELECT_v0.14.0": "APPS020",
+    "TERMINAL_v0.1.1": "APPS010"
+  },
+  "licensing": {
+    "branding": "LicenseRef-CePrUgna-Brand",
+    "dependencies": {
+      "@noble/hashes@1.8.0": "MIT",
+      "fake-indexeddb@6.2.4": "Apache-2.0"
+    },
+    "documentation": "CC-BY-4.0",
+    "fpga": "CERN-OHL-P-2.0",
+    "music_data": "CC-BY-4.0",
+    "scope": "LICENZE.md",
+    "software": "Apache-2.0",
+    "web": "WEB/licenze.html"
+  },
+  "promotion": {
+    "base_html_sha256": "05c25edba2e40f49927b5370e839c322a89a8b1805f29577afcef475b492fbac",
+    "client_changes": "Four release labels only",
+    "history": "CePrUgna350Hist.zip"
+  },
+  "release": "3.5.0 STABLE",
+  "removed_libraries": [
+    "EDITOR_v0.6.6_RC2",
+    "EDITOR_v0.7.0_CRM_RC1",
+    "EDITOR_v0.8.0_STABLE",
+    "RESOURCESELECT_v0.10.0_RC3",
+    "RESOURCESELECT_v0.11.0_CRM_RC1",
+    "RESOURCESELECT_v0.11.1_RC1",
+    "RESOURCESAVE_v0.1.1_STABLE"
+  ],
+  "runtime": {
+    "cpl_packages": 60,
+    "database_file": "CePrUgna_Portable_EDITOR_080_RC1",
+    "database_web": "CePrUgna_FILE_CRM_BACKUP_RC1",
+    "file": "../CePrUgna.html",
+    "generator": "build.py",
+    "images": 2,
+    "language": "en",
+    "modules": 35,
+    "origin": "http://127.0.0.1:8769/",
+    "sha256": "acf5c5108b9cd4880092fe620d3d27b26b06e0c83494b3b07c022606ee6da501",
+    "web_export": "11_BUILD/export_crm_web.py"
+  },
+  "runtime_sha256": {
+    "bundled/AUDIOLAB.bin": "0b62f0b0ba20225f6a8f2a137db04341df6201eee89909a176bd13969a6c73eb",
+    "bundled/BRAZILGAME.bin": "08f98a26247ef5fcbc50bffeae8baa0074c86bbe42a26e73cd9f009cefbefe5c",
+    "bundled/CHECKERSGAME.bin": "5087dc76e1f79f596eaa42fce97ff145b4e4858e092ea32d8e07a934da149d75",
+    "bundled/CHESSGAME.bin": "2c06c24249f9e159687e10c4c8a41da3e71f8f4d6180c3c6f065bc665272c791",
+    "bundled/DAMAGAME.bin": "fcebbfe8b56e4bc60980b437b83df496c3eb6b1e05c14165245bb3657893c04e",
+    "bundled/DATALAB.bin": "686674dc4e44aef754bd00d8a252d18aae2eb1447dd8bb1bae640b2fce104094",
+    "bundled/DEV.bin": "1bcdee52de53d38d3a47ac4f3b09f7e8095a2c8cc48a5d4fbbe3e5cc1dac3b8d",
+    "bundled/EDITOR.bin": "e7c9ad3560f37611c1db8eaa516befab7d299482b1861424516dbb51cbc8deca",
+    "bundled/FILES.bin": "d038d08f332c14e82ae386b0e5b7cbff5d907b8602bb5b72f1edb2a7d435bc97",
+    "bundled/FOURGAME.bin": "0239fc4e4af1dc4622876de6b6726651ab0b5f9a99e6a905ce5ffca27eea7200",
+    "bundled/GAMEPADLAB.bin": "2378b493183d3a784d2d8f034ab5ee64172bee571d932db424b2627d4c6c06b1",
+    "bundled/HELLO.bin": "8cc1cae0e4383938f52b55579cea1fbb987b8071d261ef8d4e47d22eb9e7d4de",
+    "bundled/INTERNATIONALGAME.bin": "6596d412e2c34639644e25301107fcaf3db31c2bfb21c573d5f5909d53d34938",
+    "bundled/MUSICDEMO_CHRISTMAS_STABLE.bin": "1a638a2cac730021719d0f4cf270ccfef8708ecf7f612b7bbed9d5752ff216bf",
+    "bundled/NAVALGAME.bin": "9f88b420ce49826b43d7f190fe88b52b36e41e93efd851a47480ca59d07ba04f",
+    "bundled/NOTE.bin": "48f995c87826b1bc5982112723ec74ea30c5519acc80a630fcb7ef979a391c66",
+    "bundled/PACKAGE.bin": "53ebd62ff794ddba6a866b4f75c06d1aad617526ec54ab4defd612c0b2fbd0e3",
+    "bundled/PICKER.bin": "5b84a9c73b5ce2f1231a54df630358de68292b4c605314cabdc78f198508e18c",
+    "bundled/POINTERLAB.bin": "8eef1d8ab3cc3b3dfbdac209ae17f617a0a54cf9e380217580d1c1cf67950075",
+    "bundled/RASTERLAB.bin": "781b174e51c5819246707232a47b910629f64398bc5dedc7b6d3b2d1075e81af",
+    "bundled/REVERSIGAME.bin": "11d13d74b7b47acfd69b820277b7a3cb582fde65feb96eaa273f7f6a3f689c88",
+    "bundled/RIDEMO.bin": "71279827bcc6b03ddcff6060495cbec5e81d212fba78d3898186e305e9db9473",
+    "bundled/RSCALL.bin": "b406ba0b3a912cef3895cec49235a2bfd140fd995c265a0a3ca03aed167fc6a8",
+    "bundled/RSDEMO.bin": "8e6d820b6dd0da814cfff4530c8c64415d90a9906f1cc12e2ca64bd67f4a7e22",
+    "bundled/RUSSIANGAME.bin": "2ac16a1501880053a84a41874594346aa00a32490fa6c4defa9aae5f396af2c1",
+    "bundled/SAVEDEMO.bin": "9857cf89dda5bc2b1c3404dd89d13826657dddcbd0cd7b054bd5e230a87ab146",
+    "bundled/SEARCHCLI.bin": "b760b2659e2d4bea140e6f18b88cb099a866be632e20f39ff12629b864e1d768",
+    "bundled/SOUNDLAB.bin": "374217a9f098b2b62f43c9dd3306c4f39d41432a1c122f7a6903c7155dcd1078",
+    "bundled/STREAMTEST.bin": "0c1b36286af0935daf1429d0a7c2affbc2788af893affc47e91f9f18cc2c2fed",
+    "bundled/SUDOKUGAME.bin": "e2df2ae15c1005ad9ca629534280be2a18db740057a10f3c3027ab6930a43ecf",
+    "bundled/SYNTHLAB.bin": "0c4148f5209dd08d4fb4e7c221219e54ad7d30a8a29bf7bc571857e02eac2341",
+    "bundled/TERMLAB.bin": "4d46213c6bb9ec1459743ff66de73e53ca2f2cbeb366dbf9b05cde551824a824",
+    "bundled/TEXTTEST.bin": "07371c5f4e2527156702debcf44f56cc841850d1a056ff04c01244f8f7b002e0",
+    "bundled/TRISGAME.bin": "4a39815900c3a6fdad24e2606c00992809969971a637ade78a84bbc3d6d08b41",
+    "bundled/VECTORLAB.bin": "2c7b512a45a2e83c06578dce9d77dc5c3cd0e61c330eaf7bbb0ba592d8271272",
+    "virtual_images/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin": "0554f29def86106ebc3772eb4d32f2defc8dba9ea4a7bcbebd833d7ec5049b10",
+    "virtual_images/serial_loader.bin": "75c66d72a780ff3f5f035cd3eb8218de1b75309138780aecf743f92565624887"
+  },
+  "source_archives": {
+    "BUILD040.zip": "5271956a37efcdb722b11801e7697dc214cb942853df74d9e3108afabdfaaa0a",
+    "CePrUgna330.zip": "74d39925561200318752c792b3eddd36493fa7c5d6d9471aa22a001c7a68b780",
+    "CePrUgna340.zip": "9aabe770aa5c6b9f50ea6fd86b0b594f42e58f318cb629a7e4a191438250d8b8",
+    "CePrUgna340_RC1.zip": "1c68e6600d03a9e64a6068bcdd83325814271057fe2710e217144e2bd16d254c",
+    "CePrUgna341.zip": "db6438825cf32c913cc747fefaef8ee4d6a21fcc26835f61aa0534d151764ce3",
+    "CePrUgna341_RC1.zip": "c8c54865b954e7dcb62e9cee79bc1a5a30a1328b130e18467a9d6bb044ae13bf",
+    "CePrUgna350_RC1.zip": "f80fb325dfbb0bcbf3b5ad906319f07b7250b8cea52b7b3e084d8d770171b0ba",
+    "CePrUgna350_RC2.zip": "bfb00252972c924ffe2a78f3d69ce681969d313d2b812c9e5973476a59d9e497",
+    "DEV080.zip": "7bfe106411e2453cad4b0b1c25ffb6ebdf052e3c2327cf9dcd7adcec46502c3b",
+    "DEV080_RC1.zip": "292c6c6295bd57274979236f6d2d33be8bf9b8b892797bd9e73eab4ab7eb2dfe"
+  },
+  "standalone_modules": {
+    "DEV.bin": "1bcdee52de53d38d3a47ac4f3b09f7e8095a2c8cc48a5d4fbbe3e5cc1dac3b8d",
+    "EDITOR.bin": "e7c9ad3560f37611c1db8eaa516befab7d299482b1861424516dbb51cbc8deca",
+    "FILES.bin": "d038d08f332c14e82ae386b0e5b7cbff5d907b8602bb5b72f1edb2a7d435bc97",
+    "RIDEMO.bin": "71279827bcc6b03ddcff6060495cbec5e81d212fba78d3898186e305e9db9473",
+    "RSCALL.bin": "b406ba0b3a912cef3895cec49235a2bfd140fd995c265a0a3ca03aed167fc6a8",
+    "RSDEMO.bin": "8e6d820b6dd0da814cfff4530c8c64415d90a9906f1cc12e2ca64bd67f4a7e22",
+    "SAVEDEMO.bin": "9857cf89dda5bc2b1c3404dd89d13826657dddcbd0cd7b054bd5e230a87ab146"
+  },
+  "translated_ui": {
+    "WEB/dev_ui.js": "3f92c03fd78ec4ef16d43fa78a96dbdd515cf5caf67795f98bf0fca346c7e3fa"
+  }
+}

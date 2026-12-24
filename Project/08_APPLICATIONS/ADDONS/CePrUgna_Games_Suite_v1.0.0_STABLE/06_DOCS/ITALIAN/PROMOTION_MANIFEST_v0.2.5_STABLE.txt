@@ -1,0 +1,25 @@
+CePrUgna DRAUGHTS v0.2.5 STABLE promotion manifest
+===================================================
+
+Source release candidate: CePrUgna DRAUGHTS v0.2.5 RC2
+Withdrawn predecessor: v0.2.5 RC1 UI experiment (not in lineage)
+Promotion date: 2026-09-10
+Functional changes during promotion: NONE
+Module binary changes during promotion: NONE
+
+Validated canonical DAMAGAME module:
+  bytes   28156
+  SUM16   0x20A4
+  SHA256  b8732d3a25d19b851b566bf2df2d244813c140a978c65f12cfd2263a5cba749a
+
+Promotion gates:
+  [PASS] Compiler/PIC regression suite
+  [PASS] Browser embedded-build identity
+  [PASS] Reference-emulator UI regressions
+  [PASS] Real browser validation (user-reported)
+  [PASS] Tang Nano 20K integrated validation (user-reported)
+
+The RC2-labelled source, project and module filenames are deliberately retained
+inside this STABLE archive as the immutable validated provenance snapshot.
+DRAUGHTS 0.1.0 and DRAUGHTSAI 0.2.1 remain byte-for-byte the stable payloads
+already validated in v0.2.4 STABLE.

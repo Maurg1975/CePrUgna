@@ -1,0 +1,1151 @@
+; CePrUgna CHESS 0.1.2 RC3
+; Original orthodox chess rules engine, written entirely in CePr.
+;
+; Position layout (U16 array, 71 cells):
+;   0..63 board, index = rank0*8 + file0, rank0=rank 1.
+;   64 white king-side castling right
+;   65 white queen-side castling right
+;   66 black king-side castling right
+;   67 black queen-side castling right
+;   68 en-passant target square (0..63), 64 = none
+;   69 side to move: 1 white, 2 black
+;   70 half-move clock (plies since pawn move/capture)
+;
+; Pieces: white 1=P 2=N 3=B 4=R 5=Q 6=K; black = white code + 8.
+; Promotion parameter: 2=N, 3=B, 4=R, 5=Q. Zero defaults to Q.
+;
+; GAMESTATE: 0 ongoing, 1 White wins, 2 Black wins, 3 stalemate,
+; 4 50-move draw, 5 insufficient-material draw.
+; Threefold repetition is tracked by CHESSAI/CHESSGAME because it depends on
+; position history; move legality itself is orthodox, including castling,
+; en passant and promotion.
+
+
+DEFINE GET U16 S U32 I U16
+    VAR P U32 0
+    VAR V U16 0
+    SET P S
+    MUL I 2
+    ADD P I
+    LOAD V P 0
+    RETURN V
+END
+
+DEFINE PUT S U32 I U16 V U16
+    VAR P U32 0
+    SET P S
+    MUL I 2
+    ADD P I
+    STORE P 0 V
+    RETURN
+END
+
+DEFINE IDX U16 X U16 Y U16
+    VAR I U16 0
+    IF LT X 8
+    ELSE
+        RETURN 64
+    END
+    IF LT Y 8
+    ELSE
+        RETURN 64
+    END
+    SET I Y
+    MUL I 8
+    ADD I X
+    RETURN I
+END
+
+DEFINE XOF U16 SQ U16
+    VAR X U16 0
+    VAR ST U16 0
+    IF LT SQ 64
+    ELSE
+        RETURN 8
+    END
+    SET X SQ
+    MOD X 8 ST
+    RETURN X
+END
+
+DEFINE YOF U16 SQ U16
+    VAR Y U16 0
+    VAR ST U16 0
+    IF LT SQ 64
+    ELSE
+        RETURN 8
+    END
+    SET Y SQ
+    DIV Y 8 ST
+    RETURN Y
+END
+
+DEFINE OWNER U16 P U16
+    IF LT P 1
+        RETURN 0
+    END
+    IF LT P 7
+        RETURN 1
+    END
+    IF LT P 9
+        RETURN 0
+    END
+    IF LT P 15
+        RETURN 2
+    END
+    RETURN 0
+END
+
+DEFINE TYPE U16 P U16
+    IF LT P 1
+        RETURN 0
+    END
+    IF LT P 7
+        RETURN P
+    END
+    IF LT P 9
+        RETURN 0
+    END
+    IF LT P 15
+        SUB P 8
+        RETURN P
+    END
+    RETURN 0
+END
+
+DEFINE PIECE U16 S U32 SQ U16
+    VAR P U16 0
+    IF LT SQ 64
+    ELSE
+        RETURN 0
+    END
+    CALL P GET S SQ
+    RETURN P
+END
+
+DEFINE TURN U16 S U32
+    VAR V U16 0
+    CALL V GET S 69
+    RETURN V
+END
+
+DEFINE HALFMOVE U16 S U32
+    VAR V U16 0
+    CALL V GET S 70
+    RETURN V
+END
+
+DEFINE RIGHT U16 S U32 I U16
+    VAR V U16 0
+    IF LT I 4
+    ELSE
+        RETURN 0
+    END
+    ADD I 64
+    CALL V GET S I
+    RETURN V
+END
+
+DEFINE EP U16 S U32
+    VAR V U16 64
+    CALL V GET S 68
+    RETURN V
+END
+
+DEFINE START S U32
+    VAR I U16 0
+    ; clear
+    SET I 0
+    WHILE LT I 71
+        CALL PUT S I 0
+        ADD I 1
+    END
+    ; White back rank a1..h1
+    CALL PUT S 0 4
+    CALL PUT S 1 2
+    CALL PUT S 2 3
+    CALL PUT S 3 5
+    CALL PUT S 4 6
+    CALL PUT S 5 3
+    CALL PUT S 6 2
+    CALL PUT S 7 4
+    ; White pawns
+    SET I 8
+    WHILE LT I 16
+        CALL PUT S I 1
+        ADD I 1
+    END
+    ; Black pawns
+    SET I 48
+    WHILE LT I 56
+        CALL PUT S I 9
+        ADD I 1
+    END
+    ; Black back rank a8..h8
+    CALL PUT S 56 12
+    CALL PUT S 57 10
+    CALL PUT S 58 11
+    CALL PUT S 59 13
+    CALL PUT S 60 14
+    CALL PUT S 61 11
+    CALL PUT S 62 10
+    CALL PUT S 63 12
+    CALL PUT S 64 1
+    CALL PUT S 65 1
+    CALL PUT S 66 1
+    CALL PUT S 67 1
+    CALL PUT S 68 64
+    CALL PUT S 69 1
+    CALL PUT S 70 0
+    RETURN
+END
+
+DEFINE NEXT U16 P U16
+    IF EQ P 1
+        RETURN 2
+    END
+    IF EQ P 2
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE ABSDELTA U16 A U16 B U16
+    IF LT A B
+        SUB B A
+        RETURN B
+    END
+    SUB A B
+    RETURN A
+END
+
+DEFINE PATHCLEAR U16 S U32 FX U16 FY U16 TX U16 TY U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR I U16 0
+    VAR P U16 0
+    VAR DONE U16 0
+    SET X FX
+    SET Y FY
+    SET DONE 0
+    WHILE EQ DONE 0
+        ; one step toward target
+        IF LT X TX
+            ADD X 1
+        ELSE
+            IF LT TX X
+                SUB X 1
+            END
+        END
+        IF LT Y TY
+            ADD Y 1
+        ELSE
+            IF LT TY Y
+                SUB Y 1
+            END
+        END
+        IF EQ X TX
+            IF EQ Y TY
+                SET DONE 1
+            END
+        END
+        IF EQ DONE 0
+            CALL I IDX X Y
+            CALL P GET S I
+            IF NZ P
+                RETURN 0
+            END
+        END
+    END
+    RETURN 1
+END
+
+; Is SQ attacked by BYPLAYER? Castling legality depends on attacks, not legal
+; opponent moves, so pinned attacking pieces still count as required by chess.
+DEFINE ATTACKED U16 S U32 SQ U16 BYPLAYER U16
+    VAR SX U16 0
+    VAR SY U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR I U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    VAR DX U16 0
+    VAR DY U16 0
+    VAR PC U16 0
+    VAR CLEAR U16 0
+
+    IF LT SQ 64
+    ELSE
+        RETURN 0
+    END
+    IF LT BYPLAYER 1
+        RETURN 0
+    END
+    IF LT 2 BYPLAYER
+        RETURN 0
+    END
+    CALL SX XOF SQ
+    CALL SY YOF SQ
+
+    SET I 0
+    WHILE LT I 64
+        CALL P GET S I
+        CALL O OWNER P
+        IF EQ O BYPLAYER
+            CALL T TYPE P
+            CALL X XOF I
+            CALL Y YOF I
+            CALL DX ABSDELTA X SX
+            CALL DY ABSDELTA Y SY
+
+            ; pawn attacks
+            IF EQ T 1
+                IF EQ DX 1
+                    IF EQ BYPLAYER 1
+                        SET PC Y
+                        ADD PC 1
+                        IF EQ PC SY
+                            RETURN 1
+                        END
+                    ELSE
+                        IF LT Y 1
+                        ELSE
+                            SET PC Y
+                            SUB PC 1
+                            IF EQ PC SY
+                                RETURN 1
+                            END
+                        END
+                    END
+                END
+            END
+
+            ; knight
+            IF EQ T 2
+                IF EQ DX 1
+                    IF EQ DY 2
+                        RETURN 1
+                    END
+                END
+                IF EQ DX 2
+                    IF EQ DY 1
+                        RETURN 1
+                    END
+                END
+            END
+
+            ; bishop / queen diagonal
+            IF EQ DX DY
+                IF NZ DX
+                    IF EQ T 3
+                        CALL CLEAR PATHCLEAR S X Y SX SY
+                        IF NZ CLEAR
+                            RETURN 1
+                        END
+                    END
+                    IF EQ T 5
+                        CALL CLEAR PATHCLEAR S X Y SX SY
+                        IF NZ CLEAR
+                            RETURN 1
+                        END
+                    END
+                END
+            END
+
+            ; rook / queen orthogonal
+            IF EQ DX 0
+                IF NZ DY
+                    IF EQ T 4
+                        CALL CLEAR PATHCLEAR S X Y SX SY
+                        IF NZ CLEAR
+                            RETURN 1
+                        END
+                    END
+                    IF EQ T 5
+                        CALL CLEAR PATHCLEAR S X Y SX SY
+                        IF NZ CLEAR
+                            RETURN 1
+                        END
+                    END
+                END
+            END
+            IF EQ DY 0
+                IF NZ DX
+                    IF EQ T 4
+                        CALL CLEAR PATHCLEAR S X Y SX SY
+                        IF NZ CLEAR
+                            RETURN 1
+                        END
+                    END
+                    IF EQ T 5
+                        CALL CLEAR PATHCLEAR S X Y SX SY
+                        IF NZ CLEAR
+                            RETURN 1
+                        END
+                    END
+                END
+            END
+
+            ; king
+            IF EQ T 6
+                IF LT DX 2
+                    IF LT DY 2
+                        IF NZ DX
+                            RETURN 1
+                        END
+                        IF NZ DY
+                            RETURN 1
+                        END
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+
+DEFINE KINGPOS U16 S U32 PLAYER U16
+    VAR I U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR T U16 0
+    SET I 0
+    WHILE LT I 64
+        CALL P GET S I
+        CALL O OWNER P
+        IF EQ O PLAYER
+            CALL T TYPE P
+            IF EQ T 6
+                RETURN I
+            END
+        END
+        ADD I 1
+    END
+    RETURN 64
+END
+
+DEFINE INCHECK U16 S U32 PLAYER U16
+    VAR K U16 64
+    VAR OPP U16 0
+    VAR A U16 0
+    CALL K KINGPOS S PLAYER
+    IF EQ K 64
+        RETURN 1
+    END
+    CALL OPP NEXT PLAYER
+    CALL A ATTACKED S K OPP
+    RETURN A
+END
+
+; Basic geometry / occupancy legality. This does not test whether the move leaves
+; the mover's king in check; LEGAL performs that final test on a reversible copy.
+DEFINE PSEUDO U16 S U32 FROM U16 TO U16 PROM U16
+    VAR P U16 0
+    VAR TP U16 0
+    VAR O U16 0
+    VAR TOwner U16 0
+    VAR T U16 0
+    VAR FX U16 0
+    VAR FY U16 0
+    VAR TX U16 0
+    VAR TY U16 0
+    VAR DX U16 0
+    VAR DY U16 0
+    VAR TURNV U16 0
+    VAR CLEAR U16 0
+    VAR EP U16 64
+    VAR R U16 0
+    VAR A U16 0
+
+    IF EQ FROM TO
+        RETURN 0
+    END
+    IF LT FROM 64
+    ELSE
+        RETURN 0
+    END
+    IF LT TO 64
+    ELSE
+        RETURN 0
+    END
+    CALL P GET S FROM
+    CALL O OWNER P
+    CALL TURNV GET S 69
+    IF NE O TURNV
+        RETURN 0
+    END
+    CALL TP GET S TO
+    CALL TOwner OWNER TP
+    IF EQ TOwner O
+        RETURN 0
+    END
+    ; Kings are never captured directly; checkmate ends the game instead.
+    CALL T TYPE TP
+    IF EQ T 6
+        RETURN 0
+    END
+    CALL T TYPE P
+    CALL FX XOF FROM
+    CALL FY YOF FROM
+    CALL TX XOF TO
+    CALL TY YOF TO
+    CALL DX ABSDELTA FX TX
+    CALL DY ABSDELTA FY TY
+
+    ; Pawn
+    IF EQ T 1
+        IF EQ O 1
+            ; quiet one-step
+            IF EQ FX TX
+                SET R FY
+                ADD R 1
+                IF EQ R TY
+                    IF EQ TP 0
+                        RETURN 1
+                    END
+                END
+                ; initial double step from rank 2 (y=1)
+                IF EQ FY 1
+                    SET R FY
+                    ADD R 2
+                    IF EQ R TY
+                        IF EQ TP 0
+                            SET A FROM
+                            ADD A 8
+                            CALL R GET S A
+                            IF EQ R 0
+                                RETURN 1
+                            END
+                        END
+                    END
+                END
+            ELSE
+                IF EQ DX 1
+                    SET R FY
+                    ADD R 1
+                    IF EQ R TY
+                        IF EQ TOwner 2
+                            RETURN 1
+                        END
+                        IF EQ TP 0
+                            CALL EP GET S 68
+                            IF EQ EP TO
+                                RETURN 1
+                            END
+                        END
+                    END
+                END
+            END
+        ELSE
+            ; black
+            IF EQ FX TX
+                IF LT FY 1
+                ELSE
+                    SET R FY
+                    SUB R 1
+                    IF EQ R TY
+                        IF EQ TP 0
+                            RETURN 1
+                        END
+                    END
+                END
+                IF EQ FY 6
+                    SET R FY
+                    SUB R 2
+                    IF EQ R TY
+                        IF EQ TP 0
+                            SET A FROM
+                            SUB A 8
+                            CALL R GET S A
+                            IF EQ R 0
+                                RETURN 1
+                            END
+                        END
+                    END
+                END
+            ELSE
+                IF EQ DX 1
+                    IF LT FY 1
+                    ELSE
+                        SET R FY
+                        SUB R 1
+                        IF EQ R TY
+                            IF EQ TOwner 1
+                                RETURN 1
+                            END
+                            IF EQ TP 0
+                                CALL EP GET S 68
+                                IF EQ EP TO
+                                    RETURN 1
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+        RETURN 0
+    END
+
+    ; Knight
+    IF EQ T 2
+        IF EQ DX 1
+            IF EQ DY 2
+                RETURN 1
+            END
+        END
+        IF EQ DX 2
+            IF EQ DY 1
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+
+    ; Bishop
+    IF EQ T 3
+        IF EQ DX DY
+            IF NZ DX
+                CALL CLEAR PATHCLEAR S FX FY TX TY
+                RETURN CLEAR
+            END
+        END
+        RETURN 0
+    END
+
+    ; Rook
+    IF EQ T 4
+        IF EQ DX 0
+            IF NZ DY
+                CALL CLEAR PATHCLEAR S FX FY TX TY
+                RETURN CLEAR
+            END
+        END
+        IF EQ DY 0
+            IF NZ DX
+                CALL CLEAR PATHCLEAR S FX FY TX TY
+                RETURN CLEAR
+            END
+        END
+        RETURN 0
+    END
+
+    ; Queen
+    IF EQ T 5
+        IF EQ DX DY
+            IF NZ DX
+                CALL CLEAR PATHCLEAR S FX FY TX TY
+                RETURN CLEAR
+            END
+        END
+        IF EQ DX 0
+            IF NZ DY
+                CALL CLEAR PATHCLEAR S FX FY TX TY
+                RETURN CLEAR
+            END
+        END
+        IF EQ DY 0
+            IF NZ DX
+                CALL CLEAR PATHCLEAR S FX FY TX TY
+                RETURN CLEAR
+            END
+        END
+        RETURN 0
+    END
+
+    ; King ordinary move
+    IF EQ T 6
+        IF LT DX 2
+            IF LT DY 2
+                IF NZ DX
+                    RETURN 1
+                END
+                IF NZ DY
+                    RETURN 1
+                END
+            END
+        END
+
+        ; Castling. Attack tests include current, transit and destination square.
+        IF EQ DY 0
+            IF EQ DX 2
+                IF EQ O 1
+                    IF EQ FROM 4
+                        ; O-O e1->g1
+                        IF EQ TO 6
+                            CALL R GET S 64
+                            IF NZ R
+                                CALL R GET S 5
+                                IF EQ R 0
+                                    CALL R GET S 6
+                                    IF EQ R 0
+                                        CALL R GET S 7
+                                        IF EQ R 4
+                                            CALL A ATTACKED S 4 2
+                                            IF EQ A 0
+                                                CALL A ATTACKED S 5 2
+                                                IF EQ A 0
+                                                    CALL A ATTACKED S 6 2
+                                                    IF EQ A 0
+                                                        RETURN 1
+                                                    END
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                        ; O-O-O e1->c1
+                        IF EQ TO 2
+                            CALL R GET S 65
+                            IF NZ R
+                                CALL R GET S 1
+                                IF EQ R 0
+                                    CALL R GET S 2
+                                    IF EQ R 0
+                                        CALL R GET S 3
+                                        IF EQ R 0
+                                            CALL R GET S 0
+                                            IF EQ R 4
+                                                CALL A ATTACKED S 4 2
+                                                IF EQ A 0
+                                                    CALL A ATTACKED S 3 2
+                                                    IF EQ A 0
+                                                        CALL A ATTACKED S 2 2
+                                                        IF EQ A 0
+                                                            RETURN 1
+                                                        END
+                                                    END
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                    END
+                ELSE
+                    IF EQ FROM 60
+                        ; O-O e8->g8
+                        IF EQ TO 62
+                            CALL R GET S 66
+                            IF NZ R
+                                CALL R GET S 61
+                                IF EQ R 0
+                                    CALL R GET S 62
+                                    IF EQ R 0
+                                        CALL R GET S 63
+                                        IF EQ R 12
+                                            CALL A ATTACKED S 60 1
+                                            IF EQ A 0
+                                                CALL A ATTACKED S 61 1
+                                                IF EQ A 0
+                                                    CALL A ATTACKED S 62 1
+                                                    IF EQ A 0
+                                                        RETURN 1
+                                                    END
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                        ; O-O-O e8->c8
+                        IF EQ TO 58
+                            CALL R GET S 67
+                            IF NZ R
+                                CALL R GET S 57
+                                IF EQ R 0
+                                    CALL R GET S 58
+                                    IF EQ R 0
+                                        CALL R GET S 59
+                                        IF EQ R 0
+                                            CALL R GET S 56
+                                            IF EQ R 12
+                                                CALL A ATTACKED S 60 1
+                                                IF EQ A 0
+                                                    CALL A ATTACKED S 59 1
+                                                    IF EQ A 0
+                                                        CALL A ATTACKED S 58 1
+                                                        IF EQ A 0
+                                                            RETURN 1
+                                                        END
+                                                    END
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE CLEARCASTLE S U32 SQ U16
+    IF EQ SQ 0
+        CALL PUT S 65 0
+    END
+    IF EQ SQ 7
+        CALL PUT S 64 0
+    END
+    IF EQ SQ 56
+        CALL PUT S 67 0
+    END
+    IF EQ SQ 63
+        CALL PUT S 66 0
+    END
+    RETURN
+END
+
+; Apply a pseudo-legal move without a self-check test.
+DEFINE APPLYRAW S U32 FROM U16 TO U16 PROM U16
+    VAR P U16 0
+    VAR CAP U16 0
+    VAR O U16 0
+    VAR T U16 0
+    VAR FX U16 0
+    VAR FY U16 0
+    VAR TX U16 0
+    VAR TY U16 0
+    VAR DX U16 0
+    VAR EP U16 64
+    VAR R U16 0
+    VAR HM U16 0
+    VAR NEWP U16 0
+
+    CALL P GET S FROM
+    CALL CAP GET S TO
+    CALL O OWNER P
+    CALL T TYPE P
+    CALL FX XOF FROM
+    CALL FY YOF FROM
+    CALL TX XOF TO
+    CALL TY YOF TO
+    CALL DX ABSDELTA FX TX
+
+    ; Capturing an unmoved rook removes that side's right.
+    IF NZ CAP
+        CALL CLEARCASTLE S TO
+    END
+
+    ; reset EP unless a double pawn move creates a new target
+    CALL PUT S 68 64
+
+    ; en passant capture: diagonal pawn move to empty EP target
+    IF EQ T 1
+        IF EQ CAP 0
+            IF EQ DX 1
+                CALL EP GET S 68
+                ; EP was already reset, so recover target from geometry using
+                ; the captured pawn behind destination only if that pawn exists.
+                IF EQ O 1
+                    IF LT TO 8
+                    ELSE
+                        SET R TO
+                        SUB R 8
+                        CALL CAP GET S R
+                        IF EQ CAP 9
+                            CALL PUT S R 0
+                            SET CAP 9
+                        END
+                    END
+                ELSE
+                    SET R TO
+                    ADD R 8
+                    IF LT R 64
+                        CALL CAP GET S R
+                        IF EQ CAP 1
+                            CALL PUT S R 0
+                            SET CAP 1
+                        END
+                    END
+                END
+            END
+        END
+    END
+
+    ; move piece
+    CALL PUT S FROM 0
+    SET NEWP P
+
+    ; promotion
+    IF EQ T 1
+        IF EQ O 1
+            IF EQ TY 7
+                IF LT PROM 2
+                    SET PROM 5
+                END
+                IF LT 5 PROM
+                    SET PROM 5
+                END
+                SET NEWP PROM
+            END
+        ELSE
+            IF EQ TY 0
+                IF LT PROM 2
+                    SET PROM 5
+                END
+                IF LT 5 PROM
+                    SET PROM 5
+                END
+                SET NEWP PROM
+                ADD NEWP 8
+            END
+        END
+    END
+    CALL PUT S TO NEWP
+
+    ; castling rook move and king-right removal
+    IF EQ T 6
+        IF EQ O 1
+            CALL PUT S 64 0
+            CALL PUT S 65 0
+            IF EQ FROM 4
+                IF EQ TO 6
+                    CALL PUT S 7 0
+                    CALL PUT S 5 4
+                END
+                IF EQ TO 2
+                    CALL PUT S 0 0
+                    CALL PUT S 3 4
+                END
+            END
+        ELSE
+            CALL PUT S 66 0
+            CALL PUT S 67 0
+            IF EQ FROM 60
+                IF EQ TO 62
+                    CALL PUT S 63 0
+                    CALL PUT S 61 12
+                END
+                IF EQ TO 58
+                    CALL PUT S 56 0
+                    CALL PUT S 59 12
+                END
+            END
+        END
+    END
+
+    ; moving a rook from its home square removes corresponding right
+    IF EQ T 4
+        CALL CLEARCASTLE S FROM
+    END
+
+    ; create en-passant target after pawn double-step
+    IF EQ T 1
+        IF EQ O 1
+            SET R FY
+            ADD R 2
+            IF EQ R TY
+                SET R FROM
+                ADD R 8
+                CALL PUT S 68 R
+            END
+        ELSE
+            IF LT FY 2
+            ELSE
+                SET R FY
+                SUB R 2
+                IF EQ R TY
+                    SET R FROM
+                    SUB R 8
+                    CALL PUT S 68 R
+                END
+            END
+        END
+    END
+
+    ; halfmove clock
+    CALL HM GET S 70
+    IF EQ T 1
+        SET HM 0
+    ELSE
+        IF NZ CAP
+            SET HM 0
+        ELSE
+            ADD HM 1
+        END
+    END
+    CALL PUT S 70 HM
+
+    ; side to move
+    CALL R GET S 69
+    CALL R NEXT R
+    CALL PUT S 69 R
+    RETURN
+END
+
+DEFINE COPYPOS D U32 S U32
+    VAR I U16 0
+    VAR V U16 0
+    SET I 0
+    WHILE LT I 71
+        CALL V GET S I
+        CALL PUT D I V
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE LEGAL U16 S U32 FROM U16 TO U16 PROM U16
+    ARRAY B U16 71 0
+    VAR OK U16 0
+    VAR PLAYER U16 0
+    CALL OK PSEUDO S FROM TO PROM
+    IF EQ OK 0
+        RETURN 0
+    END
+    CALL PLAYER GET S 69
+    CALL COPYPOS B S
+    CALL APPLYRAW B FROM TO PROM
+    CALL OK INCHECK B PLAYER
+    IF NZ OK
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE PLAY U16 S U32 FROM U16 TO U16 PROM U16
+    VAR OK U16 0
+    CALL OK LEGAL S FROM TO PROM
+    IF EQ OK 0
+        RETURN 0
+    END
+    CALL APPLYRAW S FROM TO PROM
+    RETURN 1
+END
+
+DEFINE HASMOVE U16 S U32
+    VAR F U16 0
+    VAR T U16 0
+    VAR P U16 0
+    VAR O U16 0
+    VAR TURNV U16 0
+    VAR OK U16 0
+    CALL TURNV GET S 69
+    SET F 0
+    WHILE LT F 64
+        CALL P GET S F
+        CALL O OWNER P
+        IF EQ O TURNV
+            SET T 0
+            WHILE LT T 64
+                CALL OK LEGAL S F T 5
+                IF NZ OK
+                    RETURN 1
+                END
+                ADD T 1
+            END
+        END
+        ADD F 1
+    END
+    RETURN 0
+END
+
+; Conservative automatic dead-material detector for the standard
+; insufficient-mating-material cases used by ordinary chess software:
+; K vs K, K+B vs K, K+N vs K, and bishop-only positions where every bishop
+; is confined to the same colour complex. Two knights are deliberately NOT
+; declared dead because checkmate positions are legally possible with help.
+DEFINE DEADMAT U16 S U32
+    VAR SQ U16 0
+    VAR P U16 0
+    VAR T U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ST U16 0
+    VAR MINORS U16 0
+    VAR KNIGHTS U16 0
+    VAR BISHOPS U16 0
+    VAR BCOLOR U16 2
+    VAR C U16 0
+    SET SQ 0
+    WHILE LT SQ 64
+        CALL P GET S SQ
+        IF NZ P
+            CALL T TYPE P
+            IF EQ T 1
+                RETURN 0
+            END
+            IF EQ T 4
+                RETURN 0
+            END
+            IF EQ T 5
+                RETURN 0
+            END
+            IF EQ T 2
+                ADD KNIGHTS 1
+                ADD MINORS 1
+            END
+            IF EQ T 3
+                ADD BISHOPS 1
+                ADD MINORS 1
+                CALL X XOF SQ
+                CALL Y YOF SQ
+                SET C X
+                ADD C Y
+                MOD C 2 ST
+                IF EQ BCOLOR 2
+                    SET BCOLOR C
+                ELSE
+                    IF NE BCOLOR C
+                        SET BCOLOR 3
+                    END
+                END
+            END
+        END
+        ADD SQ 1
+    END
+    IF EQ MINORS 0
+        RETURN 1
+    END
+    IF EQ MINORS 1
+        RETURN 1
+    END
+    IF EQ KNIGHTS 0
+        IF NZ BISHOPS
+            IF LT BCOLOR 2
+                RETURN 1
+            END
+        END
+    END
+    RETURN 0
+END
+
+DEFINE GAMESTATE U16 S U32
+    VAR HM U16 0
+    VAR H U16 0
+    VAR P U16 0
+    VAR C U16 0
+    VAR OPP U16 0
+    ; Mate/stalemate are resolved before the automatic 50-move adjudication.
+    CALL H HASMOVE S
+    IF EQ H 0
+        CALL P GET S 69
+        CALL C INCHECK S P
+        IF EQ C 0
+            RETURN 3
+        END
+        CALL OPP NEXT P
+        RETURN OPP
+    END
+    CALL C DEADMAT S
+    IF NZ C
+        RETURN 5
+    END
+    CALL HM GET S 70
+    IF LT HM 100
+        RETURN 0
+    END
+    RETURN 4
+END

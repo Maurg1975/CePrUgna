@@ -1,0 +1,1021 @@
+; CePrUgna RESOURCESAVE 0.2.0 RC1 with FORM 0.2.0
+; Single owner of LINK during the dialog and publication. No dynamic pools.
+ARRAY EVENTS BYTE 255 0
+ARRAY MIME BYTE 129 0
+ARRAY CHARSET BYTE 129 0
+ARRAY DESCRIPTION BYTE 129 0
+ARRAY SUBJECTS BYTE 249 0
+ARRAY FILENAME BYTE 161 0
+; Discard dialog edits on cancellation, including during Save As.
+ARRAY OLDNAME BYTE 161 0
+ARRAY OLDDESC BYTE 129 0
+ARRAY OLDSUB BYTE 249 0
+ARRAY TARGETS U32 8 0
+ARRAY TYPES BYTE 1032 0
+ARRAY MKEYS BYTE 776 0
+ARRAY MVALUES BYTE 1032 0
+ARRAY TMP BYTE 129 0
+ARRAY KBUF BYTE 97 0
+ARRAY VBUF BYTE 129 0
+VAR NREL U16 0
+VAR NMETA U16 0
+VAR ST U16 0
+VAR UI_STATUS U16 0
+VAR CONFIG_ERR U16 0
+VAR LAST U16 0
+VAR CLEAN U16 0
+VAR FH U16 0
+VAR RID U32 0
+VAR PARENT U32 0
+VAR SIZE U32 0
+VAR WRITING U16 0
+VAR SENT U32 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACTIVE U16 0
+ARRAY COUNTER BYTE 40 0
+ARRAY SUFFIX BYTE 16 0
+ARRAY SIZELINE BYTE 32 0
+ARRAY RELLINE BYTE 24 0
+VAR WIDTH U16 0
+VAR READY U16 0
+VAR NOTICE U16 0
+VAR ACTION U16 0
+VAR COPYMODE U16 0
+ARRAY NUMBUF BYTE 11 0
+ARRAY DECIMAL_PLACES U32 10 0
+VAR NUMBER U32 0
+VAR NUMBER_ARG U32 0
+VAR DIGIT U16 0
+VAR NUMPOS U16 0
+VAR PLACE U32 0
+VAR NUMBERLEN U16 0
+VAR DIGIT_ACTIVE U16 0
+VAR SHOW_DIGITS U16 0
+DEFINE INIT_NUMBERS
+    ; Generate powers of ten at runtime to avoid PIC-suspect address literals.
+    SET PLACE 1
+    SET NUMPOS 9
+    STORE DECIMAL_PLACES NUMPOS PLACE
+    WHILE NE NUMPOS 0
+        SET NUMBER_ARG PLACE
+        ADD PLACE PLACE
+        ADD PLACE PLACE
+        ADD PLACE NUMBER_ARG
+        ADD PLACE PLACE
+        SUB NUMPOS 1
+        STORE DECIMAL_PLACES NUMPOS PLACE
+    END
+    RETURN
+END
+
+; Unsigned U32 decimal conversion with 32-bit subtract/compare (no U32 DIV ABI).
+DEFINE FORMAT_NUMBER VALUE U32
+    SET NUMBER VALUE
+    SET NUMPOS 0
+    SET NUMBERLEN 0
+    SET SHOW_DIGITS 0
+    WHILE LT NUMPOS 10
+        LOAD PLACE DECIMAL_PLACES NUMPOS
+        SET DIGIT 0
+        SET DIGIT_ACTIVE 1
+        WHILE EQ DIGIT_ACTIVE 1
+            IF LT NUMBER PLACE
+                SET DIGIT_ACTIVE 0
+            ELSE
+                SUB NUMBER PLACE
+                ADD DIGIT 1
+            END
+        END
+        IF NE DIGIT 0
+            SET SHOW_DIGITS 1
+        END
+        IF EQ NUMPOS 9
+            SET SHOW_DIGITS 1
+        END
+        IF EQ SHOW_DIGITS 1
+            ADD DIGIT 48
+            STORE NUMBUF NUMBERLEN DIGIT TRUNCATE
+            ADD NUMBERLEN 1
+        END
+        ADD NUMPOS 1
+    END
+    STORE NUMBUF NUMBERLEN 0
+    RETURN
+END
+DEFINE UTFOK U16 UPTR U32 USIZE U16
+    VAR UPOS U16 0
+    VAR C BYTE 0
+    VAR D BYTE 0
+    VAR NEED U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    WHILE LT UPOS USIZE
+        LOAD C UPTR 0
+        ADD UPTR 1
+        ADD UPOS 1
+        IF LT C 32
+            RETURN 0
+        END
+        IF EQ C 127
+            RETURN 0
+        END
+        IF LE 128 C
+            IF LT C 194
+                RETURN 0
+            END
+            SET NEED 1
+            IF LE 224 C
+                SET NEED 2
+            END
+            IF LE 240 C
+                SET NEED 3
+            END
+            IF LE 245 C
+                RETURN 0
+            END
+            SET LO 128
+            SET HI 191
+            IF EQ C 224
+                SET LO 160
+            END
+            IF EQ C 237
+                SET HI 159
+            END
+            IF EQ C 240
+                SET LO 144
+            END
+            IF EQ C 244
+                SET HI 143
+            END
+            WHILE NE NEED 0
+                IF LE USIZE UPOS
+                    RETURN 0
+                END
+                LOAD D UPTR 0
+                ADD UPTR 1
+                IF LT D LO
+                    RETURN 0
+                END
+                IF LT HI D
+                    RETURN 0
+                END
+                SET LO 128
+                SET HI 191
+                ADD UPOS 1
+                SUB NEED 1
+            END
+        END
+    END
+    RETURN 1
+END
+
+DEFINE STATUS U16
+    RETURN LAST
+END
+DEFINE CLOSE_STATUS U16
+    RETURN CLEAN
+END
+DEFINE CONFIG U16 TYPE STR ENCODING STR
+    IF NE WRITING 0
+        RETURN 256
+    END
+    SET READY 0
+    SET PARENT 0
+    SET NREL 0
+    SET NMETA 0
+    SET LAST 0
+    SET CLEAN 0
+    SET CONFIG_ERR 257
+    STORE DESCRIPTION 0 0
+    STORE SUBJECTS 0 0
+    STORE FILENAME 0 0
+    TEXT TEXTCOPY MIME TYPE ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN MIME
+    IF EQ LEN 0
+        RETURN 257
+    END
+    CALL ST UTFOK MIME LEN
+    IF NE ST 1
+        RETURN 257
+    END
+    TEXT TEXTCOPY CHARSET ENCODING ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN CHARSET
+    CALL ST UTFOK CHARSET LEN
+    IF NE ST 1
+        RETURN 257
+    END
+    SET READY 1
+    SET CONFIG_ERR 0
+    RETURN 0
+END
+DEFINE SUGGEST U16 D STR S STR
+    IF NE WRITING 0
+        RETURN 256
+    END
+    IF NE CONFIG_ERR 0
+        RETURN 257
+    END
+    IF NE READY 1
+        RETURN 257
+    END
+    SET CONFIG_ERR 257
+    TEXT TEXTCOPY DESCRIPTION D ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN DESCRIPTION
+    CALL ST UTFOK DESCRIPTION LEN
+    IF NE ST 1
+        RETURN 257
+    END
+    TEXT TEXTCOPY SUBJECTS S ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN SUBJECTS
+    CALL ST UTFOK SUBJECTS LEN
+    IF NE ST 1
+        RETURN 257
+    END
+    SET CONFIG_ERR 0
+    RETURN 0
+END
+DEFINE NAME U16 N STR
+    IF NE WRITING 0
+        RETURN 256
+    END
+    IF NE CONFIG_ERR 0
+        RETURN 257
+    END
+    SET CONFIG_ERR 257
+    TEXT TEXTCOPY FILENAME N ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN FILENAME
+    CALL ST UTFOK FILENAME LEN
+    IF NE ST 1
+        RETURN 257
+    END
+    SET CONFIG_ERR 0
+    RETURN 0
+END
+DEFINE SLOT U32 BASE U32 IDX U16 STRIDE U16
+    WHILE NE IDX 0
+        ADD BASE STRIDE
+        SUB IDX 1
+    END
+    RETURN BASE
+END
+DEFINE COPYZ DEST U32 SRC U32
+    VAR C BYTE 1
+    WHILE NE C 0
+        LOAD C SRC 0
+        STORE DEST 0 C
+        ADD SRC 1
+        ADD DEST 1
+    END
+    RETURN
+END
+DEFINE RELATE U16 LABEL STR TARGET U32
+    VAR P U32 0
+    IF NE WRITING 0
+        RETURN 256
+    END
+    IF NE CONFIG_ERR 0
+        RETURN 257
+    END
+    SET CONFIG_ERR 257
+    IF NE READY 1
+        RETURN 257
+    END
+    IF EQ NREL 8
+        RETURN 257
+    END
+    IF EQ TARGET 0
+        RETURN 257
+    END
+    TEXT TEXTCOPY TMP LABEL ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN TMP
+    IF EQ LEN 0
+        RETURN 257
+    END
+    CALL P SLOT TYPES NREL 129
+    CALL COPYZ P TMP
+    STORE TARGETS NREL TARGET
+    ADD NREL 1
+    SET CONFIG_ERR 0
+    RETURN 0
+END
+DEFINE META U16 K STR V STR
+    VAR P U32 0
+    IF NE WRITING 0
+        RETURN 256
+    END
+    IF NE CONFIG_ERR 0
+        RETURN 257
+    END
+    SET CONFIG_ERR 257
+    IF NE READY 1
+        RETURN 257
+    END
+    IF EQ NMETA 8
+        RETURN 257
+    END
+    TEXT TEXTCOPY KBUF K ST
+    IF NE ST 0
+        RETURN 257
+    END
+    TEXT LENGTH LEN KBUF
+    IF EQ LEN 0
+        RETURN 257
+    END
+    TEXT COMPARE ST KBUF "resource.description"
+    IF EQ ST 0
+        RETURN 257
+    END
+    TEXT COMPARE ST KBUF "content.type"
+    IF EQ ST 0
+        RETURN 257
+    END
+    TEXT COMPARE ST KBUF "content.charset"
+    IF EQ ST 0
+        RETURN 257
+    END
+    TEXT TEXTCOPY VBUF V ST
+    IF NE ST 0
+        RETURN 257
+    END
+    CALL P SLOT MKEYS NMETA 97
+    CALL COPYZ P KBUF
+    CALL P SLOT MVALUES NMETA 129
+    CALL COPYZ P VBUF
+    ADD NMETA 1
+    SET CONFIG_ERR 0
+    RETURN 0
+END
+
+; Single-line editor. All offsets are byte offsets on UTF-8 scalar boundaries.
+; IDs 2, 3, 4 are the editable fields. Keep positions for Portable touch.
+DEFINE REGISTER_LABEL ID U16 Y U16 X U16 W U16 S STR
+    IF EQ UI_STATUS 0
+        FORM LABEL UI_STATUS ID Y X W
+        IF EQ UI_STATUS 0
+            FORM CAPTION UI_STATUS ID S
+        END
+    END
+    RETURN
+END
+DEFINE REGISTER_FIELD ID U16 Y U16 BUF U32 CAP U16
+    IF EQ UI_STATUS 0
+        FORM FIELD UI_STATUS ID Y 2 WIDTH
+        IF EQ UI_STATUS 0
+            FORM BIND UI_STATUS ID BUF CAP
+        END
+    END
+    RETURN
+END
+; All FORM captions refer to live storage until CLOSE.
+DEFINE REGISTER_VALUE ID U16 Y U16 BUF U32
+    VAR V STR 0
+    VAR W U16 0
+    VAR C BYTE 0
+    SET W WIDTH
+    SUB W 12
+    SET V BUF
+    LOAD C BUF 0
+    IF EQ C 0
+        SET V "-"
+    END
+    CALL REGISTER_LABEL ID Y 14 W V
+    RETURN
+END
+DEFINE REFRESH
+    VAR V STR 0
+    VAR N U16 0
+    VAR A U32 0
+    VAR P U32 0
+    IF NE UI_STATUS 0
+        RETURN
+    END
+    IF EQ NOTICE 1
+        SET V "Enter a resource name."
+    END
+    IF EQ NOTICE 2
+        SET V "Field full. Input was not inserted."
+    END
+    IF EQ NOTICE 3
+        SET V "Use one line of UTF-8 text."
+    END
+    IF EQ NOTICE 4
+        SET V "Each subject can contain at most 128 UTF-8 bytes."
+    END
+    IF EQ NOTICE 0
+        IF EQ ACTIVE 2
+            TEXT LENGTH N DESCRIPTION
+            TEXT TEXTCOPY COUNTER "Description   " UI_STATUS
+            TEXT TEXTCOPY SUFFIX " / 128 bytes" UI_STATUS
+        END
+        IF EQ ACTIVE 3
+            TEXT LENGTH N SUBJECTS
+            TEXT TEXTCOPY COUNTER "Subjects      " UI_STATUS
+            TEXT TEXTCOPY SUFFIX " / 248 bytes" UI_STATUS
+        END
+        IF EQ ACTIVE 4
+            TEXT LENGTH N FILENAME
+            TEXT TEXTCOPY COUNTER "Name          " UI_STATUS
+            TEXT TEXTCOPY SUFFIX " / 160 bytes" UI_STATUS
+        END
+        ADD A N
+        CALL FORMAT_NUMBER A
+        SET P COUNTER
+        ADD P 14
+        CALL COPYZ P NUMBUF
+        ADD P NUMBERLEN
+        CALL COPYZ P SUFFIX
+        SET V COUNTER
+    END
+    FORM CAPTION UI_STATUS 14 V
+    RETURN
+END
+DEFINE FRAME
+    VAR P U32 0
+    VAR COUNT U32 0
+    VAR HEADER STR 0
+    SET HEADER "CePrUgna  /  RESOURCE SAVE"
+    IF NE COPYMODE 0
+        SET HEADER "CePrUgna  /  SAVE AS NEW RESOURCE"
+    END
+    CALL REGISTER_LABEL 1 1 2 WIDTH HEADER
+    CALL REGISTER_LABEL 5 3 2 WIDTH "Description (optional)"
+    CALL REGISTER_FIELD 2 5 DESCRIPTION 129
+    CALL REGISTER_LABEL 6 7 2 WIDTH "Subjects (optional, separated by commas)"
+    CALL REGISTER_FIELD 3 9 SUBJECTS 249
+    CALL REGISTER_LABEL 7 11 2 WIDTH "Name (required)"
+    CALL REGISTER_FIELD 4 13 FILENAME 161
+    CALL REGISTER_LABEL 8 16 2 12 "Type"
+    CALL REGISTER_VALUE 9 16 MIME
+    CALL REGISTER_LABEL 10 17 2 12 "Encoding"
+    CALL REGISTER_VALUE 11 17 CHARSET
+    IF NE UI_STATUS 0
+        RETURN
+    END
+    CALL INIT_NUMBERS
+    CALL FORMAT_NUMBER SIZE
+    TEXT TEXTCOPY SIZELINE "Size        " UI_STATUS
+    SET P SIZELINE
+    ADD P 12
+    CALL COPYZ P NUMBUF
+    ADD P NUMBERLEN
+    TEXT TEXTCOPY SUFFIX " bytes" UI_STATUS
+    CALL COPYZ P SUFFIX
+    SET HEADER SIZELINE
+    CALL REGISTER_LABEL 12 18 2 WIDTH HEADER
+    IF NE UI_STATUS 0
+        RETURN
+    END
+    ADD COUNT NREL
+    CALL FORMAT_NUMBER COUNT
+    TEXT TEXTCOPY RELLINE "Relations   " UI_STATUS
+    SET P RELLINE
+    ADD P 12
+    CALL COPYZ P NUMBUF
+    SET HEADER RELLINE
+    CALL REGISTER_LABEL 13 19 2 WIDTH HEADER
+    CALL REGISTER_LABEL 14 21 2 WIDTH ""
+    CALL REGISTER_LABEL 15 23 2 WIDTH "Enter/Tab Next    Shift+Tab Previous    F2 Save    Esc Cancel"
+    SET ACTIVE 2
+    SET NOTICE 0
+    CALL REFRESH
+    IF EQ UI_STATUS 0
+        FORM START UI_STATUS ACTIVE
+    END
+    RETURN
+END
+DEFINE FOCUS_ERROR ID U16
+    SET ACTIVE ID
+    FORM FOCUS UI_STATUS ID
+    RETURN
+END
+DEFINE VALIDATE
+    VAR I U16 0
+    VAR C BYTE 0
+    VAR NONBLANK U16 0
+    VAR N U16 0
+    VAR ENDPOINTV U16 0
+    TEXT LENGTH N FILENAME
+    WHILE LT I N
+        LOAD C FILENAME I
+        IF NE C 32
+            SET NONBLANK 1
+        END
+        ADD I 1
+    END
+    IF EQ NONBLANK 0
+        SET NOTICE 1
+        CALL FOCUS_ERROR 4
+        RETURN
+    END
+    SET I 0
+    TEXT LENGTH N SUBJECTS
+    SET NONBLANK 0
+    WHILE LE I N
+        LOAD C SUBJECTS I
+        IF EQ C 0
+            SET C 44
+        END
+        IF EQ C 44
+            IF LT 128 ENDPOINTV
+                SET NOTICE 4
+                CALL FOCUS_ERROR 3
+                RETURN
+            END
+            SET NONBLANK 0
+            SET ENDPOINTV 0
+        ELSE
+            IF NE C 32
+                ADD NONBLANK 1
+                SET ENDPOINTV NONBLANK
+            ELSE
+                IF NE NONBLANK 0
+                    ADD NONBLANK 1
+                END
+            END
+        END
+        ADD I 1
+    END
+    SET ACTION 1
+    RETURN
+END
+DEFINE ON_INPUT
+    VAR A U16 0
+    FORM STEP UI_STATUS
+    IF NE UI_STATUS 0
+        RETURN
+    END
+    FORM ACTION A
+    IF EQ A 0
+        RETURN
+    END
+    IF EQ A 4
+        SET ACTION 2
+        RETURN
+    END
+    SET NOTICE 0
+    IF EQ A 2
+        FORM SOURCE ACTIVE
+    END
+    IF EQ A 3
+        CALL VALIDATE
+    END
+    IF EQ A 6
+        SET NOTICE 2
+    END
+    IF EQ A 7
+        SET NOTICE 3
+    END
+    IF EQ ACTION 0
+        CALL REFRESH
+    END
+    RETURN
+END
+DEFINE FORM_LOOP U16
+    SET ACTION 0
+    CALL FRAME
+    WHILE EQ ACTION 0
+        IF NE UI_STATUS 0
+            RETURN 260
+        END
+        FORM PAINT UI_STATUS
+        IF NE UI_STATUS 0
+            RETURN 260
+        END
+        TERMINAL POLL_UI LEN EVENTS 255
+        IF EQ LEN 256
+            EVENT AWAIT EVENTS 255 EP OP LEN IO
+        ELSE
+            SET IO 0
+            TERMINAL UI_ENDPOINT EP
+            TERMINAL UI_OPCODE OP
+        END
+        IF NE IO 0
+            RETURN 260
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                RETURN 260
+            END
+        ELSE
+            IF LE EP 2
+                INPUT DECODE IO EP OP EVENTS LEN
+                IF EQ IO 0
+                    CALL ON_INPUT
+                END
+            END
+        END
+    END
+    IF EQ ACTION 2
+        RETURN 512
+    END
+    RETURN 0
+END
+DEFINE DIALOG U16
+    VAR H U16 0
+    VAR RESULT U16 0
+    ; Reuse the caller's terminal profile even with a KEYUP pending.
+    TERMINAL COLUMNS WIDTH
+    IF EQ WIDTH 0
+        TERMINAL QUERY_UI UI_STATUS
+        IF NE UI_STATUS 0
+            RETURN 262
+        END
+        TERMINAL COLUMNS WIDTH
+    END
+    TERMINAL ROWS H
+    IF LT WIDTH 68
+        RETURN 262
+    END
+    IF LT H 25
+        RETURN 262
+    END
+    FORM BEGIN_UI UI_STATUS WIDTH H
+    IF NE UI_STATUS 0
+        RETURN 256
+    END
+    SUB WIDTH 4
+    INPUT RESET
+    CALL RESULT FORM_LOOP
+    FORM CLOSE UI_STATUS
+    INPUT RESET
+    IF NE UI_STATUS 0
+        RETURN 260
+    END
+    IF EQ RESULT 260
+        RETURN RESULT
+    END
+    TERMINAL CLEAR UI_STATUS
+    IF EQ UI_STATUS 0
+        TERMINAL CURSOR UI_STATUS 0 0
+    END
+    IF NE UI_STATUS 0
+        RETURN 260
+    END
+    RETURN RESULT
+END
+
+; One outstanding FILE request. Propagate both local and remote errors.
+DEFINE WAIT_FILE U16
+    VAR GOT U16 0
+    IF NE ST 0
+        RETURN ST
+    END
+    WHILE EQ GOT 0
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            RETURN 260
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                RETURN 260
+            END
+        END
+        FILE ACCEPT GOT EVENTS EP OP LEN
+        IF EQ GOT 2
+            RETURN 261
+        END
+    END
+    FILE STATUS ST
+    RETURN ST
+END
+DEFINE PUT_META U16 K STR V STR
+    FILE META_SET ST FH K V
+    CALL ST WAIT_FILE
+    RETURN ST
+END
+DEFINE STAGE U16 BASEID U32
+    VAR TXT STR 0
+    VAR VAL STR 0
+    VAR P U32 0
+    VAR I U16 0
+    VAR TARGET U32 0
+    IF EQ BASEID 0
+        SET TXT FILENAME
+        FILE CREATE_ORIGINAL ST TXT
+    ELSE
+        FILE OPEN_REVISION ST BASEID
+    END
+    CALL ST WAIT_FILE
+    IF NE ST 0
+        RETURN ST
+    END
+    FILE HANDLE FH
+    IF EQ FH 0
+        RETURN 261
+    END
+    IF EQ BASEID 0
+        SET TXT SUBJECTS
+        FILE SAVE_CATALOG ST FH TXT
+    ELSE
+        FILE SAVE_CATALOG ST FH ""
+    END
+    CALL ST WAIT_FILE
+    IF NE ST 0
+        RETURN ST
+    END
+    IF NE BASEID 0
+        FILE TRUNCATE ST FH 0
+        CALL ST WAIT_FILE
+        IF NE ST 0
+            RETURN ST
+        END
+    ELSE
+        TEXT LENGTH LEN DESCRIPTION
+        IF NE LEN 0
+            SET TXT DESCRIPTION
+            CALL ST PUT_META "resource.description" TXT
+            IF NE ST 0
+                RETURN ST
+            END
+        END
+    END
+    SET TXT MIME
+    CALL ST PUT_META "content.type" TXT
+    IF NE ST 0
+        RETURN ST
+    END
+    TEXT LENGTH LEN CHARSET
+    IF NE LEN 0
+        SET TXT CHARSET
+        CALL ST PUT_META "content.charset" TXT
+        IF NE ST 0
+            RETURN ST
+        END
+    ELSE
+        IF NE BASEID 0
+            FILE META_DELETE ST FH "content.charset"
+            CALL ST WAIT_FILE
+            IF NE ST 0
+                RETURN ST
+            END
+        END
+    END
+    WHILE LT I NMETA
+        CALL P SLOT MKEYS I 97
+        CALL COPYZ KBUF P
+        CALL P SLOT MVALUES I 129
+        CALL COPYZ VBUF P
+        SET TXT KBUF
+        SET VAL VBUF
+        CALL ST PUT_META TXT VAL
+        IF NE ST 0
+            RETURN ST
+        END
+        ADD I 1
+    END
+    SET I 0
+    WHILE LT I NREL
+        CALL P SLOT TYPES I 129
+        CALL COPYZ TMP P
+        SET TXT TMP
+        FILE REL_TYPE_SET ST TXT
+        IF NE ST 0
+            RETURN ST
+        END
+        LOAD TARGET TARGETS I
+        FILE SAVE_LINK ST FH TARGET
+        CALL ST WAIT_FILE
+        IF NE ST 0
+            RETURN ST
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+DEFINE COMMIT_FILE U16
+    FILE COMMIT ST FH
+    CALL ST WAIT_FILE
+    IF NE ST 0
+        RETURN ST
+    END
+    FILE ENTRYID RID
+    IF EQ RID 0
+        RETURN 261
+    END
+    RETURN 0
+END
+DEFINE REVISION U16 ID U32
+    IF NE WRITING 0
+        RETURN 256
+    END
+    IF NE READY 1
+        RETURN 257
+    END
+    SET PARENT ID
+    RETURN 0
+END
+; Only a confirmed publication may replace the active Save As defaults.
+DEFINE RESTORE_FIELDS
+    CALL COPYZ FILENAME OLDNAME
+    CALL COPYZ DESCRIPTION OLDDESC
+    CALL COPYZ SUBJECTS OLDSUB
+    RETURN
+END
+
+; One stream at a time. Only FINISH may publish and only at exactly SIZE.
+DEFINE RELEASE_WRITE
+    VAR BUSY U16 0
+    IF NE FH 0
+        FILE INFLIGHT BUSY
+        IF EQ BUSY 0
+            FILE CLOSE ST FH
+            CALL CLEAN WAIT_FILE
+        ELSE
+            SET CLEAN 256
+        END
+    END
+    IF NE RID 0
+        SET PARENT RID
+    ELSE
+        IF EQ COPYMODE 1
+            CALL RESTORE_FIELDS
+        END
+    END
+    SET WRITING 0
+    RETURN
+END
+DEFINE BEGIN_SAVE U16 BYTES U32 MODE U16
+    VAR BASEID U32 0
+    VAR BUSY U16 0
+    IF NE WRITING 0
+        RETURN 256
+    END
+    SET CLEAN 0
+    SET LAST 257
+    SET RID 0
+    IF NE READY 1
+        RETURN LAST
+    END
+    IF NE CONFIG_ERR 0
+        RETURN LAST
+    END
+    IF LT 1 MODE
+        RETURN LAST
+    END
+    SET COPYMODE MODE
+    FILE INFLIGHT BUSY
+    IF NE BUSY 0
+        SET LAST 256
+        RETURN LAST
+    END
+    ; FILE allows at most 65535 staged actions. Reserve one for TRUNCATE.
+    IF LT 12582528 BYTES
+        SET LAST 7
+        RETURN LAST
+    END
+    SET SIZE BYTES
+    IF EQ COPYMODE 0
+        SET BASEID PARENT
+    END
+    IF EQ BASEID 0
+        CALL COPYZ OLDNAME FILENAME
+        CALL COPYZ OLDDESC DESCRIPTION
+        CALL COPYZ OLDSUB SUBJECTS
+        CALL LAST DIALOG
+        IF NE LAST 0
+            CALL RESTORE_FIELDS
+            RETURN LAST
+        END
+    END
+    SET FH 0
+    SET SENT 0
+    SET WRITING 1
+    CALL LAST STAGE BASEID
+    IF NE LAST 0
+        CALL RELEASE_WRITE
+    END
+    RETURN LAST
+END
+; A failed block closes the staged handle without a commit.
+DEFINE APPEND U16 DATA_PTR U32 N U16
+    VAR NEXT U32 0
+    VAR WROTE U16 0
+    IF EQ WRITING 0
+        RETURN 257
+    END
+    SET NEXT SENT
+    ADD NEXT N
+    SET LAST 257
+    IF NE DATA_PTR 0
+        IF NE N 0
+            IF LE N 192
+                IF LE NEXT SIZE
+                    FILE WRITE ST FH SENT DATA_PTR N
+                    CALL LAST WAIT_FILE
+                    IF EQ LAST 0
+                        FILE WRITTEN WROTE
+                        IF EQ WROTE N
+                            SET SENT NEXT
+                            RETURN 0
+                        END
+                        SET LAST 261
+                    END
+                END
+            END
+        END
+    END
+    CALL RELEASE_WRITE
+    RETURN LAST
+END
+DEFINE ABORT_SAVE U16
+    IF EQ WRITING 0
+        RETURN 257
+    END
+    SET LAST 512
+    CALL RELEASE_WRITE
+    RETURN CLEAN
+END
+DEFINE FINISH U32
+    IF EQ WRITING 0
+        SET LAST 257
+        RETURN 0
+    END
+    SET LAST 261
+    IF EQ SENT SIZE
+        CALL LAST COMMIT_FILE
+    END
+    CALL RELEASE_WRITE
+    RETURN RID
+END
+DEFINE PUBLISH U32 SOURCE U32 BYTES U32 MODE U16
+    VAR N U16 0
+    VAR NEXT U32 0
+    VAR RC U16 0
+    IF NE WRITING 0
+        RETURN 0
+    END
+    IF NE BYTES 0
+        IF EQ SOURCE 0
+            SET LAST 257
+            RETURN 0
+        END
+    END
+    TERMINAL FORGET
+    CALL RC BEGIN_SAVE BYTES MODE
+    IF NE RC 0
+        RETURN 0
+    END
+    WHILE LT SENT SIZE
+        SET NEXT SENT
+        ADD NEXT 192
+        SET N 192
+        IF LT SIZE NEXT
+            SET N 0
+            SET NEXT SENT
+            WHILE LT NEXT SIZE
+                ADD NEXT 1
+                ADD N 1
+            END
+        END
+        CALL RC APPEND SOURCE N
+        IF NE RC 0
+            RETURN 0
+        END
+        ADD SOURCE N
+    END
+    CALL RID FINISH
+    RETURN RID
+END
+DEFINE SAVE U32 SOURCE U32 BYTES U32
+    CALL RID PUBLISH SOURCE BYTES 0
+    RETURN RID
+END
+DEFINE SAVE_AS U32 SOURCE U32 BYTES U32
+    CALL RID PUBLISH SOURCE BYTES 1
+    RETURN RID
+END
+
+; Configured name. For an external revision the authoritative name is in FILE.
+DEFINE GETNAME U16 OUT U32 CAP U16
+    VAR N U16 0
+    TEXT LENGTH N FILENAME
+    IF LE CAP N
+        RETURN 257
+    END
+    IF EQ OUT 0
+        RETURN 257
+    END
+    CALL COPYZ OUT FILENAME
+    RETURN 0
+END

@@ -1,0 +1,32 @@
+CePrUgna LINK platform current versions
+=======================================
+core: CePrUgna LINK v0.1.1 STABLE
+protocol: CePrUgna LINK Protocol v1.1 STABLE
+wire_version: 0x01
+terminal: v0.1.0 STABLE
+data: v0.1.0 STABLE
+vector: v0.2.0 STABLE
+raster: v0.2.0 STABLE
+input_pointer: v0.1.0 STABLE
+input_gamepad_joystick: v0.1.0 STABLE
+audio_pcm: v0.1.0 STABLE
+sound: v0.1.0 STABLE
+synth: v0.1.1 STABLE
+web_serial_runtime: v0.1.0 STABLE
+
+input_keyboard:
+  semantics: LINK Protocol v1.1 STABLE
+  transport implementation: v0.1.0 STABLE under 12_TRANSPORT/03_ENDPOINTS/INPUT_KEYBOARD
+
+text_utf8:
+  semantics: LINK Protocol v1.1 STABLE
+  transport implementation: v0.1.0 STABLE under 12_TRANSPORT/03_ENDPOINTS/TEXT_UTF8
+
+shell_integration:
+  v0.2.0 STABLE (LINK-layer Shell convergence)
+  full UART/TCP system transport integration continues under 12_TRANSPORT/04_SYSTEM_INTEGRATION
+
+build:
+  endpoint: 0x0B
+  version: 0.4.0 STABLE VIRTUAL VERIFIED
+  description: 09_LIBRARIES/BUILD_v0.4.0/README.md

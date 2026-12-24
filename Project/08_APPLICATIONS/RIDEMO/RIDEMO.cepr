@@ -1,0 +1,830 @@
+; RIDEMO - read-only example caller. SEARCH and FILE are idle during SHOW.
+ARRAY EVENTS BYTE 255 0
+ARRAY IDS U32 8 0
+ARRAY NUMBERS BYTE 108 0
+ARRAY NAMES BYTE 1449 0
+ARRAY TYPES BYTE 1161 0
+ARRAY RECENT U32 64 0
+ARRAY HISTORY U32 64 0
+ARRAY LETTER BYTE 255 0
+ARRAY TITLE_KEY BYTE 129 0
+ARRAY REQUEST_KEY BYTE 129 0
+VAR CNT U16 0
+VAR LIMIT_ROWS U16 8
+VAR CUR U32 0
+VAR NEXTCUR U32 0
+VAR CHOSEN U32 0
+VAR PAGE U16 0
+VAR POLICY U16 0
+VAR UI U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR REMOTE U16 0
+VAR ERR U16 0
+VAR ST U16 0
+VAR COLS U16 0
+VAR ROWS U16 0
+VAR FW U16 0
+VAR ACTIVE U16 0
+VAR KIND U16 0
+VAR KEY U16 0
+VAR ACTION U16 0
+VAR FORM_OPEN U16 0
+DEFINE WAIT_REPLY U16 MODE U16
+    SET REMOTE 0xFFFF
+    IF NE ST 0
+        SET ERR 3
+        RETURN 0
+    END
+    WHILE EQ 1 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            SET ERR 3
+            RETURN 0
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                SET ERR 3
+                RETURN 0
+            END
+        END
+        IF EQ MODE 1
+            SEARCH ACCEPT ACCEPTED EVENTS EP OP LEN
+        ELSE
+            FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        END
+        IF EQ ACCEPTED 2
+            SET ERR 4
+            RETURN 0
+        END
+        IF EQ ACCEPTED 1
+            IF EQ MODE 1
+                SEARCH STATUS REMOTE
+            ELSE
+                FILE STATUS REMOTE
+            END
+            IF NE REMOTE 0
+                SET ERR 5
+                RETURN 0
+            END
+            RETURN 1
+        END
+    END
+    RETURN 0
+END
+ARRAY RBUF BYTE 192 0
+ARRAY BROWSE_LABEL BYTE 193 0
+ARRAY NUMBUF BYTE 11 0
+ARRAY DECIMAL_PLACES U32 10 0
+VAR NUMBER U32 0
+VAR NUMBER_ARG U32 0
+VAR DIGIT U16 0
+VAR NUMPOS U16 0
+VAR PLACE U32 0
+VAR NUMBERLEN U16 0
+VAR DIGIT_ACTIVE U16 0
+VAR SHOW_DIGITS U16 0
+VAR LABEL_LIMIT U16 0
+ARRAY VALUE_BUF BYTE 193 0
+ARRAY MESSAGE BYTE 256 0
+ARRAY TEMP_STR BYTE 256 0
+DEFINE BUILD_LABEL U16 COUNT U16
+    VAR READP U16 0
+    VAR WRITEP U16 0
+    VAR NEED U16 0
+    VAR P U16 0
+    VAR TESTP U16 0
+    VAR CODE_BYTES U16 0
+    VAR J U16 0
+    VAR BAD U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR C BYTE 0
+    VAR D BYTE 0
+    WHILE LT READP COUNT
+        IF LT WRITEP LABEL_LIMIT
+            LOAD C RBUF READP
+            ; A text cell must not be able to issue a terminal control.
+            IF EQ C 239
+                SET TESTP READP
+                ADD TESTP 2
+                IF LT TESTP COUNT
+                    LOAD D RBUF TESTP
+                    IF EQ D 191
+                        SUB TESTP 1
+                        LOAD D RBUF TESTP
+                        IF EQ D 187
+                            SET C 63
+                            ADD READP 2
+                        END
+                    END
+                END
+            END
+            IF LT C 128
+                IF LT C 32
+                    SET C 63
+                END
+                IF EQ C 127
+                    SET C 63
+                END
+                STORE BROWSE_LABEL WRITEP C
+                ADD WRITEP 1
+                ADD READP 1
+            ELSE
+                SET NEED 0
+                SET BAD 0
+                IF LT C 194
+                    SET BAD 1
+                ELSE
+                    IF LT C 224
+                        SET NEED 1
+                    ELSE
+                        IF LT C 240
+                            SET NEED 2
+                        ELSE
+                            IF LT C 245
+                                SET NEED 3
+                            ELSE
+                                SET BAD 1
+                            END
+                        END
+                    END
+                END
+                SET CODE_BYTES NEED
+                ADD CODE_BYTES 1
+                SET P READP
+                ADD P CODE_BYTES
+                IF LT COUNT P
+                    SET BAD 1
+                END
+                SET P WRITEP
+                ADD P CODE_BYTES
+                IF LT LABEL_LIMIT P
+                    SET BAD 1
+                END
+                SET LO 128
+                SET HI 191
+                IF EQ C 194
+                    SET LO 160
+                END
+                IF EQ C 224
+                    SET LO 160
+                END
+                IF EQ C 237
+                    SET HI 159
+                END
+                IF EQ C 240
+                    SET LO 144
+                END
+                IF EQ C 244
+                    SET HI 143
+                END
+                IF EQ BAD 0
+                    SET J 0
+                    WHILE LT J NEED
+                        SET TESTP READP
+                        ADD TESTP 1
+                        ADD TESTP J
+                        LOAD D RBUF TESTP
+                        IF LT D LO
+                            SET BAD 1
+                        END
+                        IF LT HI D
+                            SET BAD 1
+                        END
+                        SET LO 128
+                        SET HI 191
+                        ADD J 1
+                    END
+                END
+                IF EQ BAD 1
+                    STORE BROWSE_LABEL WRITEP 63
+                    ADD WRITEP 1
+                    ADD READP 1
+                ELSE
+                    SET J 0
+                    WHILE LT J CODE_BYTES
+                        SET TESTP READP
+                        ADD TESTP J
+                        LOAD D RBUF TESTP
+                        STORE BROWSE_LABEL WRITEP D
+                        ADD WRITEP 1
+                        ADD J 1
+                    END
+                    ADD READP CODE_BYTES
+                END
+            END
+        ELSE
+            SET READP COUNT
+        END
+    END
+    STORE BROWSE_LABEL WRITEP 0
+    RETURN WRITEP
+END
+DEFINE INIT_NUMBERS
+    ; Generate powers of ten at runtime to avoid PIC-suspect address literals.
+    SET PLACE 1
+    SET NUMPOS 9
+    STORE DECIMAL_PLACES NUMPOS PLACE
+    WHILE NE NUMPOS 0
+        SET NUMBER_ARG PLACE
+        ADD PLACE PLACE
+        ADD PLACE PLACE
+        ADD PLACE NUMBER_ARG
+        ADD PLACE PLACE
+        SUB NUMPOS 1
+        STORE DECIMAL_PLACES NUMPOS PLACE
+    END
+    RETURN
+END
+
+; Unsigned U32 decimal conversion with 32-bit subtract/compare (no U32 DIV ABI).
+DEFINE FORMAT_NUMBER VALUE U32
+    SET NUMBER VALUE
+    SET NUMPOS 0
+    SET NUMBERLEN 0
+    SET SHOW_DIGITS 0
+    WHILE LT NUMPOS 10
+        LOAD PLACE DECIMAL_PLACES NUMPOS
+        SET DIGIT 0
+        SET DIGIT_ACTIVE 1
+        WHILE EQ DIGIT_ACTIVE 1
+            IF LT NUMBER PLACE
+                SET DIGIT_ACTIVE 0
+            ELSE
+                SUB NUMBER PLACE
+                ADD DIGIT 1
+            END
+        END
+        IF NE DIGIT 0
+            SET SHOW_DIGITS 1
+        END
+        IF EQ NUMPOS 9
+            SET SHOW_DIGITS 1
+        END
+        IF EQ SHOW_DIGITS 1
+            ADD DIGIT 48
+            STORE NUMBUF NUMBERLEN DIGIT TRUNCATE
+            ADD NUMBERLEN 1
+        END
+        ADD NUMPOS 1
+    END
+    STORE NUMBUF NUMBERLEN 0
+    RETURN
+END
+DEFINE SLOT_PTR U32 BASE U32 IDX U16 STRIDE U16
+    VAR OFFSET U16 0
+    SET OFFSET STRIDE
+    MUL OFFSET IDX
+    ADD BASE OFFSET
+    RETURN BASE
+END
+DEFINE COPY_ZERO DST U32 SRC U32
+    VAR B BYTE 0
+    LOAD B SRC 0
+    WHILE NE B 0
+        STORE DST 0 B
+        ADD DST 1
+        ADD SRC 1
+        LOAD B SRC 0
+    END
+    STORE DST 0 0
+    RETURN
+END
+DEFINE PUT DST U32 S STR
+    VAR R U16 0
+    TEXT TEXTCOPY TEMP_STR S R
+    IF EQ R 0
+        CALL COPY_ZERO DST TEMP_STR
+    ELSE
+        STORE DST 0 0
+    END
+    RETURN
+END
+DEFINE ADD_SUFFIX S STR
+    VAR POS U16 0
+    VAR P U32 0
+    TEXT LENGTH POS MESSAGE
+    SET P MESSAGE
+    ADD P POS
+    CALL PUT P S
+    RETURN
+END
+DEFINE ADD_NUM VALUE U32
+    VAR S STR 0
+    CALL FORMAT_NUMBER VALUE
+    SET S NUMBUF
+    CALL ADD_SUFFIX S
+    RETURN
+END
+DEFINE DETAIL_ID PREFIX STR ID U32
+    CALL PUT MESSAGE PREFIX
+    CALL ADD_NUM ID
+    RETURN
+END
+
+; Use a presentation copy for arbitrary metadata text. Keys and types stay exact.
+DEFINE DISPLAY_VALUE DST U32 COUNT U16
+    VAR POS U16 0
+    VAR B BYTE 0
+    IF EQ COUNT 0xFFFF
+        CALL PUT DST "[unavailable]"
+        RETURN
+    END
+    IF EQ COUNT 0
+        CALL PUT DST "(empty)"
+        RETURN
+    END
+    WHILE LT POS COUNT
+        LOAD B VALUE_BUF POS
+        IF LT B 32
+            SET B 63
+        END
+        STORE RBUF POS B
+        ADD POS 1
+    END
+    SET LABEL_LIMIT 192
+    CALL POS BUILD_LABEL COUNT
+    CALL COPY_ZERO DST BROWSE_LABEL
+    RETURN
+END
+
+DEFINE READ_PAGE U16
+    VAR GOOD U16 0
+    VAR J U16 0
+    VAR IDX U16 0
+    VAR ID U32 0
+    VAR P U32 0
+    VAR N U16 0
+    LOAD CUR HISTORY PAGE
+    SEARCH QUERY_VIEW ST "(id:1 OR NOT id:1)" CUR LIMIT_ROWS 3
+    CALL GOOD WAIT_REPLY 1
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    SEARCH COUNT CNT
+    SEARCH NEXT NEXTCUR
+    IF LT LIMIT_ROWS CNT
+        RETURN 0
+    END
+    CALL PUT NUMBERS "ID"
+    CALL PUT NAMES "Name"
+    CALL PUT TYPES "Content type"
+    WHILE LT J CNT
+        SEARCH ID ID J
+        STORE IDS J ID
+        SET IDX J
+        ADD IDX 1
+        CALL P SLOT_PTR NUMBERS IDX 12
+        CALL FORMAT_NUMBER ID
+        CALL COPY_ZERO P NUMBUF
+        FILE NAME_GET ST ID
+        CALL GOOD WAIT_REPLY 2
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        FILE NAME_DATA N VALUE_BUF 161
+        CALL P SLOT_PTR NAMES IDX 161
+        CALL DISPLAY_VALUE P N
+        FILE META_GET_TYPED ST ID "content.type"
+        CALL GOOD WAIT_REPLY 2
+        CALL P SLOT_PTR TYPES IDX 129
+        IF EQ GOOD 0
+            IF NE REMOTE 2
+                RETURN 0
+            END
+            CALL PUT P "-"
+        ELSE
+            FILE META_TYPED_TEXT N VALUE_BUF 129
+            CALL DISPLAY_VALUE P N
+        END
+        ADD J 1
+    END
+    LOAD CHOSEN RECENT PAGE
+    RETURN 1
+END
+DEFINE LABEL ID U16 Y U16 S STR
+    IF EQ UI 0
+        FORM LABEL UI ID Y 2 FW
+        IF EQ UI 0
+            FORM CAPTION UI ID S
+        END
+    END
+    RETURN
+END
+DEFINE FINISH
+    VAR R U16 0
+    IF NE FORM_OPEN 0
+        FORM CLOSE R
+        SET FORM_OPEN 0
+        IF NE R 0
+            SET UI R
+        END
+    END
+    INPUT RESET
+    RETURN
+END
+DEFINE DRAW
+    VAR FLAGS U16 0
+    VAR Y U16 0
+    VAR W U16 0
+    VAR S STR 0
+    VAR V U32 1
+    FORM BEGIN_UI UI COLS ROWS
+    IF NE UI 0
+        RETURN
+    END
+    SET FORM_OPEN 1
+    ADD V PAGE
+    CALL DETAIL_ID "RIDEMO  /  Page " V
+    IF EQ POLICY 0
+        CALL ADD_SUFFIX "    Read only"
+    ELSE
+        CALL ADD_SUFFIX "    Actions preview"
+    END
+    SET S MESSAGE
+    CALL LABEL 1 0 S
+    CALL LABEL 2 1 "Latest versions    |    ID descending"
+    SET Y LIMIT_ROWS
+    ADD Y 5
+    IF NE PAGE 0
+        SET FLAGS 1
+    END
+    IF NE NEXTCUR 0
+        IF LT PAGE 63
+            ADD FLAGS 2
+        END
+    END
+    SET S "Up/Down Move"
+    IF EQ FLAGS 1
+        SET S "Up/Down Move    PgUp Previous"
+    END
+    IF EQ FLAGS 2
+        SET S "Up/Down Move    PgDn Next"
+    END
+    IF EQ FLAGS 3
+        SET S "Up/Down Move    PgUp/PgDn Page"
+    END
+    CALL LABEL 3 Y S
+    ADD Y 1
+    SET S "Enter or I  Resource info    Esc Exit"
+    IF EQ CNT 0
+        SET S "Empty archive    Esc Exit"
+    END
+    CALL LABEL 4 Y S
+    SET W FW
+    SUB W 34
+    IF EQ UI 0
+        LISTVIEW INIT UI LIMIT_ROWS
+    END
+    IF EQ UI 0
+        LISTVIEW COLUMN UI NUMBERS 12 10 1
+    END
+    IF EQ UI 0
+        LISTVIEW COLUMN UI NAMES 161 W 0
+    END
+    IF EQ UI 0
+        LISTVIEW COLUMN UI TYPES 129 18 0
+    END
+    IF EQ UI 0
+        LISTVIEW PAGE UI IDS CNT FLAGS CHOSEN
+    END
+    IF EQ UI 0
+        FORM LIST UI 5 3 2
+    END
+    IF EQ UI 0
+        FORM START UI 5
+    END
+    IF EQ UI 0
+        FORM PAINT UI
+    END
+    INPUT RESET
+    RETURN
+END
+
+DEFINE EVENT_IN U16
+    SET KIND 0
+    TERMINAL POLL_UI LEN EVENTS 255
+    IF EQ LEN 256
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+    ELSE
+        SET IO 0
+        TERMINAL UI_ENDPOINT EP
+        TERMINAL UI_OPCODE OP
+    END
+    IF NE IO 0
+        RETURN 0
+    END
+    IF EQ EP 0
+        IF EQ OP 3
+            RETURN 0
+        END
+        RETURN 1
+    END
+    IF LE EP 2
+        INPUT DECODE IO EP OP EVENTS LEN
+        IF EQ IO 0
+            INPUT KIND KIND
+        END
+    END
+    RETURN 1
+END
+
+; Demonstrate the application boundary without applying any change.
+DEFINE PREVIEW U16 CODE U16
+    VAR SECTION U16 0
+    VAR DIR U16 0
+    VAR RID U32 0
+    VAR S STR 0
+    VAR N U16 0
+    VAR GOOD U16 0
+    VAR ACT U16 0
+    RESOURCEINFO SECTION SECTION
+    RESOURCEINFO OTHER_ID RID
+    RESOURCEINFO INCOMING DIR
+    RESOURCEINFO COPY_KEY N REQUEST_KEY 129
+    IF LT 128 N
+        RETURN 0
+    END
+    FORM BEGIN_UI UI COLS ROWS
+    IF NE UI 0
+        RETURN 0
+    END
+    SET FORM_OPEN 1
+    CALL LABEL 1 1 "RIDEMO  /  ACTION PREVIEW"
+    SET S "Delete resource"
+    IF EQ CODE 69
+        SET S "Open in editor"
+    END
+    IF EQ CODE 82
+        SET S "Rename resource"
+    END
+    IF EQ SECTION 2
+        SET S "Remove subject"
+        IF EQ CODE 65
+            SET S "Add subject"
+        END
+    END
+    IF EQ SECTION 3
+        SET S "Delete metadata"
+        IF EQ CODE 65
+            SET S "Set metadata"
+        END
+    END
+    IF EQ SECTION 4
+        SET S "Remove relation"
+        IF EQ CODE 65
+            SET S "Add outgoing relation"
+            IF EQ DIR 1
+                SET S "Add incoming relation"
+            END
+        END
+    END
+    CALL LABEL 2 3 S
+    CALL DETAIL_ID "ID " CHOSEN
+    IF NE RID 0
+        IF EQ DIR 1
+            CALL DETAIL_ID "ID " RID
+            CALL ADD_SUFFIX " -> "
+            CALL ADD_NUM CHOSEN
+        ELSE
+            CALL ADD_SUFFIX " -> "
+            CALL ADD_NUM RID
+        END
+    END
+    SET S MESSAGE
+    CALL LABEL 3 4 S
+    IF NE N 0
+        CALL COPY_ZERO VALUE_BUF REQUEST_KEY
+        CALL DISPLAY_VALUE TITLE_KEY N
+        SET S TITLE_KEY
+        CALL LABEL 4 5 S
+    END
+    CALL LABEL 5 7 "Simulation only. No data changed."
+    IF EQ UI 0
+        FORM BUTTON UI 6 9 2 10
+    END
+    IF EQ UI 0
+        FORM CAPTION UI 6 "Back"
+    END
+    IF EQ UI 0
+        FORM START UI 6
+    END
+    IF EQ UI 0
+        FORM PAINT UI
+    END
+    WHILE EQ UI 0
+        CALL GOOD EVENT_IN
+        IF EQ GOOD 0
+            CALL FINISH
+            RETURN 0
+        END
+        IF EQ KIND 1
+            FORM STEP UI
+            FORM ACTION ACT
+            IF EQ ACT 4
+                CALL FINISH
+                RETURN 1
+            END
+            IF EQ ACT 5
+                CALL FINISH
+                RETURN 1
+            END
+        END
+    END
+    CALL FINISH
+    RETURN 0
+END
+
+DEFINE OPEN_CARD
+    VAR CODE U16 0
+    VAR GOOD U16 0
+    LISTVIEW SELECTED CHOSEN
+    IF EQ CHOSEN 0
+        RETURN
+    END
+    CALL FINISH
+    IF NE UI 0
+        RETURN
+    END
+    RESOURCEINFO SHOW CODE CHOSEN COLS ROWS POLICY
+    WHILE NE CODE 0
+        IF EQ CODE 257
+            RESOURCEINFO LAST_STATUS ERR
+            RESOURCEINFO LAST_REMOTE REMOTE
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL GOOD PREVIEW CODE
+        IF EQ GOOD 0
+            SET ACTIVE 0
+            RETURN
+        END
+        RESOURCEINFO RESUME CODE
+    END
+    CALL DRAW
+    RETURN
+END
+DEFINE STEP
+    VAR N U16 0
+    VAR B BYTE 0
+    VAR GOOD U16 0
+    SET ACTION 0
+    IF EQ KIND 10
+        INPUT TEXTLEN N
+        IF EQ N 1
+            INPUT TEXTCOPY UI LETTER 255
+            LOAD B LETTER 0
+            IF EQ B 73
+                SET ACTION 9
+            END
+            IF EQ B 105
+                SET ACTION 9
+            END
+        END
+    END
+    IF EQ KIND 1
+        INPUT KEY KEY
+        IF EQ KEY 59
+            RETURN
+        END
+        FORM STEP UI
+        FORM ACTION ACTION
+    END
+    IF EQ ACTION 4
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ ACTION 9
+        CALL OPEN_CARD
+        RETURN
+    END
+    IF EQ ACTION 8
+        FORM PAINT UI
+        RETURN
+    END
+    IF LE 10 ACTION
+        LISTVIEW SELECTED CHOSEN
+        STORE RECENT PAGE CHOSEN
+        IF EQ ACTION 10
+            IF EQ PAGE 0
+                RETURN
+            END
+            SUB PAGE 1
+        ELSE
+            IF NE ACTION 11
+                RETURN
+            END
+            IF EQ NEXTCUR 0
+                RETURN
+            END
+            IF EQ PAGE 63
+                RETURN
+            END
+            ADD PAGE 1
+            STORE HISTORY PAGE NEXTCUR
+        END
+        CALL FINISH
+        CALL GOOD READ_PAGE
+        IF EQ GOOD 0
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL DRAW
+    END
+    RETURN
+END
+DEFINE START_DEMO MODE U16
+    VAR GOOD U16 0
+    VAR J U16 0
+    FILE RESET
+    INPUT RESET
+    CALL INIT_NUMBERS
+    SET PAGE 0
+    SET ERR 0
+    SET POLICY MODE
+    STORE HISTORY 0 0
+    WHILE LT J 64
+        STORE RECENT J 0
+        ADD J 1
+    END
+    TERMINAL FORGET
+    TERMINAL QUERY_UI UI
+    IF NE UI 0
+        LINE "RIDEMO: terminal unavailable"
+        RETURN
+    END
+    TERMINAL COLUMNS COLS
+    TERMINAL ROWS ROWS
+    IF LT COLS 52
+        LINE "RIDEMO: needs 52 columns"
+        RETURN
+    END
+    IF LT ROWS 15
+        LINE "RIDEMO: needs 15 rows"
+        RETURN
+    END
+    SET LIMIT_ROWS ROWS
+    SUB LIMIT_ROWS 8
+    IF LT 8 LIMIT_ROWS
+        SET LIMIT_ROWS 8
+    END
+    SET FW COLS
+    SUB FW 4
+    IF LT 166 FW
+        SET FW 166
+    END
+    CALL READ_FIRST
+    WHILE EQ ACTIVE 1
+        CALL GOOD EVENT_IN
+        IF EQ GOOD 0
+            SET ACTIVE 0
+        ELSE
+            CALL STEP
+            IF NE UI 0
+                SET ACTIVE 0
+            END
+        END
+    END
+    CALL FINISH
+    TERMINAL CLEAR IO
+    TERMINAL CURSOR IO 0 0
+    TERMINAL VISIBLE IO 1
+    IF NE ERR 0
+        CONSOLE WRITE "RIDEMO error "
+        CONSOLE PRINT ERR 10
+        CONSOLE WRITE " remote "
+        CONSOLE PRINT REMOTE 10
+        CONSOLE NL
+    END
+    IF NE UI 0
+        CONSOLE WRITE "RIDEMO UI error "
+        CONSOLE PRINT UI 10
+        CONSOLE NL
+    END
+    LINE "RIDEMO: closed"
+    RETURN
+END
+DEFINE READ_FIRST
+    VAR GOOD U16 0
+    SET ACTIVE 0
+    CALL GOOD READ_PAGE
+    IF EQ GOOD 1
+        CALL DRAW
+        IF EQ UI 0
+            SET ACTIVE 1
+        END
+    END
+    RETURN
+END
+DEFINE RUN
+    CALL START_DEMO 2
+    RETURN
+END
+DEFINE READONLY
+    CALL START_DEMO 0
+    RETURN
+END

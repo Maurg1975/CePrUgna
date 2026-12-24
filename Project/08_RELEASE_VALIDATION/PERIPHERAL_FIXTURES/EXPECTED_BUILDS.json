@@ -1,0 +1,37 @@
+{
+  "LOCALLAB": {
+    "original_path": "06_EXAMPLES/LOCALLAB_v0.1.0_STABLE/LOCALLAB.bin",
+    "sha256": "6c278157c3039511b89cce5ecdbaa43c9f702c6b2985b9afa3277059de843855",
+    "bytes": 3701,
+    "dependencies": [
+      "LOCTIMER"
+    ]
+  },
+  "VECTIME": {
+    "original_path": "06_EXAMPLES/VECTIME_v0.1.0_STABLE/VECTIME.bin",
+    "sha256": "38657b724d9caeaf8aa822e6c03f7aa84e7c28292ff24f88b33c32af712f83c3",
+    "bytes": 5190,
+    "dependencies": [
+      "LOCTIMER",
+      "VECTOR"
+    ]
+  },
+  "SOUND4T": {
+    "original_path": "06_EXAMPLES/SOUND4T_v0.1.3_STABLE/SOUND4T.bin",
+    "sha256": "8fdb140bee7ec83dacbfa0a17fa96061b9394da029a280ad697543c42041c8b2",
+    "bytes": 7601,
+    "dependencies": [
+      "SOUND",
+      "TIMER"
+    ]
+  },
+  "SYNTH4T": {
+    "original_path": "06_EXAMPLES/SYNTH4T_v0.1.0_STABLE/SYNTH4T.bin",
+    "sha256": "a81236428c08de3afadb8a3780bb893583e5271bb66b56373e86670002b4fedb",
+    "bytes": 10717,
+    "dependencies": [
+      "SYNTH",
+      "TIMER"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+CePrUgna FOURAI 0.3.0 STABLE - API
+==================================
+
+FOURAI THINK G PLAYER -> U16
+  Chooses a zero-based legal column 0..6 for PLAYER (1 or 2).
+  Returns 7 if no legal move / invalid request.
+  Does not apply the move.
+
+FOURAI AUTO G PLAYER -> U16
+  Chooses and applies a move for PLAYER.
+  Returns the zero-based column 0..6, or 7 when no move can be applied.
+
+Algorithm
+---------
+Bounded negamax with alpha-beta pruning, a 256-entry transposition table,
+center-first move ordering, tactical immediate-win/forced-block handling,
+selective tactical continuation near the search horizon and gravity-aware
+static evaluation. Search depth is adaptive by game phase.
+
+Exact stable dependencies
+-------------------------
+GRID 0.2.2
+FOUR 0.1.0

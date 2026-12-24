@@ -1,0 +1,29 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "OLDCOPY",
+  "version": "0.1.0",
+  "uses": [],
+  "functions": {
+    "COPY": {
+      "name": "COPY",
+      "args": [
+        "U32",
+        "U32",
+        "U16"
+      ],
+      "ret": "VOID",
+      "symbol": "cepl_oldcopy_fn_copy",
+      "inline": false
+    }
+  },
+  "source": "cepl_oldcopy_fn_copy:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV A2,A3\n    ADD A2,#8\n    MOV [A2],A1\n    MOV [A3+12],R0\n    MOV R3,[A3+12]\n    JZ R3,cepl_oldcopy_copy_empty_1\n    ADD A3,#-8\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#16\n    MOV A1,[A0]\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A1\n    MOV A0,[A3]\n    MOV A2,A3\n    ADD A2,#4\n    MOV A1,[A2]\n    MOV R0,[A3+2]\n    MOV R1,[A3+6]\n    MOV R2,R0\n    SUB R2,R1\n    JZ R2,cepl_oldcopy_copy_cmp_done_2_low\n    LT R0,R1\n    MOV R2,R0\n    JMP cepl_oldcopy_copy_cmp_done_2\ncepl_oldcopy_copy_cmp_done_2_low:\n    MOV R0,[A3]\n    MOV R1,[A3+4]\n    LT R0,R1\n    MOV R2,R0\ncepl_oldcopy_copy_cmp_done_2:\n    ADD A3,#8\n    JZ R2,cepl_oldcopy_copy_back_4\ncepl_oldcopy_copy_forward_3:\ncepl_oldcopy_copy_floop_5:\n    MOV R0,[A1]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    ADD A0,#1\n    ADD A1,#1\n    ADD R3,#-1\n    JZ R3,cepl_oldcopy_copy_done_7\n    JMP cepl_oldcopy_copy_floop_5\ncepl_oldcopy_copy_back_4:\n    MOV R2,R3\n    ADD R2,#-1\n    MOV R0,R2\n    MOV R1,#0x8000\n    LT R0,R1\n    JZ R0,cepl_oldcopy_addr_u16_low_8\n    ADD A0,R2\n    JMP cepl_oldcopy_addr_u16_done_9\ncepl_oldcopy_addr_u16_low_8:\n    ADD R2,#-32768\n    ADD A0,#16384\n    ADD A0,#16384\n    ADD A0,R2\ncepl_oldcopy_addr_u16_done_9:\n    MOV R2,R3\n    ADD R2,#-1\n    MOV R0,R2\n    MOV R1,#0x8000\n    LT R0,R1\n    JZ R0,cepl_oldcopy_addr_u16_low_10\n    ADD A1,R2\n    JMP cepl_oldcopy_addr_u16_done_11\ncepl_oldcopy_addr_u16_low_10:\n    ADD R2,#-32768\n    ADD A1,#16384\n    ADD A1,#16384\n    ADD A1,R2\ncepl_oldcopy_addr_u16_done_11:\ncepl_oldcopy_copy_bloop_6:\n    MOV R0,[A1]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\n    ADD R3,#-1\n    JZ R3,cepl_oldcopy_copy_done_7\n    ADD A0,#-1\n    ADD A1,#-1\n    JMP cepl_oldcopy_copy_bloop_6\ncepl_oldcopy_copy_empty_1:\ncepl_oldcopy_copy_done_7:\ncepl_oldcopy_fn_copy_return_0:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    0,
+    1,
+    0
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "method": "Real OS v0.13.2 STABLE in ISA emulator, UART LINK frame stream, deterministic input, textual byte equivalence",
+  "results": {
+    "TRISGAME": {
+      "oldFrames": 30,
+      "newFrames": 12,
+      "oldWire": 364,
+      "newWire": 184,
+      "textEqual": true,
+      "mode": "2 human players, first board"
+    },
+    "FOURGAME": {
+      "oldFrames": 99,
+      "newFrames": 15,
+      "oldWire": 1155,
+      "newWire": 315,
+      "textEqual": true,
+      "mode": "2 human players, first board"
+    },
+    "CHESSGAME": {
+      "oldFrames": 178,
+      "newFrames": 18,
+      "oldWire": 2028,
+      "newWire": 428,
+      "textEqual": true,
+      "mode": "2 human players, first board"
+    },
+    "DAMAGAME": {
+      "oldFrames": 174,
+      "newFrames": 30,
+      "oldWire": 2152,
+      "newWire": 712,
+      "textEqual": true,
+      "mode": "2 human players, board view"
+    },
+    "CHECKERSGAME": {
+      "oldFrames": 174,
+      "newFrames": 30,
+      "oldWire": 2144,
+      "newWire": 704,
+      "textEqual": true,
+      "mode": "2 human players, board view"
+    },
+    "SUDOKUGAME": {
+      "oldFrames": 205,
+      "newFrames": 25,
+      "oldWire": 2552,
+      "newWire": 752,
+      "textEqual": true,
+      "mode": "difficulty 1 first puzzle; same grid and fixed seed in emulator"
+    },
+    "NAVALGAME": {
+      "oldFrames": 248,
+      "newFrames": 28,
+      "oldWire": 3031,
+      "newWire": 831,
+      "textEqual": true,
+      "mode": "2 human players, initial own board"
+    },
+    "REVERSIGAME": {
+      "oldFrames": 166,
+      "newFrames": 22,
+      "oldWire": 1903,
+      "newWire": 463,
+      "textEqual": true,
+      "mode": "2 human players, first board; separately Tang confirmed"
+    },
+    "DAMAGAME_OFFICIAL": {
+      "oldFrames": 129,
+      "newFrames": 28,
+      "textEqual": true,
+      "mode": "advanced view2, symbols3, two humans"
+    },
+    "CHECKERSGAME_OFFICIAL": {
+      "oldFrames": 129,
+      "newFrames": 28,
+      "textEqual": true,
+      "mode": "advanced view2, symbols3, two humans"
+    }
+  },
+  "noncurrentExperimental": [
+    "BRAZILGAME",
+    "RUSSIANGAME",
+    "INTERNATIONALGAME"
+  ],
+  "notes": [
+    "A prior compilation bug from misplaced local DIGITS initialization in NAVAL and SUDOKU was caught by comparison and repaired before release.",
+    "Candidate legacy scripts in 05_TESTS refer to historical v0.8.0 and are kept only as historical tests.",
+    "Full game progression is not exhaustive."
+  ]
+}

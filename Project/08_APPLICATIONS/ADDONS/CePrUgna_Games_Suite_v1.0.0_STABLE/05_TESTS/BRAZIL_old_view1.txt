@@ -1,0 +1,25 @@
+BRAZILGAME RUN
+CePrUgna BRAZIL 0.1.2 STABLE
+Human players: 0, 1 or 2
+0 = computer vs computer
+1 = human vs computer; 2 = human vs human
+9 = advanced options
+Players: 2
+White starts.
+Board coordinates: A-H and 1-8. Only dark/playable squares are valid.
+White x = man, % = king; Black o = man, @ = king.
+
+    A B C D E F G H
+  8 o . o . o . o .
+  7 . o . o . o . o
+  6 o . o . o . o .
+  5 . . . . . . . .
+  4 . . . . . . . .
+  3 . x . x . x . x
+  2 x . x . x . x .
+  1 . x . x . x . x
+    A B C D E F G H
+
+Pieces White=12 (kings 0)  Black=12 (kings 0)
+Player White.
+From (A1-H8): 

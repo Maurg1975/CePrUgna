@@ -1,0 +1,28 @@
+; CePrUgna Games Suite 0.1.0 STABLE - GRID regression.
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 12 0
+    VAR OK U16 0
+    VAR I U16 0
+    VAR V U16 0
+
+    GRID INIT G BOARD 4 3
+    GRID PLACE G 2 1 42
+    GRID FETCH V G 2 1
+    GRID VALID OK G 2 1
+    GRID INDEX I G 2 1
+
+    WRITE "index="
+    PRINT I 10
+    WRITE " valid="
+    PRINT OK 10
+    WRITE " fetch="
+    PRINT V 10
+    NL
+
+    GRID VALID OK G 4 1
+    WRITE "outside="
+    PRINT OK 10
+    NL
+    RETURN
+END

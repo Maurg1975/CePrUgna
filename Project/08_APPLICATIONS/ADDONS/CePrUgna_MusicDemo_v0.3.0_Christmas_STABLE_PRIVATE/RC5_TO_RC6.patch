@@ -1,0 +1,29 @@
+--- RC5/MUSICDEMO.cepr
++++ RC6/MUSICDEMO.cepr
+@@ -657,16 +657,13 @@
+     IF EQ ACTIVE 0
+         RETURN
+     END
+-    ; 24-frame triangle, frozen at full luminosity near the end.
++    ; 24-frame triangle, active until the module exits.
+     SET GLOW GRAPH_FRAMES
+     MOD GLOW 24
+     IF LT 12 GLOW
+         SET GR 24
+         SUB GR GLOW
+         SET GLOW GR
+-    END
+-    IF LT 519 TIMER_TICKS
+-        SET GLOW 12
+     END
+     SET STEPX GLOW
+     MUL STEPX 6
+@@ -875,7 +872,7 @@
+     SET WAVE_OFFSET_BYTE 0
+     SET WAVE_SLOT 0
+     SET WAVE_SLOT_BYTE 0
+-    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC5 - GEOMETRIC STAR - 62 BPM"
++    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC6 - GEOMETRIC STAR - 62 BPM"
+     TIMER RESET
+     TIMER REQUEST ST
+     CALL CHECK_ST

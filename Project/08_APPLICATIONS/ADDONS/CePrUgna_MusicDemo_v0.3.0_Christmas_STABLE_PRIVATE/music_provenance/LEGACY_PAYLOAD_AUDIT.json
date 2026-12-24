@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "exact contiguous legacy binary payloads; not partial similarity or legal/code ownership review",
+  "legacy_payloads": {
+    "original_amigabasic_wave_s8.bin": "3dcb37f1e02900430c5f08212f9c5d5512db6f2785cab575041ac985da070fac",
+    "program_wave_s8.bin": "3dcb37f1e02900430c5f08212f9c5d5512db6f2785cab575041ac985da070fac",
+    "program_waves_s8.bin": "fedf5492b4dbd6cf1adc90959fe4835e88e60a921ec1b0e7591a036282a23b7b",
+    "score_packed_notes.bin": "05b7fcec771f06f7ea59a3658ee3b132e77709f9559888170bce57b9c80a4255",
+    "score_packed_meta.bin": "5af473527e3bdd8803abce1f7491215c80d654c5fb3fef5fc0f3d1238a802043",
+    "MUSICDEMO.bin": "5899f0d54b4529f879b5dfebe68345dccec6b51e4b38875b98f4f46dc131127d",
+    "program_wave_voice0_s8.bin": "3dcb37f1e02900430c5f08212f9c5d5512db6f2785cab575041ac985da070fac",
+    "program_wave_voice1_s8.bin": "3dcb37f1e02900430c5f08212f9c5d5512db6f2785cab575041ac985da070fac",
+    "program_wave_voice2_s8.bin": "3dcb37f1e02900430c5f08212f9c5d5512db6f2785cab575041ac985da070fac",
+    "program_wave_voice3_s8.bin": "3dcb37f1e02900430c5f08212f9c5d5512db6f2785cab575041ac985da070fac"
+  },
+  "candidate_binary_files": 19,
+  "hits": []
+}

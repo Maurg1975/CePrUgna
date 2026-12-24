@@ -1,0 +1,923 @@
+ARRAY B BYTE 256 0
+ARRAY D U16 5 0
+DEFINE Q
+    VAR ST U16 0
+    VAR V U16 0
+    TERMINAL QUERY ST
+    PRINT ST 10
+    NL
+    TERMINAL COLUMNS V
+    PRINT V 10
+    NL
+    TERMINAL ROWS V
+    PRINT V 10
+    NL
+    TERMINAL COLORMODEL V
+    PRINT V 10
+    NL
+    TERMINAL COLORCOUNT V
+    PRINT V 10
+    NL
+    TERMINAL PALETTE V
+    PRINT V 10
+    NL
+    TERMINAL ACTIVE V
+    PRINT V 10
+    NL
+    TERMINAL CHARSETS V
+    PRINT V 10
+    NL
+    RETURN
+END
+DEFINE FORGET
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL FORGET
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE INIT
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL COLUMNS V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL ROWS V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL COLORMODEL V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL COLORCOUNT V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL PALETTE V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL ACTIVE V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL CHARSETS V
+    IF NE V 0
+        LINE "CACHE NOT EMPTY"
+        RETURN
+    END
+    TERMINAL DESCRIBE ST 0 D 10
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CLEAR ST
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CLEARLINE ST
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CURSOR ST 0 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL UP ST 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DOWN ST 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL LEFT ST 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL RIGHT ST 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL VISIBLE ST 1
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 0 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 1
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL UTF8 ST B 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "x"
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL NATIVE ST B 0
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 1 B 8
+    IF NE ST 258
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE GOOD
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL CURSOR ST 5 5
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "Aé€😀"
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CLEARLINE ST
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL UP ST 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL UP ST 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DOWN ST 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL LEFT ST 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL RIGHT ST 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CURSOR ST 0xFFFF 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL VISIBLE ST 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL VISIBLE ST 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 15 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 0xFFFF 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 0
+    STORE B 1 127
+    STORE B 2 128
+    STORE B 3 255
+    TERMINAL NATIVE ST B 4
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    FILL B 255
+    TERMINAL GLYPHS ST 1 255 1 B 8
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DESCRIBE ST 0 D 10
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LOAD V D 0
+    IF NE V 1
+        LINE "BAD DESCRIPTOR"
+        RETURN
+    END
+    LOAD V D 1
+    IF NE V 8
+        LINE "BAD DESCRIPTOR"
+        RETURN
+    END
+    LOAD V D 2
+    IF NE V 8
+        LINE "BAD DESCRIPTOR"
+        RETURN
+    END
+    LOAD V D 3
+    IF NE V 256
+        LINE "BAD DESCRIPTOR"
+        RETURN
+    END
+    LOAD V D 4
+    IF NE V 1
+        LINE "BAD DESCRIPTOR"
+        RETURN
+    END
+    TERMINAL UTF8 ST 0 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL NATIVE ST 0 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST ""
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE BAD
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL VISIBLE ST 2
+    IF NE ST 259
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 16 0
+    IF NE ST 256
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 0 16
+    IF NE ST 256
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 0
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 2
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DESCRIBE ST 1 D 10
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DESCRIBE ST 0 D 9
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DESCRIBE ST 0 0 10
+    IF NE ST 262
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL UTF8 ST 0 1
+    IF NE ST 262
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL UTF8 ST B 256
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL NATIVE ST 0 1
+    IF NE ST 262
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL NATIVE ST B 256
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 0 0 1 B 8
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 0 B 0
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 255 2 B 16
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 256 1 B 8
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 32 B 256
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 1 B 7
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 1 0 8
+    IF NE ST 262
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 0
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 9
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 13
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 27
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 127
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 128
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 192
+    STORE B 1 128
+    TERMINAL UTF8 ST B 2
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 193
+    STORE B 1 191
+    TERMINAL UTF8 ST B 2
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 194
+    STORE B 1 128
+    TERMINAL UTF8 ST B 2
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 194
+    STORE B 1 159
+    TERMINAL UTF8 ST B 2
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 223
+    TERMINAL UTF8 ST B 1
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 224
+    STORE B 1 159
+    STORE B 2 191
+    TERMINAL UTF8 ST B 3
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 237
+    STORE B 1 160
+    STORE B 2 128
+    TERMINAL UTF8 ST B 3
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 239
+    STORE B 1 191
+    TERMINAL UTF8 ST B 2
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 240
+    STORE B 1 143
+    STORE B 2 191
+    STORE B 3 191
+    TERMINAL UTF8 ST B 4
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 244
+    STORE B 1 144
+    STORE B 2 128
+    STORE B 3 128
+    TERMINAL UTF8 ST B 4
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 245
+    STORE B 1 128
+    STORE B 2 128
+    STORE B 3 128
+    TERMINAL UTF8 ST B 4
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 240
+    STORE B 1 159
+    STORE B 2 152
+    TERMINAL UTF8 ST B 3
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 226
+    STORE B 1 40
+    STORE B 2 161
+    TERMINAL UTF8 ST B 3
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 65
+    STORE B 1 226
+    STORE B 2 130
+    TERMINAL UTF8 ST B 3
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 65
+    STORE B 1 10
+    STORE B 2 27
+    TERMINAL UTF8 ST B 3
+    IF NE ST 263
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    IF NE ST 260
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE MAX
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    FILL B 65
+    TERMINAL UTF8 ST B 255
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    FILL B 255
+    TERMINAL NATIVE ST B 255
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 31 B 248
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 251 240
+    STORE B 252 159
+    STORE B 253 152
+    STORE B 254 128
+    SET I 0
+    WHILE LT I 251
+        STORE B I 65
+        ADD I 1
+    END
+    TERMINAL UTF8 ST B 255
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE NONE
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL COLORS ST 0xFFFF 0xFFFF
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL NATIVE ST B 0
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 1
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 0 1 B 8
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DESCRIBE ST 0 D 10
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE SMALL
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    STORE B 0 15
+    TERMINAL NATIVE ST B 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 16
+    TERMINAL NATIVE ST B 1
+    IF NE ST 264
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    ; Width 5 uses bits 7..3; bit 0 is reserved and must be zero.
+    STORE B 0 1
+    TERMINAL GLYPHS ST 0xFFFF 0 1 B 1
+    IF NE ST 265
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    STORE B 0 248
+    TERMINAL GLYPHS ST 0xFFFF 15 1 B 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE FULLGLYPH
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    FILL B 128
+    TERMINAL GLYPHS ST 0xFFFF 5 251 B 251
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE FIXED
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL CHARSET ST 256
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 256 0 1 B 8
+    IF NE ST 261
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE CLEAR
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL CLEAR ST
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMPROBE PASS"
+    RETURN
+END
+
+DEFINE DESC
+    VAR ST U16 0
+    VAR V U16 0
+    VAR I U16 0
+    TERMINAL DESCRIBE ST 33 D 10
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LOAD V D 0
+    PRINT V 10
+    NL
+    LINE "TERMPROBE PASS"
+    RETURN
+END

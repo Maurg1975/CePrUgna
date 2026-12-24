@@ -1,0 +1,199 @@
+; Reproduce the accepted TERMLAB operations through the TERMINAL library.
+; Finish with default colors and a prompt below the demonstration.
+ARRAY GLYPH BYTE 8 0
+ARRAY NATIVE BYTE 3 64
+ARRAY DESC U16 5 0
+DEFINE RUN
+    VAR ST U16 0
+    VAR VALUE U16 0
+    VAR COUNT U16 0
+    VAR INDEX U16 0
+    VAR FOUND U16 0
+    VAR OLDCHARSET U16 0
+    TERMINAL FORGET
+    TERMINAL QUERY ST
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLUMNS VALUE
+    IF LT VALUE 32
+        LINE "TERMDEMO requires 32 columns"
+        RETURN
+    END
+    TERMINAL ROWS VALUE
+    IF LT VALUE 17
+        LINE "TERMDEMO requires 17 rows"
+        RETURN
+    END
+    TERMINAL PALETTE VALUE
+    IF NE VALUE 1
+        LINE "TERMDEMO requires CEPR_BASIC_16"
+        RETURN
+    END
+    TERMINAL CHARSETS COUNT
+    TERMINAL ACTIVE OLDCHARSET
+    WHILE LT INDEX COUNT
+    TERMINAL DESCRIBE ST INDEX DESC 10
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+        LOAD VALUE DESC 0
+        IF EQ VALUE 1
+            SET FOUND 1
+        END
+        ADD INDEX 1
+    END
+    IF EQ FOUND 0
+        LINE "TERMDEMO requires USER_BITMAP_8X8_256"
+        RETURN
+    END
+    STORE GLYPH 0 24
+    STORE GLYPH 1 60
+    STORE GLYPH 2 126
+    STORE GLYPH 3 219
+    STORE GLYPH 4 219
+    STORE GLYPH 5 126
+    STORE GLYPH 6 60
+    STORE GLYPH 7 24
+    TERMINAL CLEAR ST
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL VISIBLE ST 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 14 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CURSOR ST 5 10
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "CePrUgna LINK TERMINAL"
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DOWN ST 2
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL RIGHT ST 5
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "CURSOR MOVES!"
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL LEFT ST 13
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL DOWN ST 2
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL TEXT ST "1980s MODE"
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL GLYPHS ST 1 64 1 GLYPH 8
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CURSOR ST 12 10
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL NATIVE ST NATIVE 3
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL COLORS ST 0xFFFF 0xFFFF
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CHARSET ST OLDCHARSET
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL CURSOR ST 15 0
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    TERMINAL VISIBLE ST 1
+    IF NE ST 0
+        LINE "TERMINAL CHECK FAILED"
+        PRINT ST 10
+        NL
+        RETURN
+    END
+    LINE "TERMDEMO OK"
+    RETURN
+END

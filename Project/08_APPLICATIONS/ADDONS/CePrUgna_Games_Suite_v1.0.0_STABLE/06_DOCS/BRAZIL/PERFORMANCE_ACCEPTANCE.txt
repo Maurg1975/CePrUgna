@@ -1,0 +1,16 @@
+BRAZIL performance acceptance
+=============================
+
+User-reported complete self-play times on the same setup:
+Players 0 / White Hard (3) / Black Medium (2)
+
+v0.1.0 RC1: 13 minutes
+v0.1.1 RC1:  7 minutes
+
+Observed elapsed-time reduction: approximately 46.15%.
+Elapsed-time speed-up: approximately 1.86x.
+
+Internal tactical A/B instruction benchmark:
+4,361,102 -> 1,899,029 R4A32 instructions (-56.46%; 2.30x fewer instructions).
+
+BRAZILAI 0.1.1 STABLE is semantically identical to the accepted optimized RC. BRAZILDRAW executes only after a completed move and never inside AI search.

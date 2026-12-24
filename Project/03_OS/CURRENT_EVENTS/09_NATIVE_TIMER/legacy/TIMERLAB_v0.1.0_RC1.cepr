@@ -1,0 +1,94 @@
+; TIMERLAB 0.1.0 RC1: non-blocking one-shot and periodic timers.
+; AWAIT is blocking, not ARM. Keyboard Esc exits, leaving LINK Shell.
+ARRAY RX BYTE 255 0
+VAR ACTIVE U16 1
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR STATUSV U16 0
+VAR ST U16 0
+VAR COUNT U16 0
+VAR IDV U16 0
+VAR EVT U16 0
+VAR KIND U16 0
+VAR MISSEDV U16 0
+VAR SEQUENCEV U32 0
+VAR BUTTON BYTE 0
+
+DEFINE RUN
+    TIMER RESET
+    LINE "TIMERLAB RC1: two independent timers; ESC to exit"
+    TIMER REQUEST ST
+    IF NE ST 0
+        LINE "ERR TIMER REQUEST"
+        RETURN
+    END
+    SET ACTIVE 1
+    SET COUNT 0
+    WHILE NZ ACTIVE
+        EVENT AWAIT RX 255 EP OP LEN STATUSV
+        IF NE STATUSV 0
+            LINE "ERR EVENT AWAIT"
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LEN 2
+                        LOAD BUTTON RX 0
+                        IF EQ BUTTON 41
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            ELSE
+                TIMER DECODE ST EP OP RX LEN
+                IF EQ ST 0
+                    TIMER KIND KIND
+                    IF EQ KIND 1
+                        TIMER ARM ST 0 0 2000 0
+                        IF NE ST 0
+                            LINE "ERR TIMER ARM 0"
+                            SET ACTIVE 0
+                        END
+                        TIMER ARM ST 1 1 133 133
+                        IF NE ST 0
+                            LINE "ERR TIMER ARM 1"
+                            SET ACTIVE 0
+                        END
+                        LINE "TIMER 0: one-shot 2s; TIMER 1: periodic 133ms"
+                    ELSE
+                        TIMER EVENT EVT
+                        TIMER ID IDV
+                        IF EQ EVT 0
+                            LINE "ERR TIMER REJECTED"
+                            SET ACTIVE 0
+                        END
+                        IF EQ EVT 2
+                            TIMER SEQUENCE SEQUENCEV
+                            TIMER MISSED MISSEDV
+                            IF EQ IDV 0
+                                LINE "TIMER 0 FIRED (one-shot)"
+                            END
+                            IF EQ IDV 1
+                                ADD COUNT 1
+                                CONSOLE WRITE "TICK "
+                                CONSOLE PRINT COUNT 10
+                                CONSOLE WRITE " SEQ "
+                                CONSOLE PRINT SEQUENCEV 10
+                                CONSOLE WRITE " SKIPPED "
+                                CONSOLE PRINT MISSEDV 10
+                                CONSOLE NL
+                                IF LT 21 COUNT
+                                    SET ACTIVE 0
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    TIMER CANCELALL ST
+    LINE "TIMERLAB END"
+    RETURN
+END

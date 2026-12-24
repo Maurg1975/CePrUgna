@@ -1,0 +1,1514 @@
+; RESOURCEINFO 0.1.0 RC1 - modal reader. No write operation or nested FORM.
+; Internal views: 0 card, 1 properties, 4 subjects, 2 metadata, 3 relations.
+VAR POLICY U16 0
+VAR REQUEST U16 0
+VAR ERROR_CODE U16 0
+VAR CAN_RESUME U16 0
+VAR CARD_ROW U16 0
+VAR EDITABLE U16 0
+VAR OTHER U32 0
+VAR REMOTE U16 0
+ARRAY MIME BYTE 193 0
+ARRAY IDENTITY BYTE 96 0
+ARRAY TYPELINE BYTE 220 0
+ARRAY TOKEN BYTE 129 0
+ARRAY EVENTS BYTE 255 0
+ARRAY RBUF BYTE 192 0
+ARRAY BROWSE_LABEL BYTE 193 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR ST U16 0
+VAR RESP U16 0
+VAR OK U16 0
+VAR SELECTED_ID U32 0
+VAR SELECTED_SIZE U32 0
+VAR CHOICE BYTE 0
+ARRAY NUMBUF BYTE 11 0
+ARRAY DECIMAL_PLACES U32 10 0
+ARRAY INPUT_TEXT BYTE 255 0
+VAR WCOL U16 0
+VAR WROW U16 0
+VAR UI_STATUS U16 0
+VAR RUNNING_UI U16 0
+VAR VIEW U16 0
+VAR ALLOW_MISSING U16 0
+VAR NUMBER U32 0
+VAR NUMBER_ARG U32 0
+VAR DIGIT U16 0
+VAR NUMPOS U16 0
+VAR PLACE U32 0
+VAR NUMBERLEN U16 0
+VAR DIGIT_ACTIVE U16 0
+VAR SHOW_DIGITS U16 0
+VAR KEY U16 0
+VAR KIND U16 0
+VAR TEXT_LENGTH U16 0
+VAR LABEL_LIMIT U16 0
+VAR FW U16 0
+VAR INSPECT_DIR U16 0
+VAR INSPECT_PAGE U16 0
+VAR INSPECT_COUNT U16 0
+VAR INSPECT_MORE U16 0
+VAR INSPECT_SELECT U16 0
+VAR INSPECT_BAD U16 0
+VAR INSPECT_LIMIT U16 0
+VAR PANEL U16 0
+VAR BASE_PAGE U32 0
+; Each cursor is (text, other ID). Metadata and subjects ignore the ID.
+ARRAY PAGE_KEYS BYTE 2193 0
+ARRAY PAGE_OTHER U32 17 0
+ARRAY PAGE_FOCUS U16 17 0
+ARRAY ROW_KEYS BYTE 2193 0
+ARRAY ROW_RAW BYTE 2193 0
+ARRAY ROW_DATA BYTE 3281 0
+ARRAY ROW_OTHER U32 16 0
+ARRAY ROW_IDS U32 16 0
+ARRAY ROW_KIND BYTE 136 0
+ARRAY FULL_NAME BYTE 161 0
+ARRAY VALUE_BUF BYTE 193 0
+ARRAY MESSAGE BYTE 256 0
+ARRAY TEMP_STR BYTE 256 0
+ARRAY PART_BUF BYTE 193 0
+
+DEFINE WAITFILE
+    SET OK 0
+    SET ST 0xFFFF
+    WHILE EQ 1 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            SET ERROR_CODE 3
+            RETURN
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                SET ERROR_CODE 3
+                RETURN
+            END
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        IF EQ ACCEPTED 2
+            SET ERROR_CODE 4
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            FILE STATUS ST
+            IF EQ ST 0
+                SET OK 1
+            ELSE
+                IF EQ ST 2
+                    IF EQ ALLOW_MISSING 1
+                        RETURN
+                    END
+                END
+                SET REMOTE ST
+                SET ERROR_CODE 5
+            END
+            RETURN
+        END
+    END
+    RETURN
+END
+
+DEFINE BUILD_LABEL U16 COUNT U16
+    VAR READP U16 0
+    VAR WRITEP U16 0
+    VAR NEED U16 0
+    VAR P U16 0
+    VAR TESTP U16 0
+    VAR CODE_BYTES U16 0
+    VAR J U16 0
+    VAR BAD U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR C BYTE 0
+    VAR D BYTE 0
+    WHILE LT READP COUNT
+        IF LT WRITEP LABEL_LIMIT
+            LOAD C RBUF READP
+            ; A text cell must not be able to issue a terminal control.
+            IF EQ C 239
+                SET TESTP READP
+                ADD TESTP 2
+                IF LT TESTP COUNT
+                    LOAD D RBUF TESTP
+                    IF EQ D 191
+                        SUB TESTP 1
+                        LOAD D RBUF TESTP
+                        IF EQ D 187
+                            SET C 63
+                            ADD READP 2
+                        END
+                    END
+                END
+            END
+            IF LT C 128
+                IF LT C 32
+                    SET C 63
+                END
+                IF EQ C 127
+                    SET C 63
+                END
+                STORE BROWSE_LABEL WRITEP C
+                ADD WRITEP 1
+                ADD READP 1
+            ELSE
+                SET NEED 0
+                SET BAD 0
+                IF LT C 194
+                    SET BAD 1
+                ELSE
+                    IF LT C 224
+                        SET NEED 1
+                    ELSE
+                        IF LT C 240
+                            SET NEED 2
+                        ELSE
+                            IF LT C 245
+                                SET NEED 3
+                            ELSE
+                                SET BAD 1
+                            END
+                        END
+                    END
+                END
+                SET CODE_BYTES NEED
+                ADD CODE_BYTES 1
+                SET P READP
+                ADD P CODE_BYTES
+                IF LT COUNT P
+                    SET BAD 1
+                END
+                SET P WRITEP
+                ADD P CODE_BYTES
+                IF LT LABEL_LIMIT P
+                    SET BAD 1
+                END
+                SET LO 128
+                SET HI 191
+                IF EQ C 194
+                    SET LO 160
+                END
+                IF EQ C 224
+                    SET LO 160
+                END
+                IF EQ C 237
+                    SET HI 159
+                END
+                IF EQ C 240
+                    SET LO 144
+                END
+                IF EQ C 244
+                    SET HI 143
+                END
+                IF EQ BAD 0
+                    SET J 0
+                    WHILE LT J NEED
+                        SET TESTP READP
+                        ADD TESTP 1
+                        ADD TESTP J
+                        LOAD D RBUF TESTP
+                        IF LT D LO
+                            SET BAD 1
+                        END
+                        IF LT HI D
+                            SET BAD 1
+                        END
+                        SET LO 128
+                        SET HI 191
+                        ADD J 1
+                    END
+                END
+                IF EQ BAD 1
+                    STORE BROWSE_LABEL WRITEP 63
+                    ADD WRITEP 1
+                    ADD READP 1
+                ELSE
+                    SET J 0
+                    WHILE LT J CODE_BYTES
+                        SET TESTP READP
+                        ADD TESTP J
+                        LOAD D RBUF TESTP
+                        STORE BROWSE_LABEL WRITEP D
+                        ADD WRITEP 1
+                        ADD J 1
+                    END
+                    ADD READP CODE_BYTES
+                END
+            END
+        ELSE
+            SET READP COUNT
+        END
+    END
+    STORE BROWSE_LABEL WRITEP 0
+    RETURN WRITEP
+END
+DEFINE INIT_NUMBERS
+    ; Generate powers of ten at runtime to avoid PIC-suspect address literals.
+    SET PLACE 1
+    SET NUMPOS 9
+    STORE DECIMAL_PLACES NUMPOS PLACE
+    WHILE NE NUMPOS 0
+        SET NUMBER_ARG PLACE
+        ADD PLACE PLACE
+        ADD PLACE PLACE
+        ADD PLACE NUMBER_ARG
+        ADD PLACE PLACE
+        SUB NUMPOS 1
+        STORE DECIMAL_PLACES NUMPOS PLACE
+    END
+    RETURN
+END
+
+; Unsigned U32 decimal conversion with 32-bit subtract/compare (no U32 DIV ABI).
+DEFINE FORMAT_NUMBER VALUE U32
+    SET NUMBER VALUE
+    SET NUMPOS 0
+    SET NUMBERLEN 0
+    SET SHOW_DIGITS 0
+    WHILE LT NUMPOS 10
+        LOAD PLACE DECIMAL_PLACES NUMPOS
+        SET DIGIT 0
+        SET DIGIT_ACTIVE 1
+        WHILE EQ DIGIT_ACTIVE 1
+            IF LT NUMBER PLACE
+                SET DIGIT_ACTIVE 0
+            ELSE
+                SUB NUMBER PLACE
+                ADD DIGIT 1
+            END
+        END
+        IF NE DIGIT 0
+            SET SHOW_DIGITS 1
+        END
+        IF EQ NUMPOS 9
+            SET SHOW_DIGITS 1
+        END
+        IF EQ SHOW_DIGITS 1
+            ADD DIGIT 48
+            STORE NUMBUF NUMBERLEN DIGIT TRUNCATE
+            ADD NUMBERLEN 1
+        END
+        ADD NUMPOS 1
+    END
+    STORE NUMBUF NUMBERLEN 0
+    RETURN
+END
+DEFINE SLOT_PTR U32 BASE U32 IDX U16 STRIDE U16
+    VAR OFFSET U16 0
+    SET OFFSET STRIDE
+    MUL OFFSET IDX
+    ADD BASE OFFSET
+    RETURN BASE
+END
+DEFINE COPY_ZERO DST U32 SRC U32
+    VAR B BYTE 0
+    LOAD B SRC 0
+    WHILE NE B 0
+        STORE DST 0 B
+        ADD DST 1
+        ADD SRC 1
+        LOAD B SRC 0
+    END
+    STORE DST 0 0
+    RETURN
+END
+DEFINE PUT DST U32 S STR
+    VAR R U16 0
+    TEXT TEXTCOPY TEMP_STR S R
+    IF EQ R 0
+        CALL COPY_ZERO DST TEMP_STR
+    ELSE
+        STORE DST 0 0
+    END
+    RETURN
+END
+DEFINE ADD_SUFFIX S STR
+    VAR POS U16 0
+    VAR P U32 0
+    TEXT LENGTH POS MESSAGE
+    SET P MESSAGE
+    ADD P POS
+    CALL PUT P S
+    RETURN
+END
+DEFINE ADD_NUM VALUE U32
+    VAR S STR 0
+    CALL FORMAT_NUMBER VALUE
+    SET S NUMBUF
+    CALL ADD_SUFFIX S
+    RETURN
+END
+DEFINE DETAIL_ID PREFIX STR ID U32
+    CALL PUT MESSAGE PREFIX
+    CALL ADD_NUM ID
+    RETURN
+END
+
+; Use a presentation copy for arbitrary metadata text. Keys and types stay exact.
+DEFINE DISPLAY_VALUE DST U32 COUNT U16
+    VAR POS U16 0
+    VAR B BYTE 0
+    IF EQ COUNT 0xFFFF
+        CALL PUT DST "[unavailable]"
+        RETURN
+    END
+    IF EQ COUNT 0
+        CALL PUT DST "(empty)"
+        RETURN
+    END
+    WHILE LT POS COUNT
+        LOAD B VALUE_BUF POS
+        IF LT B 32
+            SET B 63
+        END
+        STORE RBUF POS B
+        ADD POS 1
+    END
+    SET LABEL_LIMIT 192
+    CALL POS BUILD_LABEL COUNT
+    CALL COPY_ZERO DST BROWSE_LABEL
+    RETURN
+END
+
+DEFINE GET_VALUE DST U32 S STR IDX U16
+    VAR COUNT U16 0
+    VAR T U16 0
+    VAR P U32 0
+    IF NE ERROR_CODE 0
+        RETURN
+    END
+    CALL P SLOT_PTR ROW_KIND IDX 8
+    CALL PUT P "text"
+    SET ALLOW_MISSING 1
+    FILE META_GET_TYPED RESP SELECTED_ID S
+    IF EQ RESP 0
+        CALL WAITFILE
+        IF EQ OK 1
+            FILE META_TYPE T
+            IF EQ T 1
+                CALL PUT P "number"
+            END
+            FILE META_TYPED_TEXT COUNT VALUE_BUF 193
+            CALL DISPLAY_VALUE DST COUNT
+        ELSE
+            CALL PUT P "-"
+            IF EQ ST 2
+                CALL PUT DST "[not set]"
+            ELSE
+                CALL PUT DST "[unavailable]"
+            END
+        END
+    ELSE
+        CALL PUT P "-"
+        SET ERROR_CODE 3
+        CALL PUT DST "[request error]"
+    END
+    SET ALLOW_MISSING 0
+    RETURN
+END
+DEFINE PROPERTY IDX U16 S STR
+    VAR P U32 0
+    CALL P SLOT_PTR ROW_KEYS IDX 129
+    CALL PUT P S
+    RETURN
+END
+
+DEFINE READ_HEAD
+    VAR C U16 0
+    VAR S STR 0
+    FILE STAT RESP SELECTED_ID
+    IF NE RESP 0
+        SET ERROR_CODE 3
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 0
+        RETURN
+    END
+    FILE SIZE SELECTED_SIZE
+    FILE NAME_GET RESP SELECTED_ID
+    IF NE RESP 0
+        SET ERROR_CODE 3
+        RETURN
+    END
+    CALL WAITFILE
+    IF EQ OK 0
+        RETURN
+    END
+    FILE NAME_DATA C VALUE_BUF 161
+    IF LT 160 C
+        SET ERROR_CODE 4
+        RETURN
+    END
+    CALL DISPLAY_VALUE FULL_NAME C
+    CALL GET_VALUE MIME "content.type" 1
+    CALL DETAIL_ID "ID " SELECTED_ID
+    CALL ADD_SUFFIX "    Bytes "
+    CALL ADD_NUM SELECTED_SIZE
+    CALL COPY_ZERO IDENTITY MESSAGE
+    SET S MIME
+    CALL PUT MESSAGE "Type  "
+    CALL ADD_SUFFIX S
+    CALL COPY_ZERO TYPELINE MESSAGE
+    SET EDITABLE 0
+    IF EQ POLICY 2
+        TEXT COMPARE C S "text/plain"
+        IF EQ C 0
+            SET EDITABLE 1
+        END
+        TEXT COMPARE C S "text/x-cepr"
+        IF EQ C 0
+            SET EDITABLE 1
+        END
+    END
+    RETURN
+END
+DEFINE READ_PROPERTIES
+    VAR P U32 0
+    SET INSPECT_COUNT 7
+    CALL PROPERTY 1 "Name"
+    CALL P SLOT_PTR ROW_DATA 1 193
+    CALL COPY_ZERO P FULL_NAME
+    CALL PROPERTY 2 "Description"
+    CALL P SLOT_PTR ROW_DATA 2 193
+    CALL GET_VALUE P "resource.description" 2
+    CALL PROPERTY 3 "Content type"
+    CALL P SLOT_PTR ROW_DATA 3 193
+    CALL COPY_ZERO P MIME
+    CALL PROPERTY 4 "Charset"
+    CALL P SLOT_PTR ROW_DATA 4 193
+    CALL GET_VALUE P "content.charset" 4
+    CALL PROPERTY 5 "Kind"
+    CALL P SLOT_PTR ROW_DATA 5 193
+    CALL GET_VALUE P "resource.kind" 5
+    CALL PROPERTY 6 "Created"
+    CALL P SLOT_PTR ROW_DATA 6 193
+    CALL GET_VALUE P "content.created" 6
+    CALL PROPERTY 7 "Modified"
+    CALL P SLOT_PTR ROW_DATA 7 193
+    CALL GET_VALUE P "content.modified" 7
+    RETURN
+END
+
+; One FILE list reply per page. The next-page cursor is independent of
+; transient FILE reply storage and of the row selected by the user.
+DEFINE LOAD_ROWS
+    VAR P U32 0
+    VAR Q U32 0
+    VAR S STR 0
+    VAR IDX U16 0
+    VAR SLOT U16 0
+    VAR COUNT U16 0
+    VAR RID U32 0
+    VAR NEXT_SLOT U16 0
+    SET INSPECT_COUNT 0
+    SET INSPECT_MORE 0
+    SET INSPECT_BAD 0
+    IF EQ VIEW 1
+        CALL READ_PROPERTIES
+        RETURN
+    END
+    SET INSPECT_BAD 1
+    CALL P SLOT_PTR PAGE_KEYS INSPECT_PAGE 129
+    SET S P
+    IF EQ VIEW 2
+        FILE META_LIST RESP SELECTED_ID INSPECT_LIMIT S
+    END
+    IF EQ VIEW 4
+        FILE SUBJECT_LIST RESP SELECTED_ID INSPECT_LIMIT S
+    END
+    IF EQ VIEW 3
+        LOAD RID PAGE_OTHER INSPECT_PAGE
+        FILE REL_CURSOR RESP RID
+        IF EQ RESP 0
+            IF EQ INSPECT_DIR 0
+                FILE REL_FROM RESP SELECTED_ID INSPECT_LIMIT S
+            ELSE
+                FILE REL_TO RESP SELECTED_ID INSPECT_LIMIT S
+            END
+        END
+    END
+    IF NE RESP 0
+        SET ERROR_CODE 3
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    IF EQ VIEW 2
+        FILE KEY_COUNT INSPECT_COUNT
+        FILE KEY_MORE INSPECT_MORE
+    END
+    IF EQ VIEW 4
+        FILE SUBJECT_COUNT INSPECT_COUNT
+        FILE SUBJECT_MORE INSPECT_MORE
+    END
+    IF EQ VIEW 3
+        FILE REL_COUNT INSPECT_COUNT
+        FILE REL_MORE INSPECT_MORE
+    END
+    IF LT INSPECT_LIMIT INSPECT_COUNT
+        RETURN
+    END
+    WHILE LT IDX INSPECT_COUNT
+        SET SLOT IDX
+        ADD SLOT 1
+        CALL P SLOT_PTR ROW_KEYS SLOT 129
+        IF EQ VIEW 2
+            FILE KEY_DATA COUNT IDX P 129
+        END
+        IF EQ VIEW 4
+            FILE SUBJECT_DATA COUNT IDX P 129
+        END
+        IF EQ VIEW 3
+            FILE REL_ID RID IDX
+            IF EQ RID 0
+                RETURN
+            END
+            STORE ROW_OTHER IDX RID
+            FILE REL_TYPE COUNT IDX P 129
+            CALL Q SLOT_PTR ROW_DATA SLOT 193
+            CALL FORMAT_NUMBER RID
+            CALL COPY_ZERO Q NUMBUF
+        END
+        IF EQ COUNT 0
+            RETURN
+        END
+        IF LT 128 COUNT
+            RETURN
+        END
+        ADD IDX 1
+    END
+    IF NE INSPECT_MORE 0
+        IF EQ INSPECT_COUNT 0
+            RETURN
+        END
+        SET NEXT_SLOT INSPECT_PAGE
+        ADD NEXT_SLOT 1
+        CALL Q SLOT_PTR PAGE_KEYS NEXT_SLOT 129
+        CALL COPY_ZERO Q P
+        STORE PAGE_OTHER NEXT_SLOT RID
+    END
+    IF EQ VIEW 2
+        SET IDX 0
+        WHILE LT IDX INSPECT_COUNT
+            ADD IDX 1
+            CALL P SLOT_PTR ROW_KEYS IDX 129
+            SET S P
+            CALL Q SLOT_PTR ROW_DATA IDX 193
+            CALL GET_VALUE Q S IDX
+        END
+    END
+    ; Store the wire key separately from its sanitized display copy.
+    SET IDX 0
+    WHILE LT IDX INSPECT_COUNT
+        ADD IDX 1
+        CALL P SLOT_PTR ROW_KEYS IDX 129
+        CALL Q SLOT_PTR ROW_RAW IDX 129
+        CALL COPY_ZERO Q P
+        CALL COPY_ZERO VALUE_BUF P
+        TEXT LENGTH COUNT VALUE_BUF
+        CALL DISPLAY_VALUE P COUNT
+    END
+    SET INSPECT_BAD 0
+    RETURN
+END
+
+DEFINE CLOSE_PANEL
+    IF EQ PANEL 1
+        FORM CLOSE UI_STATUS
+        SET PANEL 0
+        IF NE UI_STATUS 0
+            SET RUNNING_UI 0
+        END
+    END
+    RETURN
+END
+DEFINE REGISTER_COLUMN BASE U32 STRIDE U16 CELLS U16 SIDE U16
+    IF EQ UI_STATUS 0
+        LISTVIEW COLUMN UI_STATUS BASE STRIDE CELLS SIDE
+    END
+    RETURN
+END
+DEFINE FIELD_LABEL ID U16 Y U16 S STR
+    IF EQ UI_STATUS 0
+        FORM LABEL UI_STATUS ID Y 2 FW
+        IF EQ UI_STATUS 0
+            FORM CAPTION UI_STATUS ID S
+        END
+    END
+    RETURN
+END
+
+DEFINE CARD_ENTRY IDX U16 TITLE STR TIP STR
+    VAR P U32 0
+    CALL PROPERTY IDX TITLE
+    CALL P SLOT_PTR ROW_DATA IDX 193
+    CALL PUT P TIP
+    RETURN
+END
+
+DEFINE SHOW_CARD
+    VAR S STR 0
+    VAR W U16 0
+    VAR PICK U32 0
+    SET VIEW 0
+    SET FW WCOL
+    SUB FW 4
+    IF LT 166 FW
+        SET FW 166
+    END
+    SET W FW
+    SUB W 19
+    CALL PUT ROW_KEYS "Section"
+    CALL PUT ROW_DATA "Contents"
+    CALL CARD_ENTRY 1 "Properties" "Description, type and dates"
+    CALL CARD_ENTRY 2 "Subjects" "Keywords"
+    CALL CARD_ENTRY 3 "Metadata" "Keys, types and values"
+    CALL CARD_ENTRY 4 "Relations" "Outgoing and incoming"
+    STORE ROW_IDS 0 1
+    STORE ROW_IDS 1 2
+    STORE ROW_IDS 2 3
+    STORE ROW_IDS 3 4
+    SET PICK 1
+    ADD PICK CARD_ROW
+    FORM BEGIN_UI UI_STATUS WCOL WROW
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    SET PANEL 1
+    SET S "RESOURCEINFO  /  RESOURCE"
+    IF EQ POLICY 0
+        SET S "RESOURCEINFO  /  RESOURCE    Read only"
+    END
+    CALL FIELD_LABEL 1 0 S
+    SET S FULL_NAME
+    CALL FIELD_LABEL 2 1 S
+    SET S IDENTITY
+    CALL FIELD_LABEL 3 2 S
+    SET S TYPELINE
+    CALL FIELD_LABEL 4 3 S
+    CALL FIELD_LABEL 6 11 "Up/Down Move    Enter Open    Esc Back"
+    IF NE POLICY 0
+        SET S "R Rename    D Delete"
+        IF EQ EDITABLE 1
+            SET S "E Editor    R Rename    D Delete"
+        END
+        CALL FIELD_LABEL 7 12 S
+    END
+    IF EQ UI_STATUS 0
+        LISTVIEW INIT UI_STATUS 4
+    END
+    CALL REGISTER_COLUMN ROW_KEYS 129 15 0
+    CALL REGISTER_COLUMN ROW_DATA 193 W 0
+    IF EQ UI_STATUS 0
+        LISTVIEW PAGE UI_STATUS ROW_IDS 4 0 PICK
+    END
+    IF EQ UI_STATUS 0
+        FORM LIST UI_STATUS 5 5 2
+    END
+    IF EQ UI_STATUS 0
+        FORM START UI_STATUS 5
+    END
+    IF EQ UI_STATUS 0
+        FORM PAINT UI_STATUS
+    END
+    IF NE UI_STATUS 0
+        CALL CLOSE_PANEL
+        SET RUNNING_UI 0
+    END
+    INPUT RESET
+    RETURN
+END
+DEFINE SHOW_PANEL
+    VAR W U16 0
+    VAR L U16 0
+    VAR IDX U16 0
+    VAR HEIGHT U16 0
+    VAR FLAGS U16 0
+    VAR PICK U32 0
+    VAR ID U32 0
+    VAR S STR 0
+    VAR TITLE STR 0
+    VAR HINT STR 0
+    VAR NAV STR 0
+    IF EQ RUNNING_UI 0
+        RETURN
+    END
+    IF NE INSPECT_BAD 0
+        IF EQ ERROR_CODE 0
+            SET ERROR_CODE 4
+        END
+    END
+    IF NE ERROR_CODE 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    IF LE INSPECT_COUNT INSPECT_SELECT
+        SET INSPECT_SELECT 0
+    END
+    SET FW WCOL
+    SUB FW 4
+    IF LT 166 FW
+        SET FW 166
+    END
+    SET W FW
+    SET HEIGHT INSPECT_LIMIT
+    SET TITLE "RESOURCEINFO  /  PROPERTIES"
+    SET HINT "Enter View    Esc Back"
+    SET NAV "Up/Down Move    Home First    End Last"
+    IF EQ VIEW 1
+        SET HEIGHT 7
+        CALL PUT ROW_KEYS "Property"
+        CALL PUT ROW_DATA "Value"
+    ELSE
+        IF NE POLICY 0
+            SET HINT "A Add   D Remove   Enter View   Esc Back"
+        END
+        SET NAV "Up/Down Move    PgUp/PgDn Page"
+        IF NE INSPECT_PAGE 0
+            SET FLAGS 1
+        END
+        IF NE BASE_PAGE 0
+            SET FLAGS 1
+        END
+        IF NE INSPECT_MORE 0
+            ADD FLAGS 2
+        END
+        IF EQ VIEW 2
+            SET TITLE "RESOURCEINFO  /  METADATA"
+            IF NE POLICY 0
+                SET HINT "A Set   D Delete   Enter View   Esc Back"
+            END
+            CALL PUT ROW_KEYS "Key"
+            CALL PUT ROW_DATA "Value"
+            CALL PUT ROW_KIND "Type"
+        END
+        IF EQ VIEW 3
+            SET TITLE "RESOURCEINFO  /  RELATIONS  /  OUTGOING"
+            CALL PUT ROW_DATA "Target ID"
+            IF EQ INSPECT_DIR 1
+                SET TITLE "RESOURCEINFO  /  RELATIONS  /  INCOMING"
+                CALL PUT ROW_DATA "Source ID"
+            END
+            SET NAV "Up/Dn Move   PgUp/PgDn Page   Tab Direction"
+            CALL PUT ROW_KEYS "Relation type"
+        END
+        IF EQ VIEW 4
+            SET TITLE "RESOURCEINFO  /  SUBJECTS"
+            CALL PUT ROW_KEYS "Subject"
+        END
+    END
+    FORM BEGIN_UI UI_STATUS WCOL WROW
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    SET PANEL 1
+    CALL FIELD_LABEL 1 0 TITLE
+    SET S FULL_NAME
+    CALL FIELD_LABEL 2 1 S
+    CALL DETAIL_ID "ID " SELECTED_ID
+    IF NE VIEW 1
+        CALL ADD_SUFFIX "    Page "
+        SET ID BASE_PAGE
+        ADD ID INSPECT_PAGE
+        ADD ID 1
+        CALL ADD_NUM ID
+        IF NE INSPECT_MORE 0
+            CALL ADD_SUFFIX "    More >"
+        END
+    END
+    SET S MESSAGE
+    CALL FIELD_LABEL 3 2 S
+    SET IDX HEIGHT
+    ADD IDX 5
+    CALL FIELD_LABEL 5 IDX NAV
+    ADD IDX 1
+    CALL FIELD_LABEL 6 IDX HINT
+    IF EQ UI_STATUS 0
+        LISTVIEW INIT UI_STATUS HEIGHT
+    END
+    IF EQ VIEW 1
+        SUB W 21
+        CALL REGISTER_COLUMN ROW_KEYS 129 17 0
+        CALL REGISTER_COLUMN ROW_DATA 193 W 0
+    END
+    IF EQ VIEW 2
+        SET L W
+        SUB L 12
+        SHR L
+        SUB W L
+        SUB W 12
+        CALL REGISTER_COLUMN ROW_KEYS 129 L 0
+        CALL REGISTER_COLUMN ROW_KIND 8 6 0
+        CALL REGISTER_COLUMN ROW_DATA 193 W 0
+    END
+    IF EQ VIEW 3
+        SUB W 14
+        CALL REGISTER_COLUMN ROW_DATA 193 10 1
+        CALL REGISTER_COLUMN ROW_KEYS 129 W 0
+    END
+    IF EQ VIEW 4
+        SUB W 2
+        CALL REGISTER_COLUMN ROW_KEYS 129 W 0
+    END
+    SET IDX 0
+    SET ID 0
+    WHILE LT IDX INSPECT_COUNT
+        ADD ID 1
+        STORE ROW_IDS IDX ID
+        ADD IDX 1
+    END
+    ADD PICK INSPECT_SELECT
+    ADD PICK 1
+    IF EQ UI_STATUS 0
+        LISTVIEW PAGE UI_STATUS ROW_IDS INSPECT_COUNT FLAGS PICK
+    END
+    IF EQ UI_STATUS 0
+        FORM LIST UI_STATUS 4 3 2
+    END
+    IF EQ UI_STATUS 0
+        FORM START UI_STATUS 4
+    END
+    IF EQ UI_STATUS 0
+        FORM PAINT UI_STATUS
+    END
+    IF NE UI_STATUS 0
+        CALL CLOSE_PANEL
+        SET RUNNING_UI 0
+    END
+    INPUT RESET
+    RETURN
+END
+
+; One modal owner. Normal terminals use DIALOG. Preserve 52x15 compatibility
+; with the same safe initial button on terminals smaller than 64x16.
+ARRAY COMPACT_LINES BYTE 965 0
+DEFINE MODAL U16 TITLE STR BODY U32
+    VAR SMALL U16 0
+    VAR WIDTH U16 60
+    VAR R U16 0
+    VAR OWN U16 0
+    VAR CLOSED U16 0
+    VAR OUTCOME U16 0
+    VAR IDX U16 0
+    VAR POS U16 0
+    VAR CELLS U16 0
+    VAR USED U16 0
+    VAR P U32 0
+    VAR B BYTE 0
+    VAR S STR 0
+    VAR A U16 0
+    VAR NONBLANK U16 0
+    IF EQ RUNNING_UI 0
+        RETURN 2
+    END
+    IF LT WCOL 64
+        SET SMALL 1
+    END
+    IF LT WROW 16
+        SET SMALL 1
+    END
+    IF EQ SMALL 0
+        DIALOG OPEN_UI R WCOL WROW 1 TITLE
+        IF EQ R 0
+            SET OWN 1
+        END
+    ELSE
+        SET WIDTH 48
+        FORM BEGIN_UI R WCOL WROW
+        IF EQ R 0
+            SET OWN 1
+            FORM LABEL R 1 1 2 WIDTH
+            IF EQ R 0
+                FORM CAPTION R 1 TITLE
+            END
+        END
+    END
+    LOAD B BODY 0
+    IF EQ B 0
+        SET R 6
+    END
+    WHILE NE B 0
+        IF NE R 0
+            SET B 0
+        ELSE
+            SET CELLS 0
+            SET USED 0
+            SET NONBLANK 0
+            WHILE LT CELLS WIDTH
+                IF EQ B 0
+                    SET CELLS WIDTH
+                ELSE
+                    IF NE B 32
+                        SET NONBLANK 1
+                    END
+                    STORE PART_BUF USED B
+                    ADD USED 1
+                    ADD BODY 1
+                    LOAD B BODY 0
+                    WHILE LE 128 B
+                        IF LT B 192
+                            STORE PART_BUF USED B
+                            ADD USED 1
+                            ADD BODY 1
+                            LOAD B BODY 0
+                        ELSE
+                            SET B 0
+                        END
+                    END
+                    LOAD B BODY 0
+                    ADD CELLS 1
+                END
+            END
+            STORE PART_BUF USED 0
+            IF EQ NONBLANK 0
+                CALL PUT PART_BUF "(spaces)"
+            END
+            IF EQ SMALL 0
+                SET S PART_BUF
+                DIALOG PARAGRAPH R S
+            ELSE
+                IF LT IDX 5
+                    CALL P SLOT_PTR COMPACT_LINES IDX 193
+                    CALL COPY_ZERO P PART_BUF
+                    SET S P
+                    SET POS IDX
+                    ADD POS 3
+                    FORM LABEL R POS POS 2 WIDTH
+                    IF EQ R 0
+                        FORM CAPTION R POS S
+                    END
+                ELSE
+                    SET R 4
+                END
+            END
+            ADD IDX 1
+        END
+    END
+    IF EQ R 0
+        IF EQ SMALL 0
+            DIALOG START R ""
+        ELSE
+            FORM BUTTON R 10 9 2 10
+            IF EQ R 0
+                FORM CAPTION R 10 "OK"
+            END
+            IF EQ R 0
+                FORM LABEL R 12 12 2 WIDTH
+            END
+            IF EQ R 0
+                FORM CAPTION R 12 "Enter or Esc to return"
+            END
+            IF EQ R 0
+                FORM START R 10
+            END
+        END
+    END
+    INPUT RESET
+    WHILE EQ OUTCOME 0
+        IF NE R 0
+            SET OUTCOME 2
+        ELSE
+            IF EQ SMALL 0
+                DIALOG PAINT R
+            ELSE
+                FORM PAINT R
+            END
+            IF EQ R 0
+                EVENT AWAIT EVENTS 255 EP OP LEN IO
+                IF NE IO 0
+                    SET R 8
+                ELSE
+                    IF EQ EP 0
+                        IF EQ OP 3
+                            SET R 8
+                        END
+                    ELSE
+                        IF LE EP 2
+                            INPUT DECODE IO EP OP EVENTS LEN
+                            IF EQ IO 0
+                                IF EQ SMALL 0
+                                    DIALOG STEP R
+                                    IF EQ R 0
+                                        DIALOG RESULT OUTCOME
+                                    END
+                                ELSE
+                                    FORM STEP R
+                                    FORM ACTION A
+                                    IF EQ A 4
+                                        SET OUTCOME 2
+                                    END
+                                    IF EQ A 5
+                                        SET OUTCOME 1
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    IF EQ OWN 1
+        IF EQ SMALL 0
+            DIALOG CLOSE CLOSED
+        ELSE
+            FORM CLOSE CLOSED
+        END
+    END
+    INPUT RESET
+    IF NE CLOSED 0
+        SET RUNNING_UI 0
+        RETURN 2
+    END
+    IF NE R 0
+        IF EQ R 8
+            SET ERROR_CODE 3
+        END
+        SET RUNNING_UI 0
+        RETURN 2
+    END
+    RETURN OUTCOME
+END
+
+DEFINE RESET_DETAILS
+    VAR RESET_I U16 0
+    SET INSPECT_PAGE 0
+    SET INSPECT_SELECT 0
+    SET BASE_PAGE 0
+    STORE PAGE_KEYS 0 0
+    STORE PAGE_OTHER 0 0
+    WHILE LT RESET_I 17
+        STORE PAGE_FOCUS RESET_I 0
+        ADD RESET_I 1
+    END
+    SET INSPECT_LIMIT WROW
+    SUB INSPECT_LIMIT 8
+    IF LT 16 INSPECT_LIMIT
+        SET INSPECT_LIMIT 16
+    END
+    RETURN
+END
+; Keep the nearest 16 page cursors. Rebuild an older block from the start
+; only when moving back past the oldest cursor, never on a row change.
+DEFINE ADVANCE_CURSOR
+    VAR IDX U16 0
+    VAR OLD U16 0
+    VAR F U16 0
+    VAR ID U32 0
+    VAR SRC U32 0
+    VAR DST U32 0
+    IF LT INSPECT_PAGE 15
+        ADD INSPECT_PAGE 1
+    ELSE
+        WHILE LT IDX 16
+            SET OLD IDX
+            ADD OLD 1
+            CALL DST SLOT_PTR PAGE_KEYS IDX 129
+            CALL SRC SLOT_PTR PAGE_KEYS OLD 129
+            CALL COPY_ZERO DST SRC
+            LOAD ID PAGE_OTHER OLD
+            STORE PAGE_OTHER IDX ID
+            LOAD F PAGE_FOCUS OLD
+            STORE PAGE_FOCUS IDX F
+            ADD IDX 1
+        END
+        ADD BASE_PAGE 1
+    END
+    RETURN
+END
+DEFINE TURN_PAGE FORWARD U16
+    VAR TARGET U32 0
+    VAR CURRENT_PAGE U32 0
+    IF EQ VIEW 1
+        RETURN
+    END
+    STORE PAGE_FOCUS INSPECT_PAGE INSPECT_SELECT
+    IF EQ FORWARD 1
+        IF EQ INSPECT_MORE 0
+            RETURN
+        END
+        CALL CLOSE_PANEL
+        CALL ADVANCE_CURSOR
+        CALL LOAD_ROWS
+    ELSE
+        IF NE INSPECT_PAGE 0
+            CALL CLOSE_PANEL
+            SUB INSPECT_PAGE 1
+            CALL LOAD_ROWS
+        ELSE
+            IF EQ BASE_PAGE 0
+                RETURN
+            END
+            CALL CLOSE_PANEL
+            SET TARGET BASE_PAGE
+            SUB TARGET 1
+            CALL RESET_DETAILS
+            CALL LOAD_ROWS
+            WHILE LT CURRENT_PAGE TARGET
+                IF EQ INSPECT_MORE 0
+                    SET TARGET CURRENT_PAGE
+                ELSE
+                    IF NE INSPECT_BAD 0
+                        SET TARGET CURRENT_PAGE
+                    ELSE
+                        CALL ADVANCE_CURSOR
+                        CALL LOAD_ROWS
+                        ADD CURRENT_PAGE 1
+                    END
+                END
+            END
+        END
+    END
+    LOAD INSPECT_SELECT PAGE_FOCUS INSPECT_PAGE
+    CALL SHOW_PANEL
+    RETURN
+END
+
+DEFINE VIEW_ITEM
+    VAR IDX U16 0
+    VAR P U32 0
+    VAR Q U32 0
+    VAR R U16 0
+    VAR S STR 0
+    IF LE INSPECT_COUNT INSPECT_SELECT
+        RETURN
+    END
+    SET IDX INSPECT_SELECT
+    ADD IDX 1
+    CALL P SLOT_PTR ROW_KEYS IDX 129
+    CALL Q SLOT_PTR ROW_DATA IDX 193
+    CALL CLOSE_PANEL
+    IF EQ VIEW 1
+        SET S P
+        CALL R MODAL S Q
+    END
+    IF EQ VIEW 2
+        ; FILE keys are at most 96 bytes and text values at most 128.
+        ; Combine for display only. The caller still receives the raw key.
+        CALL COPY_ZERO MESSAGE P
+        CALL ADD_SUFFIX " = "
+        SET S Q
+        CALL ADD_SUFFIX S
+        CALL R MODAL "RESOURCEINFO  /  Metadata value" MESSAGE
+    END
+    IF EQ VIEW 3
+        LOAD OTHER ROW_OTHER INSPECT_SELECT
+        IF EQ INSPECT_DIR 0
+            CALL DETAIL_ID "Relation  /  " SELECTED_ID
+            CALL ADD_SUFFIX " -> "
+            CALL ADD_NUM OTHER
+        ELSE
+            CALL DETAIL_ID "Relation  /  " OTHER
+            CALL ADD_SUFFIX " -> "
+            CALL ADD_NUM SELECTED_ID
+        END
+        SET S MESSAGE
+        CALL R MODAL S P
+    END
+    IF EQ VIEW 4
+        CALL R MODAL "RESOURCEINFO  /  Subject" P
+    END
+    CALL SHOW_PANEL
+    RETURN
+END
+
+; Close one view before starting another. Never interpret a button in two views.
+DEFINE OPEN_SECTION
+    CALL CLOSE_PANEL
+    SET VIEW 1
+    IF EQ CARD_ROW 1
+        SET VIEW 4
+    END
+    IF EQ CARD_ROW 2
+        SET VIEW 2
+    END
+    IF EQ CARD_ROW 3
+        SET VIEW 3
+    END
+    SET INSPECT_DIR 0
+    CALL RESET_DETAILS
+    CALL LOAD_ROWS
+    CALL SHOW_PANEL
+    RETURN
+END
+
+DEFINE USE_LETTER CMD U16
+    VAR IDX U16 0
+    VAR P U32 0
+    IF LE 97 CMD
+        IF LE CMD 122
+            SUB CMD 32
+        END
+    END
+    IF EQ POLICY 0
+        RETURN
+    END
+    SET OTHER 0
+    IF EQ VIEW 0
+        IF EQ CMD 69
+            IF EQ EDITABLE 1
+                SET REQUEST CMD
+            END
+        END
+        IF EQ CMD 68
+            SET REQUEST CMD
+        END
+        IF EQ CMD 82
+            SET REQUEST CMD
+        END
+        RETURN
+    END
+    IF EQ VIEW 1
+        RETURN
+    END
+    IF EQ CMD 65
+        SET REQUEST CMD
+    END
+    IF EQ CMD 68
+        IF LT INSPECT_SELECT INSPECT_COUNT
+            SET IDX INSPECT_SELECT
+            ADD IDX 1
+            CALL P SLOT_PTR ROW_RAW IDX 129
+            CALL COPY_ZERO TOKEN P
+            IF EQ VIEW 3
+                LOAD OTHER ROW_OTHER INSPECT_SELECT
+            END
+            SET REQUEST CMD
+        END
+    END
+    RETURN
+END
+
+DEFINE HANDLE
+    VAR ACT U16 0
+    IF EQ KIND 10
+        INPUT TEXTLEN TEXT_LENGTH
+        IF EQ TEXT_LENGTH 1
+            INPUT TEXTCOPY UI_STATUS INPUT_TEXT 255
+            IF EQ UI_STATUS 0
+                LOAD CHOICE INPUT_TEXT 0
+                CALL USE_LETTER CHOICE
+            END
+        END
+        RETURN
+    END
+    IF NE KIND 1
+        RETURN
+    END
+    INPUT KEY KEY
+    IF EQ KEY 43
+        IF EQ VIEW 3
+            IF EQ INSPECT_DIR 0
+                SET INSPECT_DIR 1
+            ELSE
+                SET INSPECT_DIR 0
+            END
+            CALL CLOSE_PANEL
+            CALL RESET_DETAILS
+            CALL LOAD_ROWS
+            CALL SHOW_PANEL
+        END
+        RETURN
+    END
+    IF EQ KEY 59
+        RETURN
+    END
+    FORM STEP UI_STATUS
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    FORM ACTION ACT
+    IF EQ ACT 4
+        CALL CLOSE_PANEL
+        IF EQ VIEW 0
+            SET REQUEST 256
+        ELSE
+            CALL SHOW_CARD
+        END
+        RETURN
+    END
+    IF EQ ACT 8
+        IF EQ VIEW 0
+            LISTVIEW INDEX CARD_ROW
+        ELSE
+            LISTVIEW INDEX INSPECT_SELECT
+        END
+        FORM PAINT UI_STATUS
+        IF NE UI_STATUS 0
+            SET RUNNING_UI 0
+        END
+        RETURN
+    END
+    IF EQ ACT 9
+        IF EQ VIEW 0
+            CALL OPEN_SECTION
+        ELSE
+            CALL VIEW_ITEM
+        END
+        RETURN
+    END
+    IF NE VIEW 0
+        IF EQ ACT 10
+            CALL TURN_PAGE 0
+        END
+        IF EQ ACT 11
+            CALL TURN_PAGE 1
+        END
+    END
+    RETURN
+END
+
+DEFINE DRIVE U16
+    SET REQUEST 0
+    SET CAN_RESUME 0
+    STORE TOKEN 0 0
+    SET OTHER 0
+    IF EQ VIEW 0
+        CALL SHOW_CARD
+    ELSE
+        CALL SHOW_PANEL
+    END
+    WHILE EQ REQUEST 0
+        IF NE ERROR_CODE 0
+            SET RUNNING_UI 0
+        END
+        IF EQ RUNNING_UI 0
+            SET REQUEST 257
+        ELSE
+            TERMINAL POLL_UI LEN EVENTS 255
+            IF EQ LEN 256
+                EVENT AWAIT EVENTS 255 EP OP LEN IO
+            ELSE
+                SET IO 0
+                TERMINAL UI_ENDPOINT EP
+                TERMINAL UI_OPCODE OP
+            END
+            IF NE IO 0
+                SET ERROR_CODE 3
+            ELSE
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET ERROR_CODE 3
+                    END
+                ELSE
+                    IF LE EP 2
+                        INPUT DECODE UI_STATUS EP OP EVENTS LEN
+                        IF EQ UI_STATUS 0
+                            INPUT KIND KIND
+                            CALL HANDLE
+                        END
+                    END
+                END
+            END
+        END
+    END
+    CALL CLOSE_PANEL
+    INPUT RESET
+    IF EQ RUNNING_UI 0
+        IF EQ ERROR_CODE 0
+            SET ERROR_CODE 6
+        END
+        RETURN 257
+    END
+    IF EQ REQUEST 256
+        RETURN 0
+    END
+    SET CAN_RESUME 1
+    RETURN REQUEST
+END
+
+DEFINE SHOW U16 ID U32 COLS U16 ROWS U16 MODE U16
+    VAR RES U16 0
+    SET ERROR_CODE 0
+    SET REMOTE 0
+    SET CAN_RESUME 0
+    SET CARD_ROW 0
+    SET VIEW 0
+    SET INSPECT_DIR 0
+    SET OTHER 0
+    STORE TOKEN 0 0
+    IF EQ ID 0
+        SET ERROR_CODE 1
+        RETURN 257
+    END
+    IF LT 2 MODE
+        SET ERROR_CODE 1
+        RETURN 257
+    END
+    IF LT COLS 52
+        SET ERROR_CODE 2
+        RETURN 257
+    END
+    IF LT ROWS 15
+        SET ERROR_CODE 2
+        RETURN 257
+    END
+    SET WCOL COLS
+    SET WROW ROWS
+    SET SELECTED_ID ID
+    SET POLICY MODE
+    SET RUNNING_UI 1
+    INPUT RESET
+    CALL INIT_NUMBERS
+    CALL READ_HEAD
+    IF NE ERROR_CODE 0
+        RETURN 257
+    END
+    CALL RES DRIVE
+    RETURN RES
+END
+
+; Only after an action that left the resource unchanged.
+DEFINE CONTINUE_VIEW U16
+    VAR RES U16 0
+    IF NE CAN_RESUME 1
+        SET ERROR_CODE 1
+        RETURN 257
+    END
+    CALL RES DRIVE
+    RETURN RES
+END
+DEFINE SECTION U16
+    VAR V U16 0
+    IF NE VIEW 0
+        SET V CARD_ROW
+        ADD V 1
+    END
+    RETURN V
+END
+DEFINE INCOMING U16
+    IF EQ VIEW 3
+        RETURN INSPECT_DIR
+    END
+    RETURN 0
+END
+DEFINE OTHER_ID U32
+    RETURN OTHER
+END
+DEFINE COPY_KEY U16 DEST U32 CAP U16
+    VAR N U16 0
+    TEXT LENGTH N TOKEN
+    IF EQ DEST 0
+        RETURN 0xFFFF
+    END
+    IF LE CAP N
+        RETURN 0xFFFF
+    END
+    CALL COPY_ZERO DEST TOKEN
+    RETURN N
+END
+DEFINE LAST_STATUS U16
+    RETURN ERROR_CODE
+END
+DEFINE LAST_REMOTE U16
+    RETURN REMOTE
+END

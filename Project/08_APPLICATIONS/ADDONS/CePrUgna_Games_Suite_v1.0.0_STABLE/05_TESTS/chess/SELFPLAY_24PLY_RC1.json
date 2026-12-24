@@ -1,0 +1,178 @@
+{
+  "result": "PASS",
+  "meaning": "bounded 24-ply legality/state-integrity smoke, not a strength tournament",
+  "totalInstructions": 616093438,
+  "maxInstructions": 33603639,
+  "ill": 0,
+  "fault": false,
+  "rows": [
+    {
+      "ply": 1,
+      "side": 1,
+      "move": "d2d4",
+      "instructions": 12228849,
+      "repetitions": 1
+    },
+    {
+      "ply": 2,
+      "side": 2,
+      "move": "d7d5",
+      "instructions": 12623127,
+      "repetitions": 1
+    },
+    {
+      "ply": 3,
+      "side": 1,
+      "move": "b1c3",
+      "instructions": 20797616,
+      "repetitions": 1
+    },
+    {
+      "ply": 4,
+      "side": 2,
+      "move": "b8c6",
+      "instructions": 23401377,
+      "repetitions": 1
+    },
+    {
+      "ply": 5,
+      "side": 1,
+      "move": "g1f3",
+      "instructions": 23630415,
+      "repetitions": 1
+    },
+    {
+      "ply": 6,
+      "side": 2,
+      "move": "g8f6",
+      "instructions": 26348876,
+      "repetitions": 1
+    },
+    {
+      "ply": 7,
+      "side": 1,
+      "move": "c1e3",
+      "instructions": 27161738,
+      "repetitions": 1
+    },
+    {
+      "ply": 8,
+      "side": 2,
+      "move": "c8e6",
+      "instructions": 23903636,
+      "repetitions": 1
+    },
+    {
+      "ply": 9,
+      "side": 1,
+      "move": "d1d3",
+      "instructions": 26111038,
+      "repetitions": 1
+    },
+    {
+      "ply": 10,
+      "side": 2,
+      "move": "a7a5",
+      "instructions": 28731437,
+      "repetitions": 1
+    },
+    {
+      "ply": 11,
+      "side": 1,
+      "move": "e1c1",
+      "instructions": 31904304,
+      "repetitions": 1
+    },
+    {
+      "ply": 12,
+      "side": 2,
+      "move": "h7h5",
+      "instructions": 28680073,
+      "repetitions": 1
+    },
+    {
+      "ply": 13,
+      "side": 1,
+      "move": "a2a4",
+      "instructions": 28721114,
+      "repetitions": 1
+    },
+    {
+      "ply": 14,
+      "side": 2,
+      "move": "d8d6",
+      "instructions": 27811027,
+      "repetitions": 1
+    },
+    {
+      "ply": 15,
+      "side": 1,
+      "move": "h2h4",
+      "instructions": 29804864,
+      "repetitions": 1
+    },
+    {
+      "ply": 16,
+      "side": 2,
+      "move": "e8c8",
+      "instructions": 30707197,
+      "repetitions": 1
+    },
+    {
+      "ply": 17,
+      "side": 1,
+      "move": "g2g3",
+      "instructions": 28345001,
+      "repetitions": 1
+    },
+    {
+      "ply": 18,
+      "side": 2,
+      "move": "g7g6",
+      "instructions": 29341050,
+      "repetitions": 1
+    },
+    {
+      "ply": 19,
+      "side": 1,
+      "move": "f1g2",
+      "instructions": 26799697,
+      "repetitions": 1
+    },
+    {
+      "ply": 20,
+      "side": 2,
+      "move": "f8g7",
+      "instructions": 28253368,
+      "repetitions": 1
+    },
+    {
+      "ply": 21,
+      "side": 1,
+      "move": "b2b3",
+      "instructions": 30239263,
+      "repetitions": 1
+    },
+    {
+      "ply": 22,
+      "side": 2,
+      "move": "d6a3",
+      "instructions": 32626408,
+      "repetitions": 1
+    },
+    {
+      "ply": 23,
+      "side": 1,
+      "move": "c1b1",
+      "instructions": 4318324,
+      "repetitions": 1
+    },
+    {
+      "ply": 24,
+      "side": 2,
+      "move": "d8d6",
+      "instructions": 33603639,
+      "repetitions": 1
+    }
+  ]
+}

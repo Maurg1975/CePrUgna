@@ -1,0 +1,483 @@
+; CePr Games Suite - TRIS 0.2.0 STABLE
+; Tic-tac-toe rules + perfect computer player, entirely in CePr over GRID.
+;
+; Board encoding:
+;   0 = empty
+;   1 = player 1
+;   2 = player 2
+;
+; STATE result:
+;   0 = game in progress
+;   1 = player 1 wins
+;   2 = player 2 wins
+;   3 = draw
+;
+; AI implementation:
+;   Original CePr implementation of negamax search with alpha-beta pruning.
+;   No third-party source code is used or adapted.
+;   THINK/AUTO return board positions 1..9, arranged as:
+;       1 2 3
+;       4 5 6
+;       7 8 9
+;   0 means no legal move / invalid request.
+
+; Private helper: clear all 9 cells.
+DEFINE CLEAR G U32
+    VAR X U16 0
+    VAR Y U16 0
+
+    SET Y 0
+    WHILE LT Y 3
+        SET X 0
+        WHILE LT X 3
+            GRID PLACE G X Y 0
+            ADD X 1
+        END
+        ADD Y 1
+    END
+
+    RETURN
+END
+
+; Initialize the GRID descriptor as a 3x3 tris board and clear it.
+DEFINE START G U32 DATA U32
+    GRID INIT G DATA 3 3
+    CALL CLEAR G
+    RETURN
+END
+
+; Play PLAYER (1 or 2) at X,Y.
+; Returns 1 when accepted, 0 for invalid player, outside cell or occupied cell.
+DEFINE PLAY U16 G U32 X U16 Y U16 PLAYER U16
+    VAR OK U16 0
+    VAR V U16 0
+
+    IF EQ PLAYER 1
+        SET OK 1
+    END
+    IF EQ PLAYER 2
+        SET OK 1
+    END
+    IF EQ OK 0
+        RETURN 0
+    END
+
+    GRID VALID OK G X Y
+    IF EQ OK 0
+        RETURN 0
+    END
+
+    GRID FETCH V G X Y
+    IF NZ V
+        RETURN 0
+    END
+
+    GRID PLACE G X Y PLAYER
+    RETURN 1
+END
+
+; Return 0 if there are empty cells, 1 if the board is full.
+DEFINE FULL U16 G U32
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+
+    SET Y 0
+    WHILE LT Y 3
+        SET X 0
+        WHILE LT X 3
+            GRID FETCH V G X Y
+            IF EQ V 0
+                RETURN 0
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+
+    RETURN 1
+END
+
+; Return 0 for no winner, otherwise player number 1 or 2.
+DEFINE WINNER U16 G U32
+    VAR I U16 0
+    VAR A U16 0
+    VAR B U16 0
+    VAR C U16 0
+
+    ; Rows.
+    SET I 0
+    WHILE LT I 3
+        GRID FETCH A G 0 I
+        IF NZ A
+            GRID FETCH B G 1 I
+            IF EQ A B
+                GRID FETCH C G 2 I
+                IF EQ A C
+                    RETURN A
+                END
+            END
+        END
+        ADD I 1
+    END
+
+    ; Columns.
+    SET I 0
+    WHILE LT I 3
+        GRID FETCH A G I 0
+        IF NZ A
+            GRID FETCH B G I 1
+            IF EQ A B
+                GRID FETCH C G I 2
+                IF EQ A C
+                    RETURN A
+                END
+            END
+        END
+        ADD I 1
+    END
+
+    ; Main diagonal.
+    GRID FETCH A G 0 0
+    IF NZ A
+        GRID FETCH B G 1 1
+        IF EQ A B
+            GRID FETCH C G 2 2
+            IF EQ A C
+                RETURN A
+            END
+        END
+    END
+
+    ; Other diagonal.
+    GRID FETCH A G 2 0
+    IF NZ A
+        GRID FETCH B G 1 1
+        IF EQ A B
+            GRID FETCH C G 0 2
+            IF EQ A C
+                RETURN A
+            END
+        END
+    END
+
+    RETURN 0
+END
+
+; 0=in progress, 1/2=winner, 3=draw.
+DEFINE STATE U16 G U32
+    VAR W U16 0
+    VAR F U16 0
+
+    CALL W WINNER G
+    IF NZ W
+        RETURN W
+    END
+
+    CALL F FULL G
+    IF NZ F
+        RETURN 3
+    END
+
+    RETURN 0
+END
+
+; Return the other player: 1->2, 2->1. Invalid input returns 0.
+DEFINE NEXT U16 PLAYER U16
+    IF EQ PLAYER 1
+        RETURN 2
+    END
+    IF EQ PLAYER 2
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; Private winner check for the AI working board.
+; BOARD is a compact 9 x U16 copy, addressed directly to keep recursive search fast.
+DEFINE WINWORK U16 BOARD U32
+    VAR A U16 0
+    VAR B U16 0
+    VAR C U16 0
+    VAR D U16 0
+    VAR E U16 0
+    VAR F U16 0
+    VAR H U16 0
+    VAR I U16 0
+    VAR J U16 0
+
+    LOAD A BOARD 0
+    LOAD B BOARD 2
+    LOAD C BOARD 4
+    LOAD D BOARD 6
+    LOAD E BOARD 8
+    LOAD F BOARD 10
+    LOAD H BOARD 12
+    LOAD I BOARD 14
+    LOAD J BOARD 16
+
+    IF NZ A
+        IF EQ A B
+            IF EQ A C
+                RETURN A
+            END
+        END
+        IF EQ A D
+            IF EQ A H
+                RETURN A
+            END
+        END
+        IF EQ A E
+            IF EQ A J
+                RETURN A
+            END
+        END
+    END
+
+    IF NZ B
+        IF EQ B E
+            IF EQ B I
+                RETURN B
+            END
+        END
+    END
+
+    IF NZ C
+        IF EQ C F
+            IF EQ C J
+                RETURN C
+            END
+        END
+        IF EQ C E
+            IF EQ C H
+                RETURN C
+            END
+        END
+    END
+
+    IF NZ D
+        IF EQ D E
+            IF EQ D F
+                RETURN D
+            END
+        END
+    END
+
+    IF NZ H
+        IF EQ H I
+            IF EQ H J
+                RETURN H
+            END
+        END
+    END
+
+    RETURN 0
+END
+
+; Private perfect-play search.
+; Negamax score is from the point of view of TURN.
+; DEPTH prefers faster wins and delays unavoidable losses.
+; ALPHA/BETA implement pruning while staying exactly within the CePr 4x16-bit ABI limit:
+;   BOARD U32 + TURN U16 + DEPTH S16 + ALPHA S16 + BETA S16.
+DEFINE SEARCH S16 BOARD U32 TURN U16 DEPTH S16 ALPHA S16 BETA S16
+    VAR W U16 0
+    VAR OTHER U16 1
+    VAR N U16 0
+    VAR V U16 0
+    VAR FOUND U16 0
+    VAR CUR U32 0
+    VAR SCORE S16 0
+    VAR BEST S16 -1000
+    VAR NALPHA S16 0
+    VAR NBETA S16 0
+
+    CALL W WINWORK BOARD
+    IF NZ W
+        ; The previous move won, therefore TURN has lost.
+        SET SCORE DEPTH
+        SUB SCORE 10
+        RETURN SCORE
+    END
+
+    IF EQ TURN 1
+        SET OTHER 2
+    END
+
+    SET CUR BOARD
+    SET N 0
+    WHILE LT N 9
+        LOAD V CUR 0
+        IF EQ V 0
+            SET FOUND 1
+            STORE CUR 0 TURN
+
+            SET NALPHA 0
+            SUB NALPHA BETA
+            SET NBETA 0
+            SUB NBETA ALPHA
+
+            ADD DEPTH 1
+            CALL SCORE SEARCH BOARD OTHER DEPTH NALPHA NBETA
+            SUB DEPTH 1
+
+            STORE CUR 0 0
+
+            SET NALPHA 0
+            SUB NALPHA SCORE
+            SET SCORE NALPHA
+
+            IF LT BEST SCORE
+                SET BEST SCORE
+            END
+
+            IF LT ALPHA SCORE
+                SET ALPHA SCORE
+            END
+
+            ; alpha >= beta: remaining siblings cannot improve this node.
+            IF LT BETA ALPHA
+                RETURN BEST
+            END
+            IF EQ ALPHA BETA
+                RETURN BEST
+            END
+        END
+
+        ADD CUR 2
+        ADD N 1
+    END
+
+    IF EQ FOUND 0
+        RETURN 0
+    END
+
+    RETURN BEST
+END
+
+; Choose a perfect move for PLAYER without changing the real GRID board.
+; The GRID cells are copied once into a local working board; recursion then uses
+; direct memory access, avoiding thousands of descriptor/address calculations.
+; Returns position 1..9, or 0 for invalid player, finished game or no legal move.
+DEFINE THINK U16 G U32 PLAYER U16
+    ARRAY WORK U16 9 0
+    VAR OTHER U16 1
+    VAR ST U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR USED U16 0
+    VAR POS U16 0
+    VAR BESTPOS U16 0
+    VAR CUR U32 0
+    VAR SCORE S16 0
+    VAR BEST S16 -1000
+    VAR DEPTH S16 1
+    VAR ALPHA S16 -1000
+    VAR CHILDALPHA S16 -1000
+    VAR CHILDBETA S16 1000
+
+    IF EQ PLAYER 1
+        SET OTHER 2
+    ELSE
+        IF EQ PLAYER 2
+            SET OTHER 1
+        ELSE
+            RETURN 0
+        END
+    END
+
+    CALL ST STATE G
+    IF NZ ST
+        RETURN 0
+    END
+
+    ; Copy the public GRID representation to the compact search board.
+    SET POS 0
+    SET Y 0
+    WHILE LT Y 3
+        SET X 0
+        WHILE LT X 3
+            GRID FETCH V G X Y
+            IF NZ V
+                ADD USED 1
+            END
+            STORE WORK POS V
+            ADD POS 1
+            ADD X 1
+        END
+        ADD Y 1
+    END
+
+    ; Opening shortcut: center is a perfect move and avoids searching the full tree.
+    IF EQ USED 0
+        RETURN 5
+    END
+
+    SET CUR WORK
+    SET POS 0
+    WHILE LT POS 9
+        LOAD V CUR 0
+        IF EQ V 0
+            STORE CUR 0 PLAYER
+
+            ; Child window = [-root_beta, -root_alpha], root_beta=+1000.
+            SET CHILDALPHA -1000
+            SET CHILDBETA 0
+            SUB CHILDBETA ALPHA
+            CALL SCORE SEARCH WORK OTHER DEPTH CHILDALPHA CHILDBETA
+
+            STORE CUR 0 0
+
+            SET CHILDALPHA 0
+            SUB CHILDALPHA SCORE
+            SET SCORE CHILDALPHA
+
+            IF LT BEST SCORE
+                SET BEST SCORE
+                SET BESTPOS POS
+                ADD BESTPOS 1
+            END
+
+            IF LT ALPHA SCORE
+                SET ALPHA SCORE
+            END
+        END
+
+        ADD CUR 2
+        ADD POS 1
+    END
+
+    RETURN BESTPOS
+END
+
+; Choose and immediately play the perfect computer move.
+; Returns played position 1..9, or 0 if no move was made.
+DEFINE AUTO U16 G U32 PLAYER U16
+    VAR POS U16 0
+    VAR I U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR OK U16 0
+    VAR DIVSTATUS U16 0
+
+    CALL POS THINK G PLAYER
+    IF EQ POS 0
+        RETURN 0
+    END
+
+    SET I POS
+    SUB I 1
+
+    SET X I
+    MOD X 3 DIVSTATUS
+
+    SET Y I
+    DIV Y 3 DIVSTATUS
+
+    CALL OK PLAY G X Y PLAYER
+    IF EQ OK 0
+        RETURN 0
+    END
+
+    RETURN POS
+END

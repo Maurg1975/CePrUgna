@@ -1,0 +1,2 @@
+# Unified 2.5.41 — hardware acceptance
+2026-11-25: user screenshot FILEAPITEST RUN shows temporary IDs 30/31, all write/read, metadata, rollback, relationships and DELETE RESTRICT checks PASS; both resources deleted; FILE API RC2 WRITE TEST PASS. After request to verify FILES -> EDITOR and DEV EDIT -> BUILD together in RC11, user replied "funziona". This is user-reported acceptance, not independent instrumentation. FILEAPIDIAG and FILEAPILAB compiled but not individually hardware tested. No new hardware run of rebranded ZIP.

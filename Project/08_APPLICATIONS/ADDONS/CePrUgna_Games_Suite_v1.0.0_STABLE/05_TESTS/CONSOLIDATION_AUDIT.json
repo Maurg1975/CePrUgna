@@ -1,0 +1,1428 @@
+{
+  "release": "0.7.1 STABLE",
+  "date": "2026-09-15",
+  "policy": "Every carried artifact below is byte-identical to its stated source. Generated v0.7 metadata/docs are not listed here. v0.7.1 normalizes final application artifact labels to STABLE without changing carried bytes.",
+  "carriedArtifacts": [
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "01_LIBRARIES/GRID_v0.2.2_STABLE/GRID_0_2_2.cpl.json",
+      "destinationPath": "01_LIBRARIES/GRID_v0.2.2_STABLE/GRID_0_2_2.cpl.json",
+      "bytes": 5795,
+      "sha256": "db0cd43e07bb30bdab4d49936a5f82ab17567dc80bb52abc806abbeb9da8561d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "01_LIBRARIES/GRID_v0.2.2_STABLE/GRID_v0.2.2_STABLE.cepr",
+      "destinationPath": "01_LIBRARIES/GRID_v0.2.2_STABLE/GRID_v0.2.2_STABLE.cepr",
+      "bytes": 1218,
+      "sha256": "32053fadd641c081b3edd271b17b4b5f525ec5d6ff992bdabccdc93b4e14dda8"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "01_LIBRARIES/GRID_v0.2.2_STABLE/GRID_v0.2.2_STABLE.project",
+      "destinationPath": "01_LIBRARIES/GRID_v0.2.2_STABLE/GRID_v0.2.2_STABLE.project",
+      "bytes": 215,
+      "sha256": "66cef2f07ac8c3427710a8d5ef2be52ab36bd6ac666e86593905537c3b450dba"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/TRIS_v0.2.0_STABLE/TRIS_0_2_0.cpl.json",
+      "destinationPath": "02_GAMES/TRIS_v0.2.0_STABLE/TRIS_0_2_0.cpl.json",
+      "bytes": 26803,
+      "sha256": "61876d92ef64ac2e115facb869ccd8e8633392963b358c0c5ffc28b0e931c5a9"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/TRIS_v0.2.0_STABLE/TRIS_v0.2.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/TRIS_v0.2.0_STABLE/TRIS_v0.2.0_STABLE.cepr",
+      "bytes": 9208,
+      "sha256": "e38f73c0afd6d586a172a2055f61ad8ef78829a4cb25859161599bc37379aa7b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/TRIS_v0.2.0_STABLE/TRIS_v0.2.0_STABLE.project",
+      "destinationPath": "02_GAMES/TRIS_v0.2.0_STABLE/TRIS_v0.2.0_STABLE.project",
+      "bytes": 234,
+      "sha256": "70d49e3a59c072bde7e1bb75d10dde59541d330d99a24b6d599d549df21537db"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/FOUR_v0.1.0_STABLE/FOUR_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/FOUR_v0.1.0_STABLE/FOUR_0_1_0.cpl.json",
+      "bytes": 14376,
+      "sha256": "f4c7d63cfd9608bcc23eb4dca282e6e156a45dab97b52c342df8a94a3f269270"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/FOUR_v0.1.0_STABLE/README.txt",
+      "destinationPath": "02_GAMES/FOUR_v0.1.0_STABLE/README.txt",
+      "bytes": 827,
+      "sha256": "ea3f86a10ee0a7ca1627ab71bb0b25e330feb43d92a9691f237f3e130139b6bf"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/FOURAI_v0.3.0_STABLE/FOURAI_0_3_0.cpl.json",
+      "destinationPath": "02_GAMES/FOURAI_v0.3.0_STABLE/FOURAI_0_3_0.cpl.json",
+      "bytes": 110022,
+      "sha256": "f30345a4624542e0eff3d993ab0e3cb9a93ef1cd0360f72c1beda9ce7b691b68"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/FOURAI_v0.3.0_STABLE/FOURAI_v0.3.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/FOURAI_v0.3.0_STABLE/FOURAI_v0.3.0_STABLE.cepr",
+      "bytes": 35569,
+      "sha256": "030b2e521f41957468d843b81a31712d30fb58a36f0dc7d24ffb412c010b981b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/FOURAI_v0.3.0_STABLE/FOURAI_v0.3.0_STABLE.project",
+      "destinationPath": "02_GAMES/FOURAI_v0.3.0_STABLE/FOURAI_v0.3.0_STABLE.project",
+      "bytes": 182,
+      "sha256": "119903f63b7da78988a192fef2c1357d8991b8e02dde0a532e95e40d65f0faf0"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/REVERSI_v0.1.0_STABLE/README.txt",
+      "destinationPath": "02_GAMES/REVERSI_v0.1.0_STABLE/README.txt",
+      "bytes": 450,
+      "sha256": "528d4b5cbe670306e6632b6a0728f2b094e391c7d13d111b6c592a8b06ae298a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/REVERSI_v0.1.0_STABLE/REVERSI_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/REVERSI_v0.1.0_STABLE/REVERSI_0_1_0.cpl.json",
+      "bytes": 23558,
+      "sha256": "ba61fe3bc62bbf7421e4e171af9ea91e1a553151a192c6c1876af595704408e6"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/REVERSIAI_v0.3.0_STABLE/README.txt",
+      "destinationPath": "02_GAMES/REVERSIAI_v0.3.0_STABLE/README.txt",
+      "bytes": 504,
+      "sha256": "0b6c43abd76f0a285a5612de8dd72d8e3b2554d3c16493c97d2f10698955f0e0"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/REVERSIAI_v0.3.0_STABLE/REVERSIAI_0_3_0.cpl.json",
+      "destinationPath": "02_GAMES/REVERSIAI_v0.3.0_STABLE/REVERSIAI_0_3_0.cpl.json",
+      "bytes": 129320,
+      "sha256": "dbcb5cd1997e11df1c804ddba4c63aa9467e44e9b778727201e1f79c928c9698"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/NAVAL_v0.1.1_STABLE/NAVAL_0_1_1.cpl.json",
+      "destinationPath": "02_GAMES/NAVAL_v0.1.1_STABLE/NAVAL_0_1_1.cpl.json",
+      "bytes": 26502,
+      "sha256": "b10e06df0f201e880e59569f63d7f16176ff267a156ce9241523c4851aadb69f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/NAVAL_v0.1.1_STABLE/NAVAL_v0.1.1_STABLE.cepr",
+      "destinationPath": "02_GAMES/NAVAL_v0.1.1_STABLE/NAVAL_v0.1.1_STABLE.cepr",
+      "bytes": 7389,
+      "sha256": "97420fa1be0e21626b497a749832dcb2c432098dc244c1dba1df0eb9838dfe79"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/NAVAL_v0.1.1_STABLE/NAVAL_v0.1.1_STABLE.project",
+      "destinationPath": "02_GAMES/NAVAL_v0.1.1_STABLE/NAVAL_v0.1.1_STABLE.project",
+      "bytes": 236,
+      "sha256": "3b354485d7399c200f3a71951484239fb58e20e12cc7082b68a4e9a837bc7217"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/NAVALAI_v0.1.0_STABLE/NAVALAI_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/NAVALAI_v0.1.0_STABLE/NAVALAI_0_1_0.cpl.json",
+      "bytes": 30359,
+      "sha256": "9e09615eb060f96675eaa28bb12778c9456e279b47f855290b0f868a369be060"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/NAVALAI_v0.1.0_STABLE/NAVALAI_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/NAVALAI_v0.1.0_STABLE/NAVALAI_v0.1.0_STABLE.cepr",
+      "bytes": 7927,
+      "sha256": "09494b64b3dfe514f3ece4996bcb7604214c8332851f7f79c7922d5835e2390f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "02_GAMES/NAVALAI_v0.1.0_STABLE/NAVALAI_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/NAVALAI_v0.1.0_STABLE/NAVALAI_v0.1.0_STABLE.project",
+      "bytes": 135,
+      "sha256": "e2ee413804bafc4ed4ed5e0d5ab321183ee1e0417b73dc4b10d04717cf50e10e"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.bin",
+      "destinationPath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.bin",
+      "bytes": 7065,
+      "sha256": "459bf3e58025d8a00d70d44b4980961cf755e44751ced9459cc450b76049a000"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.cepr",
+      "destinationPath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.cepr",
+      "bytes": 6391,
+      "sha256": "3f89c8b2e07aab06c10fe204442b9f5e853ffa7e0a480d62d324489518b857e1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.project",
+      "destinationPath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.project",
+      "bytes": 68,
+      "sha256": "4baf2caab71bcbc5c35746fe5c0d8cbf27932196305d41a754d64f9ac6d9b211"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE_PASTE.txt",
+      "bytes": 14148,
+      "sha256": "2a557f887819d95ba9219bde61fae99477f3d13173a037a9764a6a4e67b1368d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.bin",
+      "destinationPath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.bin",
+      "bytes": 19928,
+      "sha256": "2b76cd859e4a81c33c17024d2916da10bc49f5aeec46943123064ffd82c98b89"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.cepr",
+      "destinationPath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.cepr",
+      "bytes": 4504,
+      "sha256": "c4e732976939d56738a012ad97b8364af03b780e72f4ded6afa75375a17b3c15"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.project",
+      "destinationPath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.project",
+      "bytes": 174,
+      "sha256": "8c21cb5b7b55f1ac8e3dd8c90eebcf186dd74c7b73480af5173b944cb5e27de8"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE_PASTE.txt",
+      "bytes": 39876,
+      "sha256": "482160625e05a22a7529858946c6644c31b11d11f0aee8e9e5b28f5c708c089c"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.bin",
+      "destinationPath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.bin",
+      "bytes": 19176,
+      "sha256": "42d3df7f12eef9cbb8d0abe960e3c44876c9fb7e0d651fe01a36c4400d9295c8"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.cepr",
+      "destinationPath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.cepr",
+      "bytes": 5861,
+      "sha256": "09406d9753f9ebc56278999efe84775fa7dfd94d159f46feb6d222dd2e16c3a7"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.project",
+      "destinationPath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.project",
+      "bytes": 201,
+      "sha256": "56979aa388aa8db4102179062b910f21a23eb4928b286b96f866d12647407554"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE_PASTE.txt",
+      "bytes": 38371,
+      "sha256": "32acf1ef05290aabe5bb4c70bf40cea2741e1ce0b7af3e3074d71fbb51da9ec1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.bin",
+      "destinationPath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.bin",
+      "bytes": 15114,
+      "sha256": "e1d9877465ef0f6685e4b87e5aa41b455aae94644661d293d72b53713557b736"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.cepr",
+      "destinationPath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.cepr",
+      "bytes": 15497,
+      "sha256": "8538bc96186a26ff44272d5b24b5a08932375b425d5681d21a4c521887f690b4"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.project",
+      "destinationPath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.project",
+      "bytes": 161,
+      "sha256": "8220471ed37c58e69835804241a253d762b79fca610a86a01050401c1a51a813"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE_PASTE.txt",
+      "bytes": 30247,
+      "sha256": "79c101585be91b4ac4082fa0d956acbb9aa22026b58fdea65069963215cc94e6"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTS_v0.1.0_RC1/DRAUGHTSTEST_v0.1.0_RC1.cepr",
+      "destinationPath": "02_GAMES/DRAUGHTS_v0.1.0_RC1/DRAUGHTSTEST_v0.1.0_RC1.cepr",
+      "bytes": 5609,
+      "sha256": "d36015569dadd4ef5cdfb0296efe6fb1c5f9b44bb5823e5215877689958f1c5f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTS_v0.1.0_RC1/DRAUGHTSTEST_v0.1.0_RC1.project",
+      "destinationPath": "02_GAMES/DRAUGHTS_v0.1.0_RC1/DRAUGHTSTEST_v0.1.0_RC1.project",
+      "bytes": 141,
+      "sha256": "6934d4e0e3250125e203e814ae7592d7e0929d1cd104a48a043f9fbf41ca197a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTS_v0.1.0_RC1/DRAUGHTS_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/DRAUGHTS_v0.1.0_RC1/DRAUGHTS_0_1_0.cpl.json",
+      "bytes": 68842,
+      "sha256": "cca8935486d791135559d37e7ad6ab6897cc4cf1a52f35bee820f715f1f22a80"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTS_v0.1.0_RC1/DRAUGHTS_v0.1.0_RC1.cepr",
+      "destinationPath": "02_GAMES/DRAUGHTS_v0.1.0_RC1/DRAUGHTS_v0.1.0_RC1.cepr",
+      "bytes": 20046,
+      "sha256": "fc95cb135ce047834a9eee90d08ccc09569af8aeaa008100960188145f7ea8ea"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTS_v0.1.0_RC1/DRAUGHTS_v0.1.0_RC1.project",
+      "destinationPath": "02_GAMES/DRAUGHTS_v0.1.0_RC1/DRAUGHTS_v0.1.0_RC1.project",
+      "bytes": 299,
+      "sha256": "37cf3858a34a8ecf258f99660a1190f2238219ceff99d7dba02a90109902e149"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTS_v0.1.0_RC1/README.txt",
+      "destinationPath": "02_GAMES/DRAUGHTS_v0.1.0_RC1/README.txt",
+      "bytes": 576,
+      "sha256": "4b3dac1feba1b2624f06a71bda3c8a0b75169e28514ca3e0a2f26f8b01d3731b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTSAI_v0.2.1_RC1/DRAUGHTSAI_0_2_1.cpl.json",
+      "destinationPath": "02_GAMES/DRAUGHTSAI_v0.2.1_RC1/DRAUGHTSAI_0_2_1.cpl.json",
+      "bytes": 70260,
+      "sha256": "07099f8237e4d691ab9fc92171c7c52790173d75e803087f8b4c105add098323"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTSAI_v0.2.1_RC1/DRAUGHTSAI_v0.2.1_RC1.cepr",
+      "destinationPath": "02_GAMES/DRAUGHTSAI_v0.2.1_RC1/DRAUGHTSAI_v0.2.1_RC1.cepr",
+      "bytes": 26231,
+      "sha256": "374d7d3621ae943745cbeade5103d0f8af707570872586939dfbff5b7227e965"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DRAUGHTSAI_v0.2.1_RC1/DRAUGHTSAI_v0.2.1_RC1.project",
+      "destinationPath": "02_GAMES/DRAUGHTSAI_v0.2.1_RC1/DRAUGHTSAI_v0.2.1_RC1.project",
+      "bytes": 226,
+      "sha256": "96cca4677d558d9736ed19968e6d7a0d6ee6101577cac73ec17ad760c7ed7849"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DAMAGAME_v0.2.5_RC2/DAMAGAME_v0.2.5_RC2.bin",
+      "destinationPath": "03_APPS/DAMAGAME_v0.2.5_STABLE/DAMAGAME_v0.2.5_STABLE.bin",
+      "bytes": 28156,
+      "sha256": "b8732d3a25d19b851b566bf2df2d244813c140a978c65f12cfd2263a5cba749a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DAMAGAME_v0.2.5_RC2/DAMAGAME_v0.2.5_RC2.cepr",
+      "destinationPath": "03_APPS/DAMAGAME_v0.2.5_STABLE/DAMAGAME_v0.2.5_STABLE.cepr",
+      "bytes": 18018,
+      "sha256": "2cfbd4e27eed1fb57c5b4a2538fc719c3b127d79d50d7068ef3bb611d3eade62"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DAMAGAME_v0.2.5_RC2/DAMAGAME_v0.2.5_RC2.project",
+      "destinationPath": "03_APPS/DAMAGAME_v0.2.5_STABLE/DAMAGAME_v0.2.5_STABLE.project",
+      "bytes": 207,
+      "sha256": "157863fd21899265e043e4d124fab665aad30816c1dda573e535ce6fb7ef4756"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/DAMAGAME_v0.2.5_RC2/DAMAGAME_v0.2.5_RC2_PASTE.txt",
+      "destinationPath": "03_APPS/DAMAGAME_v0.2.5_STABLE/DAMAGAME_v0.2.5_STABLE_PASTE.txt",
+      "bytes": 56331,
+      "sha256": "d106060dae78643d8d9b4e4ff3994ee463488fe6a98f44fcaea9a30365b1925f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERS_v0.1.0_STABLE/CHECKERS_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/CHECKERS_v0.1.0_STABLE/CHECKERS_0_1_0.cpl.json",
+      "bytes": 56604,
+      "sha256": "64196d2ebca4639d660550d75e4547790a3fe73961eaed2badf934a0c8645f68"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERS_v0.1.0_STABLE/CHECKERS_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/CHECKERS_v0.1.0_STABLE/CHECKERS_v0.1.0_STABLE.cepr",
+      "bytes": 15850,
+      "sha256": "ff74f379580fac86a63efa261e67629e79665c329e21abe1b1de44751534853b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERS_v0.1.0_STABLE/CHECKERS_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/CHECKERS_v0.1.0_STABLE/CHECKERS_v0.1.0_STABLE.project",
+      "bytes": 319,
+      "sha256": "8b8359411cda66699bc28365c43f1ed43ebf8f208b1af55c6a8bbc2d100a715d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSAI_v0.1.0_STABLE/CHECKERSAI_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/CHECKERSAI_v0.1.0_STABLE/CHECKERSAI_0_1_0.cpl.json",
+      "bytes": 80075,
+      "sha256": "9084208cde02d6e5e53b96284e49963a0a540fba253245fd9cb47fa7b0552b29"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSAI_v0.1.0_STABLE/CHECKERSAI_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/CHECKERSAI_v0.1.0_STABLE/CHECKERSAI_v0.1.0_STABLE.cepr",
+      "bytes": 27926,
+      "sha256": "cb31e0088a9b89087bfde7c88237e6298a0e4870f7f43edd1cb7c64be846d68f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSAI_v0.1.0_STABLE/CHECKERSAI_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/CHECKERSAI_v0.1.0_STABLE/CHECKERSAI_v0.1.0_STABLE.project",
+      "bytes": 241,
+      "sha256": "4faa926254e6f4832595c356acc98486edebef8537688c4d850a7248fbd29870"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.bin",
+      "destinationPath": "03_APPS/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.bin",
+      "bytes": 27843,
+      "sha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.cepr",
+      "destinationPath": "03_APPS/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.cepr",
+      "bytes": 18399,
+      "sha256": "a3e3c82f6efd78a45f4508ae1c8cbab7ae5cf745db8baf15bf41929165810702"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.project",
+      "destinationPath": "03_APPS/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.project",
+      "bytes": 181,
+      "sha256": "2cef7f003dad8fef37fd5e226ec607a27e0adba87e4c576de18074aef5776be1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE_PASTE.txt",
+      "bytes": 55705,
+      "sha256": "af1f3fa82f0e585375473e0981740b80e842769ee14ccb817c9e37fb6bb55914"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZIL_v0.1.0_STABLE/BRAZIL_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/BRAZIL_v0.1.0_STABLE/BRAZIL_0_1_0.cpl.json",
+      "bytes": 56471,
+      "sha256": "07b2a30208fe56e4d972da04b2db124975895fce5d14f2380edd6a5df413cd4e"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZIL_v0.1.0_STABLE/BRAZIL_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/BRAZIL_v0.1.0_STABLE/BRAZIL_v0.1.0_STABLE.cepr",
+      "bytes": 15238,
+      "sha256": "edd99248ad4ac56f378b82fd730768303682cf64598dc3c2c9728aa9e89e9507"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZIL_v0.1.0_STABLE/BRAZIL_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/BRAZIL_v0.1.0_STABLE/BRAZIL_v0.1.0_STABLE.project",
+      "bytes": 393,
+      "sha256": "64543a1ebdbd6cdb291fa247c46cb74b591defed67aa1817fb59bc1955c360ca"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILAI_v0.1.1_STABLE/BRAZILAI_0_1_1.cpl.json",
+      "destinationPath": "02_GAMES/BRAZILAI_v0.1.1_STABLE/BRAZILAI_0_1_1.cpl.json",
+      "bytes": 90833,
+      "sha256": "0c4a60090519c5600f9179773607e369987098060c0885d0787caa08fb8863bc"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILAI_v0.1.1_STABLE/BRAZILAI_v0.1.1_STABLE.cepr",
+      "destinationPath": "02_GAMES/BRAZILAI_v0.1.1_STABLE/BRAZILAI_v0.1.1_STABLE.cepr",
+      "bytes": 31793,
+      "sha256": "6d7a2e1fb8746372ab427c8fa68f26a0022683d58b10122886f4358afcf4b340"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILAI_v0.1.1_STABLE/BRAZILAI_v0.1.1_STABLE.project",
+      "destinationPath": "02_GAMES/BRAZILAI_v0.1.1_STABLE/BRAZILAI_v0.1.1_STABLE.project",
+      "bytes": 229,
+      "sha256": "75dbf27d07402fc2a0fe399dc3abf760e84e19e4eb841734b5527868120869c1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILDRAW_v0.1.0_STABLE/BRAZILDRAW_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/BRAZILDRAW_v0.1.0_STABLE/BRAZILDRAW_0_1_0.cpl.json",
+      "bytes": 24786,
+      "sha256": "6682e886ee2073a2eff1a3b6c4a147d5f800e15f8f990242e79e9dcdba97a9cb"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILDRAW_v0.1.0_STABLE/BRAZILDRAW_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/BRAZILDRAW_v0.1.0_STABLE/BRAZILDRAW_v0.1.0_STABLE.cepr",
+      "bytes": 8234,
+      "sha256": "f7bf9c5aee50a38597602d92bd537f3fbb233736e66ccc9da7b2d89716603d51"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILDRAW_v0.1.0_STABLE/BRAZILDRAW_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/BRAZILDRAW_v0.1.0_STABLE/BRAZILDRAW_v0.1.0_STABLE.project",
+      "bytes": 151,
+      "sha256": "5de7028cc8f6436adccfed5013c420ffd983490d0baebd959471c6a4b8f1c90c"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.bin",
+      "destinationPath": "03_APPS/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.bin",
+      "bytes": 32219,
+      "sha256": "dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.cepr",
+      "destinationPath": "03_APPS/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.cepr",
+      "bytes": 18992,
+      "sha256": "b92fad52b7a5711401b212a5a93317547f53964c95c3da01af2e32f23a9b5dda"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.project",
+      "destinationPath": "03_APPS/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.project",
+      "bytes": 204,
+      "sha256": "13b739d6564be00342890de2d8fe98a29332bf885ed95c6c4743cfa99fd6a0cf"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE_PASTE.txt",
+      "bytes": 64457,
+      "sha256": "872c8a9505043cbb595f4ce698ebd9162af96f3c180b5bc74aea89b41900cca9"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIAN_v0.1.0_STABLE/RUSSIAN_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/RUSSIAN_v0.1.0_STABLE/RUSSIAN_0_1_0.cpl.json",
+      "bytes": 49204,
+      "sha256": "0d5dc0a864f37cd995636bb9e9ca46e315cfc673a67af52e19f0f0cd16701551"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIAN_v0.1.0_STABLE/RUSSIAN_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/RUSSIAN_v0.1.0_STABLE/RUSSIAN_v0.1.0_STABLE.cepr",
+      "bytes": 13900,
+      "sha256": "d7b12e8853db772bff6cd148b84150c7ff1964fe1f7d0bf94a692051c79e343c"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIAN_v0.1.0_STABLE/RUSSIAN_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/RUSSIAN_v0.1.0_STABLE/RUSSIAN_v0.1.0_STABLE.project",
+      "bytes": 350,
+      "sha256": "d76ad83701b345e0a9878c8e37655f6addc504d41dc13cb3848b312c5a35ae0a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANAI_v0.1.1_STABLE/RUSSIANAI_0_1_1.cpl.json",
+      "destinationPath": "02_GAMES/RUSSIANAI_v0.1.1_STABLE/RUSSIANAI_0_1_1.cpl.json",
+      "bytes": 93988,
+      "sha256": "d0c1c32cb751544d718f634e9c5f080496ef6570758540c711e20653a9fa9341"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANAI_v0.1.1_STABLE/RUSSIANAI_v0.1.1_STABLE.cepr",
+      "destinationPath": "02_GAMES/RUSSIANAI_v0.1.1_STABLE/RUSSIANAI_v0.1.1_STABLE.cepr",
+      "bytes": 30627,
+      "sha256": "1fb26d0c3167ba570440fdac395659e469f74dbf3f9e8bc88406d688e8267206"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANAI_v0.1.1_STABLE/RUSSIANAI_v0.1.1_STABLE.project",
+      "destinationPath": "02_GAMES/RUSSIANAI_v0.1.1_STABLE/RUSSIANAI_v0.1.1_STABLE.project",
+      "bytes": 229,
+      "sha256": "722b9780f1989e1811288bab7a2757484ca7cad1d6df512f3fc9e080f362a36d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANDRAW_v0.1.0_STABLE/RUSSIANDRAW_0_1_0.cpl.json",
+      "destinationPath": "02_GAMES/RUSSIANDRAW_v0.1.0_STABLE/RUSSIANDRAW_0_1_0.cpl.json",
+      "bytes": 25215,
+      "sha256": "f79284708abcf9252763285a0f72779256f17e41aa0eab235f5be1973a3e9fba"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANDRAW_v0.1.0_STABLE/RUSSIANDRAW_v0.1.0_STABLE.cepr",
+      "destinationPath": "02_GAMES/RUSSIANDRAW_v0.1.0_STABLE/RUSSIANDRAW_v0.1.0_STABLE.cepr",
+      "bytes": 8242,
+      "sha256": "583eb82bc7a4f2feebfb829b411e964ceb87bd644d562f6309ac649b0e7543f4"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANDRAW_v0.1.0_STABLE/RUSSIANDRAW_v0.1.0_STABLE.project",
+      "destinationPath": "02_GAMES/RUSSIANDRAW_v0.1.0_STABLE/RUSSIANDRAW_v0.1.0_STABLE.project",
+      "bytes": 151,
+      "sha256": "b03a4f6e76e23fa48a440cf2c8e5840cb9c9dd75192bbee353af0ea5db6ddab1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.bin",
+      "destinationPath": "03_APPS/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.bin",
+      "bytes": 37559,
+      "sha256": "02811ed3d1b1b83f48417d5d773f0ac8e4e8036f3a71d2728bd8e58a6bd78edb"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.cepr",
+      "destinationPath": "03_APPS/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.cepr",
+      "bytes": 22750,
+      "sha256": "90ed06e7f0bcc30df4fb0aef9821c6bc25d2b88ca82e9f380d411bafd7cc7b94"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.project",
+      "destinationPath": "03_APPS/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.project",
+      "bytes": 294,
+      "sha256": "a662692b23c29459d58fa7b1a62d1b87c37b9d9a31113e4bac5350bfb78f60bf"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE_PASTE.txt",
+      "bytes": 75137,
+      "sha256": "e63bbdeec4b81da0f2a5680775bb2e81cb7af7059a46fc3d54ba2cd180c44620"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONAL_v0.1.1_STABLE/INTERNATIONAL_0_1_1.cpl.json",
+      "destinationPath": "02_GAMES/INTERNATIONAL_v0.1.1_STABLE/INTERNATIONAL_0_1_1.cpl.json",
+      "bytes": 75210,
+      "sha256": "aacf1c30f3a5ccedd12cf4a3ef76f9dd46e19a8138a7d7a02b3bf62283d0c7e0"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONAL_v0.1.1_STABLE/INTERNATIONAL_v0.1.1_STABLE.cepr",
+      "destinationPath": "02_GAMES/INTERNATIONAL_v0.1.1_STABLE/INTERNATIONAL_v0.1.1_STABLE.cepr",
+      "bytes": 19904,
+      "sha256": "2e1d012b3597be8f90415b31ab1487a34f70e0857843676cbb8cb03f387cc50f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONAL_v0.1.1_STABLE/INTERNATIONAL_v0.1.1_STABLE.project",
+      "destinationPath": "02_GAMES/INTERNATIONAL_v0.1.1_STABLE/INTERNATIONAL_v0.1.1_STABLE.project",
+      "bytes": 425,
+      "sha256": "c58b6d544a5b65d251966d68397a624792703a697d60ff4a5c6776e535ca592d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALAI_v0.1.2_STABLE/INTERNATIONALAI_0_1_2.cpl.json",
+      "destinationPath": "02_GAMES/INTERNATIONALAI_v0.1.2_STABLE/INTERNATIONALAI_0_1_2.cpl.json",
+      "bytes": 124159,
+      "sha256": "9047f62ec16ed76b385422b963f8349c531b00e04a57e20d4f5a3999bd780237"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALAI_v0.1.2_STABLE/INTERNATIONALAI_v0.1.2_STABLE.cepr",
+      "destinationPath": "02_GAMES/INTERNATIONALAI_v0.1.2_STABLE/INTERNATIONALAI_v0.1.2_STABLE.cepr",
+      "bytes": 40613,
+      "sha256": "7dc4170e4168d9c06f1ce99381555b4ead0a59ad85469cf68222137634fc01a2"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALAI_v0.1.2_STABLE/INTERNATIONALAI_v0.1.2_STABLE.project",
+      "destinationPath": "02_GAMES/INTERNATIONALAI_v0.1.2_STABLE/INTERNATIONALAI_v0.1.2_STABLE.project",
+      "bytes": 253,
+      "sha256": "724f29d506e1a553e6b0404ac61edceddf6c260fe69fd42a6b3915526dc95586"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALDRAW_v0.1.1_STABLE/INTERNATIONALDRAW_0_1_1.cpl.json",
+      "destinationPath": "02_GAMES/INTERNATIONALDRAW_v0.1.1_STABLE/INTERNATIONALDRAW_0_1_1.cpl.json",
+      "bytes": 15460,
+      "sha256": "04c47996cc7167bcdcc802a2f291046179d3d090c17dc3754991b5b0e9f61e13"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALDRAW_v0.1.1_STABLE/INTERNATIONALDRAW_v0.1.1_STABLE.cepr",
+      "destinationPath": "02_GAMES/INTERNATIONALDRAW_v0.1.1_STABLE/INTERNATIONALDRAW_v0.1.1_STABLE.cepr",
+      "bytes": 4626,
+      "sha256": "3a3e527e0a4ecc62a768c7d39e973c9b000f61fd394c4c3a6d22b51751ba0a7b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALDRAW_v0.1.1_STABLE/INTERNATIONALDRAW_v0.1.1_STABLE.project",
+      "destinationPath": "02_GAMES/INTERNATIONALDRAW_v0.1.1_STABLE/INTERNATIONALDRAW_v0.1.1_STABLE.project",
+      "bytes": 184,
+      "sha256": "ff3e95cd015171c5e002059e6e2ca82f424c7d2c6d9a5f2f43f1d6d8ab415f21"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.bin",
+      "destinationPath": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.bin",
+      "bytes": 37217,
+      "sha256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.cepr",
+      "destinationPath": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.cepr",
+      "bytes": 19278,
+      "sha256": "e4d27e1cf0f8fa249645fa25a46e9979a2455e6fb32c9775a51e15603e988bb9"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.project",
+      "destinationPath": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.project",
+      "bytes": 210,
+      "sha256": "f1231dc5567ab63d4aa05baf5f118e25e6c3da747917b8392a2aed8d929721e4"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE_PASTE.txt",
+      "destinationPath": "03_APPS/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE_PASTE.txt",
+      "bytes": 74453,
+      "sha256": "86e9ec2b0478166143db06706132e22411d3336394c660b9ede7c1cc10b09764"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "01_LIBRARY/SUDOKU_v0.2.0_RC1/SUDOKU_0_2_0.cpl.json",
+      "destinationPath": "02_GAMES/SUDOKU_v0.2.0_RC1/SUDOKU_0_2_0.cpl.json",
+      "bytes": 64501,
+      "sha256": "e800ea229c30644d119b73f0f285cb4c0a14d61e566bf3f297ecfb9aee47a8e0"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "01_LIBRARY/SUDOKU_v0.2.0_RC1/SUDOKU_v0.2.0_RC1.cepr",
+      "destinationPath": "02_GAMES/SUDOKU_v0.2.0_RC1/SUDOKU_v0.2.0_RC1.cepr",
+      "bytes": 16015,
+      "sha256": "5304937ed9405a82f4f06a6960fdda7908aa05c608ac79e4ac4be91880a86bb9"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "01_LIBRARY/SUDOKU_v0.2.0_RC1/SUDOKU_v0.2.0_RC1.project",
+      "destinationPath": "02_GAMES/SUDOKU_v0.2.0_RC1/SUDOKU_v0.2.0_RC1.project",
+      "bytes": 288,
+      "sha256": "590a33ebf6998cc278696ca3207c66b934d52b365152ae76e2b75727b1434dfb"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "02_APP/SUDOKUGAME_v0.2.0_RC1/SUDOKUGAME_v0.2.0_RC1.bin",
+      "destinationPath": "03_APPS/SUDOKUGAME_v0.2.0_STABLE/SUDOKUGAME_v0.2.0_STABLE.bin",
+      "bytes": 10163,
+      "sha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "02_APP/SUDOKUGAME_v0.2.0_RC1/SUDOKUGAME_v0.2.0_RC1.cepr",
+      "destinationPath": "03_APPS/SUDOKUGAME_v0.2.0_STABLE/SUDOKUGAME_v0.2.0_STABLE.cepr",
+      "bytes": 5897,
+      "sha256": "78565394614f0d3a5079951e630cf1edc348051c46a25bf5d817f71090d57451"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "02_APP/SUDOKUGAME_v0.2.0_RC1/SUDOKUGAME_v0.2.0_RC1.project",
+      "destinationPath": "03_APPS/SUDOKUGAME_v0.2.0_STABLE/SUDOKUGAME_v0.2.0_STABLE.project",
+      "bytes": 125,
+      "sha256": "7b7ad08f0fba337939706d3688e30ce292b7d833421281887ab7435190e28b2f"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "02_APP/SUDOKUGAME_v0.2.0_RC1/SUDOKUGAME_v0.2.0_RC1_PASTE.txt",
+      "destinationPath": "03_APPS/SUDOKUGAME_v0.2.0_STABLE/SUDOKUGAME_v0.2.0_STABLE_PASTE.txt",
+      "bytes": 20345,
+      "sha256": "7f66776de511962bb4e400d2dc5e8d942fea2abde7b41f44b7989f8687a0a47e"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/browser/FOURGAME_v0.2.2_STABLE_Browser_SDK_0.3.16_Test.html",
+      "destinationPath": "04_BROWSER/FOURGAME_v0.2.2_STABLE_Browser.html",
+      "bytes": 369925,
+      "sha256": "eb517eeb4a0e2bf5d902e5ce3be12c52fbde6ec608b785b66c5047a23dd3cb90"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/browser/REVERSIGAME_v0.3.0_STABLE_Browser_SDK_0.3.16_Test.html",
+      "destinationPath": "04_BROWSER/REVERSIGAME_v0.3.0_STABLE_Browser.html",
+      "bytes": 394652,
+      "sha256": "f1e48d4b89c896483ce8454945ec8a9194d4da4f8a52269c412adf23b036bed3"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/browser/CePrUgna_NAVALGAME_v0.1.3_STABLE_Browser.html",
+      "destinationPath": "04_BROWSER/NAVALGAME_v0.1.3_STABLE_Browser.html",
+      "bytes": 310603,
+      "sha256": "812f8835a975586b19520eb6fa398a3c29365546d564b2f0cb9d16026be3c108"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/BROWSER/CePrUgna_DAMAGAME_v0.2.5_STABLE_Browser.html",
+      "destinationPath": "04_BROWSER/DAMAGAME_v0.2.5_STABLE_Browser.html",
+      "bytes": 418198,
+      "sha256": "dde541fcd18becea38c48046cee150e82eb9e9201c88e078d3f2e270b01fffdc"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/BROWSER/CePrUgna_CHECKERSGAME_v0.1.0_STABLE_Browser.html",
+      "destinationPath": "04_BROWSER/CHECKERSGAME_v0.1.0_STABLE_Browser.html",
+      "bytes": 416160,
+      "sha256": "fdbc2f7fe471ec69e59494c53eae134a4966767b952208132145862cc12288dd"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BROWSER/CePrUgna_BRAZILGAME_v0.1.2_STABLE_Browser.html",
+      "destinationPath": "04_BROWSER/BRAZILGAME_v0.1.2_STABLE_Browser.html",
+      "bytes": 451727,
+      "sha256": "002614e3e61e38d24c936c732b306d1f4bba582f9b6c9bf606c827378547f848"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/BROWSER/CePrUgna_RUSSIANGAME_v0.1.2_STABLE_Browser.html",
+      "destinationPath": "04_BROWSER/RUSSIANGAME_v0.1.2_STABLE_Browser.html",
+      "bytes": 452265,
+      "sha256": "fe3df74107526b016f80aaf025b54a3b20717ab69c206875e658817cbe29be35"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/BROWSER/CePrUgna_INTERNATIONALGAME_v0.1.2_STABLE_Browser.html",
+      "destinationPath": "04_BROWSER/INTERNATIONALGAME_v0.1.2_STABLE_Browser.html",
+      "bytes": 495025,
+      "sha256": "3856b7bdeed6b44187c09dc1fff0529377bdcb8dcab63f05ea672e378cd42f93"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "BROWSER/CePrUgna_SUDOKUGAME_v0.2.0_RC1_Browser.html",
+      "destinationPath": "04_BROWSER/SUDOKUGAME_v0.2.0_STABLE_Browser.html",
+      "bytes": 334138,
+      "sha256": "bb6b6714ce9a135b3144300f0959997b1ee56bb37730298ea31cf3ec4b85aaa2"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/FOURTEST_v0.1.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/FOURTEST_v0.1.0.cepr",
+      "bytes": 3784,
+      "sha256": "0dd115ba77c9ff7566d063db44be0031bfe42749487031e1ca4afb6e76324d2a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/FOURTEST_v0.1.0.project",
+      "destinationPath": "05_TESTS/regression_sources/FOURTEST_v0.1.0.project",
+      "bytes": 101,
+      "sha256": "4fc06e4037f5e94f3b76760973159e8e4a3a28130ec8d42b29b346f1c1c53438"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/GRIDTEST_v0.1.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/GRIDTEST_v0.1.0.cepr",
+      "bytes": 478,
+      "sha256": "6a03383e045a02c05560522a41ff8286c2144b81075b5df0d1e4fdf4b58a98ac"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/GRIDTEST_v0.1.0.project",
+      "destinationPath": "05_TESTS/regression_sources/GRIDTEST_v0.1.0.project",
+      "bytes": 100,
+      "sha256": "2f4975e2c754496d121ab38046bc516892062b14df9a5d22659877b10e6e3aaa"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/NAVALTEST_v0.1.1_STABLE.cepr",
+      "destinationPath": "05_TESTS/regression_sources/NAVALTEST_v0.1.1_STABLE.cepr",
+      "bytes": 4895,
+      "sha256": "93598c35739403618445b6aa1968744661813eb3ca5debc9347482d559b75ecd"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/NAVALTEST_v0.1.1_STABLE.project",
+      "destinationPath": "05_TESTS/regression_sources/NAVALTEST_v0.1.1_STABLE.project",
+      "bytes": 148,
+      "sha256": "709308e895022a9609c2a6b1e79fcf4d46b490176e966e3028b6cb90e6a498b6"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAIBENCH2_v0.2.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/TRISAIBENCH2_v0.2.0.cepr",
+      "bytes": 217,
+      "sha256": "ab94ff3ada1de988293e013792e2c8b4b525eb318d235a2ab8517f223b000a0f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAIBENCH2_v0.2.0.project",
+      "destinationPath": "05_TESTS/regression_sources/TRISAIBENCH2_v0.2.0.project",
+      "bytes": 115,
+      "sha256": "4a722695cd979f040e20365252b67eaeb79c6f90cc5c7b0a6ad9baac13dcc23e"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAIBENCH_v0.2.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/TRISAIBENCH_v0.2.0.cepr",
+      "bytes": 175,
+      "sha256": "80715d4e66482540304ad0ab2d401001a66406aa6d62f6592f1448cdba629c88"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAIBENCH_v0.2.0.project",
+      "destinationPath": "05_TESTS/regression_sources/TRISAIBENCH_v0.2.0.project",
+      "bytes": 111,
+      "sha256": "19e7e11f5e4e6bc2dad82ab20c1b06217406bb3175f17a472056c41d7aa93ebd"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAISTRESS1_v0.2.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/TRISAISTRESS1_v0.2.0.cepr",
+      "bytes": 3599,
+      "sha256": "bf5075d7418cff6c8c1d7baf83a3f6f21873efd4f9ff0294b50242f2ae50c7e1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAISTRESS1_v0.2.0.project",
+      "destinationPath": "05_TESTS/regression_sources/TRISAISTRESS1_v0.2.0.project",
+      "bytes": 106,
+      "sha256": "eb1b45b31ea8cb431f689558e235f570794713635bfcde31403a49df5a4bfec0"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAISTRESS2_v0.2.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/TRISAISTRESS2_v0.2.0.cepr",
+      "bytes": 4841,
+      "sha256": "733623f64108db4dfb58ddf529ec93e373ba53c009eba5db03347b463e717dcb"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAISTRESS2_v0.2.0.project",
+      "destinationPath": "05_TESTS/regression_sources/TRISAISTRESS2_v0.2.0.project",
+      "bytes": 106,
+      "sha256": "4f336651c09af5eda9a483c08f31be826f64e1bf57bbd106a575affc5ef30881"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAITEST_v0.2.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/TRISAITEST_v0.2.0.cepr",
+      "bytes": 1130,
+      "sha256": "c43aaf27ce42a0552ee7bdd200c6ed8c9126f36885d871bcc39d16509bcfa70d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISAITEST_v0.2.0.project",
+      "destinationPath": "05_TESTS/regression_sources/TRISAITEST_v0.2.0.project",
+      "bytes": 100,
+      "sha256": "a5cca7233dca6195d2426c02c8da0c715e4d4cc946a9493338ad138671339e93"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISSELF_v0.2.0.cepr",
+      "destinationPath": "05_TESTS/regression_sources/TRISSELF_v0.2.0.cepr",
+      "bytes": 509,
+      "sha256": "057c420be20b5cd6213ebbee611f62522f90d5f6a960ca2887c87d0b866e061c"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "04_TESTS/sources/TRISSELF_v0.2.0.project",
+      "destinationPath": "05_TESTS/regression_sources/TRISSELF_v0.2.0.project",
+      "bytes": 105,
+      "sha256": "3af9726e71e621f35c4399847bf4915f9531d311d5929a1b7bc9bc5736bef888"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "03_TESTS/RANDOMIZED_UNIQUENESS.json",
+      "destinationPath": "05_TESTS/sudoku/RANDOMIZED_UNIQUENESS.json",
+      "bytes": 363,
+      "sha256": "70c962f0df8858ac41634d82b3b3239a77464a2185740beb69bf72f0e00ba751"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "03_TESTS/RUNTIME_RANDOMIZED.json",
+      "destinationPath": "05_TESTS/sudoku/RUNTIME_RANDOMIZED.json",
+      "bytes": 382,
+      "sha256": "6ec6794ee8bf3f7822ce0e82c059fffd7695b4f900565b58f5617bc909daac87"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "03_TESTS/validate_randomized_uniqueness.py",
+      "destinationPath": "05_TESTS/sudoku/validate_randomized_uniqueness.py",
+      "bytes": 2951,
+      "sha256": "c34bb54d16cfd7fceae7e1af3e672ffa90ddce42b306b7ea495e9c6b939c1260"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "03_TESTS/runtime_randomized_v020.py",
+      "destinationPath": "05_TESTS/sudoku/runtime_randomized_v020.py",
+      "bytes": 3768,
+      "sha256": "534635595b34e175ba4d4895389fe0d7f3238669ddba3fbceb1dfe9026e7ad96"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "BROWSER_BUILD_VALIDATION.json",
+      "destinationPath": "05_TESTS/sudoku/BROWSER_BUILD_VALIDATION.json",
+      "bytes": 844,
+      "sha256": "316a0a6ce68dc961a446343d9594c51c4de352dd9acce494928c4120a4f20e35"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_GRID.txt",
+      "destinationPath": "06_DOCS/core/API_GRID.txt",
+      "bytes": 806,
+      "sha256": "7466115c3184dd272f274bc0cbdd9c352d96ec2c421fa58790085fe544e793e3"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_TRIS.txt",
+      "destinationPath": "06_DOCS/core/API_TRIS.txt",
+      "bytes": 1114,
+      "sha256": "c129af7a76e77a4732e1e79be506792d618c460067493aeca9553d673632b774"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_FOUR.txt",
+      "destinationPath": "06_DOCS/core/API_FOUR.txt",
+      "bytes": 784,
+      "sha256": "06a95c08cf7485f847e40b2730f22c6e31c93a5173371f61f67eb249cac962ac"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_FOURAI.txt",
+      "destinationPath": "06_DOCS/core/API_FOURAI.txt",
+      "bytes": 756,
+      "sha256": "fad677e9a13c41fc1dfe89fc919e676928a77581d2fbac3d7caf3c9cb86c64fd"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_REVERSI.txt",
+      "destinationPath": "06_DOCS/core/API_REVERSI.txt",
+      "bytes": 818,
+      "sha256": "63a8f046d03169220c438f04d636cd14f1f03d71a22778fbe80d109e3c578559"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_REVERSIAI.txt",
+      "destinationPath": "06_DOCS/core/API_REVERSIAI.txt",
+      "bytes": 352,
+      "sha256": "d1167ebc89b61da8a224247aa933ed426591f245493d900eeff12a52b71c7fa8"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_NAVAL.txt",
+      "destinationPath": "06_DOCS/core/API_NAVAL.txt",
+      "bytes": 530,
+      "sha256": "21cb09f9ec64bfb1bdf302564109d38338dab2cde622a39c9ffff64cf0e9f0cb"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/API_NAVALAI.txt",
+      "destinationPath": "06_DOCS/core/API_NAVALAI.txt",
+      "bytes": 952,
+      "sha256": "fd991bd918aa33c68e4cc20fe16e3cba3e3119b96ec51a354c255a115f8daa99"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/CEPR_LIMITS_REGISTER.txt",
+      "destinationPath": "06_DOCS/core/CEPR_LIMITS_REGISTER.txt",
+      "bytes": 3147,
+      "sha256": "0cc77d553f3354c92c212f0ae9619eadbea51514b36b68de8c7283be55f646e1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/FOURAI_ALGORITHM.txt",
+      "destinationPath": "06_DOCS/core/FOURAI_ALGORITHM.txt",
+      "bytes": 3507,
+      "sha256": "58ea289494ed75991eb44ab766414b509bd7c437e5d6df60ccffd54709a9e435"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/FOUR_ORIGIN_AND_LICENSE_NOTES.txt",
+      "destinationPath": "06_DOCS/core/FOUR_ORIGIN_AND_LICENSE_NOTES.txt",
+      "bytes": 651,
+      "sha256": "271fb9c48e9f4a17ea75f833a8e7ef5583f00a0d1b07ca2c7fc86ebd733cf252"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "06_DOCS/FOUR_VALIDATION.txt",
+      "destinationPath": "06_DOCS/core/FOUR_VALIDATION.txt",
+      "bytes": 3414,
+      "sha256": "dbc01c008adea45f4e911a7e04c288da82b91261ff4996e4daf9b611142959bc"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/API_DRAUGHTS.txt",
+      "destinationPath": "06_DOCS/ITALIAN/API_DRAUGHTS.txt",
+      "bytes": 1767,
+      "sha256": "e2c717a13512ab7c728831777823e9783063e30ffd6ef1bf4c577e1c3265187b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/API_DRAUGHTSAI.txt",
+      "destinationPath": "06_DOCS/ITALIAN/API_DRAUGHTSAI.txt",
+      "bytes": 1988,
+      "sha256": "1171fb9d66ad7ffa5982292bd7d689a2e5c5a5141b71a74c7c6f282c01c42a6a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/BUILD_METRICS.json",
+      "destinationPath": "06_DOCS/ITALIAN/BUILD_METRICS.json",
+      "bytes": 2282,
+      "sha256": "a3ed09ba02c6c617848cd509228f0c446c50f86bdb7d3751912f7c5f46b95cbf"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "destinationPath": "06_DOCS/ITALIAN/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "bytes": 660,
+      "sha256": "7c7c795b2168642ed347047d33c9759f2c66c01ed74c7ba281b12604726a3383"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/PROMOTION_MANIFEST_v0.2.5_STABLE.txt",
+      "destinationPath": "06_DOCS/ITALIAN/PROMOTION_MANIFEST_v0.2.5_STABLE.txt",
+      "bytes": 1004,
+      "sha256": "b55f07c4f4a7acb1ee6283faf40431a2a5e62bd6b74d92938da52b836cea3184"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/VALIDATION_AI.txt",
+      "destinationPath": "06_DOCS/ITALIAN/VALIDATION_AI.txt",
+      "bytes": 1035,
+      "sha256": "6c130732361842d46b2af0beb98034e2048bd06c2451739f93a08a411f2162da"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_DRAUGHTS_v0.2.5_STABLE_package/VALIDATION_UI_v0.2.5_STABLE.txt",
+      "destinationPath": "06_DOCS/ITALIAN/VALIDATION_UI_v0.2.5_STABLE.txt",
+      "bytes": 1519,
+      "sha256": "6255f6bb2cfcff757f44dc808ceae38fc39c3862ecfaf5378778a9a745200cc9"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/API_CHECKERS.txt",
+      "destinationPath": "06_DOCS/CHECKERS/API_CHECKERS.txt",
+      "bytes": 1759,
+      "sha256": "ec6e0b95c7fe29ccb4cbd0346e844d5969baf074d6a53af01b88706d0ee2e432"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/API_CHECKERSAI.txt",
+      "destinationPath": "06_DOCS/CHECKERS/API_CHECKERSAI.txt",
+      "bytes": 1963,
+      "sha256": "5f5f250b00078cc676313af4c346a2fbedca69b254b5e9937ebfbb710f7d091e"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/BASELINE_PROVENANCE.txt",
+      "destinationPath": "06_DOCS/CHECKERS/BASELINE_PROVENANCE.txt",
+      "bytes": 711,
+      "sha256": "0d81d4ec9599ef4caa611fbd8d5f3b86d05c2515a62fbb1da8759660dfcab7e5"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/BUILD_METRICS.json",
+      "destinationPath": "06_DOCS/CHECKERS/BUILD_METRICS.json",
+      "bytes": 4920,
+      "sha256": "5346b99556c89a22bd6814cdc91530ecb5f6d6ca08dd3787227c36d3b342dda6"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/CEPR_LANGUAGE_PRESSURE_RC2.txt",
+      "destinationPath": "06_DOCS/CHECKERS/CEPR_LANGUAGE_PRESSURE_RC2.txt",
+      "bytes": 1478,
+      "sha256": "b7072eb2f8f9dd3e33013457036bb9ef95d7d607d7a7d0976121a32817cc1f9a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "destinationPath": "06_DOCS/CHECKERS/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "bytes": 708,
+      "sha256": "ac50e58ac188d39dc2c6e23d6f3252fa8822870fa0c5704cf1e2861e41a6f45a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_CHECKERS_v0.1.0_STABLE_package/VALIDATION.txt",
+      "destinationPath": "06_DOCS/CHECKERS/VALIDATION.txt",
+      "bytes": 847,
+      "sha256": "66410744142a78fa42769700dca136f9711b0ecdfee621a427238e0fc96d02cd"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/API_BRAZIL.txt",
+      "destinationPath": "06_DOCS/BRAZIL/API_BRAZIL.txt",
+      "bytes": 628,
+      "sha256": "d2834987bee5f00f3a489f1050f1b209843c960d68eac2291539df45a085102b"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/API_BRAZILAI.txt",
+      "destinationPath": "06_DOCS/BRAZIL/API_BRAZILAI.txt",
+      "bytes": 487,
+      "sha256": "8e86fa43f4b2b5e5a065e1330ac7d4799c3dc6a928a9f110db53801ec4d7c3de"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/API_BRAZILDRAW.txt",
+      "destinationPath": "06_DOCS/BRAZIL/API_BRAZILDRAW.txt",
+      "bytes": 1079,
+      "sha256": "b95e506bea6c75a4dcb0a935d421c7f94c6c807a3d6358c25e012942e2de4eca"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BASELINE_PROVENANCE.txt",
+      "destinationPath": "06_DOCS/BRAZIL/BASELINE_PROVENANCE.txt",
+      "bytes": 799,
+      "sha256": "47b592a912b31b795c226aed28dbbeae6d65da5ebadf37a23de5feab8b96f322"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/BUILD_METRICS.json",
+      "destinationPath": "06_DOCS/BRAZIL/BUILD_METRICS.json",
+      "bytes": 2372,
+      "sha256": "46a9a1bbb1f86a9643852b67872a88fffff6601c18dc040dca95f8873777fc8e"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "destinationPath": "06_DOCS/BRAZIL/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "bytes": 606,
+      "sha256": "7f0d08c1528aa52d95e87264d73001c4c3f4011ccaeac981986202d8eb336398"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/DRAW_ADJUDICATION_NOTES_v0.1.2_RC1.txt",
+      "destinationPath": "06_DOCS/BRAZIL/DRAW_ADJUDICATION_NOTES_v0.1.2_RC1.txt",
+      "bytes": 1212,
+      "sha256": "4eddc75cc2c6cd05a7edc16bc9cf938e6ede2eaa9c7dcc2d28f430607a44a367"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/LIMITATIONS_STABLE.txt",
+      "destinationPath": "06_DOCS/BRAZIL/LIMITATIONS_STABLE.txt",
+      "bytes": 840,
+      "sha256": "2ef73cfc02db5c14d719557461b78da2e1a7b25cec1d728475158765f7c5ea00"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/OPTIMIZATION_NOTES_v0.1.1_RC1.txt",
+      "destinationPath": "06_DOCS/BRAZIL/OPTIMIZATION_NOTES_v0.1.1_RC1.txt",
+      "bytes": 1094,
+      "sha256": "85df94b4c37f067ebbcfc837ddbc7b7ef11d4e5ac7176e69a8c4a44640dbee28"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/PERFORMANCE_ACCEPTANCE.txt",
+      "destinationPath": "06_DOCS/BRAZIL/PERFORMANCE_ACCEPTANCE.txt",
+      "bytes": 592,
+      "sha256": "6ea5a36d97ed43a8fadd1ceba1f6e40d214703080b1c166a69ceff5208ba4604"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/PROMOTION_PROOF.json",
+      "destinationPath": "06_DOCS/BRAZIL/PROMOTION_PROOF.json",
+      "bytes": 2188,
+      "sha256": "79e2d9948b9dae4ca988ca0e2a86cf219b0581785cbc794215bfd78215eb5367"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/RULE_PROFILE_IDF_BRAZILIAN.txt",
+      "destinationPath": "06_DOCS/BRAZIL/RULE_PROFILE_IDF_BRAZILIAN.txt",
+      "bytes": 2790,
+      "sha256": "1492a0a0b5498a05538ab06d421a8b17698959a135360abb3a41c789d32120f4"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_BRAZIL_v0.1.2_STABLE_package/VALIDATION.txt",
+      "destinationPath": "06_DOCS/BRAZIL/VALIDATION.txt",
+      "bytes": 2120,
+      "sha256": "81f241a52908aa741820f5635da4132901f2fff6126bd6c1ef50b3d68a3d9957"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/API_RUSSIAN.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/API_RUSSIAN.txt",
+      "bytes": 1069,
+      "sha256": "fb397455dbef74b2481e64ace4875b19d1ed89775e9320c089553abeed97dab1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/API_RUSSIANAI.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/API_RUSSIANAI.txt",
+      "bytes": 1113,
+      "sha256": "212e42c251f2fdc0b48f2cc7974f7acb996921779e3f2c03bcb8b501eace1efe"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/API_RUSSIANDRAW.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/API_RUSSIANDRAW.txt",
+      "bytes": 880,
+      "sha256": "84ae901613364e13e80e43eb777f46d0f38c773d6af37c4aa94931849ef1d707"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/BASELINE_PROVENANCE.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/BASELINE_PROVENANCE.txt",
+      "bytes": 842,
+      "sha256": "1b29c5ceb337277a491df84723ce277e1915c3fd35f32c46f36751743d617d4d"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/BUILD_METRICS.json",
+      "destinationPath": "06_DOCS/RUSSIAN/BUILD_METRICS.json",
+      "bytes": 2888,
+      "sha256": "c589e977608ddf83056d8bc82fbe07f573def9dc699a99ff09451afc73dd80cb"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "bytes": 625,
+      "sha256": "644eae0c255b27625aba47ff9c8ac3886bdc59e2fe3aa35817de1ae5eef54304"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/LIMITATIONS_STABLE.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/LIMITATIONS_STABLE.txt",
+      "bytes": 437,
+      "sha256": "7751188abb1d7e3cf534bd467b9d9936aded4e9c606c2036722a6ca49c3446a6"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RULE_PROFILE_IDF_RUSSIAN.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/RULE_PROFILE_IDF_RUSSIAN.txt",
+      "bytes": 1814,
+      "sha256": "d5c931f7226a4531eab1dfaf4dbb99d6e111768c95d38955addb59b8e05dc227"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/RUNTIME_RULE_PROOFS.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/RUNTIME_RULE_PROOFS.txt",
+      "bytes": 893,
+      "sha256": "b40aa709d29378e2f9a10dedbf4c9c8aca766f2cd04ca72cfa235c9e55f201a4"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_RUSSIAN_v0.1.2_STABLE_package/VALIDATION.txt",
+      "destinationPath": "06_DOCS/RUSSIAN/VALIDATION.txt",
+      "bytes": 786,
+      "sha256": "2e383070feb38ba82eaeb50035066b39724bdd53c0287e21c91325435d9170d1"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/API_INTERNATIONAL.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/API_INTERNATIONAL.txt",
+      "bytes": 1850,
+      "sha256": "a5f6e0584f9c8d693678e0fd5cd74e174f7c29f3dfa5ca40676b04a503741f8a"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/API_INTERNATIONALAI.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/API_INTERNATIONALAI.txt",
+      "bytes": 1614,
+      "sha256": "81a4c6d87162e7660c54de376f3db08608fa39dca42ed9bf6188b8c662082cf5"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/API_INTERNATIONALDRAW.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/API_INTERNATIONALDRAW.txt",
+      "bytes": 782,
+      "sha256": "af15c523c7521df1645bbef956907867139a6c5761aa77cacbfa3a88963c0eb3"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/BASELINE_PROVENANCE.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/BASELINE_PROVENANCE.txt",
+      "bytes": 713,
+      "sha256": "8bdfc747f233eaf7bb6552a544b64a85fb18f0086e837c9573c6a6e7858ba7ff"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/BUILD_METRICS.json",
+      "destinationPath": "06_DOCS/INTERNATIONAL/BUILD_METRICS.json",
+      "bytes": 3090,
+      "sha256": "6dfef66d0a656482fa780f8795efe40793b272cf97f940d586c5c229834a9d4f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "bytes": 648,
+      "sha256": "de91b160cbf30284276fabf9ec279d44ca04f1f9929a4775aa1fb8edd165f744"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/LIMITATIONS_STABLE.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/LIMITATIONS_STABLE.txt",
+      "bytes": 839,
+      "sha256": "fb4e1648f4119b7003292943572503c6222ad7d81bb441b563f6464ef26ff947"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/PROMOTION_EQUIVALENCE.json",
+      "destinationPath": "06_DOCS/INTERNATIONAL/PROMOTION_EQUIVALENCE.json",
+      "bytes": 610,
+      "sha256": "ef43d28b13c8932579b3cbf33acad1d127ca60fd7089f8a16d0d93b453690811"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/RELEASE_AUDIT.json",
+      "destinationPath": "06_DOCS/INTERNATIONAL/RELEASE_AUDIT.json",
+      "bytes": 425,
+      "sha256": "9a7a04e00c2ab73ce4e2283eba102ebe2f7678a4974832799fceb975d1356c9f"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/RULE_PROFILE_FMJD_INTERNATIONAL.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/RULE_PROFILE_FMJD_INTERNATIONAL.txt",
+      "bytes": 2335,
+      "sha256": "a8a80f4c6462fbe40e83049d8d947b93ff711716572a5c7943c04b7f32a5fbf0"
+    },
+    {
+      "origin": "Games Suite 0.6.0 STABLE",
+      "sourcePath": "07_DRAUGHTS_VARIANTS/CePrUgna_INTERNATIONAL_v0.1.2_STABLE_package/VALIDATION.txt",
+      "destinationPath": "06_DOCS/INTERNATIONAL/VALIDATION.txt",
+      "bytes": 781,
+      "sha256": "5539a60978ba08972fe18f68c402aae64b185fe54db07b818ca6ee5ddd7f2426"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "04_DOCS/ALGORITHM_RC1.txt",
+      "destinationPath": "06_DOCS/SUDOKU/ALGORITHM_RC1.txt",
+      "bytes": 2110,
+      "sha256": "b2fea1b683b768b7c769379898d852bb163b77f6fadc53a883d8bb75bb107724"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "04_DOCS/API_SUDOKU.txt",
+      "destinationPath": "06_DOCS/SUDOKU/API_SUDOKU.txt",
+      "bytes": 499,
+      "sha256": "c71063114a4f3677768d322b2030381bcc62b82dfef40e74a021aef87b7d1edf"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "04_DOCS/BASELINE_PROVENANCE.txt",
+      "destinationPath": "06_DOCS/SUDOKU/BASELINE_PROVENANCE.txt",
+      "bytes": 522,
+      "sha256": "57fd26c7371b978bab3fed0bc411ac75b7af138214b79fafae3397132bff47d5"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "04_DOCS/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "destinationPath": "06_DOCS/SUDOKU/COPYRIGHT_AND_LICENSE_NOTE.txt",
+      "bytes": 560,
+      "sha256": "b88dfcba075923ce1173fa0b5eb708e171c083fec5f98ac625a5daa33df1c12c"
+    },
+    {
+      "origin": "Sudoku 0.2.0 RC1 accepted package",
+      "sourcePath": "04_DOCS/VALIDATION_RC1.txt",
+      "destinationPath": "06_DOCS/SUDOKU/VALIDATION_RC1.txt",
+      "bytes": 1741,
+      "sha256": "0ba664d02f9efdfba7b12c8a1e73ddcc348c04bf08a01aa7928c44a04e1d7e2d"
+    }
+  ]
+}

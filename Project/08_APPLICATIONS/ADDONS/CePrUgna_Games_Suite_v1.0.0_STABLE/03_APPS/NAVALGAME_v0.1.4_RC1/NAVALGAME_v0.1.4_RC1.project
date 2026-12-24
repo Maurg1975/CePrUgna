@@ -1,0 +1,7 @@
+REM "CePrUgna NAVAL interactive traditional naval guessing game"
+MODULE NAVALGAME
+VERSION 0 1 4
+USE GRID 0.2.2
+USE NAVAL 0.1.1
+USE NAVALAI 0.1.0
+COMMAND RUN RUN

@@ -1,0 +1,18 @@
+{
+  "schema": "ceprugna.experimental.compiler-overlay.v1",
+  "status": "RELEASE CANDIDATE \u2014 NOT STABLE",
+  "base_suite": "2.5.16 STABLE CLEAN SLIM",
+  "base_language": "0.17.5 STABLE",
+  "experimental_language": "0.17.6 LOCALCALL RC1",
+  "active_compiler": "02_TOOLCHAIN/CORE/cepr_lang_core_v0.17.6_LOCALCALL_RC1.js",
+  "active_compiler_sha256": "3e09fda3309a152ab3500c028ae899069dce7fd28bc80af5c09b5c4f961b21e4",
+  "rollback_compiler": "02_TOOLCHAIN/CORE/cepr_lang_core_v0.17.5_STABLE.js",
+  "scope": "compiler/editor/diagnostics only; no OS, ABI, FPGA, Browser Client or FILE changes",
+  "hardware_validation": "NOT RUN",
+  "semantics": {
+    "local_value_call": "FUNCTION DEST [ARG...] == CALL DEST FUNCTION [ARG...]",
+    "local_void_call": "FUNCTION [ARG...] == CALL FUNCTION [ARG...]",
+    "collision": "existing standard operation or namespace takes precedence; explicit CALL disambiguates"
+  },
+  "provenance": "derived from exact CePrUgna Development Suite 2.5.16 STABLE source; historical frozen CePrBench 1.2 sources preserved"
+}

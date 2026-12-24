@@ -1,0 +1,12 @@
+; First program using OS console services.
+DEFINE RUN
+    VAR I U16 0
+    CONSOLE LINE "Hello from CePr!"
+    WHILE LT I 3
+        CONSOLE WRITE "Step "
+        CONSOLE PRINT I 10
+        CONSOLE NL
+        ADD I 1
+    END
+    RETURN
+END

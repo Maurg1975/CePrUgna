@@ -1,0 +1,15 @@
+/* Exact mobile UI script, stub DOM and serialized LINK wire. */
+'use strict';const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const b=path.join(__dirname,'../browser');function node(extra={}){return {disabled:false,value:'',dataset:{},events:{},addEventListener(k,f){this.events[k]=f;},...extra};}
+const enter=node({dataset:{key:'Enter'}}),esc=node({dataset:{key:'Escape'}}),f2=node({dataset:{key:'F2'}}),panel=node({querySelectorAll:()=>[enter,esc,f2],contains:x=>x===field}),field=node(),status=node(),send=node(),line=node(),fit=node({checked:true}),host=node({classList:{toggle:(k,on)=>host.fitted=k==='touch-fit'&&on}});const nodes={touchKeyboard:panel,touchText:field,touchStatus:status,touchSend:send,touchSendLine:line,touchFit:fit,displayHost:host};
+let frames=[],wire=Promise.resolve(),hook=null;const ctx=vm.createContext({window:{},document:{activeElement:field},$:id=>nodes[id],serial:{ready:()=>true},linkInputReady:()=>true,uploadBusy:false,bundledFetching:false,wireEpoch:1,keyboardPressed:new Set(),TextEncoder,encoder:new TextEncoder(),keyFrame:(op,k)=>[1,op,k],C:{buildFrame:(ep,op,data)=>[ep,op,...data]},sendFrame:(frame,valid)=>{wire=wire.then(()=>{if(valid()){frames.push(frame);if(hook)hook(frame);}});return wire;}});
+for(const f of ['mobile_input.js','mobile_ui.js'])vm.runInContext(fs.readFileSync(path.join(b,f),'utf8'),ctx);
+(async()=>{assert(ctx.window.CePrMobile.ownsFocus());await enter.events.click();assert.deepEqual(frames,[[1,1,40],[1,2,40]]);await f2.events.click();assert.deepEqual(frames.slice(-2),[[1,1,59],[1,2,59]]);await esc.events.click();assert.deepEqual(frames.slice(-2),[[1,1,41],[1,2,41]]);
+ field.value='ECHO è';await send.events.click();assert.equal(field.value,'');assert.deepEqual(frames.at(-1),[2,1,...Buffer.from('ECHO è')]);
+ field.value='Smart1';await line.events.click();assert.equal(field.value,'');assert.deepEqual(frames.at(-1),[2,1,...Buffer.from('Smart1\n')]);
+ field.value='';await line.events.click();assert.deepEqual(frames.at(-1),[2,1,10]);
+ let before=frames.length;field.value='bad\nline';await line.events.click();assert.equal(frames.length,before);field.value='é'.repeat(40);await line.events.click();assert.equal(frames.length,before);
+ let n=frames.length;ctx.uploadBusy=true;ctx.window.CePrMobile.refresh();assert(enter.disabled);assert(line.disabled);await enter.events.click();assert.equal(frames.length,n);ctx.uploadBusy=false;ctx.window.CePrMobile.refresh();assert(!enter.disabled);assert(!line.disabled);
+ ctx.keyboardPressed.add(40);await enter.events.click();assert.equal(frames.length,n);ctx.keyboardPressed.clear();
+ hook=()=>{ctx.wireEpoch++;hook=null;};await enter.events.click();assert.equal(frames.length,n+1);assert.match(status.textContent,/session changed/i);
+ fit.events.change();assert(host.fitted);console.log('TOUCH UI MOCK PASS — actual frame pairs, text, SEND LINE including empty and invalid lines, busy, held key, epoch fence and fit toggle');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,320 @@
+; CePrUgna LINK SOUND Lab v0.1.0 RC1
+; Tang Nano 20K producer for SOUND companion profile on AUDIO endpoint 0x07.
+; Plays four sequential oscillator voices and waits for natural-end status events.
+
+ARRAY RX1 BYTE 1 0
+ARRAY RX2 BYTE 2 0
+ARRAY PAYLOAD BYTE 255 0
+ARRAY TX BYTE 64 0
+VAR TXPTR U32 0
+VAR STATE U16 0
+VAR OLDSTATE U16 0
+VAR ACTIVE U16 0
+VAR BYTEV BYTE 0
+VAR ENDPOINT BYTE 0
+VAR OPCODE BYTE 0
+VAR CONTROL BYTE 0
+VAR LENGTHV BYTE 0
+VAR LENGTH_INV BYTE 0
+VAR CHECKSUM U16 0
+VAR WIRESUM U16 0
+VAR I U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR B BYTE 0
+VAR TMP U16 0
+VAR OUTSUM U16 0
+VAR STEP U16 0
+VAR CAPABLE U16 0
+VAR EVENT BYTE 0
+VAR RESULT BYTE 0
+VAR VOICE BYTE 0
+VAR FREQ U32 0
+VAR WAVE BYTE 0
+
+DEFINE RAWBYTE
+    SET GOT 0
+    SET IO 0
+    RECV RX1 1 GOT IO
+    IF EQ IO 0
+        LOAD BYTEV RX1 0
+    END
+    RETURN
+END
+
+DEFINE RESYNC_FROM U16 V U16
+    IF EQ V 206
+        SET STATE 1
+    ELSE
+        SET STATE 0
+    END
+    RETURN 0
+END
+
+DEFINE TX_GET_SOUND_CAP
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 32
+    STORE TX 5 0
+    STORE TX 6 0
+    STORE TX 7 255
+    STORE TX 8 39
+    STORE TX 9 1
+    SEND TX 10 STATUS
+    RETURN
+END
+
+DEFINE TX_CLOSE
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 0
+    STORE TX 4 1
+    STORE TX 5 0
+    STORE TX 6 0
+    STORE TX 7 255
+    STORE TX 8 1
+    STORE TX 9 1
+    SEND TX 10 STATUS
+    RETURN
+END
+
+DEFINE TX_PLAY U16 WV BYTE FV U32
+    ; PLAY_VOICE payload: voice=0, waveform, frequency_mHz U32, volume=80, duration=400 ms.
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 7
+    STORE TX 4 34
+    STORE TX 5 0
+    STORE TX 6 9
+    STORE TX 7 246
+    STORE TX 8 0
+    SET WAVE WV
+    STORE TX 9 WAVE
+    SET FREQ FV
+    SET TXPTR TX
+    STORE TXPTR 10 FREQ
+    STORE TX 14 80
+    STORE TX 15 144
+    STORE TX 16 1
+    SET OUTSUM 0
+    SET I 2
+    WHILE LT I 17
+        LOAD B TX I
+        ADD OUTSUM B
+        ADD I 1
+    END
+    SET TXPTR TX
+    STORE TXPTR 17 OUTSUM
+    SEND TX 19 STATUS
+    RETURN 0
+END
+
+DEFINE PLAY_STEP
+    IF EQ STEP 0
+        CALL TMP TX_PLAY 1 261626
+        RETURN
+    END
+    IF EQ STEP 1
+        CALL TMP TX_PLAY 2 329628
+        RETURN
+    END
+    IF EQ STEP 2
+        CALL TMP TX_PLAY 3 391995
+        RETURN
+    END
+    IF EQ STEP 3
+        CALL TMP TX_PLAY 4 523251
+        RETURN
+    END
+    CALL TX_CLOSE
+    RETURN
+END
+
+DEFINE HANDLE_SOUND_CAP
+    IF NE LENGTHV 16
+        RETURN
+    END
+    ; Require profile 0.1, all four v0.1 waveform bits and >=1 voice.
+    LOAD B PAYLOAD 0
+    IF NE B 0
+        RETURN
+    END
+    LOAD B PAYLOAD 1
+    IF LT B 1
+        RETURN
+    END
+    LOAD B PAYLOAD 2
+    AND B 15
+    IF NE B 15
+        RETURN
+    END
+    LOAD B PAYLOAD 4
+    IF LT B 1
+        RETURN
+    END
+    LOAD B PAYLOAD 5
+    AND B 7
+    IF NE B 7
+        RETURN
+    END
+    SET CAPABLE 1
+    SET STEP 0
+    CALL PLAY_STEP
+    RETURN
+END
+
+DEFINE HANDLE_VOICE_STATUS
+    IF NE LENGTHV 4
+        RETURN
+    END
+    LOAD VOICE PAYLOAD 0
+    IF NE VOICE 0
+        RETURN
+    END
+    LOAD EVENT PAYLOAD 1
+    LOAD RESULT PAYLOAD 2
+    IF NE RESULT 0
+        CALL TX_CLOSE
+        RETURN
+    END
+    IF EQ EVENT 2
+        ADD STEP 1
+        CALL PLAY_STEP
+    END
+    RETURN
+END
+
+DEFINE DISPATCH_FRAME
+    IF EQ ENDPOINT 0
+        IF EQ OPCODE 2
+            IF EQ LENGTHV 0
+                SET ACTIVE 0
+            END
+        END
+        RETURN
+    END
+    IF NE ENDPOINT 7
+        RETURN
+    END
+    IF EQ OPCODE 33
+        CALL HANDLE_SOUND_CAP
+        RETURN
+    END
+    IF EQ OPCODE 35
+        CALL HANDLE_VOICE_STATUS
+        RETURN
+    END
+    RETURN
+END
+
+DEFINE RECEIVE_BODY
+    VAR SUMLO BYTE 0
+    VAR SUMHI BYTE 0
+    SET GOT 0
+    SET IO 0
+    RECV PAYLOAD LENGTHV GOT IO
+    IF NE IO 0
+        SET STATE 0
+        RETURN
+    END
+    SET I 0
+    WHILE LT I LENGTHV
+        LOAD B PAYLOAD I
+        ADD CHECKSUM B
+        ADD I 1
+    END
+    SET GOT 0
+    SET IO 0
+    RECV RX2 2 GOT IO
+    IF NE IO 0
+        SET STATE 0
+        RETURN
+    END
+    LOAD SUMLO RX2 0
+    LOAD SUMHI RX2 1
+    SET WIRESUM SUMHI
+    MUL WIRESUM 256
+    ADD WIRESUM SUMLO
+    IF EQ WIRESUM CHECKSUM
+        CALL DISPATCH_FRAME
+    END
+    SET STATE 0
+    RETURN
+END
+
+DEFINE RUN
+    LINE "OK SOUND LINK 1"
+    SET STATE 0
+    SET ACTIVE 1
+    SET STEP 0
+    SET CAPABLE 0
+    CALL TX_GET_SOUND_CAP
+    WHILE EQ ACTIVE 1
+        CALL RAWBYTE
+        IF EQ IO 0
+            SET OLDSTATE STATE
+            IF EQ OLDSTATE 0
+                IF EQ BYTEV 206
+                    SET STATE 1
+                END
+            END
+            IF EQ OLDSTATE 1
+                IF EQ BYTEV 80
+                    SET CHECKSUM 0
+                    SET STATE 2
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 2
+                IF EQ BYTEV 1
+                    ADD CHECKSUM BYTEV
+                    SET STATE 3
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 3
+                SET ENDPOINT BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 4
+            END
+            IF EQ OLDSTATE 4
+                SET OPCODE BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 5
+            END
+            IF EQ OLDSTATE 5
+                SET CONTROL BYTEV
+                IF EQ CONTROL 0
+                    ADD CHECKSUM BYTEV
+                    SET STATE 6
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 6
+                SET LENGTHV BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 7
+            END
+            IF EQ OLDSTATE 7
+                SET LENGTH_INV BYTEV
+                SET TMP LENGTHV
+                XOR TMP LENGTH_INV
+                IF EQ TMP 255
+                    ADD CHECKSUM BYTEV
+                    CALL RECEIVE_BODY
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+        END
+    END
+    RETURN
+END

@@ -1,0 +1,142 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "TIMER",
+  "version": "0.1.0",
+  "uses": [],
+  "functions": {
+    "RESET": {
+      "name": "RESET",
+      "args": [],
+      "ret": "VOID",
+      "symbol": "cepl_timer_fn_reset",
+      "inline": false
+    },
+    "REQUEST": {
+      "name": "REQUEST",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_request",
+      "inline": false
+    },
+    "ARM": {
+      "name": "ARM",
+      "args": [
+        "U16",
+        "U16",
+        "U32",
+        "U32"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_arm",
+      "inline": false
+    },
+    "CANCEL": {
+      "name": "CANCEL",
+      "args": [
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_cancel",
+      "inline": false
+    },
+    "CANCELALL": {
+      "name": "CANCELALL",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_cancelall",
+      "inline": false
+    },
+    "DECODE": {
+      "name": "DECODE",
+      "args": [
+        "U16",
+        "U16",
+        "U32",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_decode",
+      "inline": false
+    },
+    "READY": {
+      "name": "READY",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_ready",
+      "inline": false
+    },
+    "KIND": {
+      "name": "KIND",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_kind",
+      "inline": false
+    },
+    "ID": {
+      "name": "ID",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_id",
+      "inline": false
+    },
+    "EVENT": {
+      "name": "EVENT",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_event",
+      "inline": false
+    },
+    "STATUS": {
+      "name": "STATUS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_status",
+      "inline": false
+    },
+    "SEQUENCE": {
+      "name": "SEQUENCE",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_timer_fn_sequence",
+      "inline": false
+    },
+    "MISSED": {
+      "name": "MISSED",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_missed",
+      "inline": false
+    },
+    "MAXTIMERS": {
+      "name": "MAXTIMERS",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_maxtimers",
+      "inline": false
+    },
+    "MINPERIOD": {
+      "name": "MINPERIOD",
+      "args": [],
+      "ret": "U16",
+      "symbol": "cepl_timer_fn_minperiod",
+      "inline": false
+    },
+    "MAXDELAY": {
+      "name": "MAXDELAY",
+      "args": [],
+      "ret": "U32",
+      "symbol": "cepl_timer_fn_maxdelay",
+      "inline": false
+    }
+  },
+  "source": "cepl_timer_fn_reset:\n    MOV R0,#0\n    LEA A1,cepl_timer_data_has_cap\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_cap_max\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_cap_min_period\n    MOV [A1],R0\n    MOV A0,#0\n    LEA A1,cepl_timer_data_cap_max_delay\n    MOV [A1],A0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_last_id\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_last_event\n    MOV [A1],R0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_last_status\n    MOV [A1],R0\n    MOV A0,#0\n    LEA A1,cepl_timer_data_last_sequence\n    MOV [A1],A0\n    MOV R0,#0\n    LEA A1,cepl_timer_data_last_missed\n    MOV [A1],R0\ncepl_timer_fn_reset_return_0:\n    RET A2\ncepl_timer_fn_request:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#8\n    MOV R1,#1\n    MOV R2,#0\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_timer_event_bounded_17\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_timer_event_done_18\ncepl_timer_event_bounded_17:\n    LEA A0,cepl_timer_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_timer_abi_after_19\n    JMP A1\ncepl_timer_abi_after_19:\ncepl_timer_event_done_18:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_timer_fn_request_return_1:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_timer_fn_pack8:\n    ADD A3,#-20\n    MOV [A3],R0\n    MOV [A3+4],R1\n    MOV A0,A3\n    ADD A0,#8\n    MOV R1,#1\n    MOV R2,#0\ncepl_timer_local_fill_20:\n    JZ R1,cepl_timer_local_fill_done_21\n    MOV [A0],R2\n    ADD A0,#2\n    ADD R1,#-1\n    JMP cepl_timer_local_fill_20\ncepl_timer_local_fill_done_21:\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV R0,[A3+4]\n    MOV [A0],R0\n    MOV A0,A3\n    ADD A0,#8\n    MOV A1,A3\n    ADD A1,#12\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+16],R0\n    LEA A0,cepl_timer_array_tx\n    MOV R1,[A3]\n    ADD A0,R1\n    MOV R0,[A3+16]\n    MOV R1,[A0]\n    MOV R2,#0xFF00\n    NAND R1,R2\n    NAND R1,R1\n    NAND R1,R1\n    NAND R0,R0\n    NAND R1,R0\n    MOV [A0],R1\n    NAND R0,R0\ncepl_timer_fn_pack8_return_2:\n    ADD A3,#20\n    RET A2\ncepl_timer_fn_arm:\n    ADD A3,#-32\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV A2,A3\n    ADD A2,#16\n    MOV [A2],A1\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#24\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#7\n    MOV R1,[A3+4]\n    LT R0,R1\n    JZ R0,cepl_timer_if_end_22\n    MOV R0,#262\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_22:\n    MOV R0,#1\n    MOV R1,[A3+8]\n    LT R0,R1\n    JZ R0,cepl_timer_if_end_23\n    MOV R0,#263\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_23:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_timer_u32_eq_zero_25\n    MOV R0,#0\n    JMP cepl_timer_u32_eq_done_26\ncepl_timer_u32_eq_zero_25:\n    MOV R0,#1\ncepl_timer_u32_eq_done_26:\n    JZ R0,cepl_timer_if_end_24\n    MOV R0,#264\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_24:\n    MOV R0,#60000\n    MOV R1,#0\n    MOV R2,[A3+12]\n    MOV R3,[A3+14]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_timer_u32_lt_heq_28\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_timer_u32_lt_done_29\ncepl_timer_u32_lt_heq_28:\n    MOV R2,[A3+12]\n    MOV R3,[A3+14]\n    LT R0,R2\ncepl_timer_u32_lt_done_29:\n    JZ R0,cepl_timer_if_end_27\n    MOV R0,#264\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_27:\n    MOV R0,[A3+8]\n    JZ R0,cepl_timer_eq_zero_true_32\n    JMP cepl_timer_if_else_30\ncepl_timer_eq_zero_true_32:\n    MOV R0,[A3+16]\n    MOV R1,[A3+18]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_timer_u32_eq_zero_34\n    MOV R0,#1\n    JMP cepl_timer_u32_eq_done_35\ncepl_timer_u32_eq_zero_34:\n    MOV R0,#0\ncepl_timer_u32_eq_done_35:\n    JZ R0,cepl_timer_if_end_33\n    MOV R0,#265\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_33:\n    JMP cepl_timer_if_end_31\ncepl_timer_if_else_30:\n    MOV R0,[A3+16]\n    MOV R1,[A3+18]\n    MOV R2,#20\n    MOV R3,#0\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_timer_u32_lt_heq_37\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_timer_u32_lt_done_38\ncepl_timer_u32_lt_heq_37:\n    MOV R2,#20\n    MOV R3,#0\n    LT R0,R2\ncepl_timer_u32_lt_done_38:\n    JZ R0,cepl_timer_if_end_36\n    MOV R0,#265\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_36:\n    MOV R0,#60000\n    MOV R1,#0\n    MOV R2,[A3+16]\n    MOV R3,[A3+18]\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_timer_u32_lt_heq_40\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_timer_u32_lt_done_41\ncepl_timer_u32_lt_heq_40:\n    MOV R2,[A3+16]\n    MOV R3,[A3+18]\n    LT R0,R2\ncepl_timer_u32_lt_done_41:\n    JZ R0,cepl_timer_if_end_39\n    MOV R0,#265\n    JMP cepl_timer_fn_arm_return_3\ncepl_timer_if_end_39:\ncepl_timer_if_end_31:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_timer_fn_pack8\n    MOV R0,#1\n    MOV R1,[A3+8]\n    CALL A2,cepl_timer_fn_pack8\n    LEA A0,cepl_timer_array_tx\n    MOV A1,A3\n    ADD A1,#24\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#24\n    MOV A0,[A1]\n    ADD A0,#2\n    ADD A3,#-4\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#16\n    MOV A1,[A0]\n    MOV A0,[A3]\n    ADD A3,#4\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#24\n    MOV A0,[A1]\n    ADD A0,#6\n    ADD A3,#-4\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#20\n    MOV A1,[A0]\n    MOV A0,[A3]\n    ADD A3,#4\n    MOV [A0],A1\n    MOV R0,#8\n    MOV R1,#3\n    MOV R2,#10\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_timer_event_bounded_42\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_timer_event_done_43\ncepl_timer_event_bounded_42:\n    LEA A0,cepl_timer_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_timer_abi_after_44\n    JMP A1\ncepl_timer_abi_after_44:\ncepl_timer_event_done_43:\n    MOV [A3+20],R2\n    MOV R0,[A3+20]\ncepl_timer_fn_arm_return_3:\n    MOV A2,[A3]\n    ADD A3,#32\n    RET A2\ncepl_timer_fn_cancel:\n    ADD A3,#-16\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV R0,#0\n    MOV [A3+8],R0\n    MOV R0,#0\n    MOV [A3+12],R0\n    MOV R0,#7\n    MOV R1,[A3+4]\n    LT R0,R1\n    JZ R0,cepl_timer_if_end_45\n    MOV R0,#262\n    JMP cepl_timer_fn_cancel_return_4\ncepl_timer_if_end_45:\n    MOV R0,#0\n    MOV R1,[A3+4]\n    CALL A2,cepl_timer_fn_pack8\n    MOV R0,#8\n    MOV R1,#4\n    MOV R2,#1\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_timer_event_bounded_46\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_timer_event_done_47\ncepl_timer_event_bounded_46:\n    LEA A0,cepl_timer_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_timer_abi_after_48\n    JMP A1\ncepl_timer_abi_after_48:\ncepl_timer_event_done_47:\n    MOV [A3+8],R2\n    MOV R0,[A3+8]\ncepl_timer_fn_cancel_return_4:\n    MOV A2,[A3]\n    ADD A3,#16\n    RET A2\ncepl_timer_fn_cancelall:\n    ADD A3,#-8\n    MOV [A3],A2\n    MOV R0,#0\n    MOV [A3+4],R0\n    MOV R0,#8\n    MOV R1,#5\n    MOV R2,#0\n    MOV R3,#10\n    LT R3,R2\n    JZ R3,cepl_timer_event_bounded_49\n    MOV R0,#0\n    MOV R1,#0\n    MOV R3,#0\n    MOV R2,#1\n    JMP cepl_timer_event_done_50\ncepl_timer_event_bounded_49:\n    LEA A0,cepl_timer_array_tx\n    MOV A1,#ABI_EVENT_SEND\n    LEA A2,cepl_timer_abi_after_51\n    JMP A1\ncepl_timer_abi_after_51:\ncepl_timer_event_done_50:\n    MOV [A3+4],R2\n    MOV R0,[A3+4]\ncepl_timer_fn_cancelall_return_5:\n    MOV A2,[A3]\n    ADD A3,#8\n    RET A2\ncepl_timer_fn_decode:\n    ADD A3,#-72\n    MOV [A3],A2\n    MOV [A3+4],R0\n    MOV [A3+8],R1\n    MOV A2,A3\n    ADD A2,#12\n    MOV [A2],A0\n    MOV [A3+16],R2\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV R0,#0\n    MOV [A3+28],R0\n    MOV R0,#0\n    MOV [A3+32],R0\n    MOV R0,#0\n    MOV [A3+36],R0\n    MOV R0,#0\n    MOV [A3+40],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#44\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+48],R0\n    MOV R0,#0\n    MOV [A3+52],R0\n    MOV R0,#0\n    MOV [A3+56],R0\n    MOV R0,#0\n    MOV [A3+60],R0\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#64\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+68],R0\n    MOV R0,[A3+4]\n    MOV R1,#8\n    SUB R0,R1\n    JZ R0,cepl_timer_if_end_52\n    MOV R0,#256\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_52:\n    MOV R0,[A3+8]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_timer_if_end_53\n    MOV R0,[A3+8]\n    MOV R1,#6\n    SUB R0,R1\n    JZ R0,cepl_timer_if_end_54\n    MOV R0,#256\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_54:\ncepl_timer_if_end_53:\n    MOV R0,[A3+12]\n    MOV R1,[A3+14]\n    MOV R2,#0\n    MOV R3,#0\n    SUB R0,R2\n    SUB R1,R3\n    NAND R0,R0\n    NAND R1,R1\n    NAND R0,R1\n    JZ R0,cepl_timer_u32_eq_zero_56\n    MOV R0,#0\n    JMP cepl_timer_u32_eq_done_57\ncepl_timer_u32_eq_zero_56:\n    MOV R0,#1\ncepl_timer_u32_eq_done_57:\n    JZ R0,cepl_timer_if_end_55\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_55:\n    MOV R0,[A3+8]\n    MOV R1,#2\n    SUB R0,R1\n    JZ R0,cepl_timer_eq_true_59\n    JMP cepl_timer_if_end_58\ncepl_timer_eq_true_59:\n    MOV R0,[A3+16]\n    MOV R1,#12\n    SUB R0,R1\n    JZ R0,cepl_timer_if_end_60\n    MOV R0,#257\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_60:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+28],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+32],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+36],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A0]\n    MOV [A3+40],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#8\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#44\n    MOV [A0],A1\n    MOV R0,[A3+20]\n    JZ R0,cepl_timer_if_end_61\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_61:\n    MOV R0,[A3+24]\n    MOV R1,#1\n    LT R0,R1\n    JZ R0,cepl_timer_if_end_62\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_62:\n    MOV R0,[A3+28]\n    JZ R0,cepl_timer_eq_zero_true_64\n    JMP cepl_timer_if_end_63\ncepl_timer_eq_zero_true_64:\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_63:\n    MOV R0,[A3+36]\n    JZ R0,cepl_timer_eq_zero_true_66\n    JMP cepl_timer_if_end_65\ncepl_timer_eq_zero_true_66:\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_65:\n    MOV R0,[A3+40]\n    JZ R0,cepl_timer_eq_zero_true_68\n    JMP cepl_timer_if_end_67\ncepl_timer_eq_zero_true_68:\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_67:\n    MOV R0,[A3+44]\n    MOV R1,[A3+46]\n    MOV R2,#1\n    MOV R3,#0\n    MOV R2,R1\n    SUB R2,R3\n    JZ R2,cepl_timer_u32_lt_heq_70\n    LT R1,R3\n    MOV R0,R1\n    JMP cepl_timer_u32_lt_done_71\ncepl_timer_u32_lt_heq_70:\n    MOV R2,#1\n    MOV R3,#0\n    LT R0,R2\ncepl_timer_u32_lt_done_71:\n    JZ R0,cepl_timer_if_end_69\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_69:\n    MOV R0,[A3+28]\n    LEA A1,cepl_timer_data_cap_max\n    MOV [A1],R0\n    MOV R0,[A3+40]\n    LEA A1,cepl_timer_data_cap_min_period\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#44\n    MOV A0,[A1]\n    LEA A1,cepl_timer_data_cap_max_delay\n    MOV [A1],A0\n    MOV R0,#1\n    LEA A1,cepl_timer_data_has_cap\n    MOV [A1],R0\n    MOV R0,#1\n    LEA A1,cepl_timer_data_last_kind\n    MOV [A1],R0\n    MOV R0,#0\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_58:\n    MOV R0,[A3+16]\n    MOV R1,#10\n    SUB R0,R1\n    JZ R0,cepl_timer_if_end_72\n    MOV R0,#257\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_72:\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+48],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#1\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+52],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#2\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+56],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#3\n    MOV R0,[A0]\n    MOV R1,#0x00FF\n    NAND R0,R1\n    NAND R0,R0\n    MOV [A3+60],R0\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#64\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#12\n    MOV A0,[A1]\n    ADD A0,#8\n    MOV R0,[A0]\n    MOV [A3+68],R0\n    MOV R0,[A3+60]\n    JZ R0,cepl_timer_if_end_73\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_73:\n    MOV R0,#3\n    MOV R1,[A3+52]\n    LT R0,R1\n    JZ R0,cepl_timer_if_end_74\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_74:\n    MOV R0,[A3+52]\n    JZ R0,cepl_timer_eq_zero_true_77\n    JMP cepl_timer_if_else_75\ncepl_timer_eq_zero_true_77:\n    MOV R0,[A3+56]\n    JZ R0,cepl_timer_eq_zero_true_79\n    JMP cepl_timer_if_end_78\ncepl_timer_eq_zero_true_79:\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_78:\n    JMP cepl_timer_if_end_76\ncepl_timer_if_else_75:\n    MOV R0,[A3+56]\n    JZ R0,cepl_timer_if_end_80\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_80:\n    MOV R0,#7\n    MOV R1,[A3+48]\n    LT R0,R1\n    JZ R0,cepl_timer_if_end_81\n    MOV R0,#258\n    JMP cepl_timer_fn_decode_return_6\ncepl_timer_if_end_81:\ncepl_timer_if_end_76:\n    MOV R0,#2\n    LEA A1,cepl_timer_data_last_kind\n    MOV [A1],R0\n    MOV R0,[A3+48]\n    LEA A1,cepl_timer_data_last_id\n    MOV [A1],R0\n    MOV R0,[A3+52]\n    LEA A1,cepl_timer_data_last_event\n    MOV [A1],R0\n    MOV R0,[A3+56]\n    LEA A1,cepl_timer_data_last_status\n    MOV [A1],R0\n    MOV A1,A3\n    ADD A1,#64\n    MOV A0,[A1]\n    LEA A1,cepl_timer_data_last_sequence\n    MOV [A1],A0\n    MOV R0,[A3+68]\n    LEA A1,cepl_timer_data_last_missed\n    MOV [A1],R0\n    MOV R0,#0\ncepl_timer_fn_decode_return_6:\n    MOV A2,[A3]\n    ADD A3,#72\n    RET A2\ncepl_timer_fn_ready:\n    LEA A0,cepl_timer_data_has_cap\n    MOV R0,[A0]\ncepl_timer_fn_ready_return_7:\n    RET A2\ncepl_timer_fn_kind:\n    LEA A0,cepl_timer_data_last_kind\n    MOV R0,[A0]\ncepl_timer_fn_kind_return_8:\n    RET A2\ncepl_timer_fn_id:\n    LEA A0,cepl_timer_data_last_id\n    MOV R0,[A0]\ncepl_timer_fn_id_return_9:\n    RET A2\ncepl_timer_fn_event:\n    LEA A0,cepl_timer_data_last_event\n    MOV R0,[A0]\ncepl_timer_fn_event_return_10:\n    RET A2\ncepl_timer_fn_status:\n    LEA A0,cepl_timer_data_last_status\n    MOV R0,[A0]\ncepl_timer_fn_status_return_11:\n    RET A2\ncepl_timer_fn_sequence:\n    LEA A1,cepl_timer_data_last_sequence\n    MOV A0,[A1]\ncepl_timer_fn_sequence_return_12:\n    RET A2\ncepl_timer_fn_missed:\n    LEA A0,cepl_timer_data_last_missed\n    MOV R0,[A0]\ncepl_timer_fn_missed_return_13:\n    RET A2\ncepl_timer_fn_maxtimers:\n    LEA A0,cepl_timer_data_cap_max\n    MOV R0,[A0]\ncepl_timer_fn_maxtimers_return_14:\n    RET A2\ncepl_timer_fn_minperiod:\n    LEA A0,cepl_timer_data_cap_min_period\n    MOV R0,[A0]\ncepl_timer_fn_minperiod_return_15:\n    RET A2\ncepl_timer_fn_maxdelay:\n    LEA A1,cepl_timer_data_cap_max_delay\n    MOV A0,[A1]\ncepl_timer_fn_maxdelay_return_16:\n    RET A2\n; ---- language scalar data ----\ncepl_timer_data_has_cap: .word 0\ncepl_timer_data_cap_max: .word 0\ncepl_timer_data_cap_min_period: .word 0\ncepl_timer_data_cap_max_delay: .word 0,0\ncepl_timer_data_last_kind: .word 0\ncepl_timer_data_last_id: .word 0\ncepl_timer_data_last_event: .word 0\ncepl_timer_data_last_status: .word 0\ncepl_timer_data_last_sequence: .word 0,0\ncepl_timer_data_last_missed: .word 0\n; ---- language arrays ----\ncepl_timer_array_tx: .byte 0,0,0,0,0,0,0,0,0,0\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    0,
+    1,
+    0
+  ]
+}

@@ -1,0 +1,24 @@
+RUSSIANAI 0.1.1 STABLE public API
+===============================
+THINK G PLAYER LEVEL       search a move and return path length (0 = none/error)
+PATH INDEX                 return square INDEX from the last THINK path
+RESET                      clear AI exact-position root history
+NOTE G TURN                append a root position to AI history
+REPCOUNT G TURN            count matching stored root positions
+
+Levels:
+1 Easy   depth 1
+2 Medium depth 2
+3 Hard   adaptive depth 2/3 plus tactical extension
+
+THINK stores an entire legal move in its path. Multiple captures appear as the
+starting square followed by every landing square. All legal Russian capture
+continuations are branched.
+
+v0.1.1 optimization note
+------------------------
+Search computes the mandatory-capture flag once per node. After a candidate is
+validated, private fast-path helpers reproduce the RUSSIAN PLAY/CONT mutation
+without repeating whole-board HASCAP scans. Promotion occurs immediately after
+every capture landing, before continuation is tested, preserving Russian IDF
+4.14 and allowing immediate continuation as a flying king.

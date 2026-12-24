@@ -1,0 +1,294 @@
+; INPUTDEMO: one EVENT AWAIT owner; INPUT never reads the transport.
+; VECTOR capabilities are dispatched by the same loop, not VECTOR QUERY.
+ARRAY FRAME BYTE 255 0
+ARRAY REQUEST BYTE 1 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR ST U16 0
+VAR IO U16 0
+VAR KIND U16 0
+VAR KEY U16 0
+VAR CHANGED U16 0
+VAR X U16 0x8000
+VAR Y U16 0x8000
+VAR READY U16 0
+VAR STOP U16 0
+VAR FAILURE U16 0
+VAR OTHER U16 0
+VAR TEXT_EVENTS U16 0
+VAR REJECTED U16 0
+
+DEFINE SHIFT U16 VALUE U16 DELTA U16
+    VAR SPACE U16 0
+    VAR MAG U16 0
+    IF LT DELTA 0x8000
+        SET SPACE 0xFFFF
+        SUB SPACE VALUE
+        IF LT SPACE DELTA
+            RETURN 0xFFFF
+        END
+        ADD VALUE DELTA
+    ELSE
+        SET MAG 0
+        SUB MAG DELTA
+        IF LT VALUE MAG
+            RETURN 0
+        END
+        SUB VALUE MAG
+    END
+    RETURN VALUE
+END
+
+DEFINE DRAW
+    VAR MASK U16 0
+    VAR BUTTON U16 0
+    VAR SPACE U16 0
+    VAR COLOR U32 0x0000FFFF
+    IF EQ READY 0
+        RETURN
+    END
+    INPUT BUTTONS MASK
+    BIT AND MASK 1
+    INPUT PRESSED BUTTON 0
+    BIT OR MASK BUTTON
+    INPUT DOWN SPACE 44
+    BIT OR MASK SPACE
+    IF NZ MASK
+        SET COLOR 0x00FF40A0
+    END
+    VECTOR BEGIN ST
+    IF NE ST 0
+        SET FAILURE ST
+        SET STOP 1
+        RETURN
+    END
+    VECTOR COLOR ST COLOR
+    IF NE ST 0
+        SET FAILURE ST
+        SET STOP 1
+        RETURN
+    END
+    VECTOR MOVE ST 0x8000 0x8000
+    IF NE ST 0
+        SET FAILURE ST
+        SET STOP 1
+        RETURN
+    END
+    VECTOR LINE ST X Y
+    IF NE ST 0
+        SET FAILURE ST
+        SET STOP 1
+        RETURN
+    END
+    VECTOR END ST
+    IF NE ST 0
+        SET FAILURE ST
+        SET STOP 1
+    END
+    RETURN
+END
+
+DEFINE ON_CAPABILITIES
+    VAR P U32 0
+    VAR ITEMS U16 0
+    VAR AX U16 0
+    VAR AY U16 0
+    VAR FLAGS U16 0
+    IF NE LEN 8
+        SET FAILURE 300
+        SET STOP 1
+        RETURN
+    END
+    SET P FRAME
+    LOAD ITEMS P 0
+    LOAD AX P 2
+    LOAD AY P 4
+    LOAD FLAGS P 6
+    BIT AND FLAGS 3
+    IF LT ITEMS 4
+        SET FAILURE 300
+    END
+    IF EQ AX 0
+        SET FAILURE 300
+    END
+    IF EQ AY 0
+        SET FAILURE 300
+    END
+    IF NE FLAGS 3
+        SET FAILURE 300
+    END
+    IF NE FAILURE 0
+        SET STOP 1
+        RETURN
+    END
+    IF EQ READY 0
+        VECTOR CLEAR ST 0x00000000
+        IF NE ST 0
+            SET FAILURE ST
+            SET STOP 1
+            RETURN
+        END
+    END
+    SET READY 1
+    CALL DRAW
+    RETURN
+END
+
+DEFINE ON_INPUT
+    VAR V U16 0
+    VAR W U16 0
+    INPUT DECODE ST EP OP FRAME LEN
+    IF NE ST 0
+        IF EQ ST 256
+            ADD OTHER 1
+        ELSE
+            ADD REJECTED 1
+        END
+        RETURN
+    END
+    INPUT KIND KIND
+    IF EQ KIND 1
+        INPUT KEY KEY
+        IF EQ KEY 41
+            SET STOP 1
+            RETURN
+        END
+        INPUT KEYCHANGE CHANGED
+        IF NZ CHANGED
+            IF EQ KEY 80
+                CALL X SHIFT X 0xF800
+            END
+            IF EQ KEY 79
+                CALL X SHIFT X 2048
+            END
+            IF EQ KEY 82
+                CALL Y SHIFT Y 0xF800
+            END
+            IF EQ KEY 81
+                CALL Y SHIFT Y 2048
+            END
+        END
+    END
+    IF EQ KIND 4
+        INPUT X X
+        INPUT Y Y
+    END
+    IF EQ KIND 5
+        INPUT DX V
+        INPUT DY W
+        CALL X SHIFT X V
+        CALL Y SHIFT Y W
+    END
+    IF EQ KIND 7
+        INPUT DY V
+        IF NZ V
+            IF LT V 0x8000
+                CALL Y SHIFT Y 2048
+            ELSE
+                CALL Y SHIFT Y 0xF800
+            END
+        END
+    END
+    IF EQ KIND 8
+        INPUT AXES V
+        IF LT 1 V
+            INPUT AXISNORM X 0
+            INPUT AXISNORM Y 1
+        END
+    END
+    IF EQ KIND 9
+        SET X 0x8000
+        SET Y 0x8000
+    END
+    IF EQ KIND 10
+        ADD TEXT_EVENTS 1
+    END
+    CALL DRAW
+    RETURN
+END
+
+; Application dispatch policy: this demo has no DATA/audio consumer.
+; Such events are explicitly counted here, never hidden inside INPUT.
+DEFINE ON_OTHER
+    ADD OTHER 1
+    RETURN
+END
+
+DEFINE RUN
+    INPUT RESET
+    SET X 0x8000
+    SET Y 0x8000
+    SET READY 0
+    SET STOP 0
+    SET FAILURE 0
+    SET OTHER 0
+    SET TEXT_EVENTS 0
+    SET REJECTED 0
+    CONSOLE LINE "INPUTDEMO - VECTOR VIEW; ARROWS / POINTER / GAMEPAD; SPACE / PRIMARY; ESC"
+    EVENT PUBLISH 5 9 REQUEST 0 ST
+    IF NE ST 0
+        CONSOLE LINE "ERR VECTOR REQUEST"
+        RETURN
+    END
+    INPUT INTEREST ST 3
+    IF NE ST 0
+        CONSOLE LINE "ERR INPUT INTEREST"
+        RETURN
+    END
+    WHILE EQ STOP 0
+        EVENT AWAIT FRAME 255 EP OP LEN IO
+        IF NE IO 0
+            SET FAILURE IO
+            SET STOP 1
+        ELSE
+            IF EQ EP 0
+                IF EQ OP 3
+                    SET FAILURE 301
+                    SET STOP 1
+                ELSE
+                    CALL ON_OTHER
+                END
+            ELSE
+                IF EQ EP 5
+                    IF EQ OP 10
+                        CALL ON_CAPABILITIES
+                    ELSE
+                        CALL ON_OTHER
+                    END
+                ELSE
+                    IF EQ EP 1
+                        CALL ON_INPUT
+                    ELSE
+                        IF EQ EP 2
+                            CALL ON_INPUT
+                        ELSE
+                            CALL ON_OTHER
+                        END
+                    END
+                END
+            END
+        END
+    END
+    INPUT INTEREST ST 0
+    IF NE ST 0
+        SET FAILURE ST
+    END
+    WRITE "TEXT EVENTS "
+    PRINT TEXT_EVENTS 10
+    NL
+    WRITE "OTHER EVENTS "
+    PRINT OTHER 10
+    NL
+    WRITE "REJECTED INPUT "
+    PRINT REJECTED 10
+    NL
+    IF EQ FAILURE 0
+        CONSOLE LINE "INPUTDEMO OK"
+    ELSE
+        WRITE "INPUTDEMO ERROR "
+        PRINT FAILURE 10
+        NL
+    END
+    RETURN
+END

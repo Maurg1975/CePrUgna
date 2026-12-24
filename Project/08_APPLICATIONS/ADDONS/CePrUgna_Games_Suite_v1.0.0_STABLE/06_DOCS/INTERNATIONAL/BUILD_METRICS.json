@@ -1,0 +1,125 @@
+{
+  "release": "CePrUgna INTERNATIONAL v0.1.2 STABLE",
+  "components": {
+    "GRID": "0.2.2 STABLE",
+    "INTERNATIONAL": "0.1.1 STABLE",
+    "INTERNATIONALAI": "0.1.2 STABLE",
+    "INTERNATIONALDRAW": "0.1.1 STABLE",
+    "INTERNATIONALGAME": "0.1.2 STABLE"
+  },
+  "canonicalModule": {
+    "bytes": 37217,
+    "sum16": "0x3BB0",
+    "sha256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+    "picAudit": "PASS",
+    "symbolicChecks": 13617,
+    "warnings": [],
+    "load": "LOAD 37217 0x3BB0"
+  },
+  "runtimeValidation": {
+    "rules": {
+      "status": "PASS",
+      "instructions": 900000,
+      "ill": 0,
+      "fault": false
+    },
+    "ai": {
+      "status": "PASS",
+      "instructions": 750000,
+      "ill": 0,
+      "fault": false
+    },
+    "draw": {
+      "status": "PASS",
+      "instructions": 1450000,
+      "ill": 0,
+      "fault": false
+    },
+    "strength": {
+      "status": "PASS",
+      "instructions": 48250000,
+      "ill": 0,
+      "fault": false
+    },
+    "gameHuman": {
+      "status": "PASS",
+      "instructions": 200000,
+      "ill": 0,
+      "fault": false
+    },
+    "gameAI": {
+      "status": "PASS",
+      "instructions": 7050000,
+      "ill": 0,
+      "fault": false
+    }
+  },
+  "performance": {
+    "openingHard": {
+      "v0.1.1": 26803564,
+      "v0.1.2": 26884423,
+      "ratio_new_over_old": 1.003
+    },
+    "manualTacticalFailurePosition": {
+      "description": "White 5 men vs Black 4 men + king B1, White to move; v0.1.1 Hard played D3-E4 and allowed B1-F5-D7-B9 (3 captures)",
+      "v0.1.1": {
+        "instructions": 24648594,
+        "pathSquares": [
+          37,
+          33
+        ],
+        "path": "D3-E4"
+      },
+      "v0.1.2": {
+        "instructions": 48216279,
+        "pathSquares": [
+          37,
+          32
+        ],
+        "path": "D3-C4"
+      },
+      "status": "FIXED_BEHAVIOR"
+    },
+    "manualTwoVsOnePosition": {
+      "description": "White king D3 + man J1 vs Black king C6, White Hard to move",
+      "v0.1.1": {
+        "instructions": 118408262,
+        "pathSquares": [
+          50,
+          45
+        ],
+        "path": "J1-I2"
+      },
+      "v0.1.2": {
+        "instructions": 43654647,
+        "pathSquares": [
+          37,
+          21
+        ],
+        "path": "D3-A6"
+      },
+      "speedup": 2.712
+    }
+  },
+  "browser": {
+    "status": "PASS",
+    "canonicalBytes": 37217,
+    "browserRebuildBytes": 37217,
+    "canonicalSUM16": "0x3BB0",
+    "browserRebuildSUM16": "0x3BB0",
+    "canonicalSHA256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+    "browserRebuildSHA256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+    "byteForByteIdentical": true,
+    "picAudit": "PASS",
+    "symbolicChecks": 13617,
+    "warnings": [],
+    "embeddedProjectExact": true,
+    "embeddedSourceExact": true
+  },
+  "userAcceptance": {
+    "v0.1.2_RC1_full_Hard_vs_Medium": "PASS (~15 min, White Hard won)",
+    "additional_games": "PASS (user reported satisfactory)",
+    "promotionRequested": true
+  },
+  "promotionEquivalence": "PASS"
+}

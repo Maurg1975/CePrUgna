@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "scope": "Actual JS CPU, firmware, OS, loaded CPM6, LINK and endpoint receivers; simulated monotonic clock, stub audio and renderer; no real browser or hardware",
+  "results": [
+    {
+      "mode": "cancel",
+      "aspect": [
+        3,
+        4
+      ],
+      "status": "PASS",
+      "clock_ms": 240,
+      "retired": 5620000,
+      "isa_faults": 0,
+      "notes": 3,
+      "batches": 1,
+      "waves": 4,
+      "peak": 3,
+      "scenes": 1,
+      "views": [
+        "vector",
+        "terminal"
+      ],
+      "commit": 0,
+      "cancels": 1,
+      "wire_timer_fired": 0,
+      "vectorBytes": 293,
+      "itemsPerFrame": 140,
+      "committedAt": null,
+      "text": "\nCePrUgna OS 0.16.0 DYNREG RC1\nR4A32 ISA 3.0\nType HELP.\n> LOAD 30091 0x9ebf\nSEND DATA\nLOADED MUSICDEMO\n+ MUSICDEMO RUN\n> MUSICDEMO RUN\nMUSICDEMO 0.3.0 CHRISTMAS VECTOR RC9 - STAR OF BETHLEHEM - 62 BPM\nMUSIC WAVE: 4 VOICES / 4 WAVE SLOTS LOADED BY CEPR\nVECTOR ASPECT 3:4\nMUSIC SYNC: CLOCK REANCHORED AFTER WAVE UPLOAD\nDISPLAY SELECT VECTOR - ACK FROM CLIENT\nMUSICDEMO CANCELLED\n> "
+    },
+    {
+      "mode": "full",
+      "aspect": [
+        3,
+        4
+      ],
+      "status": "PASS",
+      "clock_ms": 208800,
+      "retired": 285400000,
+      "isa_faults": 0,
+      "notes": 1191,
+      "batches": 216,
+      "waves": 4,
+      "peak": 18,
+      "scenes": 869,
+      "views": [
+        "vector",
+        "terminal"
+      ],
+      "commit": 1,
+      "cancels": 1,
+      "wire_timer_fired": 0,
+      "vectorBytes": 1693523,
+      "itemsPerFrame": 140,
+      "committedAt": 203760,
+      "text": "\nCePrUgna OS 0.16.0 DYNREG RC1\nR4A32 ISA 3.0\nType HELP.\n> LOAD 30091 0x9ebf\nSEND DATA\nLOADED MUSICDEMO\n+ MUSICDEMO RUN\n> MUSICDEMO RUN\nMUSICDEMO 0.3.0 CHRISTMAS VECTOR RC9 - STAR OF BETHLEHEM - 62 BPM\nMUSIC WAVE: 4 VOICES / 4 WAVE SLOTS LOADED BY CEPR\nVECTOR ASPECT 3:4\nMUSIC SYNC: CLOCK REANCHORED AFTER WAVE UPLOAD\nDISPLAY SELECT VECTOR - ACK FROM CLIENT\nMUSICDEMO QUEUED 1191 LATE 0\nMUSICDEMO FINISHED\nACCEPTED 1191 LATE 0 TIMER MISSED 0 GRAPH FRAMES 869 GRAPH MISSED 0 MUSIC RETRIES 0\n> "
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "release": "0.8.0 STABLE",
+  "baseline": "0.7.1 STABLE",
+  "date": "2026-09-17",
+  "baseArchive": {
+    "bytes": 1239872,
+    "sha256": "629d90561e8b354c45809268aff515184eb35168af87088bfd650d7b1ce18e79"
+  },
+  "selectedChessArchive": {
+    "canonicalName": "CePrUgna_CHESS_v0.1.4_RC2_package.zip",
+    "bytes": 310691,
+    "sha256": "d810f92a3ba1c1e363ad71ffbfe90214fe793016ab1abb1755f762f655fd74b4"
+  },
+  "selectionPolicy": "Integrate exactly the user-selected RC2; do not import changes from later CHESS candidates.",
+  "existingApplications": [
+    {
+      "name": "BRAZILGAME",
+      "bytes": 32219,
+      "sum16": "0x5BC6",
+      "sha256": "dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3",
+      "identityPreserved": true
+    },
+    {
+      "name": "CHECKERSGAME",
+      "bytes": 27843,
+      "sum16": "0xE087",
+      "sha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096",
+      "identityPreserved": true
+    },
+    {
+      "name": "DAMAGAME",
+      "bytes": 28156,
+      "sum16": "0x20A4",
+      "sha256": "b8732d3a25d19b851b566bf2df2d244813c140a978c65f12cfd2263a5cba749a",
+      "identityPreserved": true
+    },
+    {
+      "name": "FOURGAME",
+      "bytes": 19928,
+      "sum16": "0x69CE",
+      "sha256": "2b76cd859e4a81c33c17024d2916da10bc49f5aeec46943123064ffd82c98b89",
+      "identityPreserved": true
+    },
+    {
+      "name": "INTERNATIONALGAME",
+      "bytes": 37217,
+      "sum16": "0x3BB0",
+      "sha256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+      "identityPreserved": true
+    },
+    {
+      "name": "NAVALGAME",
+      "bytes": 15114,
+      "sum16": "0xEC80",
+      "sha256": "e1d9877465ef0f6685e4b87e5aa41b455aae94644661d293d72b53713557b736",
+      "identityPreserved": true
+    },
+    {
+      "name": "REVERSIGAME",
+      "bytes": 19176,
+      "sum16": "0x263B",
+      "sha256": "42d3df7f12eef9cbb8d0abe960e3c44876c9fb7e0d651fe01a36c4400d9295c8",
+      "identityPreserved": true
+    },
+    {
+      "name": "RUSSIANGAME",
+      "bytes": 37559,
+      "sum16": "0x757F",
+      "sha256": "02811ed3d1b1b83f48417d5d773f0ac8e4e8036f3a71d2728bd8e58a6bd78edb",
+      "identityPreserved": true
+    },
+    {
+      "name": "SUDOKUGAME",
+      "bytes": 10163,
+      "sum16": "0x5A31",
+      "sha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20",
+      "identityPreserved": true
+    },
+    {
+      "name": "TRISGAME",
+      "bytes": 7065,
+      "sum16": "0x027E",
+      "sha256": "459bf3e58025d8a00d70d44b4980961cf755e44751ced9459cc450b76049a000",
+      "identityPreserved": true
+    }
+  ],
+  "existingApplicationBinaryChanges": 0,
+  "chessArtifacts": [
+    {
+      "sourcePath": "01_CHESS/CHESS_0_1_2.cpl.json",
+      "destinationPath": "02_GAMES/CHESS_v0.1.2_RC3/CHESS_0_1_2.cpl.json",
+      "bytes": 76999,
+      "sha256": "68b4907353c3c1b5603436e35c20da7ef38c90dc1e59f460c0b2f55b5f0252ec",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "01_CHESS/CHESS_v0.1.2_RC3.cepr",
+      "destinationPath": "02_GAMES/CHESS_v0.1.2_RC3/CHESS_v0.1.2_RC3.cepr",
+      "bytes": 27707,
+      "sha256": "41f472e01f242738502f609efbe445f8a339be58c48aeb0058365145fbea9582",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "01_CHESS/CHESS_v0.1.2_RC3.project",
+      "destinationPath": "02_GAMES/CHESS_v0.1.2_RC3/CHESS_v0.1.2_RC3.project",
+      "bytes": 349,
+      "sha256": "c4fc125d1ddc3a4b0d6e824681a157cebcdc98b0fd4cb14bbe3ec800aa920c68",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "02_CHESSAI/CHESSAI_0_1_4.cpl.json",
+      "destinationPath": "02_GAMES/CHESSAI_v0.1.4_RC1/CHESSAI_0_1_4.cpl.json",
+      "bytes": 128745,
+      "sha256": "6b8a636203f9717ed3f0db8f2c5afb0296c4a899592a07af59e5d5205c639a4f",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "02_CHESSAI/CHESSAI_v0.1.4_RC1.cepr",
+      "destinationPath": "02_GAMES/CHESSAI_v0.1.4_RC1/CHESSAI_v0.1.4_RC1.cepr",
+      "bytes": 38776,
+      "sha256": "3ee59cbd0ffd9cfe3158de6aa118a9d2d2ab2841a73210f718a871f3a5c518ac",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "02_CHESSAI/CHESSAI_v0.1.4_RC1.project",
+      "destinationPath": "02_GAMES/CHESSAI_v0.1.4_RC1/CHESSAI_v0.1.4_RC1.project",
+      "bytes": 265,
+      "sha256": "2ab3734a449c8945efa77a8690baf5045bea347b1e804228e141b4d506e18717",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "03_CHESSGAME/CHESSGAME_v0.1.4_RC2.bin",
+      "destinationPath": "03_APPS/CHESSGAME_v0.1.4_STABLE/CHESSGAME_v0.1.4_STABLE.bin",
+      "bytes": 30102,
+      "sha256": "5c383639f222c938dac1eef39c95e1f41a57c017b6849f182f1510feb6d6b6e9",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "03_CHESSGAME/CHESSGAME_v0.1.4_RC2.cepr",
+      "destinationPath": "03_APPS/CHESSGAME_v0.1.4_STABLE/CHESSGAME_v0.1.4_STABLE.cepr",
+      "bytes": 10007,
+      "sha256": "076fbc2018e10e2ed9466d613e39d81ba14a96e8aaa5be8c2b6f6e9effe7699b",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "03_CHESSGAME/CHESSGAME_v0.1.4_RC2.project",
+      "destinationPath": "03_APPS/CHESSGAME_v0.1.4_STABLE/CHESSGAME_v0.1.4_STABLE.project",
+      "bytes": 150,
+      "sha256": "bd8ab91a71d3841deb2eeb861f6ddf2e24c4c099f1960c2dc3c60a05c4ad33ed",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "03_CHESSGAME/CHESSGAME_v0.1.4_RC2_PASTE.txt",
+      "destinationPath": "03_APPS/CHESSGAME_v0.1.4_STABLE/CHESSGAME_v0.1.4_STABLE_PASTE.txt",
+      "bytes": 60223,
+      "sha256": "fda6dccb9f0826d418debd1b1f597c2be9e2f229eaf629d3b87b53846ff561ad",
+      "identityPreserved": true
+    },
+    {
+      "sourcePath": "04_BROWSER/CHESSGAME_v0.1.4_RC2_Browser.html",
+      "destinationPath": "04_BROWSER/CHESSGAME_v0.1.4_STABLE_Browser.html",
+      "bytes": 473759,
+      "sha256": "c23e818b53a44c2e65451595700f4e67963410476d522af733e31dca78a74b0a",
+      "identityPreserved": true
+    }
+  ],
+  "chessPayloadByteChanges": 0,
+  "chessValidationEvidence": {
+    "build": "PASS; rebuild/source/browser/PASTE identity, PIC PASS, 30102 bytes",
+    "regressions": "21/21 PASS",
+    "generatorAndDelta": "PASS",
+    "tacticalRegressions": "PASS",
+    "rc2ShellDisplaySmoke": "PASS (black pawns o, white pawns P)",
+    "fullValidatePlay": "inherited RC1/RC2 evidence retained; consolidation performs no algorithmic change",
+    "physicalTangDuringConsolidation": "not rerun"
+  }
+}

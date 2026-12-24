@@ -1,0 +1,422 @@
+; DIALOG 0.1.0 RC1. Single owner of FORM 0.2.0. No heap or event loop.
+; Phase 0 closed, 1 configuring, 2 active, 3 decided, 4 failed.
+; Kinds 1 information, 2 warning, 3 error, 4 confirm, 5 save changes.
+; Outcomes 0 pending, 1 OK / primary, 2 cancel, 3 discard.
+VAR PHASE U16 0
+VAR MODE U16 0
+VAR ANSWER U16 0
+VAR ACTIVE U16 0
+VAR FIRST U16 0
+VAR LAST U16 0
+VAR X U16 0
+VAR Y U16 0
+VAR COUNT U16 0
+VAR USED U16 0
+VAR MEASURED U16 0
+ARRAY WORK BYTE 256 0
+ARRAY LINES BYTE 512 0
+
+DEFINE CLOSE U16
+    VAR R U16 0
+    IF NE PHASE 0
+        FORM CLOSE R
+    END
+    SET PHASE 0
+    SET ANSWER 0
+    SET COUNT 0
+    SET USED 0
+    RETURN R
+END
+DEFINE FAIL U16 CODE U16
+    SET PHASE 4
+    SET ANSWER 0
+    RETURN CODE
+END
+DEFINE LABEL U16 ID U16 DY U16 S STR
+    VAR R U16 0
+    VAR ROW U16 0
+    SET ROW Y
+    ADD ROW DY
+    FORM LABEL R ID ROW X 60
+    IF EQ R 0
+        FORM CAPTION R ID S
+    END
+    RETURN R
+END
+; Count scalar starts. FORM also validates the full UTF-8 string.
+DEFINE CHECK U16 S STR MAXW U16
+    VAR R U16 0
+    VAR W U16 0
+    VAR I U16 0
+    VAR C BYTE 0
+    VAR NONBLANK U16 0
+    TEXT TEXTCOPY WORK S R
+    IF NE R 0
+        RETURN 6
+    END
+    LOAD C WORK 0
+    WHILE NE C 0
+        IF NE C 32
+            SET NONBLANK 1
+        END
+        IF LT C 128
+            ADD W 1
+        ELSE
+            IF LE 192 C
+                ADD W 1
+            END
+        END
+        ADD I 1
+        LOAD C WORK I
+    END
+    IF EQ NONBLANK 0
+        RETURN 6
+    END
+    SET MEASURED W
+    IF LT MAXW W
+        RETURN 5
+    END
+    RETURN 0
+END
+DEFINE OPEN_UI U16 COLS U16 ROWS U16 K U16 TITLE STR
+    VAR R U16 0
+    VAR TMP U16 0
+    VAR HEAD STR 0
+    IF NE PHASE 0
+        RETURN 2
+    END
+    IF EQ K 0
+        RETURN 3
+    END
+    IF LT 5 K
+        RETURN 3
+    END
+    IF LT COLS 64
+        RETURN 5
+    END
+    IF LT ROWS 16
+        RETURN 5
+    END
+    CALL R CHECK TITLE 60
+    IF NE R 0
+        RETURN R
+    END
+    FORM BEGIN_UI R COLS ROWS
+    IF NE R 0
+        RETURN R
+    END
+    SET PHASE 1
+    SET MODE K
+    SET ANSWER 0
+    SET COUNT 0
+    SET USED 0
+    SET X COLS
+    SUB X 60
+    SHR X
+    SET Y ROWS
+    SUB Y 13
+    SHR Y
+    SET HEAD "[i]  INFORMATION"
+    IF EQ K 2
+        SET HEAD "[!]  WARNING"
+    END
+    IF EQ K 3
+        SET HEAD "[x]  ERROR"
+    END
+    IF EQ K 4
+        SET HEAD "[?]  CONFIRM"
+    END
+    IF EQ K 5
+        SET HEAD "[?]  UNSAVED CHANGES"
+    END
+    CALL R LABEL 1 0 HEAD
+    IF EQ R 0
+        CALL R LABEL 2 1 "------------------------------------------------------------"
+    END
+    IF EQ R 0
+        CALL R LABEL 3 3 TITLE
+    END
+    IF EQ R 0
+        CALL R LABEL 8 9 "------------------------------------------------------------"
+    END
+    IF NE R 0
+        CALL TMP CLOSE
+    END
+    RETURN R
+END
+
+; One paragraph per PARAGRAPH. Use a word boundary when possible, otherwise
+; cut on a UTF-8 scalar boundary. Never abbreviate any decision text.
+DEFINE AFTER U16 I U16
+    VAR C BYTE 0
+    ADD I 1
+    LOAD C WORK I
+    WHILE LE 128 C
+        IF LE 192 C
+            RETURN I
+        END
+        ADD I 1
+        LOAD C WORK I
+    END
+    RETURN I
+END
+DEFINE APPEND U16 S STR
+    VAR R U16 0
+    VAR N U16 0
+    VAR I U16 0
+    VAR C BYTE 0
+    VAR W U16 0
+    VAR LIMIT U16 0
+    VAR STARTPOS U16 0
+    VAR BREAKPOS U16 0
+    VAR ID U16 0
+    VAR DY U16 0
+    VAR P U32 0
+    VAR V STR 0
+    CALL R CHECK S 255
+    IF NE R 0
+        RETURN R
+    END
+    TEXT LENGTH N WORK
+    WHILE LT I N
+        LOAD C WORK I
+        WHILE EQ C 32
+            ADD I 1
+            LOAD C WORK I
+        END
+        IF EQ I N
+            RETURN 0
+        END
+        IF EQ COUNT 4
+            RETURN 4
+        END
+        SET ID COUNT
+        ADD ID 4
+        SET DY COUNT
+        ADD DY 5
+        ; Validate the full input with FORM before installing the slice.
+        CALL R LABEL ID DY S
+        IF NE R 0
+            RETURN R
+        END
+        SET W 0
+        SET BREAKPOS 0
+        SET STARTPOS I
+        SET LIMIT N
+        WHILE LT I LIMIT
+            LOAD C WORK I
+            IF EQ C 32
+                SET BREAKPOS I
+            END
+            IF EQ W 60
+                IF NE BREAKPOS 0
+                    SET I BREAKPOS
+                END
+                SET LIMIT 0
+            ELSE
+                ADD W 1
+                CALL I AFTER I
+            END
+        END
+        SET P LINES
+        ADD P USED
+        WHILE LT STARTPOS I
+            IF LE 511 USED
+                RETURN 4
+            END
+            LOAD C WORK STARTPOS
+            STORE LINES USED C
+            ADD USED 1
+            ADD STARTPOS 1
+        END
+        STORE LINES USED 0
+        ADD USED 1
+        SET V P
+        FORM CAPTION R ID V
+        IF NE R 0
+            RETURN R
+        END
+        ADD COUNT 1
+    END
+    RETURN 0
+END
+DEFINE ADD_TEXT U16 S STR
+    VAR R U16 0
+    IF NE PHASE 1
+        RETURN 1
+    END
+    CALL R APPEND S
+    IF NE R 0
+        SET PHASE 4
+    END
+    RETURN R
+END
+
+DEFINE BUTTON U16 ID U16 OFFSET U16 W U16 S STR
+    VAR R U16 0
+    VAR ROW U16 0
+    VAR COL U16 0
+    SET ROW Y
+    ADD ROW 10
+    SET COL X
+    ADD COL OFFSET
+    FORM BUTTON R ID ROW COL W
+    IF EQ R 0
+        FORM CAPTION R ID S
+    END
+    RETURN R
+END
+; Button IDs in visual order. First is always the safe default.
+DEFINE CONFIGURE U16 PRIMARY STR
+    VAR R U16 0
+    SET FIRST 10
+    SET LAST 10
+    IF EQ COUNT 0
+        RETURN 3
+    END
+    IF NE MODE 4
+        TEXT COMPARE R PRIMARY ""
+        IF NE R 0
+            RETURN 3
+        END
+    END
+    IF LT MODE 4
+        CALL R BUTTON 10 0 6 "OK"
+        IF EQ R 0
+            CALL R LABEL 9 12 "Enter  OK       Esc  Close"
+        END
+    ELSE
+        CALL R BUTTON 10 0 10 "Cancel"
+        IF NE R 0
+            RETURN R
+        END
+        IF EQ MODE 4
+            CALL R CHECK PRIMARY 16
+            IF NE R 0
+                RETURN R
+            END
+            TEXT COMPARE R PRIMARY "Cancel"
+            IF EQ R 0
+                RETURN 3
+            END
+            SET LAST 11
+            ADD MEASURED 4
+            CALL R BUTTON 11 14 MEASURED PRIMARY
+        ELSE
+            SET LAST 12
+            CALL R BUTTON 11 14 11 "Discard"
+            IF EQ R 0
+                CALL R BUTTON 12 29 8 "Save"
+            END
+        END
+        IF EQ R 0
+            CALL R LABEL 9 12 "Tab or arrows  Choose       Enter  Select       Esc  Cancel"
+        END
+    END
+    IF NE R 0
+        RETURN R
+    END
+    SET ACTIVE FIRST
+    FORM START R FIRST
+    RETURN R
+END
+DEFINE START U16 PRIMARY STR
+    VAR R U16 0
+    IF NE PHASE 1
+        RETURN 1
+    END
+    CALL R CONFIGURE PRIMARY
+    IF NE R 0
+        SET PHASE 4
+        RETURN R
+    END
+    SET PHASE 2
+    RETURN 0
+END
+DEFINE STEP U16
+    VAR R U16 0
+    VAR A U16 0
+    VAR ID U16 0
+    VAR K U16 0
+    VAR TARGET U16 0
+    IF NE PHASE 2
+        RETURN 1
+    END
+    FORM STEP R
+    IF NE R 0
+        SET PHASE 4
+        RETURN R
+    END
+    FORM ACTION A
+    FORM SOURCE ID
+    IF EQ A 2
+        SET ACTIVE ID
+        RETURN 0
+    END
+    IF EQ A 4
+        SET ANSWER 2
+        SET PHASE 3
+        RETURN 0
+    END
+    IF EQ A 5
+        IF NE ACTIVE ID
+            CALL R FAIL 7
+            RETURN R
+        END
+        SET ANSWER 1
+        IF LE 4 MODE
+            IF EQ ID FIRST
+                SET ANSWER 2
+            ELSE
+                IF NE ID LAST
+                    SET ANSWER 3
+                END
+            END
+        END
+        SET PHASE 3
+        RETURN 0
+    END
+    ; A generic form ACCEPT (F2) must not press a dialog button.
+    IF NE A 0
+        RETURN 0
+    END
+    INPUT KIND K
+    IF NE K 1
+        RETURN 0
+    END
+    INPUT KEY K
+    SET TARGET ACTIVE
+    IF EQ K 79
+        IF LT ACTIVE LAST
+            ADD TARGET 1
+        END
+    END
+    IF EQ K 80
+        IF LT FIRST ACTIVE
+            SUB TARGET 1
+        END
+    END
+    IF NE TARGET ACTIVE
+        FORM FOCUS R TARGET
+        IF NE R 0
+            SET PHASE 4
+            RETURN R
+        END
+        SET ACTIVE TARGET
+    END
+    RETURN 0
+END
+DEFINE PAINT U16
+    VAR R U16 0
+    IF NE PHASE 2
+        RETURN 1
+    END
+    FORM PAINT R
+    IF NE R 0
+        SET PHASE 4
+    END
+    RETURN R
+END
+DEFINE RESULT U16
+    RETURN ANSWER
+END

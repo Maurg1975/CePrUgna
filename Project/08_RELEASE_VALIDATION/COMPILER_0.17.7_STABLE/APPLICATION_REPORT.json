@@ -1,0 +1,52 @@
+[
+  {
+    "name": "EDITOR",
+    "kind": "MODULE",
+    "stable_bytes": 104402,
+    "rc1_bytes": 104402,
+    "rc3_bytes": 104402,
+    "identical_to_stable": true,
+    "identical_to_rc1": true,
+    "status": "PASS"
+  },
+  {
+    "name": "EDITOR_LIB",
+    "kind": "LIBRARY",
+    "stable_bytes": 199974,
+    "rc1_bytes": 199974,
+    "rc3_bytes": 199974,
+    "identical_to_stable": true,
+    "identical_to_rc1": true,
+    "status": "PASS"
+  },
+  {
+    "name": "DEV",
+    "kind": "MODULE",
+    "stable_bytes": 108270,
+    "rc1_bytes": 108270,
+    "rc3_bytes": 108270,
+    "identical_to_stable": true,
+    "identical_to_rc1": true,
+    "status": "PASS"
+  },
+  {
+    "name": "FILES",
+    "kind": "MODULE",
+    "stable_bytes": 73509,
+    "rc1_bytes": 73509,
+    "rc3_bytes": 73509,
+    "identical_to_stable": true,
+    "identical_to_rc1": true,
+    "status": "PASS"
+  },
+  {
+    "name": "ARITHEDGE",
+    "kind": "MODULE",
+    "stable_bytes": 3240,
+    "rc1_bytes": 4134,
+    "rc3_bytes": 4134,
+    "identical_to_stable": false,
+    "identical_to_rc1": true,
+    "status": "PASS"
+  }
+]

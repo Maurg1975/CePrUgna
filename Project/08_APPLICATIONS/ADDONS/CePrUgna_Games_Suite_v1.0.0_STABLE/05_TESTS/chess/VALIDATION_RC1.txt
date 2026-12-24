@@ -1,0 +1,25 @@
+CePrUgna CHESS 0.1.4 RC1 validation
+=================================
+All results below refer to the delivered candidate, unless explicitly marked RC4.
+- 21 inherited rule/material/repetition/anti-shuffle checks PASS.
+- 31 generator positions (including 18 deterministic random-game positions);
+  616 legal moves and incremental deltas match full rules/EVAL PASS.
+- Quiet mate defense: RC4 Nc3-d5 allows ...Ra8-a1#; RC1 f2-f4 allows no mate in one
+  among all 18 legal opponent replies.
+- Defended exchange: RC4 Qe2-e5; RC1 Qe2xe6 wins the knight. After ...Rd8xd4,
+  the legal c3xd4 recapture is recognized, material gain 500.
+- Pinned pawn recapture correctly excluded.
+- Easy/Medium baseline decisions match on 8 comparisons.
+- Hard/Hard smoke: 24 plies, legal moves, state integrity, balanced stack, no CPU
+  illegal-instruction trap/fault and no threefold repetition. Not an Elo match.
+- Exact historical user endgame: Black checkmates at ply 25, Medium vs Hard.
+  RC4 reference ended at ply 19; the new defensive Hard changes the continuation.
+- Package Browser scripts parse; embedded build equals delivered .bin byte for byte.
+- Actual OS LOAD and shell CHESSGAME RUN: Hard D2-D4, human Black prompt reached.
+- PIC PASS and compiler/SDK warnings empty.
+
+No physical Tang test or full-game user acceptance in this session.
+Eight isolated-position Hard comparisons: 65,405,113 -> 53,936,328 instructions,
+-17.53% aggregate. Six positions involving additional reply/exchange analysis cost
+more than RC4; see exact per-position figures in HARD_BENCHMARK_RC1.json.
+Reports under HISTORY_RC4 are inherited provenance, not candidate test results.

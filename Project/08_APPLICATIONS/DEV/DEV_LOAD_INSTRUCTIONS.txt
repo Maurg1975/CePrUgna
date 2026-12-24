@@ -1,0 +1,1 @@
+Choose Development on the home screen. Press Enter to confirm each DEV command. See Project/90_DOCUMENTATION/DEV.md.

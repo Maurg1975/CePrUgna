@@ -1,0 +1,261 @@
+VAR RID U32 0
+VAR ST U16 0
+VAR ERR U16 0
+VAR REM U16 0
+VAR CHECKID U32 0
+DEFINE EXEC FILTER STR KIND U16
+    LINE "CePrUgna RSDEMO v0.13.0 RC1"
+    IF EQ KIND 10
+        RESOURCESELECT CHOOSE_NAV RID FILTER
+    ELSE
+    IF EQ KIND 8
+        RESOURCESELECT CHOOSE_MENU RID FILTER
+    ELSE
+        IF EQ KIND 9
+            RESOURCESELECT CHOOSE_MENU_HOST RID FILTER 80 30
+        ELSE
+            IF EQ KIND 0
+                RESOURCESELECT CHOOSE RID FILTER
+            ELSE
+                RESOURCESELECT CHOOSE_BY RID FILTER KIND
+            END
+        END
+    END
+    END
+    RESOURCESELECT LAST_ID CHECKID
+    RESOURCESELECT LAST_STATUS ST
+    RESOURCESELECT LAST_ERROR ERR
+    RESOURCESELECT LAST_REMOTE REM
+    IF NE CHECKID RID
+        LINE "RSDEMO ABI FAIL"
+        RETURN
+    END
+    CONSOLE WRITE "RSDEMO ID="
+    CONSOLE PRINT RID 10
+    CONSOLE WRITE " STATUS="
+    CONSOLE PRINT ST 10
+    CONSOLE WRITE " ERROR="
+    CONSOLE PRINT ERR 10
+    CONSOLE WRITE " REMOTE="
+    CONSOLE PRINT REM 10
+    NL
+    RETURN
+END
+DEFINE RUN
+    CALL EXEC "" 0
+    RETURN
+END
+DEFINE TEXTONLY
+    CALL EXEC "meta:""content.type""=""text/plain""" 0
+    RETURN
+END
+DEFINE CEPRONLY
+    CALL EXEC "meta:""content.type""=""text/x-cepr""" 0
+    RETURN
+END
+DEFINE TEST
+    CALL EXEC "CONTENT:""secret""" 0
+    IF NE ST 3
+        LINE "RSDEMO TEST FAIL"
+        RETURN
+    END
+    IF NE ERR 1
+        LINE "RSDEMO TEST FAIL"
+        RETURN
+    END
+    IF NE RID 0
+        LINE "RSDEMO TEST FAIL"
+        RETURN
+    END
+    LINE "RSDEMO TEST PASS (local filter rejection)"
+    RETURN
+END
+DEFINE FINDSUBJECT
+    CALL EXEC "" 1
+    RETURN
+END
+DEFINE FINDMETA
+    CALL EXEC "" 2
+    RETURN
+END
+DEFINE FINDPACKAGE
+    CALL EXEC "" 3
+    RETURN
+END
+DEFINE FINDID
+    CALL EXEC "" 4
+    RETURN
+END
+DEFINE FINDTEXTSUB
+    CALL EXEC "meta:""content.type""=""text/plain""" 1
+    RETURN
+END
+DEFINE FINDCONTENT
+    CALL EXEC "" 5
+    RETURN
+END
+DEFINE FINDTEXTCONTENT
+    CALL EXEC "meta:""content.type""=""text/plain""" 5
+    RETURN
+END
+DEFINE FINDBADMODE
+    CALL EXEC "" 7
+    RETURN
+END
+DEFINE FINDEXPR
+    CALL EXEC "" 6
+    RETURN
+END
+DEFINE FINDTEXTEXPR
+    CALL EXEC "meta:""content.type""=""text/plain""" 6
+    RETURN
+END
+
+DEFINE FINDMENU
+    CALL EXEC "" 8
+    RETURN
+END
+DEFINE EDITMENU
+    CALL EXEC "meta:""content.type""=""text/plain"" OR meta:""content.type""=""text/x-cepr""" 8
+    RETURN
+END
+DEFINE HOSTMENU
+    CALL EXEC "meta:""content.type""=""text/plain""" 9
+    RETURN
+END
+
+DEFINE NAV
+    CALL EXEC "" 10
+    RETURN
+END
+DEFINE NAVTEXT
+    CALL EXEC "meta:""content.type""=""text/plain""" 10
+    RETURN
+END
+
+; Host simulation. The selector transfers control with its FORM closed.
+; A genuine manager would create a resource, then call REFRESH with the new ID.
+ARRAY EVENTS BYTE 255 0
+DEFINE NEW_REQUEST U16 COLS U16 ROWS U16
+    VAR R U16 0
+    VAR FIN U16 0
+    VAR STATE U16 0
+    VAR EP U16 0
+    VAR OP U16 0
+    VAR LEN U16 0
+    VAR IO U16 0
+    DIALOG OPEN_UI R COLS ROWS 1 "RSDEMO  /  New resource"
+    IF NE R 0
+        RETURN 0
+    END
+    DIALOG PARAGRAPH R "New request received by the calling application."
+    IF EQ R 0
+        DIALOG PARAGRAPH R "Preview only. No resource was created."
+    END
+    IF EQ R 0
+        DIALOG START R ""
+    END
+    WHILE EQ R 0
+        DIALOG PAINT R
+        IF EQ R 0
+            EVENT AWAIT EVENTS 255 EP OP LEN IO
+            IF NE IO 0
+                SET R 8
+            ELSE
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET R 8
+                    END
+                ELSE
+                    IF LE EP 2
+                        INPUT DECODE IO EP OP EVENTS LEN
+                        IF EQ IO 0
+                            DIALOG STEP R
+                            DIALOG RESULT STATE
+                            IF NE STATE 0
+                                DIALOG CLOSE FIN
+                                INPUT RESET
+                                IF EQ FIN 0
+                                    RETURN 1
+                                END
+                                RETURN 0
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    DIALOG CLOSE FIN
+    INPUT RESET
+    RETURN 0
+END
+DEFINE HOST SYNC U16
+    VAR COLS U16 0
+    VAR ROWS U16 0
+    VAR R U16 0
+    VAR GOOD U16 0
+    TERMINAL FORGET
+    TERMINAL QUERY_UI R
+    IF NE R 0
+        LINE "RSDEMO: terminal unavailable"
+        RETURN
+    END
+    TERMINAL COLUMNS COLS
+    TERMINAL ROWS ROWS
+    IF LT COLS 80
+        LINE "RSDEMO: requires 80 columns"
+        RETURN
+    END
+    IF LT ROWS 30
+        LINE "RSDEMO: requires 30 rows"
+        RETURN
+    END
+    RESOURCESELECT BROWSE_HOST RID "" COLS ROWS
+    WHILE EQ 1 1
+        RESOURCESELECT LAST_STATUS ST
+        RESOURCESELECT LAST_ERROR ERR
+        IF EQ ST 2
+            LINE "RSDEMO: closed"
+            RETURN
+        END
+        IF EQ ST 3
+            CONSOLE WRITE "RSDEMO error "
+            CONSOLE PRINT ERR 10
+            NL
+            RETURN
+        END
+        IF EQ ST 5
+            CALL GOOD NEW_REQUEST COLS ROWS
+            IF EQ GOOD 0
+                LINE "RSDEMO: dialog interrupted"
+                RETURN
+            END
+        ELSE
+            RESOURCEINFO SHOW R RID COLS ROWS 0
+            IF NE R 0
+                RESOURCEINFO LAST_STATUS ERR
+                RESOURCEINFO LAST_REMOTE REM
+                IF NE REM 2
+                    LINE "RSDEMO: card unavailable"
+                    RETURN
+                END
+                SET SYNC 1
+            END
+        END
+        IF EQ SYNC 1
+            RESOURCESELECT REFRESH RID RID
+        ELSE
+            RESOURCESELECT RESUME RID
+        END
+    END
+    RETURN
+END
+DEFINE BROWSE
+    CALL HOST 0
+    RETURN
+END
+DEFINE SYNC_TEST
+    CALL HOST 1
+    RETURN
+END

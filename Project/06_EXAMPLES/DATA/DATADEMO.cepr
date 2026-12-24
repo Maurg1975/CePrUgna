@@ -1,0 +1,169 @@
+; 1024 deterministic opaque bytes: byte[i] = (19 + 73*i) mod 256.
+; One EVENT AWAIT owner. Chunk scheduling and 16-resume limit are application policy.
+ARRAY OBJECT BYTE 1024 0
+ARRAY FRAME BYTE 255 0
+ARRAY CONVERT BYTE 4 0
+VAR NEXT_ID U16 256
+VAR IDENT U16 0
+VAR CRC32 U32 0
+VAR ACTIVE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR OTHER U16 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR PHASE U16 0
+VAR REMOTE U16 0
+VAR RETRIES U16 0
+
+DEFINE SEND_REMAINDER
+    VAR POS U32 0
+    VAR LEFT U32 0
+    VAR PTR U32 0
+    VAR N U16 0
+    DATATX RETRIES RETRIES
+    IF LT 16 RETRIES
+        SET ERROR 300
+        SET ACTIVE 0
+        RETURN
+    END
+    DATATX OFFSET POS
+    WHILE LT POS 1024
+        SET LEFT 1024
+        SUB LEFT POS
+        SET N 160
+        IF LT LEFT 160
+            SET PTR CONVERT
+            STORE PTR 0 LEFT
+            LOAD N PTR 0
+        END
+        SET PTR OBJECT
+        ADD PTR POS
+        DATATX CHUNK ST PTR N
+        IF NE ST 0
+            SET ERROR ST
+            SET ACTIVE 0
+            RETURN
+        END
+        DATATX OFFSET POS
+    END
+    DATATX COMMIT ST
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE RUN
+    VAR I U16 0
+    VAR V U16 19
+    VAR B BYTE 0
+    VAR KEY U16 0
+    VAR PTR U32 0
+    SET ERROR 0
+    SET CANCELLED 0
+    SET OTHER 0
+    SET ACTIVE 1
+    ADD NEXT_ID 1
+    IF EQ NEXT_ID 0
+        SET NEXT_ID 1
+    END
+    SET IDENT NEXT_ID
+    DATATX RESET
+    WHILE LT I 1024
+        SET PTR CONVERT
+        STORE PTR 0 V
+        LOAD B PTR 0
+        STORE OBJECT I B
+        ADD V 73
+        BIT AND V 0x00FF
+        ADD I 1
+    END
+    DATATX CRCRESET
+    DATATX CRCUPDATE ST OBJECT 1024
+    DATATX CRC CRC32
+    CONSOLE LINE "DATADEMO - 1024 BYTES; ESC CANCELS; DOWNLOAD DATA IN BROWSER"
+    DATATX BEGIN ST IDENT 1024 CRC32
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT FRAME 255 EP OP LEN IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LEN 2
+                        SET PTR FRAME
+                        LOAD KEY PTR 0
+                        IF EQ KEY 41
+                            SET CANCELLED 1
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET ERROR 301
+                        SET ACTIVE 0
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                DATATX DECODE ST EP OP FRAME LEN
+                IF EQ ST 256
+                    ADD OTHER 1
+                ELSE
+                    IF NE ST 0
+                        SET ERROR ST
+                        SET ACTIVE 0
+                    ELSE
+                        DATATX STATE PHASE
+                        IF EQ PHASE 2
+                            CALL SEND_REMAINDER
+                        END
+                        IF EQ PHASE 4
+                            SET ACTIVE 0
+                        END
+                        IF EQ PHASE 5
+                            DATATX REMOTE REMOTE
+                            SET ERROR 302
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+        END
+    END
+    DATATX ABORT ST
+    IF NE ST 0
+        SET ERROR ST
+    END
+    IF NZ CANCELLED
+        CONSOLE LINE "DATADEMO CANCELLED"
+    ELSE
+        IF EQ ERROR 0
+            CONSOLE WRITE "DATA COMPLETE: 1024 BYTES; CRC32 "
+            CONSOLE PRINT CRC32 16
+            CONSOLE NL
+            CONSOLE LINE "DATADEMO OK"
+        ELSE
+            CONSOLE WRITE "DATADEMO ERROR "
+            CONSOLE PRINT ERROR 10
+            CONSOLE WRITE " REMOTE "
+            DATATX REMOTE REMOTE
+            CONSOLE PRINT REMOTE 10
+            CONSOLE NL
+        END
+    END
+    RETURN
+END

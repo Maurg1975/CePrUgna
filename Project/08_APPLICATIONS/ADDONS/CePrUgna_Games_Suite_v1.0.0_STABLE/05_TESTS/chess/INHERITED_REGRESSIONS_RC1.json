@@ -1,0 +1,107 @@
+[
+  {
+    "test": "CHTEST.BASIC",
+    "result": "PASS",
+    "instructions": 46343
+  },
+  {
+    "test": "CHTEST.FOOL",
+    "result": "PASS",
+    "instructions": 1241663
+  },
+  {
+    "test": "CHTEST.CASTLE",
+    "result": "PASS",
+    "instructions": 187106
+  },
+  {
+    "test": "CHTEST.ENPASS",
+    "result": "PASS",
+    "instructions": 115304
+  },
+  {
+    "test": "CHTEST.PROMOTE",
+    "result": "PASS",
+    "instructions": 16811
+  },
+  {
+    "test": "CHTEST.SELFCHECK",
+    "result": "PASS",
+    "instructions": 16197
+  },
+  {
+    "test": "CHTEST.STALE",
+    "result": "PASS",
+    "instructions": 131015
+  },
+  {
+    "test": "MATTEST.TESTKVK",
+    "result": "PASS",
+    "instructions": 27100
+  },
+  {
+    "test": "MATTEST.TESTKBK",
+    "result": "PASS",
+    "instructions": 31780
+  },
+  {
+    "test": "MATTEST.TESTKNK",
+    "result": "PASS",
+    "instructions": 33351
+  },
+  {
+    "test": "MATTEST.TESTBBSAME",
+    "result": "PASS",
+    "instructions": 32361
+  },
+  {
+    "test": "MATTEST.TESTBBOPP",
+    "result": "PASS",
+    "instructions": 32405
+  },
+  {
+    "test": "MATTEST.TESTNNK",
+    "result": "PASS",
+    "instructions": 33271
+  },
+  {
+    "test": "REPTEST.TESTCOUNT",
+    "result": "PASS",
+    "instructions": 3672144
+  },
+  {
+    "test": "REPTEST.TESTAVOID",
+    "result": "PASS",
+    "instructions": 10349998
+  },
+  {
+    "test": "REPTEST.TESTUSER1",
+    "result": "PASS",
+    "instructions": 11574163
+  },
+  {
+    "test": "REPTEST.TESTUSER2",
+    "result": "PASS",
+    "instructions": 12960429
+  },
+  {
+    "test": "REPTEST.TESTUSER3",
+    "result": "PASS",
+    "instructions": 22786438
+  },
+  {
+    "test": "SHUFFLEMIN.TESTEASY",
+    "result": "PASS",
+    "instructions": 4763659
+  },
+  {
+    "test": "SHUFFLEMIN.TESTMED",
+    "result": "PASS",
+    "instructions": 4824317
+  },
+  {
+    "test": "SHUFFLEMIN.TESTHARD",
+    "result": "PASS",
+    "instructions": 4838013
+  }
+]

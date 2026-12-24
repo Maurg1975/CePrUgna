@@ -1,0 +1,20 @@
+{
+  "checks": 14,
+  "status": "PASS",
+  "variants": [
+    {
+      "format": "CPM6",
+      "bytes": 1506,
+      "distance": 654,
+      "checks": 4,
+      "status": "PASS"
+    },
+    {
+      "format": "CPM6",
+      "bytes": 70722,
+      "distance": 69870,
+      "checks": 4,
+      "status": "PASS"
+    }
+  ]
+}

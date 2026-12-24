@@ -1,0 +1,7 @@
+REM "CePrUgna Italian draughts interactive game with selectable board notation and fixed symbol profiles"
+MODULE DAMAGAME
+VERSION 0 2 6
+USE GRID 0.2.2
+USE DRAUGHTS 0.1.0
+USE DRAUGHTSAI 0.2.1
+COMMAND RUN RUN

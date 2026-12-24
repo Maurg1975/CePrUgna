@@ -1,0 +1,213 @@
+; One active FORM containing a LISTVIEW. Parent dispatches decoded events.
+ARRAY LINES BYTE 528 0
+ARRAY IDS U32 10 0
+ARRAY TEMP BYTE 256 0
+VAR ITEMS U16 0
+VAR OWNED U16 0
+VAR ERR U16 0
+VAR DIRECT U16 0
+VAR INVALID U16 0
+DEFINE CLOSE U16
+    VAR R U16 0
+    IF EQ OWNED 1
+        FORM CLOSE R
+    END
+    SET OWNED 0
+    SET ITEMS 0
+    RETURN R
+END
+DEFINE COPY_ROW ROW U16 S STR
+    VAR P U32 0
+    VAR I U16 0
+    VAR B BYTE 0
+    SET P LINES
+    WHILE NE ROW 0
+        ADD P 48
+        SUB ROW 1
+    END
+    TEXT TEXTCOPY TEMP S ERR
+    IF NE ERR 0
+        RETURN
+    END
+    LOAD B TEMP I
+    WHILE NE B 0
+        IF EQ I 47
+            SET ERR 4
+            RETURN
+        END
+        STORE P 0 B
+        ADD P 1
+        ADD I 1
+        LOAD B TEMP I
+    END
+    STORE P 0 0
+    RETURN
+END
+DEFINE OPEN_UI U16 W U16 H U16 SHORTCUT U16
+    IF NE OWNED 0
+        RETURN 2
+    END
+    SET ITEMS 0
+    SET DIRECT SHORTCUT
+    SET INVALID 0
+    FORM BEGIN_UI ERR W H
+    IF EQ ERR 0
+        SET OWNED 1
+        CALL COPY_ROW 0 "Actions"
+    END
+    RETURN ERR
+END
+DEFINE ITEM KEY U16 S STR
+    VAR ID U32 0
+    IF NE ERR 0
+        RETURN
+    END
+    IF EQ ITEMS 10
+        SET ERR 4
+        RETURN
+    END
+    ADD ID KEY
+    STORE IDS ITEMS ID
+    ADD ITEMS 1
+    CALL COPY_ROW ITEMS S
+    RETURN
+END
+DEFINE START U16 ROW U16
+    VAR ID U32 0
+    IF EQ ERR 0
+        IF LT ROW ITEMS
+            LOAD ID IDS ROW
+        END
+        LISTVIEW INIT ERR ITEMS
+    END
+    IF EQ ERR 0
+        LISTVIEW COLUMN ERR LINES 48 44 0
+    END
+    IF EQ ERR 0
+        LISTVIEW PAGE ERR IDS ITEMS 0 ID
+    END
+    IF EQ ERR 0
+        FORM LIST ERR 1 4 2
+    END
+    IF EQ ERR 0
+        FORM LABEL ERR 2 0 2 46
+    END
+    IF EQ ERR 0
+        FORM CAPTION ERR 2 "Up/Down  Move    Enter  Choose    Esc  Exit"
+    END
+    IF EQ ERR 0
+        FORM START ERR 1
+    END
+    IF EQ ERR 0
+        FORM PAINT ERR
+    END
+    RETURN ERR
+END
+DEFINE ROW_INDEX U16
+    VAR I U16 0
+    LISTVIEW INDEX I
+    RETURN I
+END
+; Return 0 pending, 1..255 selected shortcut, 256 cancel, 257 I/O error, 258 refresh.
+DEFINE STEP U16
+    VAR KIND U16 0
+    VAR K U16 0
+    VAR ACT U16 0
+    VAR N U16 0
+    VAR B BYTE 0
+    VAR ID U32 0
+    VAR PICK U16 0
+    INPUT KIND KIND
+    IF EQ KIND 10
+        INPUT TEXTLEN N
+        INPUT TEXTCOPY ERR TEMP 255
+        IF NE ERR 0
+            RETURN 257
+        END
+        IF EQ N 0
+            RETURN 0
+        END
+        IF LT 2 N
+            SET INVALID 1
+            RETURN 0
+        END
+        IF EQ N 2
+            LOAD B TEMP 1
+            IF NE B 10
+                SET INVALID 1
+                RETURN 0
+            END
+            SET ACT 9
+        END
+        LOAD B TEMP 0
+        IF EQ B 10
+            SET ACT 9
+        ELSE
+            SET K B
+            IF LE 97 K
+                IF LE K 122
+                    SUB K 32
+                END
+            END
+            IF EQ K 81
+                IF EQ DIRECT 1
+                    RETURN 256
+                END
+            END
+            ADD ID K
+            LISTVIEW SELECT_ID ERR ID
+            IF NE ERR 0
+                SET INVALID 1
+                RETURN 0
+            END
+            SET INVALID 0
+            IF EQ DIRECT 1
+                SET ACT 9
+            END
+        END
+    ELSE
+        IF NE KIND 1
+            RETURN 0
+        END
+        INPUT KEY K
+        IF EQ K 59
+            IF EQ DIRECT 1
+                RETURN 258
+            END
+            RETURN 0
+        END
+        FORM STEP ERR
+        IF NE ERR 0
+            RETURN 257
+        END
+        FORM ACTION ACT
+        IF EQ ACT 4
+            RETURN 256
+        END
+        IF EQ ACT 8
+            SET INVALID 0
+        END
+    END
+    IF EQ ACT 9
+        IF NE INVALID 0
+            SET INVALID 0
+            RETURN 0
+        END
+        LISTVIEW INDEX K
+        SET PICK 0
+        ; IDs are ASCII shortcuts in the first byte of each U32 word.
+        SET ID IDS
+        WHILE NE K 0
+            ADD ID 4
+            SUB K 1
+        END
+        LOAD B ID 0
+        SET PICK B
+        RETURN PICK
+    END
+    FORM PAINT ERR
+    IF NE ERR 0
+        RETURN 257
+    END
+    RETURN 0
+END

@@ -1,0 +1,359 @@
+; Buffered grid output, unchanged game logic
+; CePr Games Suite - TRISGAME 0.2.0 STABLE
+; Interactive Shell front-end for TRIS 0.2.0 STABLE.
+; Entirely written in CePr. No hand-written assembler.
+;
+; Human moves are entered directly as ROW and COLUMN, both 1..3.
+; Number of human players:
+;   0 = computer vs computer
+;   1 = human vs computer
+;   2 = human vs human
+
+DEFINE SHOW G U32
+    ARRAY ROWBUF BYTE 24 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    VAR R U16 0
+    ARRAY DIGITS BYTE 10 0
+    STORE DIGITS 0 48
+    STORE DIGITS 1 49
+    STORE DIGITS 2 50
+    STORE DIGITS 3 51
+    STORE DIGITS 4 52
+    STORE DIGITS 5 53
+    STORE DIGITS 6 54
+    STORE DIGITS 7 55
+    STORE DIGITS 8 56
+    STORE DIGITS 9 57
+    NL
+    LINE "    1 2 3"
+    SET Y 0
+    WHILE LT Y 3
+        SET I 0
+        SET R Y
+        ADD R 1
+        LOAD CH DIGITS R
+        STORE ROWBUF I CH
+        ADD I 1
+        SET X 0
+        WHILE LT X 3
+            STORE ROWBUF I 32
+            ADD I 1
+            ADD X 1
+        END
+        SET X 0
+        WHILE LT X 3
+            GRID FETCH V G X Y
+            SET CH 46
+            IF EQ V 1
+                SET CH 88
+            ELSE
+                IF EQ V 2
+                    SET CH 79
+                END
+            END
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT X 2
+                STORE ROWBUF I 32
+                ADD I 1
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    NL
+    RETURN
+END
+
+DEFINE POSX U16 POS U16
+    IF EQ POS 1
+        RETURN 0
+    END
+    IF EQ POS 2
+        RETURN 1
+    END
+    IF EQ POS 3
+        RETURN 2
+    END
+    IF EQ POS 4
+        RETURN 0
+    END
+    IF EQ POS 5
+        RETURN 1
+    END
+    IF EQ POS 6
+        RETURN 2
+    END
+    IF EQ POS 7
+        RETURN 0
+    END
+    IF EQ POS 8
+        RETURN 1
+    END
+    IF EQ POS 9
+        RETURN 2
+    END
+    RETURN 3
+END
+
+DEFINE POSY U16 POS U16
+    IF LT POS 4
+        RETURN 0
+    END
+    IF LT POS 7
+        RETURN 1
+    END
+    IF LT POS 10
+        RETURN 2
+    END
+    RETURN 3
+END
+
+DEFINE INPUTMODE U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 3
+
+    WHILE EQ V 3
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 3
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 3
+        ELSE
+            IF LT V 3
+                ; valid 0, 1, 2
+            ELSE
+                SET V 3
+            END
+        END
+        IF EQ V 3
+            LINE "Enter 0, 1 or 2."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT12 U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 0
+
+    WHILE EQ V 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 0
+        ELSE
+            IF EQ V 1
+                ; valid
+            ELSE
+                IF EQ V 2
+                    ; valid
+                ELSE
+                    SET V 0
+                END
+            END
+        END
+        IF EQ V 0
+            LINE "Enter 1 or 2."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT13 U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 0
+
+    WHILE EQ V 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 0
+        ELSE
+            IF LT V 1
+                SET V 0
+            ELSE
+                IF LT V 4
+                    ; valid 1, 2, 3
+                ELSE
+                    SET V 0
+                END
+            END
+        END
+        IF EQ V 0
+            LINE "Enter 1, 2 or 3."
+        END
+    END
+    RETURN V
+END
+
+DEFINE HUMANTURN U16 PLAYERS U16 TURN U16 HUMAN U16
+    IF EQ PLAYERS 2
+        RETURN 1
+    END
+    IF EQ PLAYERS 1
+        IF EQ TURN HUMAN
+            RETURN 1
+        END
+    END
+    RETURN 0
+END
+
+DEFINE SHOWMARK PLAYER U16
+    IF EQ PLAYER 1
+        WRITE "X"
+    ELSE
+        WRITE "O"
+    END
+    RETURN
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 9 0
+    VAR PLAYERS U16 3
+    VAR HUMAN U16 0
+    VAR TURN U16 1
+    VAR STATE U16 0
+    VAR POS U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ROW U16 0
+    VAR COL U16 0
+    VAR OK U16 0
+    VAR ISHUMAN U16 0
+
+    LINE "CePrUgna TRIS"
+    LINE "Human players: 0, 1 or 2"
+    WRITE "Players: "
+    CALL PLAYERS INPUTMODE
+    IF EQ PLAYERS 3
+        NL
+        LINE "ERR INPUT"
+        RETURN
+    END
+
+    IF EQ PLAYERS 1
+        LINE "Choose your mark: 1 = X, 2 = O"
+        WRITE "Mark: "
+        CALL HUMAN INPUT12
+        IF EQ HUMAN 0
+            NL
+            LINE "ERR INPUT"
+            RETURN
+        END
+    END
+
+    TRIS START G BOARD
+    SET TURN 1
+    SET STATE 0
+
+    WHILE EQ STATE 0
+        CALL SHOW G
+        CALL ISHUMAN HUMANTURN PLAYERS TURN HUMAN
+
+        IF EQ ISHUMAN 1
+            SET OK 0
+            WHILE EQ OK 0
+                IF EQ PLAYERS 2
+                    WRITE "Player "
+                    CALL SHOWMARK TURN
+                    NL
+                ELSE
+                    LINE "Your move"
+                END
+
+                WRITE "Row (1-3): "
+                CALL ROW INPUT13
+                IF EQ ROW 0
+                    NL
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+
+                WRITE "Column (1-3): "
+                CALL COL INPUT13
+                IF EQ COL 0
+                    NL
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+
+                SET Y ROW
+                SUB Y 1
+                SET X COL
+                SUB X 1
+                TRIS PLAY OK G X Y TURN
+                IF EQ OK 0
+                    LINE "Cell unavailable. Choose another cell."
+                END
+            END
+        ELSE
+            WRITE "Computer "
+            CALL SHOWMARK TURN
+            LINE " thinking..."
+            TRIS AUTO POS G TURN
+            CALL X POSX POS
+            CALL Y POSY POS
+            ADD X 1
+            ADD Y 1
+            WRITE "Computer "
+            CALL SHOWMARK TURN
+            WRITE " plays row "
+            PRINT Y 10
+            WRITE ", column "
+            PRINT X 10
+            NL
+        END
+
+        TRIS STATE STATE G
+        IF EQ STATE 0
+            TRIS NEXT TURN TURN
+        END
+    END
+
+    CALL SHOW G
+
+    IF EQ STATE 3
+        LINE "Draw."
+    ELSE
+        IF EQ PLAYERS 0
+            WRITE "Computer "
+            CALL SHOWMARK STATE
+            LINE " wins."
+        ELSE
+            IF EQ PLAYERS 1
+                IF EQ STATE HUMAN
+                    LINE "You win."
+                ELSE
+                    LINE "Computer wins."
+                END
+            ELSE
+                WRITE "Player "
+                CALL SHOWMARK STATE
+                LINE " wins."
+            END
+        END
+    END
+
+    RETURN
+END

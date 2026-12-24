@@ -1,0 +1,6 @@
+PASS DEV EDIT selected text and unchanged return
+PASS DEV EDIT F2 saves through FILE 0.5.3
+PASS DEV EDIT cancel
+PASS DEV BUILD success response and output ID
+PASS DEV LOAD queue acknowledgement (no binary DATA transfer simulated)
+PASS DEV BUILD diagnostic

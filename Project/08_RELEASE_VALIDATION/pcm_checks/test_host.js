@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+'use strict';
+const assert=require('assert'),fs=require('fs'),path=require('path'),{createHost}=require('./host_audio.js');
+const h=createHost(process.argv[2]),A=h.A,checks=[],handle=b=>h.handleWire(b);
+const decode=hex=>{const b=Buffer.from(hex,'hex');return {ep:b[3],op:b[4],p:[...b.subarray(8,-2)]};};
+const drain=()=>h.drain().map(decode),credit=()=>drain().filter(f=>f.op===6).map(f=>A.decodeCredit(f.p));
+const config=(rate=8000,buffer=960)=>{handle(A.configure(rate,buffer));const out=drain();assert.deepEqual(out.map(f=>f.op),[4,6]);assert.equal(A.decodeConfigStatus(out[0].p).status,0);assert.equal(A.decodeCredit(out[1].p),buffer);};
+(async()=>{
+ handle(A.empty(1));assert.deepEqual(A.decodeCaps(drain()[0].p),{major:0,minor:1,classMask:1,formatMask:1,channelMask:1,maxData:240,minRate:8000,maxRate:48000,recommendedBps:8000,maxBuffer:4096});
+ handle(A.configure());assert.equal(A.decodeConfigStatus(drain()[0].p).status,2);assert.equal(h.service.cfg,null);
+ await h.service.enableAudio();assert(h.service.pcmReady);
+ for(const [frame,code] of [[A.buildFrame(7,3,[0]),1],[A.configure(8000,960,2),2],[A.configure(8000,960,1,2),3],[A.configure(7999),4],[A.configure(48001),4],[A.configure(8000,0),5],[A.configure(8000,4097),5],[A.configure(8000,960,1,1,1),6]]){
+  handle(frame);const out=drain();assert.equal(out.length,1);assert.equal(A.decodeConfigStatus(out[0].p).status,code);assert.equal(h.service.cfg,null);
+ }
+ checks.push('Unchanged CAP and peer CONFIG errors 1..6; PCM waits for loaded worklet and enabled audio');
+ config();const bytes=Uint8Array.from({length:240},(_,i)=>i),node=h.service.pcmNode;
+ for(let i=0;i<4;i++)handle(A.pcm(i,bytes));assert.deepEqual(drain(),[]);assert.equal(h.service.credit,0);assert.equal(node.engine.count,960);assert.equal(node.engine.blocks,4);
+ h.advance(1000);assert.deepEqual(drain(),[]);assert.equal(node.engine.count,960);assert(node.rendered.every(a=>a.every(x=>x===0)));
+ handle(A.empty(7));assert(h.service.playing);assert.equal(h.service.pcmNode,node);assert.equal(h.pcmNodes.length,1);
+ h.advance(54);assert.deepEqual(credit(),[]);h.advance(2);assert.deepEqual(credit(),[240]);assert.equal(h.service.credit,240);
+ h.advance(90);assert.deepEqual(credit(),[240,240,240]);assert.equal(h.service.credit,960);assert.equal(node.engine.count,0);
+ checks.push('One processor for all four blocks; silence before START; credits only after real kernel consumption');
+ config(8000,240);handle(A.pcm(0,bytes));handle(A.pcm(1,[128]));assert.equal(h.errors.pop(),'PCM size or credit violation');assert.equal(h.service.credit,0);assert.equal(h.service.seq,1);
+ handle(A.empty(9));assert.equal(h.service.credit,240);assert.equal(h.service.seq,0);assert(!h.service.playing);assert.equal(h.service.pcmNode.engine.count,0);
+ handle(A.pcm(0,new Uint8Array(241)));assert.equal(h.errors.pop(),'PCM size or credit violation');assert.equal(h.service.credit,240);
+ handle(A.buildFrame(7,5,[0,0]));assert.equal(h.errors.pop(),'PCM size or credit violation');assert.equal(h.service.seq,0);
+ handle(A.pcm(65535,[0,128,255]));assert.equal(h.errors.pop(),'PCM sequence gap: expected 0, received 65535');assert.equal(h.service.seq,0);assert.equal(h.service.credit,237);
+ handle(A.pcm(0,[128]));assert.equal(h.service.seq,1);assert.equal(h.service.credit,236);assert.deepEqual(drain(),[]);
+ checks.push('Oversend/malformed/oversize discarded; discontinuity accepted and resynchronized; sequence wraps');
+ handle(A.empty(7));const old=h.service.pcmNode,late=old.port.onmessage;
+ h.advance(26);const queued=h.packets.at(-1);assert(queued&&queued.valid());
+ handle(A.empty(8));assert(!queued.valid());assert(old.closed&&!old.connected&&old.engine.closed);assert.equal(h.service.credit,240);assert.equal(h.service.seq,0);assert(h.service.cfg);assert(!h.service.playing);
+ late({data:{type:'progress',credits:[3],gapFrames:100,outputRate:48000}});assert.deepEqual(drain(),[]);assert.equal(h.service.credit,240);
+ handle(A.empty(7));handle(A.pcm(0,[0,128,255]));h.advance(26);assert.deepEqual(credit(),[3]);assert.equal(h.service.credit,240);
+ checks.push('STOP retains remote configuration and creates clean processor; stale port messages/queued credits invalidated');
+ handle(h.S.playVoice(0,4,440000,192,0));handle(h.Y.configVoice(0,4,50,0,255,200,0));handle(h.Y.noteOn(0,440000,224));drain();
+ const sound=h.service.voices.get(0),synth=h.service.synths.get(0);
+ config();handle(A.pcm(0,bytes));handle(A.empty(7));const stale=h.service.pcmNode.port.onmessage;
+ handle(A.empty(9));stale({data:{type:'progress',credits:[240],gapFrames:0}});assert.deepEqual(credit(),[]);assert.equal(h.service.credit,960);assert.equal(h.service.voices.get(0),sound);assert.equal(h.service.synths.get(0),synth);
+ config(8000,480);const before=h.service.cfg,beforeNode=h.service.pcmNode;handle(A.configure(1));assert.equal(A.decodeConfigStatus(drain()[0].p).status,4);assert.equal(h.service.cfg,before);assert.equal(h.service.pcmNode,beforeNode);
+ checks.push('FLUSH/CONFIG affect PCM only; SOUND/SYNTH retained; rejected CONFIG retains earlier remote state');
+ handle(A.pcm(0,bytes));handle(A.empty(7));const callback=h.service.pcmNode.port.onmessage;
+ h.advance(56);const pending=h.packets.find(x=>decode(x.bytes.toString('hex')).op===6);assert(pending&&pending.valid());
+ h.service.reset();assert(!pending.valid());callback({data:{type:'progress',credits:[240]}});assert.deepEqual(drain(),[]);assert.equal(h.service.cfg,null);assert.equal(h.service.pcmNode,null);assert.equal(h.service.credit,0);assert.equal(h.service.voices.size,0);assert.equal(h.service.synths.size,0);assert.deepEqual(h.errors,[]);
+ checks.push('Session reset shuts down processor and all families; old completion messages cannot cross sessions');
+ const unavailable=createHost();unavailable.context.audioWorklet=null;await unavailable.service.enableAudio();assert(unavailable.service.ready());assert(!unavailable.service.pcmReady);
+ unavailable.handleWire(unavailable.A.configure());assert.equal(unavailable.A.decodeConfigStatus(Buffer.from(unavailable.drain()[0],'hex').subarray(8,-2)).status,2);
+ unavailable.handleWire(unavailable.S.playVoice(0,4,440000,192,0));assert(unavailable.service.voices.has(0));
+ unavailable.context.audioWorklet={addModule:async()=>{throw Error('injected module load failure');}};await unavailable.service.enableAudio();assert(!unavailable.service.pcmReady);
+ unavailable.context.audioWorklet={addModule:async()=>{}};await unavailable.service.enableAudio();assert(unavailable.service.pcmReady);unavailable.service.reset();
+ checks.push('Unavailable/rejected worklet load fails PCM explicitly while SOUND remains usable; retry recovers');
+ config();handle(A.pcm(0,bytes));handle(A.empty(7));const fault=h.service.pcmNode;fault.onprocessorerror();assert(fault.closed);assert.equal(h.service.pcmNode,null);assert.equal(h.service.credit,0);
+ config();handle(A.pcm(0,bytes));const invalid=h.service.pcmNode;invalid.port.onmessage({data:{type:'progress',credits:[65535]}});assert(invalid.closed);assert.equal(h.service.cfg,null);
+ config();handle(A.empty(8));assert(h.service.cfg);assert.deepEqual(h.errors,[]);
+ checks.push('Processor faults and invalid internal credits terminate PCM without forged wire credit; fresh CONFIG recovers');
+ const report={result:'PASS',scope:'Actual receiver and production worklet class in VM; AudioContext/ports/clock simulated. PCM samples rendered by actual kernel, no native browser/device audio.',hashes:h.hashes,checks};
+ fs.writeFileSync(path.resolve(process.argv[3]),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+})().catch(e=>{console.error(e.stack);process.exitCode=1;});

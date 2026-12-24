@@ -1,0 +1,28 @@
+CePrUgna Games Suite v0.8.0 - provenance / licensing note
+=========================================================
+
+The project-authored game/library/application artifacts are not copied or adapted
+from third-party game implementations. General algorithmic techniques (for example
+minimax/negamax, alpha-beta pruning, heuristic evaluation, probability maps,
+backtracking/constraint solving and pseudo-random generation) are used in original
+CePrUgna implementations.
+
+Sudoku rules are used as game rules/methods. SUDOKU/SUDOKUGAME includes no copied
+third-party puzzle collection, source code, artwork or branding; its base masks and
+randomized transformation generator are project material.
+
+The draughts variants retain their individual rule-profile and licensing/provenance
+documents under 06_DOCS. v0.7.0 changes their packaging only; it does not import a
+third-party common engine.
+
+Generated assembler/build logs are deliberately omitted from this clean distribution.
+This is a factual provenance statement, not legal advice and not a license grant.
+
+
+CHESS v0.1.4 integration
+------------------------
+The integrated CHESS rules, CHESSAI and CHESSGAME payloads are copied from the
+user-selected CePrUgna CHESS v0.1.4 RC2 package. No source or data from Stockfish,
+GNU Chess or another external chess engine, no opening book, tablebase, neural
+weights or third-party chess dataset is imported. General chess-search techniques
+are implemented in original CePrUgna code. Later CHESS candidates are not merged.

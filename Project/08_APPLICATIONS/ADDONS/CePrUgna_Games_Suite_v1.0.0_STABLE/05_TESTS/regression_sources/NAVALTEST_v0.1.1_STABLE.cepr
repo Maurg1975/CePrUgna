@@ -1,0 +1,267 @@
+; CePrUgna NAVAL 0.1.1 STABLE regression tests.
+
+DEFINE FAIL N U16
+    WRITE "FAIL "
+    PRINT N 10
+    NL
+    RETURN
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY S U16 4 0
+    ARRAY B U16 100 0
+    ARRAY T U16 100 0
+    VAR OK U16 0
+    VAR R U16 0
+    VAR V U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ID U16 0
+    VAR C U16 0
+    VAR E U16 0
+    VAR P U16 0
+    VAR P2 U16 0
+    VAR ST U16 0
+
+    NAVAL START G B
+    NAVAL START S T
+
+    ; empty board
+    GRID FETCH V G 9 9
+    IF NZ V
+        CALL FAIL 1
+        RETURN
+    END
+
+    ; placement validation and exact cells
+    NAVAL PLACE OK G 1 1 18 0
+    IF EQ OK 0
+        CALL FAIL 2
+        RETURN
+    END
+    GRID FETCH V G 1 1
+    IF NE V 1
+        CALL FAIL 3
+        RETURN
+    END
+    GRID FETCH V G 2 1
+    IF NE V 1
+        CALL FAIL 4
+        RETURN
+    END
+    NAVAL PLACE OK G 2 1 34 1
+    IF NZ OK
+        CALL FAIL 5
+        RETURN
+    END
+    NAVAL PLACE OK G 9 9 21 0
+    IF NZ OK
+        CALL FAIL 6
+        RETURN
+    END
+    NAVAL PLACE OK G 5 5 18 2
+    IF NZ OK
+        CALL FAIL 7
+        RETURN
+    END
+
+    ; second ship, then miss / repeat / hit / sunk / final win
+    NAVAL PLACE OK G 5 5 36 1
+    IF EQ OK 0
+        CALL FAIL 8
+        RETURN
+    END
+    NAVAL FIRE R G S 0 0
+    IF NE R 1
+        CALL FAIL 9
+        RETURN
+    END
+    NAVAL FIRE R G S 0 0
+    IF NZ R
+        CALL FAIL 10
+        RETURN
+    END
+    NAVAL FIRE R G S 1 1
+    IF NE R 2
+        CALL FAIL 11
+        RETURN
+    END
+    NAVAL FIRE R G S 2 1
+    IF NE R 3
+        CALL FAIL 12
+        RETURN
+    END
+    GRID FETCH V S 1 1
+    IF NE V 3
+        CALL FAIL 13
+        RETURN
+    END
+    GRID FETCH V S 2 1
+    IF NE V 3
+        CALL FAIL 14
+        RETURN
+    END
+    NAVAL FLEETLEFT C G S
+    IF NE C 1
+        CALL FAIL 15
+        RETURN
+    END
+    NAVAL FIRE R G S 5 5
+    IF NE R 2
+        CALL FAIL 16
+        RETURN
+    END
+    NAVAL FIRE R G S 5 6
+    IF NE R 2
+        CALL FAIL 17
+        RETURN
+    END
+    NAVAL FIRE R G S 5 7
+    IF NE R 2
+        CALL FAIL 18
+        RETURN
+    END
+    NAVAL FIRE R G S 5 8
+    IF NE R 4
+        CALL FAIL 19
+        RETURN
+    END
+    NAVAL FLEETLEFT C G S
+    IF NZ C
+        CALL FAIL 20
+        RETURN
+    END
+
+    ; automatic standard fleet: counts 5,4,3,3,2 = 17 cells.
+    NAVAL START G B
+    NAVAL AUTOPLACE OK G 2222
+    IF EQ OK 0
+        CALL FAIL 21
+        RETURN
+    END
+    SET ID 1
+    SET E 0
+    WHILE LT ID 6
+        SET C 0
+        SET Y 0
+        WHILE LT Y 10
+            SET X 0
+            WHILE LT X 10
+                GRID FETCH V G X Y
+                IF EQ V ID
+                    ADD C 1
+                    ADD E 1
+                END
+                ADD X 1
+            END
+            ADD Y 1
+        END
+        IF EQ ID 1
+            IF NE C 5
+                CALL FAIL 22
+                RETURN
+            END
+        ELSE
+            IF EQ ID 2
+                IF NE C 4
+                    CALL FAIL 23
+                    RETURN
+                END
+            ELSE
+                IF EQ ID 3
+                    IF NE C 3
+                        CALL FAIL 24
+                        RETURN
+                    END
+                ELSE
+                    IF EQ ID 4
+                        IF NE C 3
+                            CALL FAIL 25
+                            RETURN
+                        END
+                    ELSE
+                        IF NE C 2
+                            CALL FAIL 26
+                            RETURN
+                        END
+                    END
+                END
+            END
+        END
+        ADD ID 1
+    END
+    IF NE E 17
+        CALL FAIL 27
+        RETURN
+    END
+
+    ; AI easy returns an unknown cell.
+    NAVAL START S T
+    NAVALAI AUTO P S 17 1
+    IF LT P 100
+    ELSE
+        CALL FAIL 28
+        RETURN
+    END
+    SET X P
+    MOD X 10 ST
+    SET Y P
+    DIV Y 10 ST
+    GRID FETCH V S X Y
+    IF NZ V
+        CALL FAIL 29
+        RETURN
+    END
+
+    ; Medium must target an orthogonal neighbour of an unresolved hit.
+    GRID PLACE S 4 4 2
+    NAVALAI AUTO P S 9 2
+    SET OK 0
+    IF EQ P 43
+        SET OK 1
+    ELSE
+        IF EQ P 45
+            SET OK 1
+        ELSE
+            IF EQ P 34
+                SET OK 1
+            ELSE
+                IF EQ P 54
+                    SET OK 1
+                END
+            END
+        END
+    END
+    IF EQ OK 0
+        CALL FAIL 30
+        RETURN
+    END
+
+    ; Hard produces a legal unknown cell and does not repeat after a miss.
+    NAVAL START S T
+    NAVALAI AUTO P S 31 3
+    IF LT P 100
+    ELSE
+        CALL FAIL 31
+        RETURN
+    END
+    SET X P
+    MOD X 10 ST
+    SET Y P
+    DIV Y 10 ST
+    GRID PLACE S X Y 1
+    NAVALAI AUTO P2 S 128 3
+    IF LT P2 100
+    ELSE
+        CALL FAIL 32
+        RETURN
+    END
+    IF EQ P2 P
+        CALL FAIL 33
+        RETURN
+    END
+
+    LINE "PASS NAVAL"
+    RETURN
+END

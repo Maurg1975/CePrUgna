@@ -1,0 +1,214 @@
+[
+  {
+    "function": "TX_GET_CAP",
+    "endpoint": 5,
+    "opcode": 9,
+    "payload": []
+  },
+  {
+    "function": "TX_CLEAR",
+    "endpoint": 5,
+    "opcode": 3,
+    "payload": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "function": "TX_BEGIN",
+    "endpoint": 5,
+    "opcode": 11,
+    "payload": []
+  },
+  {
+    "function": "TX_COLOR_CYAN",
+    "endpoint": 5,
+    "opcode": 4,
+    "payload": [
+      0,
+      255,
+      255
+    ]
+  },
+  {
+    "function": "TX_MOVE_FRAME",
+    "endpoint": 5,
+    "opcode": 5,
+    "payload": [
+      0,
+      16,
+      0,
+      16
+    ]
+  },
+  {
+    "function": "TX_FRAME_LINE1",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      255,
+      239,
+      0,
+      16
+    ]
+  },
+  {
+    "function": "TX_FRAME_LINE2",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      255,
+      239,
+      255,
+      239
+    ]
+  },
+  {
+    "function": "TX_FRAME_LINE3",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      16,
+      255,
+      239
+    ]
+  },
+  {
+    "function": "TX_FRAME_LINE4",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      16,
+      0,
+      16
+    ]
+  },
+  {
+    "function": "TX_COLOR_MAGENTA",
+    "endpoint": 5,
+    "opcode": 4,
+    "payload": [
+      255,
+      64,
+      160
+    ]
+  },
+  {
+    "function": "TX_MOVE_SQUARE",
+    "endpoint": 5,
+    "opcode": 5,
+    "payload": [
+      0,
+      80,
+      0,
+      64
+    ]
+  },
+  {
+    "function": "TX_SQUARE_LINE1",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      176,
+      0,
+      64
+    ]
+  },
+  {
+    "function": "TX_SQUARE_LINE2",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      176,
+      0,
+      192
+    ]
+  },
+  {
+    "function": "TX_SQUARE_LINE3",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      80,
+      0,
+      192
+    ]
+  },
+  {
+    "function": "TX_SQUARE_LINE4",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      80,
+      0,
+      64
+    ]
+  },
+  {
+    "function": "TX_COLOR_YELLOW",
+    "endpoint": 5,
+    "opcode": 4,
+    "payload": [
+      255,
+      224,
+      0
+    ]
+  },
+  {
+    "function": "TX_MOVE_X1",
+    "endpoint": 5,
+    "opcode": 5,
+    "payload": [
+      0,
+      80,
+      0,
+      64
+    ]
+  },
+  {
+    "function": "TX_LINE_X1",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      176,
+      0,
+      192
+    ]
+  },
+  {
+    "function": "TX_MOVE_X2",
+    "endpoint": 5,
+    "opcode": 5,
+    "payload": [
+      0,
+      176,
+      0,
+      64
+    ]
+  },
+  {
+    "function": "TX_LINE_X2",
+    "endpoint": 5,
+    "opcode": 6,
+    "payload": [
+      0,
+      80,
+      0,
+      192
+    ]
+  },
+  {
+    "function": "TX_END",
+    "endpoint": 5,
+    "opcode": 12,
+    "payload": []
+  }
+]

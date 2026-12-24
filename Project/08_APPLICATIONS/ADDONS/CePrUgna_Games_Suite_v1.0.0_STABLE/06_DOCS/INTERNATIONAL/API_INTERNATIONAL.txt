@@ -1,0 +1,55 @@
+INTERNATIONAL 0.1.1 RC1 - public API
+====================================
+
+Piece codes
+-----------
+0 empty; 1 White man; 2 Black man; 3 White king; 4 Black king.
+Transient internal capture markers are intentionally hidden by PIECE.
+
+START(G, DATA) -> VOID
+  Initialize a 10x10 GRID descriptor and the official 20+20 start position.
+
+NEXT(PLAYER) -> U16
+  Return the other player (1 White, 2 Black).
+
+PIECE(G, SQUARE) -> U16
+  Public piece value on official active square 1..50.
+
+MOVELEGAL(G, FROM, TO) -> U16
+  1 only for a legal ordinary non-capture move. Does not override mandatory
+  capture; PLAY is the authoritative turn operation.
+
+CAPTURED(G, FROM, TO) -> U16
+  Return the opponent square crossed by a geometrically legal capture, else 0.
+  Maximum-capture priority is deliberately not applied here.
+
+MAXSEQ(G, SQUARE) -> U16
+  Maximum remaining capture count from one piece/partial-capture position.
+
+MAXCAP(G, PLAYER) -> U16
+  Maximum complete capture count available to PLAYER over all pieces.
+
+HASCAP(G, PLAYER) -> U16
+  Nonzero if PLAYER has a capture.
+
+HASMOVE(G, PLAYER) -> U16
+  Nonzero if PLAYER has at least one legal move under mandatory-capture rules.
+
+COUNT(G, PLAYER) -> U16
+  Number of PLAYER pieces.
+
+KINGCOUNT(G, PLAYER) -> U16
+  Number of PLAYER kings.
+
+STATE(G, TURN) -> U16
+  0 while play can continue; otherwise returns winning player 1 or 2 when TURN
+  has no pieces or no legal move.
+
+PLAY(G, FROM, TO, PLAYER) -> U16
+  First segment of a move. Return 0 illegal, 1 complete, 2 mandatory capture
+  continuation. If capture exists, the segment is accepted only when it belongs
+  to a complete globally maximum capture sequence.
+
+CONT(G, FROM, TO, PLAYER) -> U16
+  Continue an already started maximum capture. Return 0 illegal, 1 complete,
+  2 mandatory continuation. Final cleanup and promotion occur only on completion.

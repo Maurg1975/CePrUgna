@@ -1,0 +1,752 @@
+; SDRAMCHECK v0.1.0 RC1. Standalone BRAM application, NOT an OS module.
+; All SDRAM contents are disposable while running this diagnostic.
+.org 0x10000
+start:
+MOV A3,#0x20000
+LEA A0,msg_start
+CALL A2,puts
+MOV A0,#16777216
+MOV R0,#42241
+MOV [A0],R0
+MOV A0,#16777218
+MOV R0,#42242
+MOV [A0],R0
+MOV A0,#16777220
+MOV R0,#42243
+MOV [A0],R0
+MOV A0,#16777224
+MOV R0,#42244
+MOV [A0],R0
+MOV A0,#16777232
+MOV R0,#42245
+MOV [A0],R0
+MOV A0,#16777248
+MOV R0,#42246
+MOV [A0],R0
+MOV A0,#16777280
+MOV R0,#42247
+MOV [A0],R0
+MOV A0,#16777344
+MOV R0,#42248
+MOV [A0],R0
+MOV A0,#16777472
+MOV R0,#42249
+MOV [A0],R0
+MOV A0,#16777728
+MOV R0,#42250
+MOV [A0],R0
+MOV A0,#16778240
+MOV R0,#42251
+MOV [A0],R0
+MOV A0,#16779264
+MOV R0,#42252
+MOV [A0],R0
+MOV A0,#16781312
+MOV R0,#42253
+MOV [A0],R0
+MOV A0,#16785408
+MOV R0,#42254
+MOV [A0],R0
+MOV A0,#16793600
+MOV R0,#42255
+MOV [A0],R0
+MOV A0,#16809984
+MOV R0,#42256
+MOV [A0],R0
+MOV A0,#16842752
+MOV R0,#42257
+MOV [A0],R0
+MOV A0,#16908288
+MOV R0,#42258
+MOV [A0],R0
+MOV A0,#17039360
+MOV R0,#42259
+MOV [A0],R0
+MOV A0,#17301504
+MOV R0,#42260
+MOV [A0],R0
+MOV A0,#17825792
+MOV R0,#42261
+MOV [A0],R0
+MOV A0,#18874368
+MOV R0,#42262
+MOV [A0],R0
+MOV A0,#20971520
+MOV R0,#42263
+MOV [A0],R0
+MOV A0,#16777216
+MOV R0,[A0]
+MOV R1,#42241
+SUB R0,R1
+JZ R0,addr_ok_0
+JMP failed
+addr_ok_0:
+MOV A0,#16777218
+MOV R0,[A0]
+MOV R1,#42242
+SUB R0,R1
+JZ R0,addr_ok_1
+JMP failed
+addr_ok_1:
+MOV A0,#16777220
+MOV R0,[A0]
+MOV R1,#42243
+SUB R0,R1
+JZ R0,addr_ok_2
+JMP failed
+addr_ok_2:
+MOV A0,#16777224
+MOV R0,[A0]
+MOV R1,#42244
+SUB R0,R1
+JZ R0,addr_ok_3
+JMP failed
+addr_ok_3:
+MOV A0,#16777232
+MOV R0,[A0]
+MOV R1,#42245
+SUB R0,R1
+JZ R0,addr_ok_4
+JMP failed
+addr_ok_4:
+MOV A0,#16777248
+MOV R0,[A0]
+MOV R1,#42246
+SUB R0,R1
+JZ R0,addr_ok_5
+JMP failed
+addr_ok_5:
+MOV A0,#16777280
+MOV R0,[A0]
+MOV R1,#42247
+SUB R0,R1
+JZ R0,addr_ok_6
+JMP failed
+addr_ok_6:
+MOV A0,#16777344
+MOV R0,[A0]
+MOV R1,#42248
+SUB R0,R1
+JZ R0,addr_ok_7
+JMP failed
+addr_ok_7:
+MOV A0,#16777472
+MOV R0,[A0]
+MOV R1,#42249
+SUB R0,R1
+JZ R0,addr_ok_8
+JMP failed
+addr_ok_8:
+MOV A0,#16777728
+MOV R0,[A0]
+MOV R1,#42250
+SUB R0,R1
+JZ R0,addr_ok_9
+JMP failed
+addr_ok_9:
+MOV A0,#16778240
+MOV R0,[A0]
+MOV R1,#42251
+SUB R0,R1
+JZ R0,addr_ok_10
+JMP failed
+addr_ok_10:
+MOV A0,#16779264
+MOV R0,[A0]
+MOV R1,#42252
+SUB R0,R1
+JZ R0,addr_ok_11
+JMP failed
+addr_ok_11:
+MOV A0,#16781312
+MOV R0,[A0]
+MOV R1,#42253
+SUB R0,R1
+JZ R0,addr_ok_12
+JMP failed
+addr_ok_12:
+MOV A0,#16785408
+MOV R0,[A0]
+MOV R1,#42254
+SUB R0,R1
+JZ R0,addr_ok_13
+JMP failed
+addr_ok_13:
+MOV A0,#16793600
+MOV R0,[A0]
+MOV R1,#42255
+SUB R0,R1
+JZ R0,addr_ok_14
+JMP failed
+addr_ok_14:
+MOV A0,#16809984
+MOV R0,[A0]
+MOV R1,#42256
+SUB R0,R1
+JZ R0,addr_ok_15
+JMP failed
+addr_ok_15:
+MOV A0,#16842752
+MOV R0,[A0]
+MOV R1,#42257
+SUB R0,R1
+JZ R0,addr_ok_16
+JMP failed
+addr_ok_16:
+MOV A0,#16908288
+MOV R0,[A0]
+MOV R1,#42258
+SUB R0,R1
+JZ R0,addr_ok_17
+JMP failed
+addr_ok_17:
+MOV A0,#17039360
+MOV R0,[A0]
+MOV R1,#42259
+SUB R0,R1
+JZ R0,addr_ok_18
+JMP failed
+addr_ok_18:
+MOV A0,#17301504
+MOV R0,[A0]
+MOV R1,#42260
+SUB R0,R1
+JZ R0,addr_ok_19
+JMP failed
+addr_ok_19:
+MOV A0,#17825792
+MOV R0,[A0]
+MOV R1,#42261
+SUB R0,R1
+JZ R0,addr_ok_20
+JMP failed
+addr_ok_20:
+MOV A0,#18874368
+MOV R0,[A0]
+MOV R1,#42262
+SUB R0,R1
+JZ R0,addr_ok_21
+JMP failed
+addr_ok_21:
+MOV A0,#20971520
+MOV R0,[A0]
+MOV R1,#42263
+SUB R0,R1
+JZ R0,addr_ok_22
+JMP failed
+addr_ok_22:
+MOV A0,#16779264
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_0
+JMP failed
+wide_low_0:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_0
+JMP failed
+wide_high_0:
+MOV A0,#16779265
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_1
+JMP failed
+wide_low_1:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_1
+JMP failed
+wide_high_1:
+MOV A0,#16779266
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_2
+JMP failed
+wide_low_2:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_2
+JMP failed
+wide_high_2:
+MOV A0,#16779267
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_3
+JMP failed
+wide_low_3:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_3
+JMP failed
+wide_high_3:
+MOV A0,#16778239
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_4
+JMP failed
+wide_low_4:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_4
+JMP failed
+wide_high_4:
+MOV A0,#18874367
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_5
+JMP failed
+wide_low_5:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_5
+JMP failed
+wide_high_5:
+MOV A0,#20971519
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_6
+JMP failed
+wide_low_6:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_6
+JMP failed
+wide_high_6:
+MOV A0,#23068671
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_7
+JMP failed
+wide_low_7:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_7
+JMP failed
+wide_high_7:
+MOV A0,#25165820
+MOV A1,#0xA55AC33C
+MOV [A0],A1
+MOV A1,[A0]
+MOV A0,#0x1E000
+MOV [A0],A1
+MOV R0,[A0]
+MOV R1,#0xC33C
+SUB R0,R1
+JZ R0,wide_low_8
+JMP failed
+wide_low_8:
+MOV R0,[A0+2]
+MOV R1,#0xA55A
+SUB R0,R1
+JZ R0,wide_high_8
+JMP failed
+wide_high_8:
+MOV A0,#0x017FFFFF
+MOV R0,#0x9876
+MOV [A0],R0
+MOV R0,[A0]
+MOV R1,#0x0076
+SUB R0,R1
+JZ R0,edge_ok
+JMP failed
+edge_ok:
+LEA A0,exec_payload
+MOV A1,#0x012003FF
+MOV R1,#exec_payload_end-exec_payload
+MOV R2,#0x00FF
+copy_loop:
+MOV R0,[A0]
+NAND R0,R2
+NAND R0,R0
+MOV [A1],R0
+ADD A0,#1
+ADD A1,#1
+ADD R1,#-1
+JZ R1,copy_done
+JMP copy_loop
+copy_done:
+MOV A0,#0x012003FF
+LEA A2,exec_return
+JMP A0
+exec_return:
+MOV A0,#0x1E004
+MOV R0,[A0]
+MOV R1,#0xBEEF
+SUB R0,R1
+JZ R0,exec_ok
+JMP failed
+exec_ok:
+MOV A0,#0xFFFFFF10
+MOV R3,#2
+retain_outer:
+MOV R0,[A0]
+MOV R1,R0
+retain_loop:
+MOV R0,[A0]
+SUB R0,R1
+MOV R2,#50000
+LT R0,R2
+JZ R0,retain_next
+JMP retain_loop
+retain_next:
+ADD R3,#-1
+JZ R3,retained
+JMP retain_outer
+retained:
+MOV A0,#16777216
+MOV R0,[A0]
+MOV R1,#42241
+SUB R0,R1
+JZ R0,retain_ok_0
+JMP failed
+retain_ok_0:
+MOV A0,#16777218
+MOV R0,[A0]
+MOV R1,#42242
+SUB R0,R1
+JZ R0,retain_ok_1
+JMP failed
+retain_ok_1:
+MOV A0,#16777220
+MOV R0,[A0]
+MOV R1,#42243
+SUB R0,R1
+JZ R0,retain_ok_2
+JMP failed
+retain_ok_2:
+MOV A0,#16777224
+MOV R0,[A0]
+MOV R1,#42244
+SUB R0,R1
+JZ R0,retain_ok_3
+JMP failed
+retain_ok_3:
+MOV A0,#16777232
+MOV R0,[A0]
+MOV R1,#42245
+SUB R0,R1
+JZ R0,retain_ok_4
+JMP failed
+retain_ok_4:
+MOV A0,#16777248
+MOV R0,[A0]
+MOV R1,#42246
+SUB R0,R1
+JZ R0,retain_ok_5
+JMP failed
+retain_ok_5:
+MOV A0,#16777280
+MOV R0,[A0]
+MOV R1,#42247
+SUB R0,R1
+JZ R0,retain_ok_6
+JMP failed
+retain_ok_6:
+MOV A0,#16777344
+MOV R0,[A0]
+MOV R1,#42248
+SUB R0,R1
+JZ R0,retain_ok_7
+JMP failed
+retain_ok_7:
+MOV A0,#16777472
+MOV R0,[A0]
+MOV R1,#42249
+SUB R0,R1
+JZ R0,retain_ok_8
+JMP failed
+retain_ok_8:
+MOV A0,#16777728
+MOV R0,[A0]
+MOV R1,#42250
+SUB R0,R1
+JZ R0,retain_ok_9
+JMP failed
+retain_ok_9:
+MOV A0,#16781312
+MOV R0,[A0]
+MOV R1,#42253
+SUB R0,R1
+JZ R0,retain_ok_12
+JMP failed
+retain_ok_12:
+MOV A0,#16785408
+MOV R0,[A0]
+MOV R1,#42254
+SUB R0,R1
+JZ R0,retain_ok_13
+JMP failed
+retain_ok_13:
+MOV A0,#16793600
+MOV R0,[A0]
+MOV R1,#42255
+SUB R0,R1
+JZ R0,retain_ok_14
+JMP failed
+retain_ok_14:
+MOV A0,#16809984
+MOV R0,[A0]
+MOV R1,#42256
+SUB R0,R1
+JZ R0,retain_ok_15
+JMP failed
+retain_ok_15:
+MOV A0,#16842752
+MOV R0,[A0]
+MOV R1,#42257
+SUB R0,R1
+JZ R0,retain_ok_16
+JMP failed
+retain_ok_16:
+MOV A0,#16908288
+MOV R0,[A0]
+MOV R1,#42258
+SUB R0,R1
+JZ R0,retain_ok_17
+JMP failed
+retain_ok_17:
+MOV A0,#17039360
+MOV R0,[A0]
+MOV R1,#42259
+SUB R0,R1
+JZ R0,retain_ok_18
+JMP failed
+retain_ok_18:
+MOV A0,#17301504
+MOV R0,[A0]
+MOV R1,#42260
+SUB R0,R1
+JZ R0,retain_ok_19
+JMP failed
+retain_ok_19:
+MOV A0,#17825792
+MOV R0,[A0]
+MOV R1,#42261
+SUB R0,R1
+JZ R0,retain_ok_20
+JMP failed
+retain_ok_20:
+LEA A0,msg_quick
+CALL A2,puts
+wait_command:
+MOV A1,#0xFFFFFF00
+MOV R0,[A1+2]
+MOV R1,#1
+NAND R0,R1
+NAND R0,R0
+JZ R0,wait_command
+MOV R0,[A1]
+MOV R1,#70
+SUB R0,R1
+JZ R0,full_begin
+JMP wait_command
+full_begin:
+LEA A0,msg_full
+CALL A2,puts
+MOV A0,#0x01000000
+MOV R2,#0x1357
+MOV R3,#64
+full_0_0_block:
+MOV R0,R2
+MOV R1,#0
+full_0_0_word:
+MOV [A0],R0
+ADD R0,#1
+ADD A0,#2
+ADD R1,#-1
+JZ R1,full_0_0_next
+JMP full_0_0_word
+full_0_0_next:
+ADD R2,#257
+ADD R3,#-1
+JZ R3,full_0_0_done
+JMP full_0_0_block
+full_0_0_done:
+LEA A0,msg_phase_0_0
+CALL A2,puts
+MOV A0,#0x01000000
+MOV R2,#0x1357
+MOV R3,#64
+full_0_1_block:
+MOV R0,R2
+MOV R1,#0
+full_0_1_word:
+MOV [A3-2],R2
+MOV R2,[A0]
+SUB R2,R0
+JZ R2,full_0_1_ok
+JMP failed
+full_0_1_ok:
+MOV R2,[A3-2]
+ADD R0,#1
+ADD A0,#2
+ADD R1,#-1
+JZ R1,full_0_1_next
+JMP full_0_1_word
+full_0_1_next:
+ADD R2,#257
+ADD R3,#-1
+JZ R3,full_0_1_done
+JMP full_0_1_block
+full_0_1_done:
+LEA A0,msg_phase_0_1
+CALL A2,puts
+MOV A0,#0x01000000
+MOV R2,#0x1357
+MOV R3,#64
+full_1_0_block:
+MOV R0,R2
+MOV R1,#0
+full_1_0_word:
+NAND R0,R0
+MOV [A0],R0
+NAND R0,R0
+ADD R0,#1
+ADD A0,#2
+ADD R1,#-1
+JZ R1,full_1_0_next
+JMP full_1_0_word
+full_1_0_next:
+ADD R2,#257
+ADD R3,#-1
+JZ R3,full_1_0_done
+JMP full_1_0_block
+full_1_0_done:
+LEA A0,msg_phase_1_0
+CALL A2,puts
+MOV A0,#0x01000000
+MOV R2,#0x1357
+MOV R3,#64
+full_1_1_block:
+MOV R0,R2
+MOV R1,#0
+full_1_1_word:
+NAND R0,R0
+MOV [A3-2],R2
+MOV R2,[A0]
+SUB R2,R0
+JZ R2,full_1_1_ok
+JMP failed
+full_1_1_ok:
+MOV R2,[A3-2]
+NAND R0,R0
+ADD R0,#1
+ADD A0,#2
+ADD R1,#-1
+JZ R1,full_1_1_next
+JMP full_1_1_word
+full_1_1_next:
+ADD R2,#257
+ADD R3,#-1
+JZ R3,full_1_1_done
+JMP full_1_1_block
+full_1_1_done:
+LEA A0,msg_phase_1_1
+CALL A2,puts
+LEA A0,msg_fullpass
+CALL A2,puts
+JMP wait_command
+failed:
+LEA A0,msg_fail
+CALL A2,puts
+failed_stop:
+JMP failed_stop
+puts:
+MOV A1,#0xFFFFFF00
+MOV R3,#0x00FF
+puts_next:
+MOV R0,[A0]
+NAND R0,R3
+NAND R0,R0
+JZ R0,puts_done
+puts_wait:
+MOV R1,[A1+2]
+MOV R2,#2
+NAND R1,R2
+NAND R1,R1
+JZ R1,puts_wait
+MOV [A1],R0
+ADD A0,#1
+JMP puts_next
+puts_done:
+RET A2
+exec_payload:
+MOV A0,#0x0001E004
+MOV R0,#0xBEEF
+MOV [A0],R0
+RET A2
+exec_payload_end:
+msg_start:
+.byte 83,68,82,65,77,67,72,69,67,75,32,48,46,49,46,48,32,82,67,49,32,45,32,56,32,77,105,66,32,112,104,121,115,105,99,97,108,32,82,65,77,13,10,0
+msg_quick:
+.byte 83,68,82,65,77,32,81,85,73,67,75,32,80,65,83,83,13,10,70,32,61,32,102,117,108,108,32,100,101,115,116,114,117,99,116,105,118,101,32,56,32,77,105,66,32,115,119,101,101,112,59,32,83,50,32,61,32,114,101,116,117,114,110,32,116,111,32,108,111,97,100,101,114,13,10,0
+msg_full:
+.byte 83,68,82,65,77,32,70,85,76,76,32,82,85,78,78,73,78,71,13,10,0
+msg_fullpass:
+.byte 83,68,82,65,77,32,70,85,76,76,32,80,65,83,83,13,10,0
+msg_fail:
+.byte 83,68,82,65,77,32,70,65,73,76,13,10,0
+msg_phase_0_0:
+.byte 80,65,83,83,32,112,104,97,115,101,32,49,47,52,13,10,0
+msg_phase_0_1:
+.byte 80,65,83,83,32,112,104,97,115,101,32,50,47,52,13,10,0
+msg_phase_1_0:
+.byte 80,65,83,83,32,112,104,97,115,101,32,51,47,52,13,10,0
+msg_phase_1_1:
+.byte 80,65,83,83,32,112,104,97,115,101,32,52,47,52,13,10,0

@@ -1,0 +1,163 @@
+; DATALAB v0.2.0 EVENTS RC1: 1024 deterministic bytes + CRC32.
+ARRAY TX BYTE 255 0
+ARRAY PAYLOAD BYTE 255 0
+ARRAY LOWBYTE BYTE 2 0
+VAR PTR U32 0
+VAR BYTEPTR U32 0
+VAR CRC U32 3070970918
+VAR OFFSET U16 0
+VAR OFF32 U32 0
+VAR N U16 0
+VAR I U16 0
+VAR J U16 0
+VAR B BYTE 0
+VAR VALUE U16 0
+VAR HIGH U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR ACTIVE U16 0
+VAR RETRIES U16 0
+
+DEFINE SEND_REMAINDER
+    WHILE LT OFFSET 1024
+        SET N 1024
+        SUB N OFFSET
+        IF LT 249 N
+            SET N 249
+        END
+        SET PTR TX
+        STORE TX 0 1
+        STORE TX 1 0
+        STORE PTR 2 OFFSET
+        STORE TX 4 0
+        STORE TX 5 0
+        SET I 0
+        SET J 6
+        SET VALUE OFFSET
+        WHILE LT I N
+            SET BYTEPTR LOWBYTE
+            STORE BYTEPTR 0 VALUE
+            LOAD B LOWBYTE 0
+            STORE TX J B
+            ADD VALUE 1
+            ADD I 1
+            ADD J 1
+        END
+        EVENT PUBLISH 4 2 TX J STATUS
+        IF NE STATUS 0
+            SET ACTIVE 0
+            RETURN
+        END
+        ADD OFFSET N
+    END
+    SET PTR TX
+    STORE PTR 2 CRC
+    EVENT PUBLISH 4 3 TX 6 STATUS
+    RETURN
+END
+
+DEFINE RUN
+    SET ACTIVE 1
+    SET RETRIES 0
+    SET OFFSET 0
+    SET PTR TX
+    STORE TX 0 1
+    STORE TX 1 0
+    SET OFF32 1024
+    STORE PTR 2 OFF32
+    EVENT PUBLISH 4 1 TX 6 STATUS
+    IF NE STATUS 0
+        RETURN
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT PAYLOAD 255 EP OP LEN IO
+        IF EQ IO 0
+            IF EQ EP 0
+                IF EQ OP 3
+                    LINE "ERR REMOTE ENDPOINT"
+                    SET ACTIVE 0
+                END
+            END
+        END
+        IF NE IO 0
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LEN 2
+                        LOAD B PAYLOAD 0
+                        IF EQ B 41
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ EP 4
+                IF EQ OP 5
+                    IF EQ LEN 7
+                        LOAD B PAYLOAD 0
+                        IF EQ B 1
+                            LOAD B PAYLOAD 1
+                            IF EQ B 0
+                                LOAD B PAYLOAD 2
+                                SET STATUS B
+                                IF EQ STATUS 1
+                                    SET PTR PAYLOAD
+                                    LOAD OFFSET PTR 3
+                                    LOAD HIGH PTR 5
+                                    IF EQ OFFSET 1024
+                                        IF EQ HIGH 0
+                                            LINE "DATA COMPLETE: 1024 BYTES"
+                                        ELSE
+                                            LINE "ERR DATA COMPLETE OFFSET"
+                                        END
+                                    ELSE
+                                        LINE "ERR DATA COMPLETE OFFSET"
+                                    END
+                                    SET ACTIVE 0
+                                ELSE
+                                    IF EQ STATUS 0
+                                        SET OFFSET 0
+                                        CALL SEND_REMAINDER
+                                    ELSE
+                                        IF EQ STATUS 2
+                                            SET PTR PAYLOAD
+                                            LOAD OFFSET PTR 3
+                                            LOAD HIGH PTR 5
+                                            IF NZ HIGH
+                                                SET ACTIVE 0
+                                            END
+                                            IF LT 1024 OFFSET
+                                                SET ACTIVE 0
+                                            ELSE
+                                                ADD RETRIES 1
+                                                IF EQ ACTIVE 1
+                                                  IF LT RETRIES 17
+                                                    CALL SEND_REMAINDER
+                                                  ELSE
+                                                    LINE "ERR DATA RETRY LIMIT"
+                                                    SET ACTIVE 0
+                                                  END
+                                                END
+                                            END
+                                        ELSE
+                                            LINE "ERR DATA STATUS"
+                                            SET ACTIVE 0
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    STORE TX 0 1
+    STORE TX 1 0
+    EVENT PUBLISH 4 4 TX 2 STATUS
+    RETURN
+END

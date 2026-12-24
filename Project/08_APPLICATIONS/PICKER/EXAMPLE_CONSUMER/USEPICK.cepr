@@ -1,0 +1,19 @@
+; A consuming application requires no EDITOR and no Browser-specific code.
+VAR SELECTED U32 0
+VAR RESULT U16 0
+DEFINE RUN
+    PICKER CHOOSE SELECTED "content.type" "text/plain"
+    PICKER LAST_STATUS RESULT
+    IF EQ RESULT 1
+        CONSOLE WRITE "APP: chosen resource ID "
+        CONSOLE PRINT SELECTED 10
+        CONSOLE NL
+    ELSE
+        IF EQ RESULT 4
+            LINE "APP: no matching resources"
+        ELSE
+            LINE "APP: no resource selected"
+        END
+    END
+    RETURN
+END

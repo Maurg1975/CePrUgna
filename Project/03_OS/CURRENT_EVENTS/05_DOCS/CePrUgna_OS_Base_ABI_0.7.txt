@@ -1,0 +1,66 @@
+CePrUgna OS Base ABI 0.7 - STABLE interface definition
+=======================================================
+
+Compatibility
+-------------
+Base ABI 0.7 is a backward-compatible extension of Base ABI 0.6.
+All ABI 0.6 gateway addresses remain unchanged.
+
+Existing ABI 0.6 gateways retained:
+  0x000100C8 GETKEY
+  0x000100CC READLINE
+
+BREAK reserved area retained:
+  0x000100D0 "BRK1"
+  0x000100E0 BREAK vector
+
+GET_ABI_INFO
+------------
+R0 = ABI major = 0
+R1 = ABI minor = 7
+R2 = Module Format = 5
+R3 = feature flags = 0x01FF
+
+Feature flags:
+ bit0 byte text
+ bit1 abstract console
+ bit2 parameterized 16-bit conversion
+ bit3 parameterized 32-bit conversion
+ bit4 raw stream
+ bit5 decoded GETKEY
+ bit6 common READLINE
+ bit7 READLINE logical-cursor editing
+ bit8 signed-S16 PRINT16 mode / output-instruction batching contract
+
+PRINT16 extension
+-----------------
+Legacy unsigned calls are unchanged:
+  R0 = value
+  R1 = base 2, 8, 10 or 16
+
+Base ABI 0.7 signed S16 form:
+  R0 = signed 16-bit value
+  R1 bit15 = 1
+  R1 bits14..0 = base 2, 8, 10 or 16
+
+In signed mode, sign, optional base prefix and digits belong to one logical
+output instruction. The backend may fragment only when required by its
+transport payload limit; the output buffer is empty when the ABI call returns.
+
+Output-instruction semantics are normatively defined by
+OUTPUT_INSTRUCTION_BATCHING_v0.1_STABLE.txt.
+
+READLINE
+--------
+Input:
+  A0 = destination buffer
+  R0 = capacity including final NUL
+Output:
+  R0 = stored byte count
+  R2 = 0 success, 1 truncation occurred, 2 input/backend error
+
+LINK console integration
+------------------------
+The accepted OS v0.10.0 LINKTERM RC4 can route the Shell through LINK TERMINAL,
+TEXT, INPUT Keyboard and DATA after the explicit LINKTERM command. LINK wire
+VERSION remains 0x01; this ABI revision does not alter LINK framing.

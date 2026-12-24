@@ -1,0 +1,859 @@
+[
+  {
+    "namespace": "AUDIOLAB",
+    "filename": "AUDIOLAB_v0.2.0_EVENTS_RC1.bin",
+    "bytes": 2829,
+    "required_features": "0x060F",
+    "required_abi": "0.9",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/AUDIOLAB_v0.2.0_EVENTS_RC1.cepr",
+    "sha256": "0b62f0b0ba20225f6a8f2a137db04341df6201eee89909a176bd13969a6c73eb",
+    "catalog": "current"
+  },
+  {
+    "namespace": "DATALAB",
+    "filename": "DATALAB_v0.2.0_EVENTS_RC1.bin",
+    "bytes": 2050,
+    "required_features": "0x060F",
+    "required_abi": "0.9",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/DATALAB_v0.2.0_EVENTS_RC1.cepr",
+    "sha256": "686674dc4e44aef754bd00d8a252d18aae2eb1447dd8bb1bae640b2fce104094",
+    "catalog": "current"
+  },
+  {
+    "namespace": "GAMEPADLAB",
+    "filename": "GAMEPADLAB_v0.2.0_EVENTS_RC1.bin",
+    "bytes": 2705,
+    "required_features": "0x060F",
+    "required_abi": "0.9",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/GAMEPADLAB_v0.2.0_EVENTS_RC1.cepr",
+    "sha256": "2378b493183d3a784d2d8f034ab5ee64172bee571d932db424b2627d4c6c06b1",
+    "catalog": "current"
+  },
+  {
+    "namespace": "POINTERLAB",
+    "filename": "POINTERLAB_v0.2.0_EVENTS_RC1.bin",
+    "bytes": 3766,
+    "required_features": "0x060F",
+    "required_abi": "0.9",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/POINTERLAB_v0.2.0_EVENTS_RC1.cepr",
+    "sha256": "8eef1d8ab3cc3b3dfbdac209ae17f617a0a54cf9e380217580d1c1cf67950075",
+    "catalog": "current"
+  },
+  {
+    "namespace": "RASTERLAB",
+    "filename": "RASTERLAB_v0.3.0_ENDPOINT_RC1.bin",
+    "bytes": 13861,
+    "required_features": "0x020F",
+    "required_abi": "0.8",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/RASTERLAB_v0.3.0_ENDPOINT_RC1.cepr",
+    "sha256": "781b174e51c5819246707232a47b910629f64398bc5dedc7b6d3b2d1075e81af",
+    "catalog": "current"
+  },
+  {
+    "namespace": "SOUNDLAB",
+    "filename": "SOUNDLAB_v0.2.0_EVENTS_RC1.bin",
+    "bytes": 1860,
+    "required_features": "0x060F",
+    "required_abi": "0.9",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/SOUNDLAB_v0.2.0_EVENTS_RC1.cepr",
+    "sha256": "374217a9f098b2b62f43c9dd3306c4f39d41432a1c122f7a6903c7155dcd1078",
+    "catalog": "current"
+  },
+  {
+    "namespace": "SYNTHLAB",
+    "filename": "SYNTHLAB_v0.2.0_EVENTS_RC1.bin",
+    "bytes": 2966,
+    "required_features": "0x060F",
+    "required_abi": "0.9",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/SYNTHLAB_v0.2.0_EVENTS_RC1.cepr",
+    "sha256": "0c4148f5209dd08d4fb4e7c221219e54ad7d30a8a29bf7bc571857e02eac2341",
+    "catalog": "current"
+  },
+  {
+    "namespace": "TERMLAB",
+    "filename": "TERMLAB_v0.2.0_ENDPOINT_RC1.bin",
+    "bytes": 3797,
+    "required_features": "0x020F",
+    "required_abi": "0.8",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/TERMLAB_v0.2.0_ENDPOINT_RC1.cepr",
+    "sha256": "8157338c3f70dd2f2647da2324f207552b48b766f3b747c100289e9c9bdf4a6f",
+    "catalog": "current"
+  },
+  {
+    "namespace": "VECTORLAB",
+    "filename": "VECTORLAB_v0.3.0_ENDPOINT_RC1.bin",
+    "bytes": 3481,
+    "required_features": "0x020F",
+    "required_abi": "0.8",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "Same session -> OS endpoint services -> same shell prompt",
+    "normal_return_from_RAW": "Execution refused; LINKTERM required",
+    "source_path": "07_MANAGED_MODULES/VECTORLAB_v0.3.0_ENDPOINT_RC1.cepr",
+    "sha256": "2c7b512a45a2e83c06578dce9d77dc5c3cd0e61c330eaf7bbb0ba592d8271272",
+    "catalog": "current"
+  },
+  {
+    "namespace": "ARITHEDGE",
+    "filename": "ARITHEDGE_v0.1.0.bin",
+    "bytes": 3516,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/ARITHEDGE/ARITHEDGE_v0.1.0.bin",
+    "sha256": "3667bb4f67e55b25b578e7e00b9118491cb97330c2102fe8052269daa7ccd521",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "AUDIOLAB",
+    "filename": "AUDIOLAB_v0.1.0_RC2.bin",
+    "bytes": 4175,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_AUDIO_v0.1.0_STABLE_package/CePrUgna_LINK_AUDIO_v0.1.0_STABLE_package/03_AUDIOLAB/02_TARGET/AUDIOLAB_v0.1.0_RC2.bin",
+    "sha256": "0cd14851fb29f98d2a1241fabff17d21fb692739f6a4f7bb418e83bf1fa50bf8",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "BATCHTEST",
+    "filename": "BATCHTEST_v0.1.0_OUTPUT_BATCH_RC1.bin",
+    "bytes": 245,
+    "required_features": "0x010F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/04_LANGUAGE/CePrUgna_Language_v0.15.7_OUTPUT_BATCH_RC1/regression_sources/BATCHTEST_v0.1.0_OUTPUT_BATCH_RC1.bin",
+    "sha256": "5540b08600a0e52639c4e9df7fff4d9472fb2f03c46ea7293d7733ba3176905c",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "BITEDGE",
+    "filename": "BITEDGE_v0.1.0.bin",
+    "bytes": 986,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/BITEDGE/BITEDGE_v0.1.0.bin",
+    "sha256": "97946c761a7928126c592bcbfe073bf971065dde599f69b49e31e646499107aa",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "BITXTEST",
+    "filename": "BITXTEST.bin",
+    "bytes": 1349,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "POPCOUNT",
+      "ROL",
+      "ROR",
+      "MIN",
+      "MAX",
+      "DEMO"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/05_PHYSICAL_REGRESSION/BITXTEST.bin",
+    "sha256": "fbf1ce7834600e897bb888c32d48ffa39eb6832a3d80c9ebb68c57616c3a13ed",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "BRAZILGAME",
+    "filename": "BRAZILGAME_v0.1.2_STABLE.bin",
+    "bytes": 32219,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/BRAZILGAME_v0.1.2_STABLE/BRAZILGAME_v0.1.2_STABLE.bin",
+    "sha256": "dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "CALCLI2",
+    "filename": "CALCLI2_v0.2.1.bin",
+    "bytes": 764,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/CALCLI2/CALCLI2_v0.2.1.bin",
+    "sha256": "e99eb3eaa9a90d17767e1e0c43022bac7d97a08c683395e7a78b6b984064ba23",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "CALCTEST",
+    "filename": "CALCTEST_v0.3.4.bin",
+    "bytes": 1156,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "SQ",
+      "SUM",
+      "INC",
+      "ID32",
+      "SAY",
+      "ECHOBACK",
+      "DEMO"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/CALCTEST_SDK_COMPAT/CALCTEST_v0.3.4.bin",
+    "sha256": "11266d0bdf64415acb658def218522c5062e943f175bcf66d27ffe60aa5eee18",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "CHECKERSGAME",
+    "filename": "CHECKERSGAME_v0.1.0_STABLE.bin",
+    "bytes": 27843,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/CHECKERSGAME_v0.1.0_STABLE/CHECKERSGAME_v0.1.0_STABLE.bin",
+    "sha256": "f7bc8fc1ed984fc4e5d0326effb8c58a332e933afd0f1e41c956930d42a92096",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "CHESSGAME",
+    "filename": "CHESSGAME_v0.1.4_STABLE.bin",
+    "bytes": 30102,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/CHESSGAME_v0.1.4_STABLE/CHESSGAME_v0.1.4_STABLE.bin",
+    "sha256": "5c383639f222c938dac1eef39c95e1f41a57c017b6849f182f1510feb6d6b6e9",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "DAMAGAME",
+    "filename": "DAMAGAME_v0.2.5_STABLE.bin",
+    "bytes": 28156,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/DAMAGAME_v0.2.5_STABLE/DAMAGAME_v0.2.5_STABLE.bin",
+    "sha256": "b8732d3a25d19b851b566bf2df2d244813c140a978c65f12cfd2263a5cba749a",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "DATALAB",
+    "filename": "DATALAB_v0.1.0_RC1.bin",
+    "bytes": 6050,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_DATA_v0.1.0_STABLE_package/CePrUgna_LINK_DATA_v0.1.0_STABLE_package/03_DATALAB/02_TARGET/DATALAB_v0.1.0_RC1.bin",
+    "sha256": "ccd4602158d0b61762e61d5c33be0e308167bfcb0b87805014c117fc9b5a4bda",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "DYNMEMCEPR",
+    "filename": "DYNMEMCEPR_v0.1.0_STABLE.bin",
+    "bytes": 2587,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/04_LANGUAGE/CePrUgna_Language_v0.15.7_OUTPUT_BATCH_RC1/regression_sources/DYNMEMCEPR_v0.1.0_STABLE.bin",
+    "sha256": "fd85fae3b71d38f810d8cdbfd2a19c334472502631990f319d734cc90bad629a",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "EXTPARAM",
+    "filename": "EXTENDED_PARAMS_v0.15.5_STABLE.bin",
+    "bytes": 767,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/04_LANGUAGE/CePrUgna_Language_v0.15.7_OUTPUT_BATCH_RC1/regression_sources/EXTENDED_PARAMS_v0.15.5_STABLE.bin",
+    "sha256": "6fefa251acf43238a6b17f11f0b1f7d1443dce1e9a755aefd2e852ee1601780f",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "FOURGAME",
+    "filename": "FOURGAME_v0.2.2_STABLE.bin",
+    "bytes": 19928,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/FOURGAME_v0.2.2_STABLE/FOURGAME_v0.2.2_STABLE.bin",
+    "sha256": "2b76cd859e4a81c33c17024d2916da10bc49f5aeec46943123064ffd82c98b89",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "GAMEPADLAB",
+    "filename": "GAMEPADLAB_v0.1.0_RC1.bin",
+    "bytes": 3784,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_INPUT_GAMEPAD_v0.1.0_STABLE_package/CePrUgna_LINK_INPUT_GAMEPAD_v0.1.0_STABLE_package/03_GAMEPADLAB/02_TARGET/GAMEPADLAB_v0.1.0_RC1.bin",
+    "sha256": "67ca3ea0cad6a5be2f96a26fae45a2555dcba12be30f3e4a8814347b38808cb7",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "INTERNATIONALGAME",
+    "filename": "INTERNATIONALGAME_v0.1.2_STABLE.bin",
+    "bytes": 37217,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/INTERNATIONALGAME_v0.1.2_STABLE/INTERNATIONALGAME_v0.1.2_STABLE.bin",
+    "sha256": "55dd641bcb4417caa28473a10de1db71e7ec8d67a1f3a7f1a0ce2250df552a46",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "LIBTEST",
+    "filename": "LIBTEST.bin",
+    "bytes": 2853,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "DEMO",
+      "COUNT",
+      "SUM",
+      "GET3",
+      "FIND",
+      "FIND0",
+      "ZERO0",
+      "SPCHECK"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/05_PHYSICAL_REGRESSION/LIBTEST.bin",
+    "sha256": "cfceef5fd9140cad6de3f3995fc3c6b2104cac0a58e1d269cf6b55e57fc733e2",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "LIFE",
+    "filename": "LIFE.bin",
+    "bytes": 1324,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN",
+      "DEMO"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/05_PHYSICAL_REGRESSION/LIFE.bin",
+    "sha256": "fd78e8015b9ed52d8df30be81ff531fe5612a043160f7e47d3b9b90a2e8e7d5f",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "LIFE",
+    "filename": "LIFE_v0.11.0.bin",
+    "bytes": 1432,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN",
+      "DEMO"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/LIFE/LIFE_v0.11.0.bin",
+    "sha256": "f038aa2b19cac00b7e39c4e567122d9f8bf84584af7796d068948b8e61e9c07b",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "LINK",
+    "filename": "LINK_v0.1.1_RC1.bin",
+    "bytes": 8014,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "OPEN",
+      "STATS",
+      "KEY",
+      "RESET"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_v0.1.1_STABLE_package/CePrUgna_LINK_v0.1.1_STABLE/02_TARGET/LINK_v0.1.1_RC1.bin",
+    "sha256": "3361cbc45ddecc7333b6ef4de4f845f1d52e12eff3ecf49c0e8b3219a7d69347",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "MEMABITEST",
+    "filename": "MEMABITEST_v0.1.0_STABLE.bin",
+    "bytes": 709,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_Shell_Integration_v0.2.0_STABLE_package/CePrUgna_LINK_Shell_Integration_v0.2.0_STABLE/03_VALIDATION/support/MEMABITEST_v0.1.0_STABLE.bin",
+    "sha256": "4e7af717a100a39dc5039a0c0f7baac668db8cec1a54e165ca368ec596941155",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "MON",
+    "filename": "MON_v0.1.0_STABLE.bin",
+    "bytes": 6067,
+    "required_features": "0x00CF",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_MON_v0.1.0_STABLE_package/CePrUgna_MON_v0.1.0_STABLE_package/02_BIN/MON_v0.1.0_STABLE.bin",
+    "sha256": "897651cfba1bfe3dab4f757c7c68be4b22f6e2795a242fbbad4faafc384cd8b4",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "NAVALGAME",
+    "filename": "NAVALGAME_v0.1.3_STABLE.bin",
+    "bytes": 15114,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/NAVALGAME_v0.1.3_STABLE/NAVALGAME_v0.1.3_STABLE.bin",
+    "sha256": "e1d9877465ef0f6685e4b87e5aa41b455aae94644661d293d72b53713557b736",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "POINTERLAB",
+    "filename": "POINTERLAB_v0.1.0_RC1.bin",
+    "bytes": 4874,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_INPUT_POINTER_v0.1.0_STABLE_package/CePrUgna_LINK_INPUT_POINTER_v0.1.0_STABLE_package/03_POINTERLAB/02_TARGET/POINTERLAB_v0.1.0_RC1.bin",
+    "sha256": "645c5bbfd03125a77d34447fa6ae25d5a0a99c7e15de3454977e5fabdd5fa03f",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "RASTERLAB",
+    "filename": "RASTERLAB_v0.2.0_RC1.bin",
+    "bytes": 15829,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/CePrUgna_LINK_RASTER_v0.2.0_STABLE_package/03_RASTERLAB/02_TARGET/RASTERLAB_v0.2.0_RC1.bin",
+    "sha256": "8e5a40c71ff8404538b0cddc4c57d78913131933e86d7f1fba5adfdf8c28704f",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "RECURSE",
+    "filename": "RECURSE_v0.1.0.bin",
+    "bytes": 431,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/RECURSE/RECURSE_v0.1.0.bin",
+    "sha256": "876c8296c75961f2a3bd6781e6af072d7eaf3bee2327452a216e89a70a773a98",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "REVERSIGAME",
+    "filename": "REVERSIGAME_v0.3.0_STABLE.bin",
+    "bytes": 19176,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/REVERSIGAME_v0.3.0_STABLE/REVERSIGAME_v0.3.0_STABLE.bin",
+    "sha256": "42d3df7f12eef9cbb8d0abe960e3c44876c9fb7e0d651fe01a36c4400d9295c8",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "RUSSIANGAME",
+    "filename": "RUSSIANGAME_v0.1.2_STABLE.bin",
+    "bytes": 37559,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN",
+      "PROOFCHOICE",
+      "PROOFPROMOTE",
+      "PROOFALL"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/RUSSIANGAME_v0.1.2_STABLE/RUSSIANGAME_v0.1.2_STABLE.bin",
+    "sha256": "02811ed3d1b1b83f48417d5d773f0ac8e4e8036f3a71d2728bd8e58a6bd78edb",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "SDKSTRESS",
+    "filename": "SDKSTRESS.bin",
+    "bytes": 1774,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "ID16",
+      "ADD16",
+      "ID32",
+      "PASSSTR",
+      "MIX",
+      "MARK",
+      "SAY",
+      "DEMO"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/09_DEPLOY/TANG_NANO_20K_READY/05_PHYSICAL_REGRESSION/SDKSTRESS.bin",
+    "sha256": "1826e00fcdc5a5f5060ce8af549d77743c29cde41d82c59d4aae779621858894",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "SIGNAL",
+    "filename": "SIGNAL_v0.1.0.bin",
+    "bytes": 832,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/SIGNAL/SIGNAL_v0.1.0.bin",
+    "sha256": "b5e36a4082861d7c657225d2c83859a3d20db7aaa8b59e51c2dc31797762dabc",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "SORTSEQ",
+    "filename": "SORTSEQ_v0.1.0.bin",
+    "bytes": 765,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/SORTSEQ/SORTSEQ_v0.1.0.bin",
+    "sha256": "07ba4a74105a94b6aa3a67da99c70ebf73a97034179463f633c79fb855a7b45e",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "SOUNDLAB",
+    "filename": "SOUNDLAB_v0.1.0_RC1.bin",
+    "bytes": 2801,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_SOUND_v0.1.0_STABLE_package/CePrUgna_LINK_SOUND_v0.1.0_STABLE_package/03_SOUNDLAB/02_TARGET/SOUNDLAB_v0.1.0_RC1.bin",
+    "sha256": "39511595db3afdb7732ec3f85e3bd64593c1ddc6a5eee943e61b03a245696a06",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "STREAMTEST",
+    "filename": "STREAMTEST_v0.1.0.bin",
+    "bytes": 367,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/STREAMTEST/STREAMTEST_v0.1.0.bin",
+    "sha256": "0c1b36286af0935daf1429d0a7c2affbc2788af893affc47e91f9f18cc2c2fed",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "SUDOKUGAME",
+    "filename": "SUDOKUGAME_v0.2.0_STABLE.bin",
+    "bytes": 10163,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/SUDOKUGAME_v0.2.0_STABLE/SUDOKUGAME_v0.2.0_STABLE.bin",
+    "sha256": "ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "SYNTHLAB",
+    "filename": "SYNTHLAB_v0.1.0_RC1.bin",
+    "bytes": 4546,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_SYNTH_v0.1.1_STABLE_package/CePrUgna_LINK_SYNTH_v0.1.1_STABLE_package/03_SYNTHLAB/02_TARGET/SYNTHLAB_v0.1.0_RC1.bin",
+    "sha256": "64210086b472ec4b70621b9e1a40a56e826072248e1a0d72be7417c3edf84455",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "TERMLAB",
+    "filename": "TERMLAB_v0.1.0_RC1.bin",
+    "bytes": 7421,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_TERMINAL_v0.1.0_STABLE_package/CePrUgna_LINK_TERMINAL_v0.1.0_STABLE_package/03_TERMLAB/02_TARGET/TERMLAB_v0.1.0_RC1.bin",
+    "sha256": "02f64a97182b57ed7692ff5824c05b50a6d9005c4689e91e3168d181cbf2efac",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "TEXTTEST",
+    "filename": "TEXTTEST_v0.1.0.bin",
+    "bytes": 925,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/TEXTTEST/TEXTTEST_v0.1.0.bin",
+    "sha256": "1b82bd1495be66ddbd7ca7167af11d125963ee1c9e24147ce72f4d339cfc11d3",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "TRISGAME",
+    "filename": "TRISGAME_v0.2.0_STABLE.bin",
+    "bytes": 7065,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/01-CePrUgna_Games_Suite_v0.8.0_STABLE-1-/CePrUgna_Games_Suite_v0.8.0_STABLE/03_APPS/TRISGAME_v0.2.0_STABLE/TRISGAME_v0.2.0_STABLE.bin",
+    "sha256": "459bf3e58025d8a00d70d44b4980961cf755e44751ced9459cc450b76049a000",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "U32ADDTEST",
+    "filename": "U32ADDTEST_v0.1.0.bin",
+    "bytes": 223,
+    "required_features": "0x000F",
+    "needs_stream": false,
+    "behavior_from_LINKTERM": "inherit LINK/TERMINAL -> normal RET -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "analysis_sources/03-CePrUgna_Complete_Suite_v1.8.3_STABLE/CePrUgna_Complete_Suite_v1.8.3_STABLE/08_APPLICATIONS/U32ADDTEST/U32ADDTEST_v0.1.0.bin",
+    "sha256": "10ea691b2d84f0c0e2568737bf528224d40ffadded35fcd1c7adf7ef4d43f546",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "VECTORLAB",
+    "filename": "VECTORLAB_v0.2.0_RC1.bin",
+    "bytes": 7637,
+    "required_features": "0x001F",
+    "needs_stream": true,
+    "behavior_from_LINKTERM": "CLOSE -> ACK -> SUSPEND -> module RAW -> normal RET -> RESUME -> TERMINAL CAPS -> LINKTERM",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "work_reference/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/CePrUgna_LINK_VECTOR_v0.2.0_STABLE_package/03_VECTORLAB/02_TARGET/VECTORLAB_v0.2.0_RC1.bin",
+    "sha256": "d25b488f6394732a115a35a95a9d4fff31cb7e99117d9ba627ce015189a17300",
+    "normal_return_from_RAW": "RAW shell",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "RASTERLAB",
+    "filename": "RASTERLAB_v0.3.0_ENDPOINT_RC1.bin",
+    "bytes": 13861,
+    "required_features": "0x020F",
+    "needs_stream": false,
+    "needs_endpoint": true,
+    "behavior_from_LINKTERM": "Same shell LINK session -> OS endpoint services -> normal RET -> same LINKTERM prompt",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "07_MANAGED_MODULES/RASTERLAB_v0.3.0_ENDPOINT_RC1.cepr",
+    "sha256": "781b174e51c5819246707232a47b910629f64398bc5dedc7b6d3b2d1075e81af",
+    "normal_return_from_RAW": "Rejected before invocation: ERR ENDPOINT REQUIRES LINKTERM",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "TERMLAB",
+    "filename": "TERMLAB_v0.2.0_ENDPOINT_RC1.bin",
+    "bytes": 3797,
+    "required_features": "0x020F",
+    "needs_stream": false,
+    "needs_endpoint": true,
+    "behavior_from_LINKTERM": "Same shell LINK session -> OS endpoint services -> normal RET -> same LINKTERM prompt",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "07_MANAGED_MODULES/TERMLAB_v0.2.0_ENDPOINT_RC1.cepr",
+    "sha256": "8157338c3f70dd2f2647da2324f207552b48b766f3b747c100289e9c9bdf4a6f",
+    "normal_return_from_RAW": "Rejected before invocation: ERR ENDPOINT REQUIRES LINKTERM",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  },
+  {
+    "namespace": "VECTORLAB",
+    "filename": "VECTORLAB_v0.3.0_ENDPOINT_RC1.bin",
+    "bytes": 3481,
+    "required_features": "0x020F",
+    "needs_stream": false,
+    "needs_endpoint": true,
+    "behavior_from_LINKTERM": "Same shell LINK session -> OS endpoint services -> normal RET -> same LINKTERM prompt",
+    "commands": [
+      "RUN"
+    ],
+    "source_path": "07_MANAGED_MODULES/VECTORLAB_v0.3.0_ENDPOINT_RC1.cepr",
+    "sha256": "2c7b512a45a2e83c06578dce9d77dc5c3cd0e61c330eaf7bbb0ba592d8271272",
+    "normal_return_from_RAW": "Rejected before invocation: ERR ENDPOINT REQUIRES LINKTERM",
+    "behavior_scope": "Legacy binary; OS 0.13.0 retains STREAM/CONSOLE compatibility policy",
+    "catalog": "legacy/reference"
+  }
+]

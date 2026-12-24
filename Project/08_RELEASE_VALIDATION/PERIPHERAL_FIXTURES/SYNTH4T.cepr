@@ -1,0 +1,509 @@
+; SYNTH4T v0.1.0 RC1 - real Tang SYNTH/ADSR regression using native OS TIMER.
+; Four sine voices, independent ADSR, two pitch bends, note-off and 45 ms short note.
+; One EVENT AWAIT owns replies. No browser-only synthetic event injection.
+ARRAY RX BYTE 255 0
+ARRAY ENV0 U16 4 0
+ARRAY ENV1 U16 4 0
+ARRAY ENV2 U16 4 0
+ARRAY ENV3 U16 4 0
+VAR ACTIVE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR KEY BYTE 0
+VAR MARK BYTE 0
+VAR KIND U16 0
+VAR PHASE U16 0
+VAR CONFIGURED U16 0
+VAR BITVALUE U16 0
+VAR TIMER_ID U16 0
+VAR TIMER_EVT U16 0
+VAR TICKS U16 0
+VAR LAST_SEQ U32 0
+VAR MISSED U16 0
+VAR MISSED_TOTAL U16 0
+VAR SHORT_STAGE U16 0
+VAR VOICE U16 0
+VAR EVT U16 0
+VAR REMOTE U16 0
+VAR STARTED U16 0
+VAR SUSTAINED U16 0
+VAR RELEASED U16 0
+VAR ENDED U16 0
+VAR BENDS U16 0
+VAR STOPPED U16 0
+VAR OTHER U16 0
+VAR SOURCES U16 0
+VAR VOICES U16 0
+VAR FEATURES U16 0
+VAR MAXENV U16 0
+VAR MAXBEND U16 0
+VAR MAXRAMP U16 0
+VAR FREQ U32 0
+
+DEFINE CHECK_ST
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE CHECK_SYNTH U16
+    SYNTH VOICES VOICES
+    IF LT VOICES 4
+        RETURN 301
+    END
+    SYNTH SOURCES SOURCES
+    BIT AND SOURCES 8
+    IF NE SOURCES 8
+        RETURN 302
+    END
+    SYNTH FEATURES FEATURES
+    BIT AND FEATURES 13
+    IF NE FEATURES 13
+        RETURN 303
+    END
+    SYNTH MINFREQ FREQ
+    IF LT 220000 FREQ
+        RETURN 304
+    END
+    SYNTH MAXFREQ FREQ
+    IF LT FREQ 783991
+        RETURN 305
+    END
+    SYNTH MAXENVELOPE MAXENV
+    IF LT MAXENV 110
+        RETURN 306
+    END
+    SYNTH MAXBEND MAXBEND
+    IF LT MAXBEND 100
+        RETURN 307
+    END
+    SYNTH MAXRAMP MAXRAMP
+    IF LT MAXRAMP 120
+        RETURN 308
+    END
+    RETURN 0
+END
+
+DEFINE CONFIG_VOICES
+    ; A, D, S(0..255), R in ms. All sources sine; varied ADSR.
+    SYNTH ENVELOPE ST ENV0 80 60 180 75
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH ENVELOPE ST ENV1 15 75 200 65
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH ENVELOPE ST ENV2 110 65 170 105
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH ENVELOPE ST ENV3 30 80 190 100
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SET PHASE 1
+    SYNTH CONFIG ST 0 4 ENV0 0
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH CONFIG ST 1 4 ENV1 0
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH CONFIG ST 2 4 ENV2 0
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH CONFIG ST 3 4 ENV3 0
+    CALL CHECK_ST
+    RETURN
+END
+
+DEFINE PLAY_INITIAL
+    SYNTH NOTEON ST 0 220000 120
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH NOTEON ST 1 329628 120
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH NOTEON ST 2 440000 120
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SYNTH NOTEON ST 3 659255 120
+    CALL CHECK_ST
+    RETURN
+END
+
+DEFINE ON_MAIN_TICK
+    TIMER MISSED MISSED
+    ADD MISSED_TOTAL MISSED
+    TIMER SEQUENCE LAST_SEQ
+    ADD TICKS 1
+    IF EQ TICKS 1
+        SYNTH NOTEOFF ST 0
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 2
+        SYNTH NOTEOFF ST 1
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 3
+        SYNTH NOTEOFF ST 2
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 4
+        SYNTH NOTEOFF ST 3
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 5
+        SYNTH NOTEON ST 0 261626 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 6
+        SYNTH NOTEON ST 1 391995 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 7
+        SYNTH NOTEON ST 2 523251 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 8
+        SYNTH NOTEON ST 3 783991 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 9
+        SYNTH BEND ST 0 100 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 10
+        ; U16 signed encoding: -100 cents = 0xFF9C.
+        SYNTH BEND ST 2 0xFF9C 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 11
+        SYNTH NOTEOFF ST 0
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 12
+        SYNTH NOTEOFF ST 1
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 13
+        SYNTH NOTEOFF ST 2
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 14
+        SYNTH NOTEOFF ST 3
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 15
+        SET SHORT_STAGE 1
+        SYNTH NOTEON ST 0 220000 120
+        CALL CHECK_ST
+        ; On STARTED of this voice, arm one-shot TIMER id 1 for 45 ms.
+    END
+    IF EQ TICKS 18
+        SYNTH NOTEON ST 0 261626 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 19
+        SYNTH NOTEON ST 1 329628 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 20
+        SYNTH NOTEON ST 2 440000 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 21
+        SYNTH NOTEON ST 3 659255 120
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 22
+        SYNTH NOTEOFF ST 3
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 23
+        SYNTH NOTEOFF ST 2
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 24
+        SYNTH NOTEOFF ST 1
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 25
+        SYNTH NOTEOFF ST 0
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 29
+        SYNTH STOPALL ST
+        CALL CHECK_ST
+    END
+    IF EQ TICKS 30
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE ON_TIMER
+    TIMER KIND KIND
+    IF EQ KIND 1
+        LOAD MARK RX 3
+        IF NE MARK 7
+            SET ERROR 312
+            SET ACTIVE 0
+            RETURN
+        END
+        TIMER READY ST
+        IF EQ ST 0
+            SET ERROR 313
+            SET ACTIVE 0
+            RETURN
+        END
+        CONSOLE LINE "SYNTH4T: 4 ADSR VOICES - WAIT CONFIG"
+        CALL CONFIG_VOICES
+        RETURN
+    END
+    TIMER ID TIMER_ID
+    TIMER EVENT TIMER_EVT
+    IF EQ TIMER_EVT 0
+        TIMER STATUS ST
+        IF NE ST 0
+            SET ERROR 314
+            SET ACTIVE 0
+        END
+        RETURN
+    END
+    IF NE TIMER_EVT 2
+        RETURN
+    END
+    IF EQ TIMER_ID 1
+        IF EQ SHORT_STAGE 2
+            SYNTH NOTEOFF ST 0
+            CALL CHECK_ST
+            SET SHORT_STAGE 3
+        END
+        RETURN
+    END
+    IF NE TIMER_ID 0
+        RETURN
+    END
+    CALL ON_MAIN_TICK
+    RETURN
+END
+
+DEFINE ON_SYNTH
+    SYNTH KIND KIND
+    IF EQ KIND 1
+        IF EQ PHASE 0
+            CALL ST CHECK_SYNTH
+            CALL CHECK_ST
+            IF EQ ACTIVE 1
+                TIMER REQUEST ST
+                CALL CHECK_ST
+            END
+        END
+        RETURN
+    END
+    SYNTH STATUS REMOTE
+    IF NE REMOTE 0
+        SET ERROR 340
+        SET ACTIVE 0
+        RETURN
+    END
+    SYNTH VOICE VOICE
+    SYNTH EVENT EVT
+    IF EQ PHASE 0
+        ; Ignore old STOPPED notifications from initial SYNTH STOPALL.
+        RETURN
+    END
+    IF EQ PHASE 1
+        IF EQ EVT 1
+            SET BITVALUE 1
+            IF EQ VOICE 1
+                SET BITVALUE 2
+            END
+            IF EQ VOICE 2
+                SET BITVALUE 4
+            END
+            IF EQ VOICE 3
+                SET BITVALUE 8
+            END
+            BIT OR CONFIGURED BITVALUE
+            IF EQ CONFIGURED 15
+                SET PHASE 2
+                CONSOLE LINE "SYNTH4T START - OS TIMER 240MS; VELOCITY 120"
+                CALL PLAY_INITIAL
+                IF EQ ACTIVE 1
+                    TIMER ARM ST 0 1 240 240
+                    CALL CHECK_ST
+                END
+            END
+        END
+        RETURN
+    END
+    IF EQ EVT 2
+        ADD STARTED 1
+        IF EQ SHORT_STAGE 1
+            IF EQ VOICE 0
+                SET SHORT_STAGE 2
+                TIMER ARM ST 1 0 45 0
+                CALL CHECK_ST
+            END
+        END
+    END
+    IF EQ EVT 3
+        ADD SUSTAINED 1
+    END
+    IF EQ EVT 4
+        ADD BENDS 1
+    END
+    IF EQ EVT 5
+        ADD RELEASED 1
+    END
+    IF EQ EVT 6
+        ADD ENDED 1
+    END
+    IF EQ EVT 7
+        ADD STOPPED 1
+    END
+    RETURN
+END
+
+DEFINE RUN
+    SET ACTIVE 1
+    SET ERROR 0
+    SET CANCELLED 0
+    SET PHASE 0
+    SET CONFIGURED 0
+    SET SHORT_STAGE 0
+    SET TICKS 0
+    SET MISSED_TOTAL 0
+    SET LAST_SEQ 0
+    SET STARTED 0
+    SET SUSTAINED 0
+    SET RELEASED 0
+    SET ENDED 0
+    SET BENDS 0
+    SET STOPPED 0
+    SET OTHER 0
+    SYNTH RESET
+    TIMER RESET
+    CONSOLE LINE "SYNTH4T RC1 - OS TIMER + SYNTH RELEASE GATE; ESC TO EXIT"
+    SYNTH STOPALL ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        SYNTH REQUEST ST
+        CALL CHECK_ST
+    END
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT RX 255 EP OP LENGTH IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LENGTH 2
+                        LOAD KEY RX 0
+                        IF EQ KEY 41
+                            SET CANCELLED 1
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ EP 0
+                IF EQ OP 3
+                    SET ERROR 330
+                    SET ACTIVE 0
+                END
+            END
+            IF EQ ACTIVE 1
+                IF EQ EP 7
+                    SYNTH DECODE ST EP OP RX LENGTH
+                    IF EQ ST 256
+                        ADD OTHER 1
+                    ELSE
+                        IF NE ST 0
+                            SET ERROR ST
+                            SET ACTIVE 0
+                        ELSE
+                            CALL ON_SYNTH
+                        END
+                    END
+                ELSE
+                    IF EQ EP 8
+                        TIMER DECODE ST EP OP RX LENGTH
+                        IF EQ ST 256
+                            ADD OTHER 1
+                        ELSE
+                            IF NE ST 0
+                                SET ERROR ST
+                                SET ACTIVE 0
+                            ELSE
+                                CALL ON_TIMER
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    TIMER CANCELALL ST
+    SYNTH STOPALL ST
+    IF NE ERROR 0
+        CONSOLE WRITE "SYNTH4T ERROR "
+        CONSOLE PRINT ERROR 10
+        CONSOLE NL
+        CONSOLE WRITE "REMOTE "
+        CONSOLE PRINT REMOTE 10
+        CONSOLE NL
+    ELSE
+        IF EQ CANCELLED 1
+            CONSOLE LINE "SYNTH4T ESC - CLEAN EXIT"
+        ELSE
+            CONSOLE LINE "SYNTH4T FINISHED - LISTEN FOR CLICKS"
+        END
+    END
+    CONSOLE WRITE "TICKS "
+    CONSOLE PRINT TICKS 10
+    CONSOLE WRITE " MISSED "
+    CONSOLE PRINT MISSED_TOTAL 10
+    CONSOLE NL
+    CONSOLE WRITE "SYNTH STARTED "
+    CONSOLE PRINT STARTED 10
+    CONSOLE WRITE " RELEASED "
+    CONSOLE PRINT RELEASED 10
+    CONSOLE WRITE " ENDED "
+    CONSOLE PRINT ENDED 10
+    CONSOLE NL
+    CONSOLE WRITE "CONFIG "
+    CONSOLE PRINT CONFIGURED 10
+    CONSOLE WRITE " BENDS "
+    CONSOLE PRINT BENDS 10
+    CONSOLE WRITE " SHORT "
+    CONSOLE PRINT SHORT_STAGE 10
+    CONSOLE NL
+    RETURN
+END

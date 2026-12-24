@@ -1,0 +1,23 @@
+/* Mobile presentation only: preserve the logical canvas and protocol resolution. */
+.touch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:7px}
+.touch-grid button,#touchSend{min-height:44px;touch-action:manipulation}
+#touchText{flex:1;min-width:0;font-size:16px}
+.pwa-status{padding:10px;border:1px solid #34445a;border-radius:8px;overflow-wrap:anywhere}
+@media(max-width:720px){
+ main{max-width:100%;min-width:0} .panel,.body,.row,.file-browser-grid>*{min-width:0}
+ .row>select,.row>input,.row>button,.row>.filebtn{max-width:100%;min-height:44px}
+ input:not([type=checkbox]),textarea,select{font-size:16px!important}
+ #displayHost:not(:fullscreen) .screenwrap{overflow:auto;max-width:100%}
+ #displayHost:not(:fullscreen) .screenstage{margin-inline:0}
+ #displayHost:not(:fullscreen) .screen{touch-action:pan-x pan-y}
+ .touch-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .touch-grid button{padding:7px 3px}
+ .pwa-status button{min-height:44px}
+}
+
+.mobile-fit{display:none}
+@media(max-width:720px){
+ .mobile-fit{display:flex}
+ #displayHost.touch-fit:not(:fullscreen) .screenstage{width:100%;height:auto}
+ #displayHost.touch-fit:not(:fullscreen) .screen{width:100%;height:auto;max-width:100%}
+}

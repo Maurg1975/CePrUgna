@@ -1,0 +1,7 @@
+REM "CePrUgna FOUR computer player - gravity-aware tactical negamax/alpha-beta STABLE"
+LIBRARY FOURAI
+VERSION 0 3 0
+USE GRID 0.2.2
+USE FOUR 0.1.0
+PUBLIC THINK THINK
+PUBLIC AUTO AUTO

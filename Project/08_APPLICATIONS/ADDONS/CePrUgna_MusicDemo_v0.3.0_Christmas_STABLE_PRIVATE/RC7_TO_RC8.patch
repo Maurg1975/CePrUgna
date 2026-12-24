@@ -1,0 +1,132 @@
+--- RC7/module/MUSICDEMO.cepr
++++ RC8/module/MUSICDEMO.cepr
+@@ -109,6 +109,7 @@
+ VAR RIGHTX U16 0
+ VAR UPY U16 0
+ VAR DOWNY U16 0
++VAR IEND U16 0
+ VAR GMISSED U16 0
+ VAR GMISSED_TOTAL U16 0
+ VAR GRAPH_FRAMES U16 0
+@@ -686,8 +687,20 @@
+     SET WPH GRAPH_FRAMES
+     MOD WPH 32
+     DIV WPH 2
+-    SET IX 1
+-    WHILE LE IX NLINE
++    ; Common scale for the axes and all strands during the initial build.
++    MUL STEPX NLINE
++    DIV STEPX 15
++    MUL STEPY NLINE
++    DIV STEPY 15
++    SET IX NLINE
++    SUB IX 1
++    DIV IX 2
++    SET IEND 8
++    ADD IEND IX
++    SET WTMP 8
++    SUB WTMP IX
++    SET IX WTMP
++    WHILE LE IX IEND
+         ; Light front travels from middle strands towards both tips.
+         SET DIST IX
+         IF LT IX 8
+@@ -783,37 +796,64 @@
+         CALL VECTOR_POINT
+         ADD IX 1
+     END
+-    ; Draw the axes after the strands, growing from the centre with the build.
++    ; Four centre-out rays during growth; exact RC7 axes after growth.
+     SET GR 120
+     SET GG 117
+     SET GB 100
+     CALL VECTOR_COLOR
+     SET AX STEPX
+-    MUL AX NLINE
++    MUL AX 16
+     SET AY STEPY
+-    MUL AY NLINE
+-    IF EQ NLINE 15
+-        ADD AX STEPX
+-        ADD AY STEPY
+-    END
+-    SET VX 32768
+-    SUB VX AX
+-    SET VY 32768
+-    SET VOP 5
+-    CALL VECTOR_POINT
+-    SET VX 32768
+-    ADD VX AX
+-    SET VOP 6
+-    CALL VECTOR_POINT
+-    SET VX 32768
+-    SET VY 32768
+-    SUB VY AY
+-    SET VOP 5
+-    CALL VECTOR_POINT
+-    SET VY 32768
+-    ADD VY AY
+-    SET VOP 6
+-    CALL VECTOR_POINT
++    MUL AY 16
++    IF LT NLINE 15
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SUB VX AX
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        ADD VX AX
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SUB VY AY
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        ADD VY AY
++        SET VOP 6
++        CALL VECTOR_POINT
++    ELSE
++        SET VX 32768
++        SUB VX AX
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VX 32768
++        ADD VX AX
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SUB VY AY
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VY 32768
++        ADD VY AY
++        SET VOP 6
++        CALL VECTOR_POINT
++    END
+     EVENT PUBLISH 5 12 VTX 0 ST
+     CALL CHECK_ST
+     ADD GRAPH_FRAMES 1
+@@ -909,7 +949,7 @@
+     SET WAVE_OFFSET_BYTE 0
+     SET WAVE_SLOT 0
+     SET WAVE_SLOT_BYTE 0
+-    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC7 - STAR OF BETHLEHEM - 62 BPM"
++    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC8 - STAR OF BETHLEHEM - 62 BPM"
+     TIMER RESET
+     TIMER REQUEST ST
+     CALL CHECK_ST

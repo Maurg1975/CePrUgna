@@ -1,0 +1,5 @@
+; Compilare ed esportare DOUBLELIB.cpl.json.
+DEFINE TWICE U16 VALUE U16
+    ADD VALUE VALUE
+    RETURN VALUE
+END

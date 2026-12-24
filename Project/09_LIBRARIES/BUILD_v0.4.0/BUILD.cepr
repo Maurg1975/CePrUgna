@@ -1,0 +1,286 @@
+; BUILD v0.4.0 RC1 - host-assisted CePr compile, via LINK endpoint 11.
+; Independent of EDITOR, PICKER, FILE: IDs only, no source bytes or host paths.
+; The caller owns the terminal; BUILD owns EVENT AWAIT until the response.
+ARRAY BUILD_TX BYTE 254 0
+ARRAY BUILD_EVENTS BYTE 255 0
+ARRAY BUILD_MESSAGE BYTE 161 0
+VAR BUILD_SEQ U16 0
+VAR BUILD_OUTPUT U32 0
+VAR BUILD_BYTES U32 0
+VAR BUILD_REMOTE_STATUS U16 0
+VAR BUILD_MESSAGE_SIZE U16 0
+
+VAR PROJECT_ID U32 0
+VAR SOURCE_MODE BYTE 0
+VAR USE_CATALOG BYTE 1
+VAR PRODUCT BYTE 0
+VAR RESULT_KIND BYTE 0
+VAR ATTACHED U16 0
+ARRAY LIB_IDS U32 60 0
+
+DEFINE RESET
+    SET PROJECT_ID 0
+    SET SOURCE_MODE 0
+    SET USE_CATALOG 1
+    SET PRODUCT 0
+    SET ATTACHED 0
+    RETURN
+END
+DEFINE PROJECT ID U32
+    SET PROJECT_ID ID
+    RETURN
+END
+DEFINE MODE N U16
+    STORE BUILD_TX 0 N TRUNCATE
+    LOAD SOURCE_MODE BUILD_TX 0
+    RETURN
+END
+DEFINE CATALOG N U16
+    STORE BUILD_TX 0 N TRUNCATE
+    LOAD USE_CATALOG BUILD_TX 0
+    RETURN
+END
+DEFINE OUTPUT N U16
+    STORE BUILD_TX 0 N TRUNCATE
+    LOAD PRODUCT BUILD_TX 0
+    RETURN
+END
+DEFINE ATTACH U16 ID U32
+    VAR I U16 0
+    VAR V U32 0
+    IF EQ ID 0
+        RETURN 1
+    END
+    WHILE LT I ATTACHED
+        LOAD V LIB_IDS I
+        IF EQ ID V
+            RETURN 2
+        END
+        ADD I 1
+    END
+    IF EQ ATTACHED 60
+        RETURN 3
+    END
+    STORE LIB_IDS ATTACHED ID
+    ADD ATTACHED 1
+    RETURN 0
+END
+DEFINE POP
+    IF NE ATTACHED 0
+        SUB ATTACHED 1
+    END
+    RETURN
+END
+DEFINE COUNT U16
+    RETURN ATTACHED
+END
+DEFINE LAST_LIB U32
+    VAR I U16 0
+    VAR V U32 0
+    IF NE ATTACHED 0
+        SET I ATTACHED
+        SUB I 1
+        LOAD V LIB_IDS I
+    END
+    RETURN V
+END
+DEFINE LAST_KIND U16
+    RETURN RESULT_KIND
+END
+
+DEFINE COMPILE U16 SOURCE_ID U32
+    VAR EP U16 0
+    VAR OP U16 0
+    VAR LEN U16 0
+    VAR IO U16 0
+    VAR RID U16 0
+    VAR RSTATUS BYTE 0
+    VAR N BYTE 0
+    VAR I U16 0
+    VAR POS U16 0
+    VAR MSGPOS U16 0
+    VAR B BYTE 0
+    VAR RUNNING U16 1
+    VAR P U32 0
+    VAR LIB U32 0
+    SET RESULT_KIND 0
+    SET BUILD_OUTPUT 0
+    SET BUILD_BYTES 0
+    SET BUILD_REMOTE_STATUS 0
+    SET BUILD_MESSAGE_SIZE 0
+    STORE BUILD_MESSAGE 0 0
+    IF EQ SOURCE_ID 0
+        RETURN 1
+    END
+    ADD BUILD_SEQ 1
+    IF EQ BUILD_SEQ 0
+        SET BUILD_SEQ 1
+    END
+    SET P BUILD_TX
+    STORE P 0 BUILD_SEQ
+    STORE P 2 SOURCE_ID
+    STORE P 6 PROJECT_ID
+    STORE BUILD_TX 10 SOURCE_MODE
+    STORE BUILD_TX 11 USE_CATALOG
+    STORE BUILD_TX 12 PRODUCT
+    STORE BUILD_TX 13 0
+    SET POS 14
+    ADD P 14
+    WHILE LT I ATTACHED
+        LOAD LIB LIB_IDS I
+        STORE P 0 LIB
+        ADD P 4
+        ADD POS 4
+        ADD I 1
+    END
+    EVENT PUBLISH 11 4 BUILD_TX POS IO
+    IF NE IO 0
+        RETURN 7
+    END
+    WHILE EQ RUNNING 1
+        EVENT AWAIT BUILD_EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            RETURN 7
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                RETURN 7
+            END
+        END
+        IF EQ EP 11
+            IF EQ OP 128
+                IF LT LEN 13
+                    RETURN 7
+                END
+                SET P BUILD_EVENTS
+                LOAD RID P 0
+                IF EQ RID BUILD_SEQ
+                    LOAD B BUILD_EVENTS 2
+                    IF NE B 4
+                        RETURN 6
+                    END
+                    LOAD RSTATUS BUILD_EVENTS 3
+                    SET BUILD_REMOTE_STATUS RSTATUS
+                    LOAD BUILD_OUTPUT P 4
+                    LOAD BUILD_BYTES P 8
+                    IF LT LEN 14
+                        RETURN 7
+                    END
+                    LOAD RESULT_KIND BUILD_EVENTS 12
+                    LOAD N BUILD_EVENTS 13
+                    IF LT 160 N
+                        RETURN 7
+                    END
+                    SET POS N
+                    ADD POS 14
+                    IF NE POS LEN
+                        RETURN 7
+                    END
+                    SET I 0
+                    SET MSGPOS 14
+                    WHILE LT I N
+                        LOAD B BUILD_EVENTS MSGPOS
+                        STORE BUILD_MESSAGE I B
+                        ADD I 1
+                        ADD MSGPOS 1
+                    END
+                    STORE BUILD_MESSAGE I 0
+                    SET BUILD_MESSAGE_SIZE N
+                    IF NE RSTATUS 0
+                        RETURN RSTATUS
+                    END
+                    IF EQ BUILD_OUTPUT 0
+                        RETURN 7
+                    END
+                    RETURN 0
+                END
+            END
+        END
+    END
+    RETURN 7
+END
+
+DEFINE LAST_ID U32
+    RETURN BUILD_OUTPUT
+END
+
+DEFINE LAST_SIZE U32
+    RETURN BUILD_BYTES
+END
+
+DEFINE PRINT_DIAG
+    IF NE BUILD_MESSAGE_SIZE 0
+        CONSOLE WRITE BUILD_MESSAGE
+        CONSOLE NL
+    END
+    RETURN
+END
+
+; Request loader activation only after the calling module returns to the Shell.
+; This function only QUEUES a request; Shell module validation happens later via DATA.
+DEFINE QUEUE_LOAD U16 OUTPUT_ID U32
+    VAR EP U16 0
+    VAR OP U16 0
+    VAR LEN U16 0
+    VAR IO U16 0
+    VAR RID U16 0
+    VAR REQUEST_OP BYTE 0
+    VAR STATUS_BYTE BYTE 0
+    VAR P U32 0
+    IF EQ OUTPUT_ID 0
+        RETURN 1
+    END
+    ADD BUILD_SEQ 1
+    IF EQ BUILD_SEQ 0
+        SET BUILD_SEQ 1
+    END
+    SET P BUILD_TX
+    STORE P 0 BUILD_SEQ
+    STORE P 2 OUTPUT_ID
+    EVENT PUBLISH 11 2 BUILD_TX 6 IO
+    IF NE IO 0
+        RETURN 7
+    END
+    WHILE EQ 1 1
+        EVENT AWAIT BUILD_EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            RETURN 7
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                RETURN 7
+            END
+        END
+        IF EQ EP 11
+            ; Compatibility: the older Browser v0.2.0 does not know LOAD
+            ; opcode 2 and answers with legacy RESULT opcode 128.
+            ; RC1 silently ignored that response and could wait forever.
+            IF EQ OP 128
+                IF LT LEN 2
+                    RETURN 6
+                END
+                SET P BUILD_EVENTS
+                LOAD RID P 0
+                IF EQ RID BUILD_SEQ
+                    RETURN 6
+                END
+            END
+            IF EQ OP 129
+                IF NE LEN 4
+                    RETURN 7
+                END
+                SET P BUILD_EVENTS
+                LOAD RID P 0
+                IF EQ RID BUILD_SEQ
+                    LOAD REQUEST_OP BUILD_EVENTS 2
+                    IF NE REQUEST_OP 2
+                        RETURN 7
+                    END
+                    LOAD STATUS_BYTE BUILD_EVENTS 3
+                    RETURN STATUS_BYTE
+                END
+            END
+        END
+    END
+    RETURN 7
+END

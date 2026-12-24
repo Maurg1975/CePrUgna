@@ -1,0 +1,80 @@
+ARRAY DATA BYTE 32 0
+VAR RESULT U16 0
+VAR SUM U16 0
+VAR HI U16 0
+VAR ODD U16 0
+DEFINE FEED U16 VALUE U16
+    VAR WORD U16 0
+    IF EQ ODD 0
+        SET HI VALUE
+        SET ODD 1
+    ELSE
+        SET WORD HI
+        MUL WORD 256
+        ADD WORD VALUE
+        NET16 ADDWORD SUM SUM WORD
+        SET ODD 0
+    END
+    RETURN 0
+END
+DEFINE FINISH U16
+    VAR WORD U16 0
+    IF EQ ODD 1
+        SET WORD HI
+        MUL WORD 256
+        NET16 ADDWORD SUM SUM WORD
+    END
+    NOT SUM
+    RETURN SUM
+END
+DEFINE RUN
+    VAR N U16 0
+    VAR I U16 1
+    VAR C U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR GOOD U16 0
+    LOAD N DATA 0
+    IF GT N 31
+        SET RESULT 65535
+        RETURN
+    END
+    WHILE LE I N
+        LOAD C DATA I
+        ADD I 1
+        IF EQ C 37
+            SET X I
+            ADD X 1
+            IF GT X N
+                SET RESULT 65535
+                RETURN
+            END
+            LOAD X DATA I
+            ADD I 1
+            LOAD Y DATA I
+            ADD I 1
+            HEXUTIL DECODE X X
+            HEXUTIL DECODE Y Y
+            IF GT X 15
+                SET RESULT 65535
+                RETURN
+            END
+            IF GT Y 15
+                SET RESULT 65535
+                RETURN
+            END
+            SET C X
+            MUL C 16
+            ADD C Y
+        ELSE
+            HEXUTIL UNRES GOOD C
+            IF EQ GOOD 0
+                SET RESULT 65535
+                RETURN
+            END
+        END
+        FEED X C
+    END
+    FINISH RESULT
+    RETURN
+END

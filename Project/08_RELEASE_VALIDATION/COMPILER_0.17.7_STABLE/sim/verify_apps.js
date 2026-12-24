@@ -1,0 +1,8 @@
+// Compile selected real applications against their original library dependencies.
+const fs=require('fs'),path=require('path'),root=process.argv[2];
+const cores=[require('../toolchain/editor_core_0176.js'),require('../toolchain/editor_core_rc4.js'),require('../toolchain/editor_core.js')];
+const E='08_APPLICATIONS/EDITOR/',D='08_APPLICATIONS/DEV/',F='08_APPLICATIONS/FILES/';
+const deps=['PICKER_FILE051','FILE','INPUT','TERMINAL','TEXTINPUT','MEMORY'].map(n=>E+'libs/'+n+'.cpl.json');
+const tests=[['EDITOR',E+'EDITOR.project',E+'EDITOR.cepr',deps],['EDITOR_LIB',E+'EDITOR_LIB.project',E+'EDITOR.cepr',deps],['DEV',D+'DEV.project',D+'DEV.cepr',[E+'EDITOR_LIB.cpl.json',E+'libs/BUILD.cpl.json',...deps]],['FILES',F+'FILES.project',F+'FILES.cepr',['09_LIBRARIES/FILE_v0.5.1_RC2/FILE.cpl.json',E+'libs/INPUT.cpl.json',E+'libs/TERMINAL.cpl.json']],['ARITHEDGE','08_APPLICATIONS/ARITHEDGE/ARITHEDGE_v0.1.0.project','08_APPLICATIONS/ARITHEDGE/ARITHEDGE_v0.1.0.cepr',[]]];
+const results=[];for(const [name,pr,src,libs] of tests){try{const read=n=>fs.readFileSync(path.join(root,n),'utf8'),p=read(pr),s=read(src),l=libs.map(n=>JSON.parse(read(n)));const out=cores.map(c=>c.compile(p,s,l));const bs=out.map(a=>Buffer.from(a.bytes||a.libraryJSON));results.push({name,kind:out[0].kind,stable_bytes:bs[0].length,rc4_bytes:bs[1].length,rc5_bytes:bs[2].length,identical_to_stable:bs[0].equals(bs[2]),identical_to_rc4:bs[1].equals(bs[2]),status:'PASS'});}catch(e){results.push({name,status:'ERROR',error:e.message});}}
+console.log(JSON.stringify(results,null,2));if(results.some(r=>r.status!=='PASS'))process.exitCode=1;

@@ -1,0 +1,435 @@
+; CePrUgna LINK INPUT Pointer Lab v0.1.0 RC1
+; Tang Nano 20K receiver for INPUT Pointer v0.1 RC1.
+; Pointer input is translated into LINK VECTOR feedback for browser rendering.
+
+ARRAY RX1 BYTE 1 0
+ARRAY RX2 BYTE 2 0
+ARRAY PAYLOAD BYTE 255 0
+ARRAY TX BYTE 32 0
+VAR TXPTR U32 0
+VAR STATE U16 0
+VAR OLDSTATE U16 0
+VAR ACTIVE U16 0
+VAR FOUND U16 0
+VAR FIRST BYTE 0
+VAR BYTEV BYTE 0
+VAR ENDPOINT BYTE 0
+VAR OPCODE BYTE 0
+VAR CONTROL BYTE 0
+VAR LENGTHV BYTE 0
+VAR LENGTH_INV BYTE 0
+VAR CHECKSUM U16 0
+VAR WIRESUM U16 0
+VAR I U16 0
+VAR GOT U16 0
+VAR IO U16 0
+VAR STATUS U16 0
+VAR B BYTE 0
+VAR PBYTE BYTE 0
+VAR TMP U16 0
+VAR PRIMARY U16 0
+VAR BTN BYTE 0
+VAR OUTSUM U16 0
+
+DEFINE RAWBYTE
+    SET GOT 0
+    SET IO 0
+    RECV RX1 1 GOT IO
+    IF EQ IO 0
+        LOAD BYTEV RX1 0
+    END
+    RETURN
+END
+
+DEFINE RESYNC_FROM U16 V U16
+    IF EQ V 206
+        SET STATE 1
+    ELSE
+        SET STATE 0
+    END
+    RETURN 0
+END
+
+DEFINE TX_CLEAR
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 3
+    STORE TX 5 0
+    STORE TX 6 3
+    STORE TX 7 252
+    STORE TX 8 0
+    STORE TX 9 0
+    STORE TX 10 0
+    STORE TX 11 8
+    STORE TX 12 1
+    SEND TX 13 STATUS
+    RETURN
+END
+
+DEFINE TX_CYAN
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 4
+    STORE TX 5 0
+    STORE TX 6 3
+    STORE TX 7 252
+    STORE TX 8 0
+    STORE TX 9 255
+    STORE TX 10 255
+    STORE TX 11 7
+    STORE TX 12 3
+    SEND TX 13 STATUS
+    RETURN
+END
+
+DEFINE TX_MAGENTA
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 4
+    STORE TX 5 0
+    STORE TX 6 3
+    STORE TX 7 252
+    STORE TX 8 255
+    STORE TX 9 64
+    STORE TX 10 160
+    STORE TX 11 232
+    STORE TX 12 2
+    SEND TX 13 STATUS
+    RETURN
+END
+
+DEFINE TX_GREEN
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 4
+    STORE TX 5 0
+    STORE TX 6 3
+    STORE TX 7 252
+    STORE TX 8 64
+    STORE TX 9 255
+    STORE TX 10 96
+    STORE TX 11 168
+    STORE TX 12 2
+    SEND TX 13 STATUS
+    RETURN
+END
+
+DEFINE TX_YELLOW
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 4
+    STORE TX 5 0
+    STORE TX 6 3
+    STORE TX 7 252
+    STORE TX 8 255
+    STORE TX 9 224
+    STORE TX 10 32
+    STORE TX 11 8
+    STORE TX 12 3
+    SEND TX 13 STATUS
+    RETURN
+END
+
+DEFINE TX_MOVE_CENTER
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 5
+    STORE TX 5 0
+    STORE TX 6 4
+    STORE TX 7 251
+    STORE TX 8 0
+    STORE TX 9 128
+    STORE TX 10 0
+    STORE TX 11 128
+    STORE TX 12 10
+    STORE TX 13 2
+    SEND TX 14 STATUS
+    RETURN
+END
+
+DEFINE TX_REL_RECT
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 7
+    STORE TX 5 0
+    STORE TX 6 9
+    STORE TX 7 246
+    STORE TX 8 0
+    STORE TX 9 96
+    STORE TX 10 0
+    STORE TX 11 80
+    STORE TX 12 255
+    STORE TX 13 159
+    STORE TX 14 255
+    STORE TX 15 175
+    STORE TX 16 0
+    STORE TX 17 8
+    STORE TX 18 5
+    SEND TX 19 STATUS
+    RETURN
+END
+
+DEFINE TX_WHEEL_ELL
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 8
+    STORE TX 5 0
+    STORE TX 6 9
+    STORE TX 7 246
+    STORE TX 8 0
+    STORE TX 9 48
+    STORE TX 10 0
+    STORE TX 11 32
+    STORE TX 12 255
+    STORE TX 13 207
+    STORE TX 14 255
+    STORE TX 15 223
+    STORE TX 16 0
+    STORE TX 17 9
+    STORE TX 18 5
+    SEND TX 19 STATUS
+    RETURN
+END
+
+DEFINE TX_CLOSE_ACK
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 0
+    STORE TX 4 2
+    STORE TX 5 0
+    STORE TX 6 0
+    STORE TX 7 255
+    STORE TX 8 2
+    STORE TX 9 1
+    SEND TX 10 STATUS
+    RETURN
+END
+
+DEFINE RESTORE_COLOR
+    IF NZ PRIMARY
+        CALL TX_MAGENTA
+    ELSE
+        CALL TX_CYAN
+    END
+    RETURN
+END
+
+DEFINE TX_LINE_FROM_POINTER
+    ; Same normalized U16 X/Y payload as VECTOR LINE_TO.
+    STORE TX 0 206
+    STORE TX 1 80
+    STORE TX 2 1
+    STORE TX 3 5
+    STORE TX 4 6
+    STORE TX 5 0
+    STORE TX 6 4
+    STORE TX 7 251
+    LOAD B PAYLOAD 0
+    STORE TX 8 B
+    LOAD B PAYLOAD 1
+    STORE TX 9 B
+    LOAD B PAYLOAD 2
+    STORE TX 10 B
+    LOAD B PAYLOAD 3
+    STORE TX 11 B
+    SET OUTSUM 0
+    SET I 2
+    WHILE LT I 12
+        LOAD B TX I
+        ADD OUTSUM B
+        ADD I 1
+    END
+    SET TXPTR TX
+    STORE TXPTR 12 OUTSUM
+    SEND TX 14 STATUS
+    RETURN
+END
+
+DEFINE DISPATCH_FRAME
+    IF EQ ENDPOINT 0
+        IF EQ OPCODE 1
+            IF EQ LENGTHV 0
+                CALL TX_CLOSE_ACK
+                SET ACTIVE 0
+            END
+        END
+        RETURN
+    END
+    IF NE ENDPOINT 1
+        RETURN
+    END
+    IF EQ OPCODE 4
+        IF EQ LENGTHV 4
+            CALL TX_LINE_FROM_POINTER
+        END
+        RETURN
+    END
+    IF EQ OPCODE 5
+        IF EQ LENGTHV 4
+            CALL TX_GREEN
+            CALL TX_REL_RECT
+            CALL RESTORE_COLOR
+        END
+        RETURN
+    END
+    IF EQ OPCODE 6
+        IF EQ LENGTHV 2
+            LOAD BTN PAYLOAD 0
+            AND BTN 1
+            IF NZ BTN
+                SET PRIMARY 1
+                CALL TX_MAGENTA
+            ELSE
+                SET PRIMARY 0
+                CALL TX_CYAN
+            END
+        END
+        RETURN
+    END
+    IF EQ OPCODE 7
+        IF EQ LENGTHV 4
+            CALL TX_YELLOW
+            CALL TX_WHEEL_ELL
+            CALL RESTORE_COLOR
+        END
+        RETURN
+    END
+    RETURN
+END
+
+DEFINE RECEIVE_BODY
+    VAR SUMLO BYTE 0
+    VAR SUMHI BYTE 0
+    SET GOT 0
+    SET IO 0
+    RECV PAYLOAD LENGTHV GOT IO
+    IF NE IO 0
+        SET STATE 0
+        RETURN
+    END
+    SET I 0
+    WHILE LT I LENGTHV
+        LOAD PBYTE PAYLOAD I
+        ADD CHECKSUM PBYTE
+        ADD I 1
+    END
+    SET GOT 0
+    SET IO 0
+    RECV RX2 2 GOT IO
+    IF NE IO 0
+        SET STATE 0
+        RETURN
+    END
+    LOAD SUMLO RX2 0
+    LOAD SUMHI RX2 1
+    SET WIRESUM SUMHI
+    MUL WIRESUM 256
+    ADD WIRESUM SUMLO
+    IF EQ WIRESUM CHECKSUM
+        CALL DISPATCH_FRAME
+    END
+    SET STATE 0
+    RETURN
+END
+
+DEFINE RUN
+    LINE "OK POINTER LINK 1"
+    SET PRIMARY 0
+    SET STATE 0
+    SET ACTIVE 1
+    SET FOUND 0
+    CALL TX_CLEAR
+    CALL TX_CYAN
+    CALL TX_MOVE_CENTER
+    WHILE EQ FOUND 0
+        SET IO 0
+        GETC FIRST IO
+        IF EQ IO 0
+            IF EQ FIRST 206
+                SET FOUND 1
+                SET STATE 1
+            END
+        END
+    END
+    WHILE NZ ACTIVE
+        CALL RAWBYTE
+        IF NE IO 0
+            SET STATE 0
+        ELSE
+            SET OLDSTATE STATE
+            IF EQ OLDSTATE 0
+                IF EQ BYTEV 206
+                    SET STATE 1
+                END
+            END
+            IF EQ OLDSTATE 1
+                IF EQ BYTEV 80
+                    SET STATE 2
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 2
+                IF EQ BYTEV 1
+                    SET CHECKSUM 1
+                    SET STATE 3
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 3
+                SET ENDPOINT BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 4
+            END
+            IF EQ OLDSTATE 4
+                SET OPCODE BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 5
+            END
+            IF EQ OLDSTATE 5
+                SET CONTROL BYTEV
+                IF EQ CONTROL 0
+                    ADD CHECKSUM BYTEV
+                    SET STATE 6
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+            IF EQ OLDSTATE 6
+                SET LENGTHV BYTEV
+                ADD CHECKSUM BYTEV
+                SET STATE 7
+            END
+            IF EQ OLDSTATE 7
+                SET LENGTH_INV BYTEV
+                SET TMP LENGTHV
+                XOR TMP LENGTH_INV
+                IF EQ TMP 255
+                    ADD CHECKSUM BYTEV
+                    CALL RECEIVE_BODY
+                ELSE
+                    CALL TMP RESYNC_FROM BYTEV
+                END
+            END
+        END
+    END
+    RETURN
+END

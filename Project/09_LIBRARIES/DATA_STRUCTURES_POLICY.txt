@@ -1,0 +1,5 @@
+Nota storica: DS è una libreria facoltativa, non inclusa in questa Unified. Le verifiche seguenti si riferiscono alla precedente piattaforma. Il pacchetto 1.1.0 STABLE mantiene identità
+e sorgenti originali. La Language 0.17.1 consente di ricompilare tutti i 15
+sorgenti DS e risolve l'errore STORE che emergeva in DSCORE e GRAPHALG.
+Gli 11 moduli di test riproducono i binari originali e passano sul vero OS 0.13.0
+eseguito nel modello ISA funzionale. Questo non è un nuovo test fisico sul Tang.

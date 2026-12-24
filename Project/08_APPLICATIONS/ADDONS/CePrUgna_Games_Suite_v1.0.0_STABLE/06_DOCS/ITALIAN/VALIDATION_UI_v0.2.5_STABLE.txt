@@ -1,0 +1,40 @@
+DAMAGAME 0.2.5 STABLE UI validation
+===================================
+
+Build
+-----
+PASS  CePr Language 0.15.4 STABLE compile
+PASS  Browser SDK 0.3.17 STABLE module build
+PASS  PIC audit
+PASS  zero build warnings
+PASS  28156 bytes / SUM16 0x20A4
+
+Reference-emulator runtime scenarios
+------------------------------------
+PASS  Default startup exposes 9 = advanced options.
+PASS  Default player path uses Board view and x/% + o/@ symbols.
+PASS  Initial Board display has A-H / 1-8 and no official square numbers.
+PASS  Invalid light square A3 is rejected.
+PASS  Lower-case b3 is accepted as playable square B3.
+PASS  B3 -> A4 performs the same internal move as official 21 -> 17.
+PASS  Computer reply is printed in Board coordinates.
+PASS  Advanced -> Official -> w/W + b/B returns to the player menu.
+PASS  Official view renders the compact 01..32 board layout.
+PASS  Official input 21 -> 17 is accepted.
+PASS  Advanced -> Board -> x/X + o/O renders the selected profile.
+PASS  ILL=0, FAULT_LOCK=0 in all tested scenarios.
+
+Browser consistency
+-------------------
+PASS  All inline JavaScript blocks passed syntax validation in RC2.
+PASS  Extracted HELLO_PROJECT + HELLO_SOURCE compile to exactly the packaged
+      DAMAGAME binary: LOAD 28156 0x20A4, byte-for-byte identity.
+PASS  Real browser validation of RC2 (user-reported).
+
+Hardware
+--------
+PASS  Tang Nano 20K validation of RC2 controller/UI (user-reported).
+
+Promotion
+---------
+PASS  v0.2.5 STABLE is a no-functional-change promotion from the validated RC2.

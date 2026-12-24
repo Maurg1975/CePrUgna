@@ -1,0 +1,62 @@
+CHECKERS 0.1.0 STABLE API
+=========================
+
+Dependency
+----------
+GRID 0.2.2 exact.
+
+Board piece encoding returned by PIECE
+--------------------------------------
+0 empty
+1 white man
+2 red/dark man
+3 white king
+4 red/dark king
+
+Public operations
+-----------------
+CHECKERS START G DATA
+  Initialize an 8x8 English-draughts board. G is a GRID descriptor and DATA is
+  caller-owned storage for 64 U16 cells. Red occupies active squares 1..12;
+  White occupies 21..32. CHECKERSGAME starts with player 2 (Red).
+
+CHECKERS NEXT DEST PLAYER
+  1 -> 2, 2 -> 1, otherwise 0.
+
+CHECKERS PIECE DEST G SQUARE
+  Return the visible piece on official active square 1..32.
+
+CHECKERS PLAY DEST G FROM TO PLAYER
+  Perform the first step of a move.
+  0 illegal
+  1 move complete
+  2 mandatory multiple-capture continuation
+  Capture is compulsory, but no Italian capture-priority hierarchy is applied.
+
+CHECKERS CONT DEST G FROM TO PLAYER
+  Continue the same multiple capture from the current square.
+  0 illegal
+  1 move complete
+  2 another capture is mandatory
+  The caller must keep the same moving piece between PLAY and CONT calls.
+
+CHECKERS HASCAP DEST G PLAYER
+  Return 1 if PLAYER has at least one legal capture, else 0.
+
+CHECKERS HASMOVE DEST G PLAYER
+  Return 1 if PLAYER has any legal move, else 0.
+
+CHECKERS COUNT DEST G PLAYER
+  Count PLAYER pieces.
+
+CHECKERS KINGCOUNT DEST G PLAYER
+  Count PLAYER kings.
+
+CHECKERS STATE DEST G TURN
+  TURN is the side due to move. Return 0 while play can continue, otherwise
+  return winning side 1 or 2 when TURN has no pieces or no legal move.
+
+Notes
+-----
+Captured pieces are represented internally by transient markers until a complete
+multiple capture ends. PIECE maps those markers back to their visible piece type.

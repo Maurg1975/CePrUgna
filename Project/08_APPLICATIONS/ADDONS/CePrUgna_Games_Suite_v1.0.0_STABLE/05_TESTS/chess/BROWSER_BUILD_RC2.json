@@ -1,0 +1,14 @@
+{
+  "syntaxScripts": 5,
+  "embeddedBuild": "byte-identical to .bin",
+  "embeddedRules": "unchanged from RC1",
+  "embeddedAI": "unchanged from RC1",
+  "displayChange": "Black pawn p -> o; legend updated",
+  "metrics": {
+    "bytes": 30102,
+    "sum16": "0x0628",
+    "sha256": "5c383639f222c938dac1eef39c95e1f41a57c017b6849f182f1510feb6d6b6e9",
+    "picAudit": "PASS",
+    "warnings": []
+  }
+}

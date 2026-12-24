@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifica download DATADEMO · CePrUgna</title>
+<style>
+:root{font:16px/1.65 system-ui,sans-serif;color:#18333d;background:#f3f5f3}body{max-width:720px;margin:48px auto;padding:0 24px}h1{line-height:1.2;font-size:32px}a{color:#096d5b}main{padding:26px;background:white;border:1px solid #cbdad2;border-radius:12px}label{display:block;font-weight:650;margin-bottom:12px}input{max-width:100%;font:inherit}#result{margin-top:24px;padding:16px;background:#eef3f1;border-left:4px solid #879b93;white-space:pre-line;overflow-wrap:anywhere}#result[data-state="ok"]{border-color:#16866e;background:#e5f2ec}#result[data-state="error"]{border-color:#ad3e33;background:#faeeeb}.muted{color:#58717b}code{font-size:14px}
+</style></head>
+<body><p><a href="../../02_TOOLCHAIN/START_EDITOR.html">← Editor CePr</a></p>
+<h1>Verifica il download DATADEMO</h1>
+<p>Esegui <code>DATADEMO RUN</code> nel terminale LINK, poi premi <strong>Scarica DATA · 1024 byte</strong> nel client. Seleziona qui il file appena scaricato.</p>
+<main><label for="file">File binario ricevuto dal Tang</label><input id="file" type="file" accept=".bin,application/octet-stream">
+<div id="result" role="status" aria-live="polite">In attesa del file.</div></main>
+<p class="muted">La verifica avviene interamente in questa pagina, anche offline. Sono confrontati tutti i byte; dimensione attesa 1024 byte, CRC32 <code>32289109</code>.</p>
+<p>Per controllare la pagina puoi usare il <a href="READY/DATADEMO_EXPECTED.bin" download>file di riferimento</a>. Per collaudare il trasferimento scegli invece quello scaricato dal client.</p>
+<script>
+'use strict';
+const fileInput=document.getElementById('file'),result=document.getElementById('result');let generation=0;
+function show(state,text){result.dataset.state=state;result.textContent=text;}
+function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;}
+fileInput.addEventListener('change',async()=>{
+ const token=++generation,f=fileInput.files[0];if(!f){show('idle','In attesa del file.');return;}
+ show('busy','Verifica in corso…');
+ if(f.size!==1024){show('error','FILE NON CORRISPONDENTE\nDimensione ricevuta: '+f.size+' byte; attesi: 1024.');return;}
+ try{
+  const bytes=new Uint8Array(await f.arrayBuffer());if(token!==generation)return;
+  let first=-1;for(let i=0;i<bytes.length;i++){if(bytes[i]!==((19+73*i)&255)){first=i;break;}}
+  const crc=crc32(bytes).toString(16).toUpperCase().padStart(8,'0');
+  if(first===-1&&crc==='32289109')show('ok','VERIFICA OK\n'+f.name+'\n1024 byte identici al riferimento. CRC32: '+crc+'.');
+  else show('error','FILE NON CORRISPONDENTE\nPrimo byte diverso: offset '+first+'. CRC32 ricevuto: '+crc+'; atteso: 32289109.');
+ }catch(e){if(token===generation)show('error','Impossibile leggere il file: '+e.message);}
+});
+</script></body></html>

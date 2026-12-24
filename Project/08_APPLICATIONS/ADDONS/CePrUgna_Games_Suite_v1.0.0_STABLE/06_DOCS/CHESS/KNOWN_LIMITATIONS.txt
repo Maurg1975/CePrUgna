@@ -1,0 +1,17 @@
+- Candidate RC2, not STABLE; no Games Suite integration or physical Tang test.
+- No claim of tournament strength, Elo improvement or uniform speedup.
+- Full-width search stops after the opponent reply; further continuation is a
+  local exchange heuristic, not a full quiescence/minimax search. It can miss
+  sacrifices, zwischenzugs, quiet multi-move combinations and distant threats.
+- Local exchanges use the least valuable legal attacker and allow stopping;
+  this approximation does not enumerate all check-evasion alternatives deeper
+  in the exchange. Three recaptures is the fixed maximum continuation.
+- AI promotion remains queen-only. Human/rules underpromotion is supported.
+- Search does not fully adjudicate hypothetical future repetitions, 50-move
+  claims or all dead positions. The game retains its RC4 actual-position draw
+  handling and conservative insufficient-material detector.
+- Inherited exact repetition penalties are heuristic; only the immediate quiet
+  reversal penalty on Hard is reduced in this release.
+- Bare-king conversion remains a heuristic, not a tablebase.
+- Some tactical positions cost more than RC4. Instruction counts are reported
+  transparently; emulator host times cannot be read as FPGA response times.

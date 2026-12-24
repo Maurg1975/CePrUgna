@@ -1,0 +1,26 @@
+CePrUgna DRAUGHTSAI 0.2.1 STABLE validation
+===========================================
+
+Toolchain: CePr Language 0.15.4 STABLE / Browser SDK 0.3.17 STABLE / OS 0.9.0 STABLE
+PIC audit: PASS; build warnings: 0
+
+Reference-emulator regressions
+------------------------------
+- Initial Medium legal move: PASS (21-17; ILL=0; FAULT=0).
+- Italian mandatory maximum capture: PASS (Hard selects 24-15-6).
+- Progressive anti-loop regression: PASS.
+- Exact 11-11 tactical regression: PASS.
+  Medium selects 24-20; Hard selects 21-17.
+- Medium-vs-Easy non-regression: PASS, White win in 55 plies.
+
+Real-system validation
+----------------------
+- Browser SDK real run, White Hard (3) vs Black Medium (2): PASS; White wins.
+- Browser reverse-colour run/smoke: PASS (user-reported).
+- Tang Nano 20K integrated run/smoke: PASS (user-reported).
+
+Promotion
+---------
+v0.2.1 STABLE is byte-for-byte/code-identical to the validated v0.2.1 RC1
+implementation carried in CePrUgna DRAUGHTS v0.2.4 RC1. No algorithmic change
+was introduced during promotion.

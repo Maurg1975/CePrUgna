@@ -1,0 +1,3 @@
+FILES.asm: OK
+FILES.bin: OK
+FILES.sdk-project: OK

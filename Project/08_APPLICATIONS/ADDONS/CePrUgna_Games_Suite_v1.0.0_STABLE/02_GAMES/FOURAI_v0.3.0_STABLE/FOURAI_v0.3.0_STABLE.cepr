@@ -1,0 +1,1574 @@
+; CePrUgna FOURAI 0.3.0 STABLE
+; Original Connect Four computer player written entirely in CePr.
+; No third-party game-engine source code is used or adapted.
+;
+; Search design:
+; - negamax with alpha-beta pruning
+; - center-first move ordering
+; - depth-limited positional search
+; - tactical win/forced-block quiescence at the search horizon
+; - winning-column tests do not mutate/hash the private board
+; - compact per-column bit masks for the private search position
+; - evaluation over every horizontal, vertical and diagonal four-cell window
+; - gravity-aware bonus for open threes one/two support cells above playability
+;
+; Public columns are zero-based (0..6), matching FOUR DROP.
+
+ARRAY AIMASK U16 14 0
+ARRAY AIHEIGHT U16 7 0
+ARRAY AIBIT U16 6 0
+ARRAY AIORDER U16 7 0
+ARRAY AIPOPTAB S16 64 0
+ARRAY AIPAIRSCORE S16 64 0
+ARRAY AITRISCORE S16 64 0
+ARRAY AIHASHKEY1 U16 84 0
+ARRAY AIHASHKEY2 U16 84 0
+ARRAY AITTGEN U16 256 0
+ARRAY AITTKEY1 U16 256 0
+ARRAY AITTKEY2 U16 256 0
+ARRAY AITTDEPTH U16 256 0
+ARRAY AITTTURN U16 256 0
+ARRAY AITTSCORE S16 256 0
+ARRAY AITTFLAG U16 256 0
+VAR AIUSED U16 0
+VAR AITHREAT U16 0
+VAR AIPLY S16 0
+VAR AIHASH1 U16 0
+VAR AIHASH2 U16 0
+VAR AIGEN U16 0
+VAR AITTHIT U16 0
+VAR AITTVALUE S16 0
+VAR AITTALPHA S16 0
+VAR AITTBETA S16 0
+VAR AIINIT U16 0
+VAR AITRIMASK U16 0
+
+; Popcount values for 0..63 are initialized by THINK and used by AIGROUP.
+
+; Score a set of parallel four-cell windows.
+; A/B/C/D contain one bit per window. Any blocked window must already be
+; masked out by the caller. The cumulative weights are:
+;   one occupied cell = 1
+;   two occupied cells = 4
+;   three occupied cells = 52
+; This rewards both contiguous and gapped threats without special cases.
+DEFINE AIGROUP S16 A U16 B U16 C U16 D U16
+    VAR ONE U16 0
+    VAR PAIR U16 0
+    VAR TRI U16 0
+    VAR T U16 0
+    VAR N S16 0
+    VAR SCORE S16 0
+
+    SET ONE A
+    OR ONE B
+    OR ONE C
+    OR ONE D
+
+    SET T A
+    AND T B
+    SET PAIR T
+    SET T A
+    AND T C
+    OR PAIR T
+    SET T A
+    AND T D
+    OR PAIR T
+    SET T B
+    AND T C
+    OR PAIR T
+    SET T B
+    AND T D
+    OR PAIR T
+    SET T C
+    AND T D
+    OR PAIR T
+
+    SET T A
+    AND T B
+    AND T C
+    SET TRI T
+    SET T A
+    AND T B
+    AND T D
+    OR TRI T
+    SET T A
+    AND T C
+    AND T D
+    OR TRI T
+    SET T B
+    AND T C
+    AND T D
+    OR TRI T
+
+    ; Expose the open-three windows to AIFEATURES.  The caller can then add a
+    ; small gravity-aware bonus without changing the proven base score.
+    SET AITRIMASK TRI
+
+    LOAD N AIPOPTAB ONE
+    ADD SCORE N
+    LOAD N AIPAIRSCORE PAIR
+    ADD SCORE N
+    LOAD N AITRISCORE TRI
+    ADD SCORE N
+
+    RETURN SCORE
+END
+
+; Gravity refinement for open-three windows already identified by AIGROUP.
+; MODE 0 = horizontal, 1 = rising diagonal, 2 = falling diagonal.
+; TRI contains one aligned bit per open-three window.  For each window, find
+; its single missing cell and reward it according to how many support cells
+; still have to be filled before that square becomes legally playable:
+;   one support cell  -> +8
+;   two support cells -> +4
+; Immediate wins (zero support cells) are handled tactically by AISEARCH and
+; therefore need no static bonus here.  Farther suspended threes keep only the
+; ordinary AIGROUP score.
+DEFINE AIGRAVCELL S16 COL U16 SHIFT U16 MISS U16
+    VAR I U16 0
+    VAR P U16 0
+    VAR Q U16 0
+    VAR S U16 0
+    VAR T U16 0
+    VAR SCORE S16 0
+
+    ; The occupied cells in a legal Connect Four column are gapless from row 0.
+    ; Therefore (combined occupancy + 1) is exactly the current legal-drop bit.
+    SET I COL
+    LOAD P AIMASK I
+    ADD I 7
+    LOAD Q AIMASK I
+    OR P Q
+    ADD P 1
+    AND P 63
+
+    ; One and two support levels above the current drop row.
+    ADD P P
+    AND P 63
+    SET Q P
+    ADD Q Q
+    AND Q 63
+
+    ; Convert the aligned missing-window bits back to actual board rows.
+    ; Doubling one mask is cheaper than shifting both gravity masks down.
+    SET S 0
+    WHILE LT S SHIFT
+        ADD MISS MISS
+        ADD S 1
+    END
+
+    SET T P
+    AND T MISS
+    IF NZ T
+        ADD SCORE 8
+    END
+    SET T Q
+    AND T MISS
+    IF NZ T
+        ADD SCORE 4
+    END
+
+    RETURN SCORE
+END
+
+; Return 1 if PLAYER occupies COL,ROW in the private board.
+DEFINE AICELL U16 COL U16 ROW U16 PLAYER U16
+    VAR IDX U16 0
+    VAR M U16 0
+    VAR B U16 0
+    IF LT COL 7
+    ELSE
+        RETURN 0
+    END
+    IF LT ROW 6
+    ELSE
+        RETURN 0
+    END
+    SET IDX COL
+    IF EQ PLAYER 2
+        ADD IDX 7
+    END
+    LOAD M AIMASK IDX
+    LOAD B AIBIT ROW
+    AND M B
+    IF NZ M
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; Return 1 if dropping PLAYER in COL would win, without mutating the board.
+; The candidate occupies row AIHEIGHT[COL]; existing neighboring pieces are scanned.
+DEFINE AIWOULDWIN U16 COL U16 PLAYER U16
+    VAR ROW U16 0
+    VAR C U16 0
+    VAR R U16 0
+    VAR COUNT U16 0
+    VAR ACTIVE U16 0
+    VAR V U16 0
+
+    IF LT COL 7
+    ELSE
+        RETURN 0
+    END
+    LOAD ROW AIHEIGHT COL
+    IF LT ROW 6
+    ELSE
+        RETURN 0
+    END
+
+    ; Vertical: candidate is above all existing pieces in its column.
+    SET COUNT 1
+    SET R ROW
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF EQ R 0
+            SET ACTIVE 0
+        ELSE
+            SUB R 1
+            CALL V AICELL COL R PLAYER
+            IF NZ V
+                ADD COUNT 1
+                IF LT 3 COUNT
+                    RETURN 1
+                END
+            ELSE
+                SET ACTIVE 0
+            END
+        END
+    END
+
+    ; Horizontal.
+    SET COUNT 1
+    SET C COL
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF EQ C 0
+            SET ACTIVE 0
+        ELSE
+            SUB C 1
+            CALL V AICELL C ROW PLAYER
+            IF NZ V
+                ADD COUNT 1
+            ELSE
+                SET ACTIVE 0
+            END
+        END
+    END
+    SET C COL
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF LT C 6
+            ADD C 1
+            CALL V AICELL C ROW PLAYER
+            IF NZ V
+                ADD COUNT 1
+            ELSE
+                SET ACTIVE 0
+            END
+        ELSE
+            SET ACTIVE 0
+        END
+    END
+    IF LT 3 COUNT
+        RETURN 1
+    END
+
+    ; Rising diagonal: left-down + right-up.
+    SET COUNT 1
+    SET C COL
+    SET R ROW
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF EQ C 0
+            SET ACTIVE 0
+        ELSE
+            IF EQ R 0
+                SET ACTIVE 0
+            ELSE
+                SUB C 1
+                SUB R 1
+                CALL V AICELL C R PLAYER
+                IF NZ V
+                    ADD COUNT 1
+                ELSE
+                    SET ACTIVE 0
+                END
+            END
+        END
+    END
+    SET C COL
+    SET R ROW
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF LT C 6
+            IF LT R 5
+                ADD C 1
+                ADD R 1
+                CALL V AICELL C R PLAYER
+                IF NZ V
+                    ADD COUNT 1
+                ELSE
+                    SET ACTIVE 0
+                END
+            ELSE
+                SET ACTIVE 0
+            END
+        ELSE
+            SET ACTIVE 0
+        END
+    END
+    IF LT 3 COUNT
+        RETURN 1
+    END
+
+    ; Falling diagonal: left-up + right-down.
+    SET COUNT 1
+    SET C COL
+    SET R ROW
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF EQ C 0
+            SET ACTIVE 0
+        ELSE
+            IF LT R 5
+                SUB C 1
+                ADD R 1
+                CALL V AICELL C R PLAYER
+                IF NZ V
+                    ADD COUNT 1
+                ELSE
+                    SET ACTIVE 0
+                END
+            ELSE
+                SET ACTIVE 0
+            END
+        END
+    END
+    SET C COL
+    SET R ROW
+    SET ACTIVE 1
+    WHILE NZ ACTIVE
+        IF LT C 6
+            IF EQ R 0
+                SET ACTIVE 0
+            ELSE
+                ADD C 1
+                SUB R 1
+                CALL V AICELL C R PLAYER
+                IF NZ V
+                    ADD COUNT 1
+                ELSE
+                    SET ACTIVE 0
+                END
+            END
+        ELSE
+            SET ACTIVE 0
+        END
+    END
+    IF LT 3 COUNT
+        RETURN 1
+    END
+
+    RETURN 0
+END
+
+; Add a private search move. Returns 1 if legal, otherwise 0.
+DEFINE AIMAKE U16 COL U16 PLAYER U16
+    VAR H U16 0
+    VAR BIT U16 0
+    VAR IDX U16 0
+    VAR M U16 0
+    VAR KEYIDX U16 0
+    VAR K1 U16 0
+    VAR K2 U16 0
+
+    IF LT COL 7
+        ; valid column
+    ELSE
+        RETURN 0
+    END
+
+    LOAD H AIHEIGHT COL
+    IF LT H 6
+        ; room available
+    ELSE
+        RETURN 0
+    END
+
+    LOAD BIT AIBIT H
+    SET IDX COL
+    IF EQ PLAYER 2
+        ADD IDX 7
+    END
+    LOAD M AIMASK IDX
+    OR M BIT
+    STORE AIMASK IDX M
+
+    SET KEYIDX COL
+    MUL KEYIDX 6
+    ADD KEYIDX H
+    IF EQ PLAYER 2
+        ADD KEYIDX 42
+    END
+    LOAD K1 AIHASHKEY1 KEYIDX
+    LOAD K2 AIHASHKEY2 KEYIDX
+    XOR AIHASH1 K1
+    XOR AIHASH2 K2
+
+    ADD H 1
+    STORE AIHEIGHT COL H
+    ADD AIUSED 1
+    RETURN 1
+END
+
+DEFINE AIUNDO COL U16 PLAYER U16
+    VAR H U16 0
+    VAR BIT U16 0
+    VAR IDX U16 0
+    VAR M U16 0
+    VAR KEYIDX U16 0
+    VAR K1 U16 0
+    VAR K2 U16 0
+
+    LOAD H AIHEIGHT COL
+    IF EQ H 0
+        RETURN
+    END
+    SUB H 1
+    STORE AIHEIGHT COL H
+    LOAD BIT AIBIT H
+
+    SET KEYIDX COL
+    MUL KEYIDX 6
+    ADD KEYIDX H
+    IF EQ PLAYER 2
+        ADD KEYIDX 42
+    END
+    LOAD K1 AIHASHKEY1 KEYIDX
+    LOAD K2 AIHASHKEY2 KEYIDX
+    XOR AIHASH1 K1
+    XOR AIHASH2 K2
+
+    SET IDX COL
+    IF EQ PLAYER 2
+        ADD IDX 7
+    END
+    LOAD M AIMASK IDX
+    XOR M BIT
+    STORE AIMASK IDX M
+    SUB AIUSED 1
+    RETURN
+END
+
+; Count legal columns that win immediately for PLAYER.
+; AITHREAT receives the first such column. No make/undo/hash work is performed.
+DEFINE AIWINMOVES U16 PLAYER U16
+    VAR N U16 0
+    VAR O U16 0
+    VAR COL U16 0
+    VAR W U16 0
+
+    SET AITHREAT 0
+    SET N 0
+    WHILE LT N 7
+        LOAD COL AIORDER N
+        CALL W AIWOULDWIN COL PLAYER
+        IF NZ W
+            IF EQ O 0
+                SET AITHREAT COL
+            END
+            ADD O 1
+            ; Callers only distinguish 0, 1 and 2-or-more winning columns.
+            IF LT 1 O
+                RETURN O
+            END
+        END
+        ADD N 1
+    END
+    RETURN O
+END
+
+; Return immediately on the first winning column for PLAYER.
+; AITHREAT receives that column.  This avoids scanning all seven columns when
+; the caller only needs an existence test.
+DEFINE AIHASWIN U16 PLAYER U16
+    VAR N U16 0
+    VAR COL U16 0
+    VAR W U16 0
+
+    SET AITHREAT 0
+    SET N 0
+    WHILE LT N 7
+        LOAD COL AIORDER N
+        CALL W AIWOULDWIN COL PLAYER
+        IF NZ W
+            SET AITHREAT COL
+            RETURN 1
+        END
+        ADD N 1
+    END
+    RETURN 0
+END
+
+; Score all 69 four-cell windows that are not blocked by the opponent.
+DEFINE AIFEATURES S16 PLAYER U16
+    VAR BASE U16 0
+    VAR OBASE U16 7
+    VAR C U16 0
+    VAR K U16 0
+    VAR I U16 0
+    VAR A U16 0
+    VAR B U16 0
+    VAR D U16 0
+    VAR E U16 0
+    VAR OA U16 0
+    VAR OB U16 0
+    VAR OD U16 0
+    VAR OE U16 0
+    VAR OPEN U16 0
+    VAR T U16 0
+    VAR V S16 0
+    VAR SCORE S16 0
+
+    IF EQ PLAYER 2
+        SET BASE 7
+        SET OBASE 0
+    END
+
+    ; Seven columns x three vertical windows in parallel.
+    SET C 0
+    WHILE LT C 7
+        SET I BASE
+        ADD I C
+        LOAD A AIMASK I
+        SET B A
+        SHR B
+        SET D B
+        SHR D
+        SET E D
+        SHR E
+        AND A 7
+        AND B 7
+        AND D 7
+        AND E 7
+
+        SET I OBASE
+        ADD I C
+        LOAD OA AIMASK I
+        SET OB OA
+        SHR OB
+        SET OD OB
+        SHR OD
+        SET OE OD
+        SHR OE
+        OR OA OB
+        OR OA OD
+        OR OA OE
+        NOT OA
+        AND OA 7
+        SET OPEN OA
+
+        AND A OPEN
+        AND B OPEN
+        AND D OPEN
+        AND E OPEN
+        CALL V AIGROUP A B D E
+        ADD SCORE V
+        ADD C 1
+    END
+
+    ; Four groups of six horizontal windows.
+    SET C 0
+    WHILE LT C 4
+        SET I BASE
+        ADD I C
+        LOAD A AIMASK I
+        SET I OBASE
+        ADD I C
+        LOAD OA AIMASK I
+
+        SET K C
+        ADD K 1
+        SET I BASE
+        ADD I K
+        LOAD B AIMASK I
+        SET I OBASE
+        ADD I K
+        LOAD OB AIMASK I
+
+        SET K C
+        ADD K 2
+        SET I BASE
+        ADD I K
+        LOAD D AIMASK I
+        SET I OBASE
+        ADD I K
+        LOAD OD AIMASK I
+
+        SET K C
+        ADD K 3
+        SET I BASE
+        ADD I K
+        LOAD E AIMASK I
+        SET I OBASE
+        ADD I K
+        LOAD OE AIMASK I
+
+        SET OPEN OA
+        OR OPEN OB
+        OR OPEN OD
+        OR OPEN OE
+        NOT OPEN
+        AND OPEN 63
+        AND A OPEN
+        AND B OPEN
+        AND D OPEN
+        AND E OPEN
+        CALL V AIGROUP A B D E
+        ADD SCORE V
+        IF NZ AITRIMASK
+            SET T A
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                CALL V AIGRAVCELL C 0 T
+                ADD SCORE V
+            END
+            SET T B
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 1
+                CALL V AIGRAVCELL K 0 T
+                ADD SCORE V
+            END
+            SET T D
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 2
+                CALL V AIGRAVCELL K 0 T
+                ADD SCORE V
+            END
+            SET T E
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 3
+                CALL V AIGRAVCELL K 0 T
+                ADD SCORE V
+            END
+        END
+
+        ; Rising diagonals, aligned to low three bits.
+        SET I BASE
+        ADD I C
+        LOAD A AIMASK I
+        SET I OBASE
+        ADD I C
+        LOAD OA AIMASK I
+
+        SET K C
+        ADD K 1
+        SET I BASE
+        ADD I K
+        LOAD B AIMASK I
+        SHR B
+        SET I OBASE
+        ADD I K
+        LOAD OB AIMASK I
+        SHR OB
+
+        SET K C
+        ADD K 2
+        SET I BASE
+        ADD I K
+        LOAD D AIMASK I
+        SHR D
+        SHR D
+        SET I OBASE
+        ADD I K
+        LOAD OD AIMASK I
+        SHR OD
+        SHR OD
+
+        SET K C
+        ADD K 3
+        SET I BASE
+        ADD I K
+        LOAD E AIMASK I
+        SHR E
+        SHR E
+        SHR E
+        SET I OBASE
+        ADD I K
+        LOAD OE AIMASK I
+        SHR OE
+        SHR OE
+        SHR OE
+
+        SET OPEN OA
+        OR OPEN OB
+        OR OPEN OD
+        OR OPEN OE
+        NOT OPEN
+        AND OPEN 7
+        AND A OPEN
+        AND B OPEN
+        AND D OPEN
+        AND E OPEN
+        CALL V AIGROUP A B D E
+        ADD SCORE V
+        IF NZ AITRIMASK
+            SET T A
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                CALL V AIGRAVCELL C 0 T
+                ADD SCORE V
+            END
+            SET T B
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 1
+                CALL V AIGRAVCELL K 1 T
+                ADD SCORE V
+            END
+            SET T D
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 2
+                CALL V AIGRAVCELL K 2 T
+                ADD SCORE V
+            END
+            SET T E
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 3
+                CALL V AIGRAVCELL K 3 T
+                ADD SCORE V
+            END
+        END
+
+        ; Falling diagonals, aligned to low three bits.
+        SET I BASE
+        ADD I C
+        LOAD A AIMASK I
+        SHR A
+        SHR A
+        SHR A
+        SET I OBASE
+        ADD I C
+        LOAD OA AIMASK I
+        SHR OA
+        SHR OA
+        SHR OA
+
+        SET K C
+        ADD K 1
+        SET I BASE
+        ADD I K
+        LOAD B AIMASK I
+        SHR B
+        SHR B
+        SET I OBASE
+        ADD I K
+        LOAD OB AIMASK I
+        SHR OB
+        SHR OB
+
+        SET K C
+        ADD K 2
+        SET I BASE
+        ADD I K
+        LOAD D AIMASK I
+        SHR D
+        SET I OBASE
+        ADD I K
+        LOAD OD AIMASK I
+        SHR OD
+
+        SET K C
+        ADD K 3
+        SET I BASE
+        ADD I K
+        LOAD E AIMASK I
+        SET I OBASE
+        ADD I K
+        LOAD OE AIMASK I
+
+        SET OPEN OA
+        OR OPEN OB
+        OR OPEN OD
+        OR OPEN OE
+        NOT OPEN
+        AND OPEN 7
+        AND A OPEN
+        AND B OPEN
+        AND D OPEN
+        AND E OPEN
+        CALL V AIGROUP A B D E
+        ADD SCORE V
+        IF NZ AITRIMASK
+            SET T A
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                CALL V AIGRAVCELL C 3 T
+                ADD SCORE V
+            END
+            SET T B
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 1
+                CALL V AIGRAVCELL K 2 T
+                ADD SCORE V
+            END
+            SET T D
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 2
+                CALL V AIGRAVCELL K 1 T
+                ADD SCORE V
+            END
+            SET T E
+            NOT T
+            AND T AITRIMASK
+            IF NZ T
+                SET K C
+                ADD K 3
+                CALL V AIGRAVCELL K 0 T
+                ADD SCORE V
+            END
+        END
+
+        ADD C 1
+    END
+
+    RETURN SCORE
+END
+
+DEFINE AIEVAL S16 TURN U16
+    VAR OTHER U16 1
+    VAR A S16 0
+    VAR B S16 0
+    IF EQ TURN 1
+        SET OTHER 2
+    END
+    CALL A AIFEATURES TURN
+    CALL B AIFEATURES OTHER
+    SUB A B
+    RETURN A
+END
+
+; Probe the direct-mapped transposition table. Exact scores return immediately;
+; lower/upper bounds tighten the current alpha-beta window.
+DEFINE AITTPROBE DEPTH U16 TURN U16 ALPHA S16 BETA S16
+    VAR IDX U16 0
+    VAR V U16 0
+    VAR D U16 0
+    VAR FLAG U16 0
+    VAR SCORE S16 0
+
+    SET AITTHIT 0
+    SET AITTVALUE 0
+    SET AITTALPHA ALPHA
+    SET AITTBETA BETA
+
+    SET IDX AIHASH1
+    AND IDX 255
+    LOAD V AITTGEN IDX
+    IF NE V AIGEN
+        RETURN
+    END
+    LOAD V AITTKEY1 IDX
+    IF NE V AIHASH1
+        RETURN
+    END
+    LOAD V AITTKEY2 IDX
+    IF NE V AIHASH2
+        RETURN
+    END
+    LOAD V AITTTURN IDX
+    IF NE V TURN
+        RETURN
+    END
+    LOAD D AITTDEPTH IDX
+    IF LT D DEPTH
+        RETURN
+    END
+
+    LOAD SCORE AITTSCORE IDX
+    LOAD FLAG AITTFLAG IDX
+    IF EQ FLAG 1
+        SET AITTHIT 1
+        SET AITTVALUE SCORE
+        RETURN
+    END
+    IF EQ FLAG 2
+        IF LT AITTALPHA SCORE
+            SET AITTALPHA SCORE
+        END
+    END
+    IF EQ FLAG 3
+        IF LT SCORE AITTBETA
+            SET AITTBETA SCORE
+        END
+    END
+    IF LT AITTBETA AITTALPHA
+        SET AITTHIT 1
+        SET AITTVALUE SCORE
+        RETURN
+    END
+    IF EQ AITTALPHA AITTBETA
+        SET AITTHIT 1
+        SET AITTVALUE SCORE
+        RETURN
+    END
+    RETURN
+END
+
+; FLAG: 1 exact, 2 lower bound, 3 upper bound.
+DEFINE AITTSTORE DEPTH U16 TURN U16 SCORE S16 FLAG U16
+    VAR IDX U16 0
+    SET IDX AIHASH1
+    AND IDX 255
+    STORE AITTGEN IDX AIGEN
+    STORE AITTKEY1 IDX AIHASH1
+    STORE AITTKEY2 IDX AIHASH2
+    STORE AITTDEPTH IDX DEPTH
+    STORE AITTTURN IDX TURN
+    STORE AITTSCORE IDX SCORE
+    STORE AITTFLAG IDX FLAG
+    RETURN
+END
+
+; Negamax search with alpha-beta pruning and tactical quiescence.
+; Immediate wins are terminal before expansion. At the horizon, a single
+; opponent winning column extends search only through the forced block; two
+; opponent winning columns are a forced loss (unless we can win now, checked first).
+DEFINE AISEARCH S16 TURN U16 DEPTH U16 ALPHA S16 BETA S16
+    VAR OTHER U16 1
+    VAR N U16 0
+    VAR COL U16 0
+    VAR OK U16 0
+    VAR FOUND U16 0
+    VAR WC U16 0
+    VAR OC U16 0
+    VAR FORCE U16 7
+    VAR NEXTDEPTH U16 0
+    VAR SCORE S16 0
+    VAR BEST S16 -1200
+    VAR CA S16 0
+    VAR CB S16 0
+    VAR ORIGA S16 0
+    VAR ORIGB S16 0
+    VAR FLAG U16 1
+
+    IF EQ TURN 1
+        SET OTHER 2
+    END
+
+    SET ORIGA ALPHA
+    SET ORIGB BETA
+    CALL AITTPROBE DEPTH TURN ALPHA BETA
+    IF NZ AITTHIT
+        RETURN AITTVALUE
+    END
+    SET ALPHA AITTALPHA
+    SET BETA AITTBETA
+
+    IF EQ AIUSED 42
+        RETURN 0
+    END
+
+    ; Near the horizon we must know whether the side to move can win before
+    ; classifying the opponent's one/two immediate threats.  At higher levels
+    ; the win probe is folded into move expansion, so alpha-beta cutoffs avoid
+    ; unnecessary column scans.
+    IF LT DEPTH 3
+        CALL WC AIHASWIN TURN
+        IF NZ WC
+            SET SCORE 999
+            SUB SCORE AIPLY
+            CALL AITTSTORE DEPTH TURN SCORE 1
+            RETURN SCORE
+        END
+
+        CALL OC AIWINMOVES OTHER
+        IF LT 1 OC
+            SET SCORE -998
+            ADD SCORE AIPLY
+            CALL AITTSTORE DEPTH TURN SCORE 1
+            RETURN SCORE
+        END
+        IF EQ OC 1
+            SET FORCE AITHREAT
+        END
+    END
+
+    IF EQ DEPTH 0
+        IF LT FORCE 7
+            ; Forced-defense quiescence: one extra ply, branch factor exactly one.
+            SET DEPTH 1
+        ELSE
+            CALL SCORE AIEVAL TURN
+            CALL AITTSTORE DEPTH TURN SCORE 1
+            RETURN SCORE
+        END
+    END
+
+    SET N 0
+    WHILE LT N 7
+        IF LT FORCE 7
+            SET COL FORCE
+        ELSE
+            LOAD COL AIORDER N
+        END
+
+        ; DEPTH >= 3 did not perform the full-node win scan above.  Probe only
+        ; the branch that alpha-beta is actually about to explore.
+        IF LT 2 DEPTH
+            CALL WC AIWOULDWIN COL TURN
+            IF NZ WC
+                SET SCORE 999
+                SUB SCORE AIPLY
+                CALL AITTSTORE DEPTH TURN SCORE 1
+                RETURN SCORE
+            END
+        END
+
+        CALL OK AIMAKE COL TURN
+        IF NZ OK
+            SET FOUND 1
+            ADD AIPLY 1
+            IF EQ AIUSED 42
+                SET SCORE 0
+            ELSE
+                SET NEXTDEPTH DEPTH
+                SUB NEXTDEPTH 1
+                SET CA 0
+                SUB CA BETA
+                SET CB 0
+                SUB CB ALPHA
+                CALL SCORE AISEARCH OTHER NEXTDEPTH CA CB
+                SET CA 0
+                SUB CA SCORE
+                SET SCORE CA
+            END
+            SUB AIPLY 1
+            CALL AIUNDO COL TURN
+
+            IF LT BEST SCORE
+                SET BEST SCORE
+            END
+            IF LT ALPHA SCORE
+                SET ALPHA SCORE
+            END
+            IF LT BETA ALPHA
+                CALL AITTSTORE DEPTH TURN BEST 2
+                RETURN BEST
+            END
+            IF EQ ALPHA BETA
+                CALL AITTSTORE DEPTH TURN BEST 2
+                RETURN BEST
+            END
+        END
+
+        IF LT FORCE 7
+            SET N 7
+        ELSE
+            ADD N 1
+        END
+    END
+
+    IF EQ FOUND 0
+        RETURN 0
+    END
+
+    SET FLAG 1
+    IF LT BEST ORIGA
+        SET FLAG 3
+    END
+    IF EQ BEST ORIGA
+        SET FLAG 3
+    END
+    IF LT ORIGB BEST
+        SET FLAG 2
+    END
+    IF EQ BEST ORIGB
+        SET FLAG 2
+    END
+    CALL AITTSTORE DEPTH TURN BEST FLAG
+    RETURN BEST
+END
+
+; Snapshot the public GRID into the private compact search representation.
+DEFINE AISNAPSHOT G U32
+    VAR C U16 0
+    VAR R U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR H U16 0
+    VAR BIT U16 0
+    VAR IDX U16 0
+    VAR M U16 0
+    VAR KEYIDX U16 0
+    VAR K1 U16 0
+    VAR K2 U16 0
+
+    FILL AIMASK 0
+    FILL AIHEIGHT 0
+    SET AIUSED 0
+    SET AIHASH1 0
+    SET AIHASH2 0
+
+    SET C 0
+    WHILE LT C 7
+        SET H 0
+        SET R 0
+        SET Y 5
+        WHILE LT R 6
+            GRID FETCH V G C Y
+            IF NZ V
+                LOAD BIT AIBIT R
+                SET IDX C
+                IF EQ V 2
+                    ADD IDX 7
+                END
+                LOAD M AIMASK IDX
+                OR M BIT
+                STORE AIMASK IDX M
+
+                SET KEYIDX C
+                MUL KEYIDX 6
+                ADD KEYIDX R
+                IF EQ V 2
+                    ADD KEYIDX 42
+                END
+                LOAD K1 AIHASHKEY1 KEYIDX
+                LOAD K2 AIHASHKEY2 KEYIDX
+                XOR AIHASH1 K1
+                XOR AIHASH2 K2
+
+                ADD H 1
+                ADD AIUSED 1
+            END
+            IF NZ Y
+                SUB Y 1
+            END
+            ADD R 1
+        END
+        STORE AIHEIGHT C H
+        ADD C 1
+    END
+    RETURN
+END
+
+; Choose a deterministic legal column for PLAYER without changing G.
+; Returns 0..6. 7 means invalid request/no legal move (public sentinel).
+DEFINE THINK U16 G U32 PLAYER U16
+    VAR ST U16 0
+    VAR OTHER U16 1
+    VAR N U16 0
+    VAR COL U16 0
+    VAR OK U16 0
+    VAR W U16 0
+    VAR DEPTH U16 4
+    VAR SCORE S16 0
+    VAR BEST S16 -1200
+    VAR ALPHA S16 -1200
+    VAR CA S16 -1200
+    VAR CB S16 1200
+    VAR BESTCOL U16 7
+    VAR I U16 0
+    VAR PV S16 0
+    VAR PW S16 0
+
+    IF EQ PLAYER 1
+        SET OTHER 2
+    ELSE
+        IF EQ PLAYER 2
+            SET OTHER 1
+        ELSE
+            RETURN 7
+        END
+    END
+
+    FOUR STATE ST G
+    IF NZ ST
+        RETURN 7
+    END
+
+    ; Constants are initialized once; subsequent THINK calls reuse them.
+    IF EQ AIINIT 0
+        STORE AIBIT 0 1
+        STORE AIBIT 1 2
+        STORE AIBIT 2 4
+        STORE AIBIT 3 8
+        STORE AIBIT 4 16
+        STORE AIBIT 5 32
+        STORE AIORDER 0 3
+        STORE AIORDER 1 2
+        STORE AIORDER 2 4
+        STORE AIORDER 3 1
+        STORE AIORDER 4 5
+        STORE AIORDER 5 0
+        STORE AIORDER 6 6
+        STORE AIPOPTAB 0 0
+        STORE AIPOPTAB 1 1
+        STORE AIPOPTAB 2 1
+        STORE AIPOPTAB 3 2
+        STORE AIPOPTAB 4 1
+        STORE AIPOPTAB 5 2
+        STORE AIPOPTAB 6 2
+        STORE AIPOPTAB 7 3
+        STORE AIPOPTAB 8 1
+        STORE AIPOPTAB 9 2
+        STORE AIPOPTAB 10 2
+        STORE AIPOPTAB 11 3
+        STORE AIPOPTAB 12 2
+        STORE AIPOPTAB 13 3
+        STORE AIPOPTAB 14 3
+        STORE AIPOPTAB 15 4
+        STORE AIPOPTAB 16 1
+        STORE AIPOPTAB 17 2
+        STORE AIPOPTAB 18 2
+        STORE AIPOPTAB 19 3
+        STORE AIPOPTAB 20 2
+        STORE AIPOPTAB 21 3
+        STORE AIPOPTAB 22 3
+        STORE AIPOPTAB 23 4
+        STORE AIPOPTAB 24 2
+        STORE AIPOPTAB 25 3
+        STORE AIPOPTAB 26 3
+        STORE AIPOPTAB 27 4
+        STORE AIPOPTAB 28 3
+        STORE AIPOPTAB 29 4
+        STORE AIPOPTAB 30 4
+        STORE AIPOPTAB 31 5
+        STORE AIPOPTAB 32 1
+        STORE AIPOPTAB 33 2
+        STORE AIPOPTAB 34 2
+        STORE AIPOPTAB 35 3
+        STORE AIPOPTAB 36 2
+        STORE AIPOPTAB 37 3
+        STORE AIPOPTAB 38 3
+        STORE AIPOPTAB 39 4
+        STORE AIPOPTAB 40 2
+        STORE AIPOPTAB 41 3
+        STORE AIPOPTAB 42 3
+        STORE AIPOPTAB 43 4
+        STORE AIPOPTAB 44 3
+        STORE AIPOPTAB 45 4
+        STORE AIPOPTAB 46 4
+        STORE AIPOPTAB 47 5
+        STORE AIPOPTAB 48 2
+        STORE AIPOPTAB 49 3
+        STORE AIPOPTAB 50 3
+        STORE AIPOPTAB 51 4
+        STORE AIPOPTAB 52 3
+        STORE AIPOPTAB 53 4
+        STORE AIPOPTAB 54 4
+        STORE AIPOPTAB 55 5
+        STORE AIPOPTAB 56 3
+        STORE AIPOPTAB 57 4
+        STORE AIPOPTAB 58 4
+        STORE AIPOPTAB 59 5
+        STORE AIPOPTAB 60 4
+        STORE AIPOPTAB 61 5
+        STORE AIPOPTAB 62 5
+        STORE AIPOPTAB 63 6
+
+        ; Preweight the two repeated popcount contributions once.  This removes
+        ; arithmetic from every AIGROUP call during the actual search.
+        SET I 0
+        WHILE LT I 64
+            LOAD PV AIPOPTAB I
+            SET PW PV
+            ADD PV PV
+            ADD PV PW
+            STORE AIPAIRSCORE I PV
+
+            LOAD PV AIPOPTAB I
+            ADD PV PV
+            ADD PV PV
+            ADD PV PV
+            ADD PV PV
+            SET PW PV
+            ADD PV PV
+            ADD PV PW
+            STORE AITRISCORE I PV
+            ADD I 1
+        END
+
+        STORE AIHASHKEY1 0 46607
+        STORE AIHASHKEY1 1 34158
+        STORE AIHASHKEY1 2 13166
+        STORE AIHASHKEY1 3 20993
+        STORE AIHASHKEY1 4 8630
+        STORE AIHASHKEY1 5 4830
+        STORE AIHASHKEY1 6 20046
+        STORE AIHASHKEY1 7 55173
+        STORE AIHASHKEY1 8 42321
+        STORE AIHASHKEY1 9 20845
+        STORE AIHASHKEY1 10 40930
+        STORE AIHASHKEY1 11 18830
+        STORE AIHASHKEY1 12 48380
+        STORE AIHASHKEY1 13 54360
+        STORE AIHASHKEY1 14 22400
+        STORE AIHASHKEY1 15 56819
+        STORE AIHASHKEY1 16 45822
+        STORE AIHASHKEY1 17 1541
+        STORE AIHASHKEY1 18 64432
+        STORE AIHASHKEY1 19 44327
+        STORE AIHASHKEY1 20 54679
+        STORE AIHASHKEY1 21 46407
+        STORE AIHASHKEY1 22 12262
+        STORE AIHASHKEY1 23 61190
+        STORE AIHASHKEY1 24 38772
+        STORE AIHASHKEY1 25 54138
+        STORE AIHASHKEY1 26 39413
+        STORE AIHASHKEY1 27 8549
+        STORE AIHASHKEY1 28 61483
+        STORE AIHASHKEY1 29 37471
+        STORE AIHASHKEY1 30 48104
+        STORE AIHASHKEY1 31 9678
+        STORE AIHASHKEY1 32 14927
+        STORE AIHASHKEY1 33 5180
+        STORE AIHASHKEY1 34 55551
+        STORE AIHASHKEY1 35 43607
+        STORE AIHASHKEY1 36 62699
+        STORE AIHASHKEY1 37 34470
+        STORE AIHASHKEY1 38 36432
+        STORE AIHASHKEY1 39 51294
+        STORE AIHASHKEY1 40 51491
+        STORE AIHASHKEY1 41 63817
+        STORE AIHASHKEY1 42 12484
+        STORE AIHASHKEY1 43 3320
+        STORE AIHASHKEY1 44 53634
+        STORE AIHASHKEY1 45 25678
+        STORE AIHASHKEY1 46 5896
+        STORE AIHASHKEY1 47 5487
+        STORE AIHASHKEY1 48 57751
+        STORE AIHASHKEY1 49 6081
+        STORE AIHASHKEY1 50 3894
+        STORE AIHASHKEY1 51 37910
+        STORE AIHASHKEY1 52 30707
+        STORE AIHASHKEY1 53 10007
+        STORE AIHASHKEY1 54 18794
+        STORE AIHASHKEY1 55 59550
+        STORE AIHASHKEY1 56 40658
+        STORE AIHASHKEY1 57 19330
+        STORE AIHASHKEY1 58 37899
+        STORE AIHASHKEY1 59 25867
+        STORE AIHASHKEY1 60 53671
+        STORE AIHASHKEY1 61 16474
+        STORE AIHASHKEY1 62 59547
+        STORE AIHASHKEY1 63 1851
+        STORE AIHASHKEY1 64 55915
+        STORE AIHASHKEY1 65 19429
+        STORE AIHASHKEY1 66 32914
+        STORE AIHASHKEY1 67 39825
+        STORE AIHASHKEY1 68 50675
+        STORE AIHASHKEY1 69 38467
+        STORE AIHASHKEY1 70 9508
+        STORE AIHASHKEY1 71 8604
+        STORE AIHASHKEY1 72 60553
+        STORE AIHASHKEY1 73 40460
+        STORE AIHASHKEY1 74 22140
+        STORE AIHASHKEY1 75 42616
+        STORE AIHASHKEY1 76 45387
+        STORE AIHASHKEY1 77 18147
+        STORE AIHASHKEY1 78 19861
+        STORE AIHASHKEY1 79 43104
+        STORE AIHASHKEY1 80 58022
+        STORE AIHASHKEY1 81 46026
+        STORE AIHASHKEY1 82 10807
+        STORE AIHASHKEY1 83 6272
+        STORE AIHASHKEY2 0 28001
+        STORE AIHASHKEY2 1 53787
+        STORE AIHASHKEY2 2 36003
+        STORE AIHASHKEY2 3 33492
+        STORE AIHASHKEY2 4 23082
+        STORE AIHASHKEY2 5 990
+        STORE AIHASHKEY2 6 4947
+        STORE AIHASHKEY2 7 20761
+        STORE AIHASHKEY2 8 23382
+        STORE AIHASHKEY2 9 22640
+        STORE AIHASHKEY2 10 31695
+        STORE AIHASHKEY2 11 57178
+        STORE AIHASHKEY2 12 4826
+        STORE AIHASHKEY2 13 10423
+        STORE AIHASHKEY2 14 13808
+        STORE AIHASHKEY2 15 63883
+        STORE AIHASHKEY2 16 55413
+        STORE AIHASHKEY2 17 19433
+        STORE AIHASHKEY2 18 23466
+        STORE AIHASHKEY2 19 53763
+        STORE AIHASHKEY2 20 34775
+        STORE AIHASHKEY2 21 40612
+        STORE AIHASHKEY2 22 26722
+        STORE AIHASHKEY2 23 9099
+        STORE AIHASHKEY2 24 43975
+        STORE AIHASHKEY2 25 53133
+        STORE AIHASHKEY2 26 57466
+        STORE AIHASHKEY2 27 20010
+        STORE AIHASHKEY2 28 50058
+        STORE AIHASHKEY2 29 16784
+        STORE AIHASHKEY2 30 25850
+        STORE AIHASHKEY2 31 44724
+        STORE AIHASHKEY2 32 17299
+        STORE AIHASHKEY2 33 37796
+        STORE AIHASHKEY2 34 13341
+        STORE AIHASHKEY2 35 49213
+        STORE AIHASHKEY2 36 40424
+        STORE AIHASHKEY2 37 21919
+        STORE AIHASHKEY2 38 14155
+        STORE AIHASHKEY2 39 24796
+        STORE AIHASHKEY2 40 16954
+        STORE AIHASHKEY2 41 23506
+        STORE AIHASHKEY2 42 49345
+        STORE AIHASHKEY2 43 20734
+        STORE AIHASHKEY2 44 15311
+        STORE AIHASHKEY2 45 15910
+        STORE AIHASHKEY2 46 64564
+        STORE AIHASHKEY2 47 29056
+        STORE AIHASHKEY2 48 45725
+        STORE AIHASHKEY2 49 50074
+        STORE AIHASHKEY2 50 30029
+        STORE AIHASHKEY2 51 47445
+        STORE AIHASHKEY2 52 60846
+        STORE AIHASHKEY2 53 63178
+        STORE AIHASHKEY2 54 50945
+        STORE AIHASHKEY2 55 63714
+        STORE AIHASHKEY2 56 24580
+        STORE AIHASHKEY2 57 14017
+        STORE AIHASHKEY2 58 26411
+        STORE AIHASHKEY2 59 64722
+        STORE AIHASHKEY2 60 61972
+        STORE AIHASHKEY2 61 6172
+        STORE AIHASHKEY2 62 64545
+        STORE AIHASHKEY2 63 32660
+        STORE AIHASHKEY2 64 49540
+        STORE AIHASHKEY2 65 38272
+        STORE AIHASHKEY2 66 18811
+        STORE AIHASHKEY2 67 10770
+        STORE AIHASHKEY2 68 18784
+        STORE AIHASHKEY2 69 17520
+        STORE AIHASHKEY2 70 21814
+        STORE AIHASHKEY2 71 18039
+        STORE AIHASHKEY2 72 15238
+        STORE AIHASHKEY2 73 35169
+        STORE AIHASHKEY2 74 56015
+        STORE AIHASHKEY2 75 44097
+        STORE AIHASHKEY2 76 49060
+        STORE AIHASHKEY2 77 15279
+        STORE AIHASHKEY2 78 62722
+        STORE AIHASHKEY2 79 46076
+        STORE AIHASHKEY2 80 13996
+        STORE AIHASHKEY2 81 28807
+        STORE AIHASHKEY2 82 27310
+        STORE AIHASHKEY2 83 2435
+        SET AIINIT 1
+    END
+
+    ADD AIGEN 1
+    IF EQ AIGEN 0
+        SET AIGEN 1
+    END
+
+    CALL AISNAPSHOT G
+    SET AIPLY 0
+
+    ; The center is the strongest and symmetry-preserving empty-board opening.
+    IF EQ AIUSED 0
+        RETURN 3
+    END
+
+    ; Root tactical shortcuts: win immediately, or block the opponent's unique
+    ; immediate win without entering the tree.
+    CALL W AIHASWIN PLAYER
+    IF NZ W
+        RETURN AITHREAT
+    END
+    CALL W AIWINMOVES OTHER
+    IF EQ W 1
+        RETURN AITHREAT
+    END
+
+    ; Search deeper as the branching factor falls.
+    IF LT 18 AIUSED
+        SET DEPTH 5
+    END
+    IF LT 26 AIUSED
+        SET DEPTH 6
+    END
+    IF LT 32 AIUSED
+        SET DEPTH 8
+    END
+
+    SET N 0
+    WHILE LT N 7
+        LOAD COL AIORDER N
+        CALL OK AIMAKE COL PLAYER
+        IF NZ OK
+            ADD AIPLY 1
+            IF EQ AIUSED 42
+                SET SCORE 0
+            ELSE
+                SET CA -1200
+                SET CB 0
+                SUB CB ALPHA
+                SUB DEPTH 1
+                CALL SCORE AISEARCH OTHER DEPTH CA CB
+                ADD DEPTH 1
+                SET CA 0
+                SUB CA SCORE
+                SET SCORE CA
+            END
+            SUB AIPLY 1
+            CALL AIUNDO COL PLAYER
+
+            IF LT BEST SCORE
+                SET BEST SCORE
+                SET BESTCOL COL
+            END
+            IF LT ALPHA SCORE
+                SET ALPHA SCORE
+            END
+        END
+        ADD N 1
+    END
+
+    RETURN BESTCOL
+END
+
+; Choose and play a move. Returns 0..6, or 7 if no move was made.
+DEFINE AUTO U16 G U32 PLAYER U16
+    VAR COL U16 7
+    VAR OK U16 0
+    CALL COL THINK G PLAYER
+    IF LT COL 7
+        FOUR DROP OK G COL PLAYER
+        IF NZ OK
+            RETURN COL
+        END
+    END
+    RETURN 7
+END

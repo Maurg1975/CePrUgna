@@ -1,0 +1,1469 @@
+; FILES 0.9.0 RC2. The selector and card own their own navigation. FILES owns writes.
+ARRAY EVENTS BYTE 255 0
+ARRAY RBUF BYTE 192 0
+ARRAY BROWSE_LABEL BYTE 193 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR ST U16 0
+VAR RESP U16 0
+VAR OK U16 0
+VAR ACTIVE U16 0
+VAR SELECTED_ID U32 0
+ARRAY NUMBUF BYTE 11 0
+ARRAY DECIMAL_PLACES U32 10 0
+VAR WCOL U16 0
+VAR WROW U16 0
+VAR UI_STATUS U16 0
+VAR RUNNING_UI U16 0
+VAR NUMBER U32 0
+VAR NUMBER_ARG U32 0
+VAR DIGIT U16 0
+VAR NUMPOS U16 0
+VAR PLACE U32 0
+VAR NUMBERLEN U16 0
+VAR DIGIT_ACTIVE U16 0
+VAR SHOW_DIGITS U16 0
+VAR KIND U16 0
+VAR LABEL_LIMIT U16 0
+VAR HANDOFF_ID U32 0
+VAR HANDOFF_PENDING U16 0
+VAR RESUME_PENDING U16 0
+VAR EDITING U16 0
+VAR NOTE_VISIBLE U16 0
+VAR FOCUS_ID U16 0
+VAR FW U16 0
+ARRAY OTHER_ID_TEXT BYTE 11 0
+ARRAY FORM_NAME BYTE 161 0
+VAR FORM_STRING STR 0
+VAR FORM_MODE U16 0         ; 0=list, 1=create new text, 2=rename selected
+VAR FORM_LEN U16 0
+VAR FORM_ID U32 0
+VAR FORM_HANDLE U16 0
+VAR FORM_CREATED_ID U32 0
+VAR FORM_RESULT U16 0       ; 0=no error, 1=too long, 2=remote failure
+VAR FORM_SAVED_STATUS U16 0
+VAR FORM_ACCEPT U16 0
+VAR FORM_CHAR BYTE 0
+VAR FORM_NEEDS_CLOSE U16 0
+VAR FORM_CLOSE_FAILED U16 0   ; a CLOSE error means committed data may already exist
+VAR FORM_CLOSE_STATUS U16 0
+VAR META_EDIT_ID U32 0
+VAR META_EDIT_TYPE U16 0
+ARRAY META_EDIT_KEY BYTE 129 0
+VAR META_EDIT_KEY_STR STR 0
+VAR META_EDIT_VALUE_STR STR 0
+VAR REL_SOURCE U32 0
+VAR REL_TARGET U32 0
+VAR REL_OTHER U32 0
+VAR REL_ACTION_TYPE_STR STR 0
+VAR REL_PARSE U32 0
+VAR REL_EXTRA U32 0
+VAR REL_DIGIT U16 0
+VAR REL_I U16 0
+VAR RS_STATUS U16 0
+VAR INSPECT_DIR U16 0
+ARRAY VALUE_BUF BYTE 193 0
+ARRAY MESSAGE BYTE 256 0
+ARRAY TEMP_STR BYTE 256 0
+ARRAY DECISION BYTE 193 0
+ARRAY PART_BUF BYTE 193 0
+
+; Public section indices: card 0, properties 1, subjects 2, metadata 3, relations 4.
+VAR VIEW U16 0
+ARRAY TOKEN BYTE 129 0
+VAR DIRTY U16 0
+VAR CHANGED U16 0
+VAR DELETED U16 0
+VAR HIGH U32 0
+
+DEFINE WAITFILE
+    ; Distinguish link/protocol failures from a previous FILE response.
+    SET ST 0xFFFF
+    SET OK 0
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            SET RUNNING_UI 0
+            LINE "FILES: link error"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        IF EQ ACCEPTED 2
+            SET RUNNING_UI 0
+            LINE "FILES: malformed FILE reply"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET ACTIVE 0
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                SET RUNNING_UI 0
+                LINE "FILES: system error"
+                RETURN
+            END
+        END
+    END
+    FILE STATUS ST
+    IF NE ST 0
+        RETURN
+    END
+    SET OK 1
+    RETURN
+END
+
+DEFINE BUILD_LABEL U16 COUNT U16
+    VAR READP U16 0
+    VAR WRITEP U16 0
+    VAR NEED U16 0
+    VAR P U16 0
+    VAR TESTP U16 0
+    VAR CODE_BYTES U16 0
+    VAR J U16 0
+    VAR BAD U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR C BYTE 0
+    VAR D BYTE 0
+    WHILE LT READP COUNT
+        IF LT WRITEP LABEL_LIMIT
+            LOAD C RBUF READP
+            ; A text cell must not be able to issue a terminal control.
+            IF EQ C 239
+                SET TESTP READP
+                ADD TESTP 2
+                IF LT TESTP COUNT
+                    LOAD D RBUF TESTP
+                    IF EQ D 191
+                        SUB TESTP 1
+                        LOAD D RBUF TESTP
+                        IF EQ D 187
+                            SET C 63
+                            ADD READP 2
+                        END
+                    END
+                END
+            END
+            IF LT C 128
+                IF LT C 32
+                    SET C 63
+                END
+                IF EQ C 127
+                    SET C 63
+                END
+                STORE BROWSE_LABEL WRITEP C
+                ADD WRITEP 1
+                ADD READP 1
+            ELSE
+                SET NEED 0
+                SET BAD 0
+                IF LT C 194
+                    SET BAD 1
+                ELSE
+                    IF LT C 224
+                        SET NEED 1
+                    ELSE
+                        IF LT C 240
+                            SET NEED 2
+                        ELSE
+                            IF LT C 245
+                                SET NEED 3
+                            ELSE
+                                SET BAD 1
+                            END
+                        END
+                    END
+                END
+                SET CODE_BYTES NEED
+                ADD CODE_BYTES 1
+                SET P READP
+                ADD P CODE_BYTES
+                IF LT COUNT P
+                    SET BAD 1
+                END
+                SET P WRITEP
+                ADD P CODE_BYTES
+                IF LT LABEL_LIMIT P
+                    SET BAD 1
+                END
+                SET LO 128
+                SET HI 191
+                IF EQ C 194
+                    SET LO 160
+                END
+                IF EQ C 224
+                    SET LO 160
+                END
+                IF EQ C 237
+                    SET HI 159
+                END
+                IF EQ C 240
+                    SET LO 144
+                END
+                IF EQ C 244
+                    SET HI 143
+                END
+                IF EQ BAD 0
+                    SET J 0
+                    WHILE LT J NEED
+                        SET TESTP READP
+                        ADD TESTP 1
+                        ADD TESTP J
+                        LOAD D RBUF TESTP
+                        IF LT D LO
+                            SET BAD 1
+                        END
+                        IF LT HI D
+                            SET BAD 1
+                        END
+                        SET LO 128
+                        SET HI 191
+                        ADD J 1
+                    END
+                END
+                IF EQ BAD 1
+                    STORE BROWSE_LABEL WRITEP 63
+                    ADD WRITEP 1
+                    ADD READP 1
+                ELSE
+                    SET J 0
+                    WHILE LT J CODE_BYTES
+                        SET TESTP READP
+                        ADD TESTP J
+                        LOAD D RBUF TESTP
+                        STORE BROWSE_LABEL WRITEP D
+                        ADD WRITEP 1
+                        ADD J 1
+                    END
+                    ADD READP CODE_BYTES
+                END
+            END
+        ELSE
+            SET READP COUNT
+        END
+    END
+    STORE BROWSE_LABEL WRITEP 0
+    RETURN WRITEP
+END
+DEFINE INIT_NUMBERS
+    ; Generate powers of ten at runtime to avoid PIC-suspect address literals.
+    SET PLACE 1
+    SET NUMPOS 9
+    STORE DECIMAL_PLACES NUMPOS PLACE
+    WHILE NE NUMPOS 0
+        SET NUMBER_ARG PLACE
+        ADD PLACE PLACE
+        ADD PLACE PLACE
+        ADD PLACE NUMBER_ARG
+        ADD PLACE PLACE
+        SUB NUMPOS 1
+        STORE DECIMAL_PLACES NUMPOS PLACE
+    END
+    RETURN
+END
+
+; Unsigned U32 decimal conversion with 32-bit subtract/compare (no U32 DIV ABI).
+DEFINE FORMAT_NUMBER VALUE U32
+    SET NUMBER VALUE
+    SET NUMPOS 0
+    SET NUMBERLEN 0
+    SET SHOW_DIGITS 0
+    WHILE LT NUMPOS 10
+        LOAD PLACE DECIMAL_PLACES NUMPOS
+        SET DIGIT 0
+        SET DIGIT_ACTIVE 1
+        WHILE EQ DIGIT_ACTIVE 1
+            IF LT NUMBER PLACE
+                SET DIGIT_ACTIVE 0
+            ELSE
+                SUB NUMBER PLACE
+                ADD DIGIT 1
+            END
+        END
+        IF NE DIGIT 0
+            SET SHOW_DIGITS 1
+        END
+        IF EQ NUMPOS 9
+            SET SHOW_DIGITS 1
+        END
+        IF EQ SHOW_DIGITS 1
+            ADD DIGIT 48
+            STORE NUMBUF NUMBERLEN DIGIT TRUNCATE
+            ADD NUMBERLEN 1
+        END
+        ADD NUMPOS 1
+    END
+    STORE NUMBUF NUMBERLEN 0
+    RETURN
+END
+DEFINE TERM_NUMBER VALUE U32
+    CALL FORMAT_NUMBER VALUE
+    TERMINAL UTF8 UI_STATUS NUMBUF NUMBERLEN
+    RETURN
+END
+
+DEFINE COPY_ZERO DST U32 SRC U32
+    VAR B BYTE 0
+    LOAD B SRC 0
+    WHILE NE B 0
+        STORE DST 0 B
+        ADD DST 1
+        ADD SRC 1
+        LOAD B SRC 0
+    END
+    STORE DST 0 0
+    RETURN
+END
+DEFINE PUT DST U32 S STR
+    VAR R U16 0
+    TEXT TEXTCOPY TEMP_STR S R
+    IF EQ R 0
+        CALL COPY_ZERO DST TEMP_STR
+    ELSE
+        STORE DST 0 0
+    END
+    RETURN
+END
+DEFINE ADD_SUFFIX S STR
+    VAR POS U16 0
+    VAR P U32 0
+    TEXT LENGTH POS MESSAGE
+    SET P MESSAGE
+    ADD P POS
+    CALL PUT P S
+    RETURN
+END
+DEFINE ADD_NUM VALUE U32
+    VAR S STR 0
+    CALL FORMAT_NUMBER VALUE
+    SET S NUMBUF
+    CALL ADD_SUFFIX S
+    RETURN
+END
+DEFINE DETAIL_ID PREFIX STR ID U32
+    CALL PUT MESSAGE PREFIX
+    CALL ADD_NUM ID
+    RETURN
+END
+
+; Use a presentation copy for arbitrary metadata text. Keys and types stay exact.
+DEFINE DISPLAY_VALUE DST U32 COUNT U16
+    VAR POS U16 0
+    VAR B BYTE 0
+    IF EQ COUNT 0xFFFF
+        CALL PUT DST "[unavailable]"
+        RETURN
+    END
+    IF EQ COUNT 0
+        CALL PUT DST "(empty)"
+        RETURN
+    END
+    WHILE LT POS COUNT
+        LOAD B VALUE_BUF POS
+        IF LT B 32
+            SET B 63
+        END
+        STORE RBUF POS B
+        ADD POS 1
+    END
+    SET LABEL_LIMIT 192
+    CALL POS BUILD_LABEL COUNT
+    CALL COPY_ZERO DST BROWSE_LABEL
+    RETURN
+END
+
+DEFINE MODAL U16 MODE U16 TITLE STR BODY U32 PRIMARY STR
+    VAR WIDTH U16 60
+    VAR R U16 0
+    VAR OWN U16 0
+    VAR CLOSED U16 0
+    VAR OUTCOME U16 0
+    VAR CELLS U16 0
+    VAR USED U16 0
+    VAR B BYTE 0
+    VAR S STR 0
+    VAR NONBLANK U16 0
+    IF EQ RUNNING_UI 0
+        RETURN 2
+    END
+    DIALOG OPEN_UI R WCOL WROW MODE TITLE
+    IF EQ R 0
+        SET OWN 1
+    END
+    LOAD B BODY 0
+    IF EQ B 0
+        SET R 6
+    END
+    WHILE NE B 0
+        IF NE R 0
+            SET B 0
+        ELSE
+            SET CELLS 0
+            SET USED 0
+            SET NONBLANK 0
+            WHILE LT CELLS WIDTH
+                IF EQ B 0
+                    SET CELLS WIDTH
+                ELSE
+                    IF NE B 32
+                        SET NONBLANK 1
+                    END
+                    STORE PART_BUF USED B
+                    ADD USED 1
+                    ADD BODY 1
+                    LOAD B BODY 0
+                    WHILE LE 128 B
+                        IF LT B 192
+                            STORE PART_BUF USED B
+                            ADD USED 1
+                            ADD BODY 1
+                            LOAD B BODY 0
+                        ELSE
+                            SET B 0
+                        END
+                    END
+                    LOAD B BODY 0
+                    ADD CELLS 1
+                END
+            END
+            STORE PART_BUF USED 0
+            IF EQ NONBLANK 0
+                CALL PUT PART_BUF "(spaces)"
+            END
+            SET S PART_BUF
+            DIALOG PARAGRAPH R S
+        END
+    END
+    IF EQ R 0
+        DIALOG START R PRIMARY
+    END
+    INPUT RESET
+    WHILE EQ OUTCOME 0
+        IF NE R 0
+            SET OUTCOME 2
+        ELSE
+            DIALOG PAINT R
+            IF EQ R 0
+                EVENT AWAIT EVENTS 255 EP OP LEN IO
+                IF NE IO 0
+                    SET R 8
+                ELSE
+                    IF EQ EP 0
+                        IF EQ OP 3
+                            SET R 8
+                        END
+                    ELSE
+                        IF LE EP 2
+                            INPUT DECODE IO EP OP EVENTS LEN
+                            IF EQ IO 0
+                                DIALOG STEP R
+                                IF EQ R 0
+                                    DIALOG RESULT OUTCOME
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    IF EQ OWN 1
+        DIALOG CLOSE CLOSED
+    END
+    INPUT RESET
+    IF NE CLOSED 0
+        SET RUNNING_UI 0
+        RETURN 2
+    END
+    IF NE R 0
+        IF EQ R 8
+            SET RUNNING_UI 0
+        END
+        RETURN 2
+    END
+    RETURN OUTCOME
+END
+
+DEFINE FAILURE STATUS_CODE U16
+    VAR R U16 0
+    SET NUMBER_ARG 0
+    ADD NUMBER_ARG STATUS_CODE
+    CALL DETAIL_ID "FILE operation failed. Status " NUMBER_ARG
+    CALL R MODAL 3 "FILES  /  Operation failed" MESSAGE ""
+    RETURN
+END
+
+
+DEFINE MARK_CHANGE
+    SET CHANGED 1
+    SET DIRTY 1
+    SET FORM_MODE 0
+    RETURN
+END
+
+DEFINE DELETE_RESOURCE
+    VAR COUNT U16 0
+    VAR R U16 0
+    VAR S STR 0
+    FILE NAME_GET RESP SELECTED_ID
+    SET FORM_RESULT 0
+    CALL FORM_CHECK_REPLY
+    IF NE FORM_RESULT 0
+        CALL FAILURE FORM_SAVED_STATUS
+        RETURN
+    END
+    FILE NAME_DATA COUNT VALUE_BUF 161
+    IF EQ COUNT 0xFFFF
+        CALL FAILURE COUNT
+        RETURN
+    END
+    CALL DISPLAY_VALUE DECISION COUNT
+    CALL DETAIL_ID "DELETE RESOURCE  /  ID " SELECTED_ID
+    SET S MESSAGE
+    CALL R MODAL 4 S DECISION "Delete"
+    IF NE R 1
+        RETURN
+    END
+    FILE DELETE RESP SELECTED_ID
+    CALL FORM_CHECK_REPLY
+    INPUT RESET
+    IF NE FORM_RESULT 0
+        IF EQ FORM_SAVED_STATUS 5
+            CALL PUT MESSAGE "Resource still linked. No data was deleted."
+            CALL R MODAL 3 "DELETE RESTRICT  /  FILE status 5" MESSAGE ""
+        ELSE
+            CALL FAILURE FORM_SAVED_STATUS
+        END
+        RETURN
+    END
+    CALL MARK_CHANGE
+    SET DELETED 1
+    RETURN
+END
+
+DEFINE REMOVE_ITEM
+    VAR COUNT U16 0
+    VAR R U16 0
+    VAR S STR 0
+    VAR VERB STR 0
+    VAR LATCH U32 0
+    RESOURCEINFO COPY_KEY COUNT TOKEN 129
+    IF EQ COUNT 0
+        RETURN
+    END
+    IF LT 128 COUNT
+        RETURN
+    END
+    CALL COPY_ZERO VALUE_BUF TOKEN
+    CALL DISPLAY_VALUE DECISION COUNT
+    SET LATCH SELECTED_ID
+    SET VERB "Remove"
+    IF EQ VIEW 3
+        CALL DETAIL_ID "DELETE METADATA  /  ID " LATCH
+        SET VERB "Delete"
+    END
+    IF EQ VIEW 2
+        CALL DETAIL_ID "REMOVE SUBJECT  /  ID " LATCH
+    END
+    IF EQ VIEW 4
+        RESOURCEINFO OTHER_ID REL_OTHER
+        SET REL_SOURCE LATCH
+        SET REL_TARGET REL_OTHER
+        IF EQ INSPECT_DIR 1
+            SET REL_SOURCE REL_OTHER
+            SET REL_TARGET LATCH
+        END
+        CALL DETAIL_ID "REMOVE RELATION  /  " REL_SOURCE
+        CALL ADD_SUFFIX " -> "
+        CALL ADD_NUM REL_TARGET
+    END
+    SET S MESSAGE
+    CALL R MODAL 4 S DECISION VERB
+    IF NE R 1
+        RETURN
+    END
+    IF NE LATCH SELECTED_ID
+        RETURN
+    END
+    SET S TOKEN
+    SET FORM_RESULT 0
+    IF EQ VIEW 3
+        FILE META_UPDATE RESP LATCH S 1
+    END
+    IF EQ VIEW 2
+        FILE SUBJECT_REMOVE RESP LATCH S
+    END
+    IF EQ VIEW 4
+        FILE REL_TYPE_SET RESP S
+        IF EQ RESP 0
+            FILE REL_REMOVE RESP REL_SOURCE REL_TARGET
+        END
+    END
+    CALL FORM_CHECK_REPLY
+    INPUT RESET
+    IF NE FORM_RESULT 0
+        CALL FAILURE FORM_SAVED_STATUS
+
+        RETURN
+    END
+    CALL MARK_CHANGE
+    RETURN
+END
+
+DEFINE SUBJECT_BEGIN_ADD
+    SET FORM_MODE 7
+    SET FORM_LEN 0
+    SET FORM_RESULT 0
+    STORE FORM_NAME 0 0
+    CALL DRAW_FORM
+    RETURN
+END
+
+DEFINE SUBJECT_ADD_CONFIRM
+    SET FORM_STRING FORM_NAME
+    SET FORM_RESULT 0
+    FILE SUBJECT_ADD RESP SELECTED_ID FORM_STRING
+    CALL FORM_CHECK_REPLY
+    INPUT RESET
+    IF NE FORM_RESULT 0
+        CALL DRAW_FORM
+        RETURN
+    END
+    CALL MARK_CHANGE
+    RETURN
+END
+
+
+DEFINE FIELD_LABEL ID U16 Y U16 S STR
+    IF EQ UI_STATUS 0
+        FORM LABEL UI_STATUS ID Y 2 FW
+        IF EQ UI_STATUS 0
+            FORM CAPTION UI_STATUS ID S
+        END
+    END
+    RETURN
+END
+
+DEFINE FIELD_ENTRY ID U16 Y U16 BUF U32 LIMIT U16
+    IF EQ UI_STATUS 0
+        FORM FIELD UI_STATUS ID Y 2 FW
+        IF EQ UI_STATUS 0
+            FORM BIND UI_STATUS ID BUF LIMIT
+        END
+    END
+    RETURN
+END
+
+DEFINE DRAW_FORM
+    VAR TITLE STR 0
+    VAR CAP U16 161
+    VAR LABEL STR 0
+    SET FW WCOL
+    SUB FW 4
+    IF LT 166 FW
+        SET FW 166
+    END
+    SET FOCUS_ID 3
+    SET TITLE "CePrUgna  /  FILES  /  New text resource"
+    SET LABEL "Name (UTF-8)"
+    IF EQ FORM_MODE 2
+        SET TITLE "CePrUgna  /  FILES  /  Rename"
+        SET LABEL "New name"
+    END
+    IF EQ FORM_MODE 3
+        SET TITLE "CePrUgna  /  FILES  /  Set metadata"
+        SET LABEL "Key"
+    END
+    IF EQ FORM_MODE 5
+        SET TITLE "CePrUgna  /  FILES  /  Add outgoing relation"
+        IF EQ INSPECT_DIR 1
+            SET TITLE "CePrUgna  /  FILES  /  Add incoming relation"
+        END
+        SET LABEL "Other resource ID"
+    END
+    IF EQ FORM_MODE 7
+        SET TITLE "CePrUgna  /  FILES  /  Add subject"
+        SET LABEL "Subject"
+        SET CAP 129
+    END
+    FORM BEGIN_UI UI_STATUS WCOL WROW
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    SET EDITING 1
+    SET NOTE_VISIBLE FORM_RESULT
+    CALL FIELD_LABEL 1 1 TITLE
+    CALL FIELD_LABEL 2 4 LABEL
+    IF EQ FORM_MODE 3
+        CALL FIELD_ENTRY 3 5 META_EDIT_KEY 97
+        CALL FIELD_LABEL 4 7 "Text value (empty allowed)"
+        CALL FIELD_ENTRY 5 8 FORM_NAME 129
+    ELSE
+        IF EQ FORM_MODE 5
+            CALL FIELD_ENTRY 3 5 OTHER_ID_TEXT 11
+            CALL FIELD_LABEL 4 7 "Relation type"
+            CALL FIELD_ENTRY 5 8 FORM_NAME 129
+        ELSE
+            CALL FIELD_ENTRY 3 5 FORM_NAME CAP
+            IF EQ UI_STATUS 0
+                FORM POLICY UI_STATUS 1
+            END
+        END
+    END
+    CALL FIELD_LABEL 6 10 ""
+    CALL FIELD_LABEL 7 12 "Enter Next/OK   F2 OK   Tab Move   Esc Cancel"
+    IF EQ UI_STATUS 0
+        FORM START UI_STATUS 3
+    END
+    IF EQ UI_STATUS 0
+        IF EQ FORM_RESULT 1
+            FORM CAPTION UI_STATUS 6 "Check the value and try again."
+        END
+        IF EQ FORM_RESULT 2
+            FORM CAPTION UI_STATUS 6 "FILE operation failed. Status"
+        END
+        IF EQ FORM_RESULT 3
+            FORM CAPTION UI_STATUS 6 "Numeric metadata is read-only."
+        END
+        IF EQ FORM_RESULT 4
+            FORM CAPTION UI_STATUS 6 "Enter a valid nonzero decimal resource ID."
+        END
+        IF EQ FORM_RESULT 5
+            FORM CAPTION UI_STATUS 6 "CLOSE failed. Data may be saved. Esc Back."
+        END
+    END
+    IF EQ UI_STATUS 0
+        FORM PAINT UI_STATUS
+    END
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    IF EQ FORM_RESULT 2
+        TERMINAL CURSOR UI_STATUS 10 34
+        SET NUMBER_ARG 0
+        ADD NUMBER_ARG FORM_SAVED_STATUS
+        CALL TERM_NUMBER NUMBER_ARG
+    END
+    IF NE FORM_MODE 1
+        TERMINAL CURSOR UI_STATUS 2 2
+        TERMINAL TEXT UI_STATUS "Resource ID "
+        CALL TERM_NUMBER SELECTED_ID
+    END
+    FORM CAPTION UI_STATUS 1 TITLE
+    FORM PAINT UI_STATUS
+    RETURN
+END
+
+DEFINE LEAVE_FIELD
+    FORM CLOSE UI_STATUS
+    SET EDITING 0
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+    END
+    RETURN
+END
+
+DEFINE CANCEL_FIELD
+    CALL LEAVE_FIELD
+    SET FORM_MODE 0
+    RETURN
+END
+
+DEFINE FIELD_ERROR ID U16 MSG STR
+    SET FOCUS_ID ID
+    FORM FOCUS UI_STATUS ID
+    SET NOTE_VISIBLE 1
+    FORM CAPTION UI_STATUS 6 MSG
+    FORM PAINT UI_STATUS
+    RETURN
+END
+
+DEFINE HAS_VALUE U16 PTR U32
+    VAR B BYTE 0
+    LOAD B PTR 0
+    WHILE EQ B 32
+        ADD PTR 1
+        LOAD B PTR 0
+    END
+    IF EQ B 0
+        RETURN 0
+    END
+    RETURN 1
+END
+DEFINE USE_FIELD
+    VAR ACT U16 0
+    VAR FKEY U16 0
+    VAR WAS U16 0
+    VAR FKEYLEN U16 0
+    IF EQ KIND 1
+        INPUT KEY FKEY
+        IF EQ FKEY 41
+            CALL CANCEL_FIELD
+            RETURN
+        END
+    END
+    IF EQ FORM_RESULT 5
+        RETURN
+    END
+    SET WAS FOCUS_ID
+    FORM STEP UI_STATUS
+    IF NE UI_STATUS 0
+        SET RUNNING_UI 0
+        RETURN
+    END
+    FORM ACTION ACT
+    IF EQ ACT 2
+        FORM SOURCE FOCUS_ID
+    END
+    IF EQ ACT 1
+        IF NE NOTE_VISIBLE 0
+            FORM CAPTION UI_STATUS 6 ""
+            SET NOTE_VISIBLE 0
+        END
+    END
+    IF EQ ACT 6
+        SET NOTE_VISIBLE 1
+        FORM CAPTION UI_STATUS 6 "Field full. Input was not inserted."
+    END
+    IF EQ ACT 7
+        SET NOTE_VISIBLE 1
+        FORM CAPTION UI_STATUS 6 "Use one line of UTF-8 text."
+    END
+    IF EQ FKEY 88
+        SET FKEY 40
+    END
+    IF EQ FKEY 40
+        IF EQ WAS 5
+            SET ACT 3
+        END
+    END
+    IF NE ACT 3
+        FORM PAINT UI_STATUS
+        IF NE UI_STATUS 0
+            SET RUNNING_UI 0
+        END
+        RETURN
+    END
+    IF EQ FORM_MODE 3
+        CALL FKEYLEN HAS_VALUE META_EDIT_KEY
+        IF EQ FKEYLEN 0
+            CALL FIELD_ERROR 3 "Enter a metadata key."
+            RETURN
+        END
+    ELSE
+        IF EQ FORM_MODE 5
+            TEXT LENGTH FORM_LEN OTHER_ID_TEXT
+            CALL REL_PARSE_OTHER
+            IF NE FORM_RESULT 0
+                CALL FIELD_ERROR 3 "Enter an ID from 1 to 4294967295."
+                RETURN
+            END
+        END
+        TEXT LENGTH FORM_LEN FORM_NAME
+        CALL FKEYLEN HAS_VALUE FORM_NAME
+        IF EQ FKEYLEN 0
+            IF EQ FORM_MODE 5
+                CALL FIELD_ERROR 5 "Enter a relation type."
+            ELSE
+                CALL FIELD_ERROR 3 "This field is required."
+            END
+            RETURN
+        END
+    END
+    CALL LEAVE_FIELD
+    IF EQ RUNNING_UI 1
+        SET FORM_RESULT 0
+        CALL CONFIRM_FORM
+    END
+    RETURN
+END
+
+DEFINE START_NEW
+    SET FORM_MODE 1
+    SET FORM_CREATED_ID 0
+    SET FORM_RESULT 0
+    SET FORM_LEN 0
+    STORE FORM_NAME 0 0
+    CALL DRAW_FORM
+    RETURN
+END
+
+DEFINE START_RENAME
+    SET FORM_ID SELECTED_ID
+    SET FORM_CREATED_ID 0
+    SET FORM_LEN 0
+    STORE FORM_NAME 0 0
+    SET FORM_RESULT 0
+    FILE NAME_GET RESP FORM_ID
+    IF NE RESP 0
+        CALL FAILURE RESP
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        CALL FAILURE ST
+        RETURN
+    END
+    FILE NAME_DATA FORM_LEN FORM_NAME 161
+    ; NAME_GET waits may consume a key release; clear decoder's key latch.
+    INPUT RESET
+    IF EQ FORM_LEN 0xFFFF
+        SET FORM_LEN 0
+        STORE FORM_NAME 0 0
+    END
+    SET FORM_MODE 2
+    CALL DRAW_FORM
+    RETURN
+END
+
+DEFINE FORM_CLOSE_HANDLE
+    IF EQ FORM_NEEDS_CLOSE 0
+        RETURN
+    END
+    SET FORM_NEEDS_CLOSE 0
+    FILE CLOSE RESP FORM_HANDLE
+    IF NE RESP 0
+        SET FORM_CLOSE_FAILED 1
+        SET FORM_CLOSE_STATUS RESP
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        SET FORM_CLOSE_FAILED 1
+        SET FORM_CLOSE_STATUS ST
+    END
+    RETURN
+END
+
+
+DEFINE META_START_SET
+    SET META_EDIT_ID SELECTED_ID
+    SET FORM_MODE 3
+    STORE META_EDIT_KEY 0 0
+    SET FORM_RESULT 0
+    SET FORM_LEN 0
+    STORE FORM_NAME 0 0
+    CALL DRAW_FORM
+    RETURN
+END
+
+DEFINE META_WRITE_TRANSACTION
+    SET FORM_RESULT 0
+    SET META_EDIT_KEY_STR META_EDIT_KEY
+    SET META_EDIT_VALUE_STR FORM_NAME
+    FILE META_UPDATE_VALUE RESP META_EDIT_VALUE_STR
+    IF NE RESP 0
+        SET FORM_RESULT 2
+        SET FORM_SAVED_STATUS RESP
+        RETURN
+    END
+    FILE META_UPDATE RESP META_EDIT_ID META_EDIT_KEY_STR 0
+    CALL FORM_CHECK_REPLY
+    RETURN
+END
+
+DEFINE META_CONFIRM_SET
+    SET META_EDIT_KEY_STR META_EDIT_KEY
+    FILE META_GET_TYPED RESP META_EDIT_ID META_EDIT_KEY_STR
+    SET FORM_RESULT 0
+    IF NE RESP 0
+        SET FORM_RESULT 2
+        SET FORM_SAVED_STATUS RESP
+    ELSE
+        CALL WAITFILE
+        IF NE ST 2
+            IF NE OK 1
+                SET FORM_RESULT 2
+                SET FORM_SAVED_STATUS ST
+            ELSE
+                FILE META_TYPE META_EDIT_TYPE
+                IF EQ META_EDIT_TYPE 1
+                    SET FORM_RESULT 3
+                END
+            END
+        END
+    END
+    IF NE FORM_RESULT 0
+        INPUT RESET
+        CALL DRAW_FORM
+        RETURN
+    END
+    CALL META_WRITE_TRANSACTION
+    IF NE FORM_RESULT 0
+        INPUT RESET
+        CALL DRAW_FORM
+        RETURN
+    END
+    CALL MARK_CHANGE
+    RETURN
+END
+
+; RELATIONS: ADD uses two text fields (other ID and type).
+; These are parameters to an atomic FILE request, not a staged edit handle.
+DEFINE REL_BEGIN_ADD
+    IF EQ VIEW 4
+        SET FORM_MODE 5
+        STORE OTHER_ID_TEXT 0 0
+        SET FORM_LEN 0
+        SET FORM_RESULT 0
+        SET REL_OTHER 0
+        STORE FORM_NAME 0 0
+        CALL DRAW_FORM
+    END
+    RETURN
+END
+
+; Full U32 decimal parser: reject empty, zero, non-digits and overflow.
+DEFINE REL_PARSE_OTHER
+    SET FORM_RESULT 0
+    SET REL_PARSE 0
+    IF EQ FORM_LEN 0
+        SET FORM_RESULT 4
+        RETURN
+    END
+    SET REL_I 0
+    WHILE LT REL_I FORM_LEN
+        LOAD FORM_CHAR OTHER_ID_TEXT REL_I
+        IF LT FORM_CHAR 48
+            SET FORM_RESULT 4
+            RETURN
+        END
+        IF LT 57 FORM_CHAR
+            SET FORM_RESULT 4
+            RETURN
+        END
+        SET REL_DIGIT 0
+        ADD REL_DIGIT FORM_CHAR
+        SUB REL_DIGIT 48
+        IF LT 429496729 REL_PARSE
+            SET FORM_RESULT 4
+            RETURN
+        END
+        IF EQ REL_PARSE 429496729
+            IF LT 5 REL_DIGIT
+                SET FORM_RESULT 4
+                RETURN
+            END
+        END
+        SET REL_EXTRA REL_PARSE
+        ADD REL_EXTRA REL_PARSE
+        ADD REL_PARSE REL_PARSE
+        ADD REL_PARSE REL_PARSE
+        ADD REL_PARSE REL_PARSE
+        ADD REL_PARSE REL_EXTRA
+        ADD REL_PARSE REL_DIGIT
+        ADD REL_I 1
+    END
+    IF EQ REL_PARSE 0
+        SET FORM_RESULT 4
+        RETURN
+    END
+    SET REL_OTHER REL_PARSE
+    RETURN
+END
+
+DEFINE REL_CONFIRM_ADD
+    IF EQ FORM_LEN 0
+        SET FORM_RESULT 1
+        CALL DRAW_FORM
+        RETURN
+    END
+    IF LT 129 FORM_LEN
+        SET FORM_RESULT 1
+        CALL DRAW_FORM
+        RETURN
+    END
+    SET REL_ACTION_TYPE_STR FORM_NAME
+    SET REL_SOURCE SELECTED_ID
+    SET REL_TARGET REL_OTHER
+    IF EQ INSPECT_DIR 1
+        SET REL_SOURCE REL_OTHER
+        SET REL_TARGET SELECTED_ID
+    END
+    FILE REL_TYPE_SET RESP REL_ACTION_TYPE_STR
+    SET FORM_RESULT 0
+    IF NE RESP 0
+        SET FORM_RESULT 2
+        SET FORM_SAVED_STATUS RESP
+    ELSE
+        FILE REL_ADD RESP REL_SOURCE REL_TARGET
+        CALL FORM_CHECK_REPLY
+    END
+    INPUT RESET
+    IF NE FORM_RESULT 0
+        CALL DRAW_FORM
+    ELSE
+        CALL MARK_CHANGE
+    END
+    RETURN
+END
+
+
+DEFINE FORM_CHECK_REPLY
+    IF NE RESP 0
+        SET FORM_SAVED_STATUS RESP
+        SET FORM_RESULT 2
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        SET FORM_SAVED_STATUS ST
+        SET FORM_RESULT 2
+    END
+    RETURN
+END
+
+DEFINE FORM_CREATE
+    SET FORM_HANDLE 0
+    SET FORM_NEEDS_CLOSE 0
+    SET FORM_CLOSE_FAILED 0
+    SET FORM_CLOSE_STATUS 0
+    SET FORM_STRING FORM_NAME
+    FILE CREATE_ORIGINAL RESP FORM_STRING
+    CALL FORM_CHECK_REPLY
+    IF NE FORM_RESULT 0
+        RETURN
+    END
+    FILE HANDLE FORM_HANDLE
+    IF EQ FORM_HANDLE 0
+        SET FORM_RESULT 2
+        SET FORM_SAVED_STATUS 0xFFFF
+        RETURN
+    END
+    SET FORM_NEEDS_CLOSE 1
+    FILE META_SET RESP FORM_HANDLE "content.type" "text/plain"
+    CALL FORM_CHECK_REPLY
+    IF EQ FORM_RESULT 0
+        FILE META_SET RESP FORM_HANDLE "content.charset" "utf-8"
+        CALL FORM_CHECK_REPLY
+    END
+    IF EQ FORM_RESULT 0
+        FILE COMMIT RESP FORM_HANDLE
+        CALL FORM_CHECK_REPLY
+        IF EQ FORM_RESULT 0
+            FILE ENTRYID FORM_CREATED_ID
+            IF EQ FORM_CREATED_ID 0
+                SET FORM_RESULT 2
+                SET FORM_SAVED_STATUS 0xFFFF
+            END
+        END
+    END
+    ; CLOSE is required even if COMMIT fails: release/rollback staged state.
+    CALL FORM_CLOSE_HANDLE
+    IF EQ FORM_CLOSE_FAILED 1
+        SET DIRTY 1
+        SET FORM_RESULT 5
+        SET FORM_SAVED_STATUS FORM_CLOSE_STATUS
+    END
+    RETURN
+END
+
+DEFINE FORM_RENAME
+    SET FORM_STRING FORM_NAME
+    FILE RENAME RESP FORM_ID FORM_STRING
+    CALL FORM_CHECK_REPLY
+    RETURN
+END
+
+DEFINE CONFIRM_FORM
+    IF EQ FORM_MODE 7
+        CALL SUBJECT_ADD_CONFIRM
+        RETURN
+    END
+    IF EQ FORM_MODE 3
+        CALL META_CONFIRM_SET
+        RETURN
+    END
+    IF EQ FORM_MODE 5
+        CALL REL_CONFIRM_ADD
+        RETURN
+    END
+    SET FORM_RESULT 0
+    SET FORM_ACCEPT 0
+    IF EQ FORM_MODE 1
+        SET FORM_ACCEPT 1
+        CALL FORM_CREATE
+    ELSE
+        CALL FORM_RENAME
+    END
+    ; FILE waits intentionally consume INPUT frames. A key-up may have been
+    ; swallowed, so no key must remain latched across transactions.
+    INPUT RESET
+    IF NE FORM_RESULT 0
+        CALL DRAW_FORM
+        RETURN
+    END
+
+    IF EQ FORM_ACCEPT 1
+        SET SELECTED_ID FORM_CREATED_ID
+    END
+    CALL MARK_CHANGE
+    RETURN
+END
+
+DEFINE EDIT_LOOP
+    WHILE EQ EDITING 1
+        IF EQ RUNNING_UI 0
+            CALL LEAVE_FIELD
+            RETURN
+        END
+        TERMINAL POLL_UI LEN EVENTS 255
+        IF EQ LEN 256
+            EVENT AWAIT EVENTS 255 EP OP LEN IO
+        ELSE
+            SET IO 0
+            TERMINAL UI_ENDPOINT EP
+            TERMINAL UI_OPCODE OP
+        END
+        IF NE IO 0
+            SET RUNNING_UI 0
+        ELSE
+            IF EQ EP 0
+                IF EQ OP 3
+                    SET RUNNING_UI 0
+                END
+            ELSE
+                IF EQ EP 1
+                    INPUT DECODE UI_STATUS EP OP EVENTS LEN
+                    IF EQ UI_STATUS 0
+                        INPUT KIND KIND
+                        IF EQ KIND 1
+                            CALL USE_FIELD
+                        END
+                    END
+                ELSE
+                    IF EQ EP 2
+                        INPUT DECODE UI_STATUS EP OP EVENTS LEN
+                        IF EQ UI_STATUS 0
+                            INPUT KIND KIND
+                            IF EQ KIND 10
+                                CALL USE_FIELD
+                            END
+                        END
+                    ELSE
+                        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+                    END
+                END
+            END
+        END
+    END
+    RETURN
+END
+
+; The editor creates immutable revisions. Ignore pre-existing branches
+; and follow only newer revision_of links created during this handoff.
+DEFINE NEW_CHILD U32 PARENT U32 LOWER U32
+    VAR C U16 0
+    VAR N U16 0
+    VAR RID U32 0
+    VAR S STR 0
+    FILE REL_CURSOR RESP LOWER
+    IF EQ RESP 0
+        FILE REL_TO RESP PARENT 1 "revision_of"
+    END
+    IF NE RESP 0
+        RETURN 0
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN 0
+    END
+    FILE REL_COUNT N
+    IF EQ N 0
+        RETURN 0
+    END
+    FILE REL_TYPE N 0 TOKEN 129
+    IF NE N 11
+        RETURN 0
+    END
+    SET S TOKEN
+    TEXT COMPARE C S "revision_of"
+    IF EQ C 0
+        FILE REL_ID RID 0
+        IF LT LOWER RID
+            RETURN RID
+        END
+    END
+    RETURN 0
+END
+
+DEFINE OPEN_EDITOR
+    VAR CHILD U32 0
+    SET HIGH SELECTED_ID
+    CALL CHILD NEW_CHILD SELECTED_ID HIGH
+    WHILE NE CHILD 0
+        SET HIGH CHILD
+        CALL CHILD NEW_CHILD SELECTED_ID HIGH
+    END
+    IF EQ RUNNING_UI 0
+        RETURN
+    END
+    SET HANDOFF_ID SELECTED_ID
+    SET RESUME_PENDING 1
+    SET HANDOFF_PENDING 1
+    SET RUNNING_UI 0
+    RETURN
+END
+
+DEFINE CARD
+    VAR CMD U16 0
+    VAR ERR U16 0
+    SET DELETED 0
+    RESOURCEINFO SHOW CMD SELECTED_ID WCOL WROW 2
+    WHILE NE CMD 0
+        IF EQ CMD 257
+            RESOURCEINFO LAST_STATUS ERR
+            IF EQ ERR 3
+                SET RUNNING_UI 0
+                RETURN
+            END
+            RESOURCEINFO LAST_REMOTE ERR
+            IF EQ ERR 0
+                RESOURCEINFO LAST_STATUS ERR
+            END
+            CALL FAILURE ERR
+            SET DIRTY 1
+            RETURN
+        END
+        SET CHANGED 0
+        RESOURCEINFO SECTION VIEW
+        RESOURCEINFO INCOMING INSPECT_DIR
+        IF EQ VIEW 0
+            IF EQ CMD 69
+                CALL OPEN_EDITOR
+                RETURN
+            END
+            IF EQ CMD 82
+                CALL START_RENAME
+            END
+            IF EQ CMD 68
+                CALL DELETE_RESOURCE
+            END
+        ELSE
+            IF EQ CMD 65
+                IF EQ VIEW 2
+                    CALL SUBJECT_BEGIN_ADD
+                END
+                IF EQ VIEW 3
+                    CALL META_START_SET
+                END
+                IF EQ VIEW 4
+                    CALL REL_BEGIN_ADD
+                END
+            END
+            IF EQ CMD 68
+                CALL REMOVE_ITEM
+            END
+        END
+        CALL EDIT_LOOP
+        IF EQ RUNNING_UI 0
+            RETURN
+        END
+        IF EQ DELETED 1
+            RETURN
+        END
+        IF EQ CHANGED 1
+            RESOURCEINFO RELOAD CMD
+        ELSE
+            RESOURCEINFO RESUME CMD
+        END
+    END
+    RETURN
+END
+
+DEFINE RUN
+    VAR PHASE U16 0
+    VAR PICK U32 0
+    VAR CHILD U32 0
+    FILE RESET
+    INPUT RESET
+    CALL INIT_NUMBERS
+    SET RUNNING_UI 1
+    SET RS_STATUS 0
+    SET HANDOFF_PENDING 0
+    SET DIRTY 0
+    SET PHASE 0
+    IF EQ RESUME_PENDING 0
+        TERMINAL FORGET
+        TERMINAL QUERY_UI UI_STATUS
+        IF NE UI_STATUS 0
+            LINE "FILES: terminal unavailable"
+            RETURN
+        END
+        TERMINAL COLUMNS WCOL
+        TERMINAL ROWS WROW
+        IF LT WCOL 80
+            LINE "FILES: requires 80 x 30 or larger"
+            RETURN
+        END
+        IF LT WROW 30
+            LINE "FILES: requires 80 x 30 or larger"
+            RETURN
+        END
+    ELSE
+        SET RESUME_PENDING 0
+        SET PHASE 1
+        SET DIRTY 1
+        CALL CHILD NEW_CHILD SELECTED_ID HIGH
+        WHILE NE CHILD 0
+            SET SELECTED_ID CHILD
+            CALL CHILD NEW_CHILD SELECTED_ID SELECTED_ID
+        END
+        IF EQ RUNNING_UI 1
+            CALL CARD
+        END
+    END
+    WHILE EQ RUNNING_UI 1
+        IF EQ PHASE 0
+            RESOURCESELECT BROWSE_HOST PICK "" WCOL WROW
+            SET PHASE 1
+        ELSE
+            IF EQ DIRTY 1
+                RESOURCESELECT REFRESH PICK SELECTED_ID
+            ELSE
+                RESOURCESELECT RESUME PICK
+            END
+        END
+        SET DIRTY 0
+        RESOURCESELECT LAST_STATUS RS_STATUS
+        IF EQ RS_STATUS 1
+            SET SELECTED_ID PICK
+            CALL CARD
+        ELSE
+            IF EQ RS_STATUS 5
+                SET CHANGED 0
+                CALL START_NEW
+                CALL EDIT_LOOP
+                IF EQ RUNNING_UI 1
+                    IF EQ CHANGED 1
+                        CALL CARD
+                    END
+                END
+            ELSE
+                SET RUNNING_UI 0
+            END
+        END
+    END
+    TERMINAL CLEAR UI_STATUS
+    TERMINAL CURSOR UI_STATUS 0 0
+    TERMINAL VISIBLE UI_STATUS 1
+    IF EQ HANDOFF_PENDING 1
+        LINE "FILES: opening selected resource..."
+    ELSE
+        IF EQ RS_STATUS 3
+            RESOURCESELECT LAST_ERROR RS_STATUS
+            CONSOLE WRITE "FILES: selector error "
+            CONSOLE PRINT RS_STATUS 10
+            CONSOLE NL
+        ELSE
+            LINE "FILES: closed"
+        END
+    END
+    RETURN
+END

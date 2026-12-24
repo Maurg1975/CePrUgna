@@ -1,0 +1,260 @@
+; DRAUGHTS 0.1.0 RC1 runtime validation.
+
+DEFINE TSQX U16 S U16
+    VAR V U16 0
+    VAR Y U16 0
+    VAR K U16 0
+    VAR STATUS U16 0
+    SET V S
+    SUB V 1
+    SET Y V
+    DIV Y 4 STATUS
+    SET K V
+    MOD K 4 STATUS
+    MUL K 2
+    SET V Y
+    MOD V 2 STATUS
+    ADD K V
+    RETURN K
+END
+
+DEFINE TSQY U16 S U16
+    VAR V U16 0
+    VAR STATUS U16 0
+    SET V S
+    SUB V 1
+    DIV V 4 STATUS
+    RETURN V
+END
+
+DEFINE SETSQ G U32 S U16 P U16
+    VAR X U16 0
+    VAR Y U16 0
+    CALL X TSQX S
+    CALL Y TSQY S
+    GRID PLACE G X Y P
+    RETURN
+END
+
+DEFINE CLEAR G U32
+    VAR X U16 0
+    VAR Y U16 0
+    SET Y 0
+    WHILE LT Y 8
+        SET X 0
+        WHILE LT X 8
+            GRID PLACE G X Y 0
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 64 0
+    VAR FAIL U16 0
+    VAR V U16 0
+    VAR R U16 0
+    VAR C U16 0
+
+    LINE "DRAUGHTSTEST 0.1.0 RC1"
+    DRAUGHTS START G BOARD
+
+    ; Initial setup: 12 white, 12 black, white has a legal move.
+    DRAUGHTS COUNT V G 1
+    IF NE V 12
+        ADD FAIL 1
+        LINE "FAIL initial white count"
+    END
+    DRAUGHTS COUNT V G 2
+    IF NE V 12
+        ADD FAIL 1
+        LINE "FAIL initial black count"
+    END
+    DRAUGHTS HASMOVE V G 1
+    IF NE V 1
+        ADD FAIL 1
+        LINE "FAIL initial white move"
+    END
+
+    ; Ordinary white move and promotion.
+    DRAUGHTS PLAY R G 21 17 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL simple move 21-17"
+    END
+    CALL CLEAR G
+    CALL SETSQ G 5 1
+    DRAUGHTS PLAY R G 5 1 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL promotion move"
+    END
+    DRAUGHTS PIECE V G 1
+    IF NE V 3
+        ADD FAIL 1
+        LINE "FAIL promotion value"
+    END
+
+    ; Mandatory capture: a simple move by another man must be rejected.
+    CALL CLEAR G
+    CALL SETSQ G 22 1
+    CALL SETSQ G 18 2
+    CALL SETSQ G 24 1
+    DRAUGHTS HASCAP V G 1
+    IF NE V 1
+        ADD FAIL 1
+        LINE "FAIL mandatory capture detect"
+    END
+    DRAUGHTS PLAY R G 24 20 1
+    IF NE R 0
+        ADD FAIL 1
+        LINE "FAIL mandatory capture reject simple"
+    END
+    DRAUGHTS PLAY R G 22 13 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL mandatory capture execute"
+    END
+
+    ; Italian men cannot capture kings.
+    CALL CLEAR G
+    CALL SETSQ G 22 1
+    CALL SETSQ G 18 4
+    DRAUGHTS HASCAP V G 1
+    IF NE V 0
+        ADD FAIL 1
+        LINE "FAIL man must not capture king"
+    END
+
+    ; A king can capture an opposing king.
+    CALL CLEAR G
+    CALL SETSQ G 22 3
+    CALL SETSQ G 18 4
+    DRAUGHTS PLAY R G 22 13 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL king captures king"
+    END
+
+    ; Priority 1: maximum number of captured pieces.
+    ; 22x13 captures one; 24x15x6 captures two and is mandatory.
+    CALL CLEAR G
+    CALL SETSQ G 22 1
+    CALL SETSQ G 24 1
+    CALL SETSQ G 18 2
+    CALL SETSQ G 20 2
+    CALL SETSQ G 11 2
+    DRAUGHTS PLAY R G 22 13 1
+    IF NE R 0
+        ADD FAIL 1
+        LINE "FAIL max-capture priority reject short"
+    END
+    DRAUGHTS PLAY R G 24 15 1
+    IF NE R 2
+        ADD FAIL 1
+        LINE "FAIL max-capture first jump"
+    END
+    ; Captured pieces remain occupying their squares until the full sequence ends.
+    DRAUGHTS PIECE V G 20
+    IF NE V 2
+        ADD FAIL 1
+        LINE "FAIL captured-piece retention"
+    END
+    DRAUGHTS CONT R G 15 6 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL max-capture continuation"
+    END
+    DRAUGHTS PIECE V G 20
+    IF NE V 0
+        ADD FAIL 1
+        LINE "FAIL captured-piece cleanup 20"
+    END
+    DRAUGHTS PIECE V G 11
+    IF NE V 0
+        ADD FAIL 1
+        LINE "FAIL captured-piece cleanup 11"
+    END
+
+    ; Priority 2: with equal capture count, king capturer is mandatory.
+    CALL CLEAR G
+    CALL SETSQ G 22 1
+    CALL SETSQ G 24 3
+    CALL SETSQ G 18 2
+    CALL SETSQ G 20 2
+    DRAUGHTS PLAY R G 22 13 1
+    IF NE R 0
+        ADD FAIL 1
+        LINE "FAIL king-capturer priority reject man"
+    END
+    DRAUGHTS PLAY R G 24 15 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL king-capturer priority choose king"
+    END
+
+    ; Priority 3: same capturer value/count -> capture more kings.
+    CALL CLEAR G
+    CALL SETSQ G 22 3
+    CALL SETSQ G 24 3
+    CALL SETSQ G 18 4
+    CALL SETSQ G 20 2
+    DRAUGHTS PLAY R G 24 15 1
+    IF NE R 0
+        ADD FAIL 1
+        LINE "FAIL captured-kings priority reject man"
+    END
+    DRAUGHTS PLAY R G 22 13 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL captured-kings priority choose king"
+    END
+
+    ; Priority 4: same count and same number of captured kings -> the path
+    ; encountering a king first is mandatory.
+    ; White king 2 has two two-jump paths:
+    ;   2x9x18 captures 5(K),13(man)
+    ;   2x11x4 captures 6(man),7(K)
+    CALL CLEAR G
+    CALL SETSQ G 2 3
+    CALL SETSQ G 5 4
+    CALL SETSQ G 13 2
+    CALL SETSQ G 6 2
+    CALL SETSQ G 7 4
+    DRAUGHTS PLAY R G 2 11 1
+    IF NE R 0
+        ADD FAIL 1
+        LINE "FAIL earliest-king priority reject later"
+    END
+    DRAUGHTS PLAY R G 2 9 1
+    IF NE R 2
+        ADD FAIL 1
+        LINE "FAIL earliest-king first jump"
+    END
+    DRAUGHTS CONT R G 9 18 1
+    IF NE R 1
+        ADD FAIL 1
+        LINE "FAIL earliest-king continuation"
+    END
+
+    ; State: player with no pieces loses.
+    CALL CLEAR G
+    CALL SETSQ G 17 1
+    DRAUGHTS STATE V G 2
+    IF NE V 1
+        ADD FAIL 1
+        LINE "FAIL terminal state"
+    END
+
+    IF EQ FAIL 0
+        LINE "DRAUGHTSTEST PASS"
+    ELSE
+        WRITE "DRAUGHTSTEST FAIL count="
+        PRINT FAIL 10
+        NL
+    END
+    RETURN
+END

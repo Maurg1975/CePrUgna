@@ -1,0 +1,34 @@
+CePrUgna RUSSIAN 0.1.0 STABLE - IDF Russian/International Draughts-64 profile
+============================================================================
+
+Normative reference used for this implementation:
+International Draughts Federation (IDF), Official Rules of the game in draughts-64
+https://idf64.org/ru/rules-of-the-game/
+
+Implemented profile
+-------------------
+1. 8x8 board, 32 dark active squares; 12 men per side.
+2. White moves first.
+3. Men make quiet moves forward one diagonal square.
+4. Capture may be made forward or backward.
+5. Kings move and capture along open diagonals at distance (flying kings).
+6. Capture is compulsory and a multiple capture must be completed.
+7. A captured opponent piece cannot be jumped twice in the same sequence;
+   passing the same empty square more than once is permitted by the rules.
+8. If capture is possible in two or more directions, the player chooses freely
+   regardless of the number or quality (man/king) of pieces captured. There is
+   NO Brazilian maximum-capture rule in this profile.
+9. Russian-rule discriminator: when a man reaches the last row DURING a capture
+   and can capture again, it becomes a king immediately and must continue the
+   same move as a king.
+10. A man reaching the last row by a non-capturing move becomes a king but does
+    not make another move until its next turn.
+11. Default notation/UI uses files A-H and ranks 1-8.
+12. Automatic base draw clauses implemented: IDF 7.2.3-7.2.8.
+
+Tournament table outside scope
+------------------------------
+The IDF publishes a separate 780-position table of drawing moves/positions for
+the Russian version, valid from 1 January 2024 and recommended for official IDF
+competitions. That tournament table is not encoded in this STABLE release.
+Reference: https://idf64.org/tables-of-draw/

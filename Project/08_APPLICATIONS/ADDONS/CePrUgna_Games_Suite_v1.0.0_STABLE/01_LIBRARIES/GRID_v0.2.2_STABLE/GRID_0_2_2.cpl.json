@@ -1,0 +1,86 @@
+{
+  "format": "CePrUgnaLibrary",
+  "formatVersion": 1,
+  "name": "GRID",
+  "version": "0.2.2",
+  "uses": [],
+  "functions": {
+    "INIT": {
+      "name": "INIT",
+      "args": [
+        "U32",
+        "U32",
+        "U16",
+        "U16"
+      ],
+      "ret": "VOID",
+      "symbol": "cepl_grid_fn_init",
+      "inline": false
+    },
+    "INDEX": {
+      "name": "INDEX",
+      "args": [
+        "U32",
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_grid_fn_index",
+      "inline": false
+    },
+    "VALID": {
+      "name": "VALID",
+      "args": [
+        "U32",
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_grid_fn_valid",
+      "inline": false
+    },
+    "ADDRESS": {
+      "name": "ADDRESS",
+      "args": [
+        "U32",
+        "U16",
+        "U16"
+      ],
+      "ret": "U32",
+      "symbol": "cepl_grid_fn_address",
+      "inline": false
+    },
+    "FETCH": {
+      "name": "FETCH",
+      "args": [
+        "U32",
+        "U16",
+        "U16"
+      ],
+      "ret": "U16",
+      "symbol": "cepl_grid_fn_fetch",
+      "inline": false
+    },
+    "PLACE": {
+      "name": "PLACE",
+      "args": [
+        "U32",
+        "U16",
+        "U16",
+        "U16"
+      ],
+      "ret": "VOID",
+      "symbol": "cepl_grid_fn_place",
+      "inline": false
+    }
+  },
+  "source": "cepl_grid_fn_init:\n    ADD A3,#-20\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV A2,A3\n    ADD A2,#8\n    MOV [A2],A1\n    MOV [A3+12],R0\n    MOV [A3+16],R1\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A3,#-4\n    MOV [A3],A0\n    MOV A0,A3\n    ADD A0,#12\n    MOV A1,[A0]\n    MOV A0,[A3]\n    ADD A3,#4\n    MOV [A0],A1\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A3+12]\n    MOV [A0],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A3+16]\n    MOV [A0],R0\ncepl_grid_fn_init_return_0:\n    MOV A2,[A3]\n    ADD A3,#20\n    RET A2\ncepl_grid_fn_index:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+16],R0\n    MOV R0,[A3+16]\n    MOV [A3+20],R0\n    MOV R0,[A3+20]\n    MOV R1,[A3+12]\n    MOV A1,#ABI_MUL\n    LEA A2,cepl_grid_abi_after_6\n    JMP A1\ncepl_grid_abi_after_6:\n    MOV [A3+20],R0\n    MOV A0,A3\n    ADD A0,#20\n    MOV R0,[A0]\n    MOV R1,[A3+8]\n    ADD R0,R1\n    MOV [A0],R0\n    MOV R0,[A3+20]\ncepl_grid_fn_index_return_1:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_grid_fn_valid:\n    ADD A3,#-28\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV R0,#0\n    MOV [A3+16],R0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,#0\n    MOV [A3+24],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#4\n    MOV R0,[A0]\n    MOV [A3+16],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    ADD A0,#6\n    MOV R0,[A0]\n    MOV [A3+20],R0\n    MOV R0,[A3+8]\n    MOV R1,[A3+16]\n    LT R0,R1\n    JZ R0,cepl_grid_if_end_7\n    MOV R0,[A3+12]\n    MOV R1,[A3+20]\n    LT R0,R1\n    JZ R0,cepl_grid_if_end_8\n    MOV R0,#1\n    MOV [A3+24],R0\ncepl_grid_if_end_8:\ncepl_grid_if_end_7:\n    MOV R0,[A3+24]\ncepl_grid_fn_valid_return_2:\n    MOV A2,[A3]\n    ADD A3,#28\n    RET A2\ncepl_grid_fn_address:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    MOV A1,[A0]\n    MOV A0,A3\n    ADD A0,#16\n    MOV [A0],A1\n    MOV R0,[A3+8]\n    MOV R1,[A3+12]\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    CALL A2,cepl_grid_fn_index\n    MOV [A3+20],R0\n    MOV A0,A3\n    ADD A0,#20\n    MOV R0,[A0]\n    ADD R0,R0\n    MOV [A0],R0\n    MOV R1,[A3+20]\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\n    MOV R2,R1\n    MOV R3,#0x8000\n    LT R2,R3\n    JZ R2,cepl_grid_addr_u16_low_9\n    ADD A0,R1\n    JMP cepl_grid_addr_u16_done_10\ncepl_grid_addr_u16_low_9:\n    ADD R1,#-32768\n    ADD A0,#16384\n    ADD A0,#16384\n    ADD A0,R1\ncepl_grid_addr_u16_done_10:\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\ncepl_grid_fn_address_return_3:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_grid_fn_fetch:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV R0,#0\n    MOV [A3+20],R0\n    MOV R0,[A3+8]\n    MOV R1,[A3+12]\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    CALL A2,cepl_grid_fn_address\n    MOV A1,A3\n    ADD A1,#16\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#16\n    MOV A0,[A1]\n    MOV R0,[A0]\n    MOV [A3+20],R0\n    MOV R0,[A3+20]\ncepl_grid_fn_fetch_return_4:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\ncepl_grid_fn_place:\n    ADD A3,#-24\n    MOV [A3],A2\n    MOV A2,A3\n    ADD A2,#4\n    MOV [A2],A0\n    MOV [A3+8],R0\n    MOV [A3+12],R1\n    MOV [A3+16],R2\n    MOV A0,#0\n    MOV A1,A3\n    ADD A1,#20\n    MOV [A1],A0\n    MOV R0,[A3+8]\n    MOV R1,[A3+12]\n    MOV A1,A3\n    ADD A1,#4\n    MOV A0,[A1]\n    CALL A2,cepl_grid_fn_address\n    MOV A1,A3\n    ADD A1,#20\n    MOV [A1],A0\n    MOV A1,A3\n    ADD A1,#20\n    MOV A0,[A1]\n    MOV R0,[A3+16]\n    MOV [A0],R0\ncepl_grid_fn_place_return_5:\n    MOV A2,[A3]\n    ADD A3,#24\n    RET A2\n",
+  "suggestedCommands": [],
+  "fixedSymbols": [],
+  "sdkLexicalProfile": "Shell Grammar compatible 0.6",
+  "versionArray": [
+    0,
+    2,
+    2
+  ]
+}

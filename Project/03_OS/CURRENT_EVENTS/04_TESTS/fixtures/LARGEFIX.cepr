@@ -1,0 +1,34 @@
+; Large initialized module: validate both banks and writable tail after loading.
+ARRAY PAD_A BYTE 18700 165
+ARRAY PAD_B BYTE 18700 90
+DEFINE RUN
+    VAR I U16 0
+    VAR B BYTE 0
+    WHILE LT I 18700
+        LOAD B PAD_A I
+        IF NE B 165
+            LINE "LARGEFIX FAIL A"
+            RETURN
+        END
+        LOAD B PAD_B I
+        IF NE B 90
+            LINE "LARGEFIX FAIL B"
+            RETURN
+        END
+        ADD I 257
+    END
+    LOAD B PAD_B 18699
+    IF NE B 90
+        LINE "LARGEFIX FAIL TAIL"
+        RETURN
+    END
+    STORE PAD_B 18699 165
+    LOAD B PAD_B 18699
+    IF NE B 165
+        LINE "LARGEFIX FAIL WRITE"
+        RETURN
+    END
+    STORE PAD_B 18699 90
+    LINE "LARGEFIX PASS"
+    RETURN
+END

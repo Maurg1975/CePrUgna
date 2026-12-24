@@ -1,0 +1,389 @@
+; CePrUgna NAVAL 0.1.1 STABLE
+; Traditional 10x10 naval guessing-game rules.
+; Original CePr implementation. No third-party source code or assets.
+;
+; Fleet: lengths 5,4,3,3,2. Ship ids 1..5.
+; Board cells: 0 empty, 1..5 ship id.
+; Shot grid: 0 unknown, 1 miss, 2 hit, 3 sunk ship cell.
+;
+; FIRE result:
+;   0 invalid / already fired
+;   1 miss
+;   2 hit
+;   3 ship sunk
+;   4 final ship sunk / fleet destroyed
+;
+; PLACE SPEC packs ship id and length: SPEC = ID*16 + LENGTH.
+; DIR: 0 horizontal, 1 vertical.
+
+DEFINE CLEAR G U32
+    VAR X U16 0
+    VAR Y U16 0
+    SET Y 0
+    WHILE LT Y 10
+        SET X 0
+        WHILE LT X 10
+            GRID PLACE G X Y 0
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN
+END
+
+DEFINE START G U32 DATA U32
+    GRID INIT G DATA 10 10
+    CALL CLEAR G
+    RETURN
+END
+
+DEFINE CANPLACE U16 G U32 X U16 Y U16 SPEC U16 DIR U16
+    VAR ID U16 0
+    VAR LEN U16 0
+    VAR STATUS U16 0
+    VAR ENDV U16 0
+    VAR I U16 0
+    VAR CX U16 0
+    VAR CY U16 0
+    VAR V U16 0
+
+    SET ID SPEC
+    DIV ID 16 STATUS
+    SET LEN SPEC
+    MOD LEN 16 STATUS
+
+    IF LT ID 1
+        RETURN 0
+    END
+    IF LT 5 ID
+        RETURN 0
+    END
+    IF LT LEN 2
+        RETURN 0
+    END
+    IF LT 5 LEN
+        RETURN 0
+    END
+    IF EQ DIR 0
+    ELSE
+        IF EQ DIR 1
+        ELSE
+            RETURN 0
+        END
+    END
+
+    IF EQ DIR 0
+        SET ENDV X
+        ADD ENDV LEN
+        IF LT 10 ENDV
+            RETURN 0
+        END
+    ELSE
+        SET ENDV Y
+        ADD ENDV LEN
+        IF LT 10 ENDV
+            RETURN 0
+        END
+    END
+
+    SET I 0
+    WHILE LT I LEN
+        SET CX X
+        SET CY Y
+        IF EQ DIR 0
+            ADD CX I
+        ELSE
+            ADD CY I
+        END
+        GRID FETCH V G CX CY
+        IF NZ V
+            RETURN 0
+        END
+        ADD I 1
+    END
+    RETURN 1
+END
+
+DEFINE PLACE U16 G U32 X U16 Y U16 SPEC U16 DIR U16
+    VAR OK U16 0
+    VAR ID U16 0
+    VAR LEN U16 0
+    VAR STATUS U16 0
+    VAR I U16 0
+    VAR CX U16 0
+    VAR CY U16 0
+
+    CALL OK CANPLACE G X Y SPEC DIR
+    IF EQ OK 0
+        RETURN 0
+    END
+
+    SET ID SPEC
+    DIV ID 16 STATUS
+    SET LEN SPEC
+    MOD LEN 16 STATUS
+    SET I 0
+    WHILE LT I LEN
+        SET CX X
+        SET CY Y
+        IF EQ DIR 0
+            ADD CX I
+        ELSE
+            ADD CY I
+        END
+        GRID PLACE G CX CY ID
+        ADD I 1
+    END
+    RETURN 1
+END
+
+DEFINE NEXTSEED U16 S U16
+    ; xorshift16. The nonzero state has a long period and mixes low/high bits,
+    ; avoiding the visible low-bit patterns of the previous LCG placement path.
+    VAR T U16 0
+    IF EQ S 0
+        SET S 44257
+    END
+    SET T S
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    XOR S T
+    SET T S
+    SHR T
+    SHR T
+    SHR T
+    SHR T
+    SHR T
+    SHR T
+    SHR T
+    SHR T
+    SHR T
+    XOR S T
+    SET T S
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    SHL T
+    XOR S T
+    IF EQ S 0
+        SET S 44257
+    END
+    RETURN S
+END
+
+DEFINE AUTOPLACE U16 G U32 SEED U16
+    ; For every ship, enumerate all placements legal on the current board and
+    ; select one candidate by pseudo-random index. This avoids edge artefacts
+    ; caused by repeated random X/Y/orientation trials plus rejection.
+    VAR S U16 0
+    VAR N U16 1
+    VAR SPEC U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR DIR U16 0
+    VAR STATUS U16 0
+    VAR OK U16 0
+    VAR COUNT U16 0
+    VAR PICK U16 0
+    VAR SEEN U16 0
+    VAR FOUND U16 0
+    VAR CHX U16 0
+    VAR CHY U16 0
+    VAR CHDIR U16 0
+
+    CALL CLEAR G
+    SET S SEED
+    IF EQ S 0
+        SET S 44257
+    END
+
+    SET N 1
+    WHILE LT N 6
+        IF EQ N 1
+            SET SPEC 21
+        ELSE
+            IF EQ N 2
+                SET SPEC 36
+            ELSE
+                IF EQ N 3
+                    SET SPEC 51
+                ELSE
+                    IF EQ N 4
+                        SET SPEC 67
+                    ELSE
+                        SET SPEC 82
+                    END
+                END
+            END
+        END
+
+        ; Count every legal horizontal/vertical placement exactly once.
+        SET COUNT 0
+        SET Y 0
+        WHILE LT Y 10
+            SET X 0
+            WHILE LT X 10
+                SET DIR 0
+                WHILE LT DIR 2
+                    CALL OK CANPLACE G X Y SPEC DIR
+                    IF NZ OK
+                        ADD COUNT 1
+                    END
+                    ADD DIR 1
+                END
+                ADD X 1
+            END
+            ADD Y 1
+        END
+        IF EQ COUNT 0
+            RETURN 0
+        END
+
+        CALL S NEXTSEED S
+        SET PICK S
+        MOD PICK COUNT STATUS
+
+        ; Locate the PICK-th legal candidate without changing the board.
+        SET SEEN 0
+        SET FOUND 0
+        SET Y 0
+        WHILE LT Y 10
+            SET X 0
+            WHILE LT X 10
+                SET DIR 0
+                WHILE LT DIR 2
+                    CALL OK CANPLACE G X Y SPEC DIR
+                    IF NZ OK
+                        IF EQ SEEN PICK
+                            IF EQ FOUND 0
+                                SET CHX X
+                                SET CHY Y
+                                SET CHDIR DIR
+                                SET FOUND 1
+                            END
+                        END
+                        ADD SEEN 1
+                    END
+                    ADD DIR 1
+                END
+                ADD X 1
+            END
+            ADD Y 1
+        END
+        IF EQ FOUND 0
+            RETURN 0
+        END
+
+        CALL OK PLACE G CHX CHY SPEC CHDIR
+        IF EQ OK 0
+            RETURN 0
+        END
+        ADD N 1
+    END
+    RETURN 1
+END
+
+DEFINE SHIPLEFT U16 G U32 SHOTS U32 ID U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR S U16 0
+    SET Y 0
+    WHILE LT Y 10
+        SET X 0
+        WHILE LT X 10
+            GRID FETCH V G X Y
+            IF EQ V ID
+                GRID FETCH S SHOTS X Y
+                IF EQ S 0
+                    RETURN 1
+                END
+                IF EQ S 1
+                    RETURN 1
+                END
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN 0
+END
+
+DEFINE MARKSUNK G U32 SHOTS U32 ID U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    SET Y 0
+    WHILE LT Y 10
+        SET X 0
+        WHILE LT X 10
+            GRID FETCH V G X Y
+            IF EQ V ID
+                GRID PLACE SHOTS X Y 3
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    RETURN
+END
+
+DEFINE FLEETLEFT U16 G U32 SHOTS U32
+    VAR ID U16 1
+    VAR A U16 0
+    VAR N U16 0
+    SET ID 1
+    WHILE LT ID 6
+        CALL A SHIPLEFT G SHOTS ID
+        IF NZ A
+            ADD N 1
+        END
+        ADD ID 1
+    END
+    RETURN N
+END
+
+DEFINE FIRE U16 G U32 SHOTS U32 X U16 Y U16
+    VAR OK U16 0
+    VAR OLD U16 0
+    VAR ID U16 0
+    VAR ALIVE U16 0
+    VAR LEFT U16 0
+
+    GRID VALID OK G X Y
+    IF EQ OK 0
+        RETURN 0
+    END
+    GRID FETCH OLD SHOTS X Y
+    IF NZ OLD
+        RETURN 0
+    END
+
+    GRID FETCH ID G X Y
+    IF EQ ID 0
+        GRID PLACE SHOTS X Y 1
+        RETURN 1
+    END
+
+    GRID PLACE SHOTS X Y 2
+    CALL ALIVE SHIPLEFT G SHOTS ID
+    IF NZ ALIVE
+        RETURN 2
+    END
+
+    CALL MARKSUNK G SHOTS ID
+    CALL LEFT FLEETLEFT G SHOTS
+    IF EQ LEFT 0
+        RETURN 4
+    END
+    RETURN 3
+END

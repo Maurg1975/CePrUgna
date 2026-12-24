@@ -1,0 +1,232 @@
+; LOCTIMER v0.1.0 RC2 - target-only polling scheduler (not endpoint 8).
+; Uses Tang hardware COUNT: 0xFFFFFF10, 1 MHz, free-running U32 modulo 2^32.
+; No interrupt programming, no OS ABI changes, no browser dependencies.
+; One application owns this library; ARM returns without waiting.
+; POLL must be called often. Time comparisons valid if no gap >= 2^31 us
+; (~35 min 47s) since each timer was armed. No other IRQ/CPU changes.
+VAR CLOCK_BASE U32 0xFFFFFF10
+ARRAY START_US U32 8 0
+ARRAY NEXT_US U32 8 0
+ARRAY PERIOD_US U32 8 0
+ARRAY SEQ U32 8 0
+ARRAY ENABLED U16 8 0
+VAR CURSOR U16 0
+VAR LAST_ID U16 0
+VAR LAST_SEQUENCE U32 0
+VAR LAST_MISSED U32 0
+
+; Coherent 32-bit read across the two 16-bit MMIO bus transactions.
+; Ignore a reading that crosses the rollover of COUNT_LO.
+DEFINE NOW U32
+    VAR HI0 U16 0
+    VAR HI1 U16 0
+    VAR VALUE U32 0
+    SET HI0 65535
+    SET HI1 0
+    WHILE NE HI0 HI1
+        LOAD HI0 CLOCK_BASE 2
+        LOAD VALUE CLOCK_BASE 0
+        LOAD HI1 CLOCK_BASE 2
+    END
+    RETURN VALUE
+END
+
+; Compute exact ms*1000 without a U32 MUL primitive (1000 = 512+256+128+64+32+8).
+DEFINE MS_TO_US U32 MS U32
+    VAR V U32 0
+    VAR OUT U32 0
+    SET V MS
+    ADD V V
+    ADD V V
+    ADD V V
+    SET OUT V
+    ADD V V
+    ADD V V
+    ADD OUT V
+    ADD V V
+    ADD OUT V
+    ADD V V
+    ADD OUT V
+    ADD V V
+    ADD OUT V
+    ADD V V
+    ADD OUT V
+    RETURN OUT
+END
+
+DEFINE RESET
+    FILL ENABLED 0
+    FILL START_US 0
+    FILL NEXT_US 0
+    FILL PERIOD_US 0
+    FILL SEQ 0
+    SET CURSOR 0
+    SET LAST_ID 0
+    SET LAST_SEQUENCE 0
+    SET LAST_MISSED 0
+    RETURN
+END
+
+; API mirrors TIMER: 0=one shot, 1=periodic. 0=accepted;
+; 262=id, 263=mode, 264=delay, 265=period, 266=duplicate id.
+DEFINE ARM U16 ID U16 MODE U16 DELAY U32 PERIOD U32
+    VAR BEGIN_US U32 0
+    VAR DEADLINE U32 0
+    VAR PERIOD_MICROS U32 0
+    VAR ARMED U16 0
+    IF LT 7 ID
+        RETURN 262
+    END
+    IF LT 1 MODE
+        RETURN 263
+    END
+    IF EQ DELAY 0
+        RETURN 264
+    END
+    IF LT 60000 DELAY
+        RETURN 264
+    END
+    IF EQ MODE 0
+        IF NE PERIOD 0
+            RETURN 265
+        END
+    ELSE
+        IF LT PERIOD 20
+            RETURN 265
+        END
+        IF LT 60000 PERIOD
+            RETURN 265
+        END
+    END
+    LOAD ARMED ENABLED ID
+    IF NE ARMED 0
+        RETURN 266
+    END
+    CALL BEGIN_US NOW
+    CALL DEADLINE MS_TO_US DELAY
+    CALL PERIOD_MICROS MS_TO_US PERIOD
+    STORE START_US ID BEGIN_US
+    STORE NEXT_US ID DEADLINE
+    STORE PERIOD_US ID PERIOD_MICROS
+    STORE SEQ ID 0
+    STORE ENABLED ID 1
+    RETURN 0
+END
+
+DEFINE CANCEL U16 ID U16
+    IF LT 7 ID
+        RETURN 262
+    END
+    STORE ENABLED ID 0
+    RETURN 0
+END
+
+DEFINE CANCELALL
+    FILL ENABLED 0
+    RETURN
+END
+
+; POLL: return 0 if no event; otherwise ID+1 (1..8).
+; LAST* describe the last fired timer, like TIMER STATUS FIRED.
+; Fairness: round-robin scan from CURSOR, at most one event per POLL.
+; One periodic POLL coalesces missed intervals; it never replays old ticks.
+DEFINE POLL U16
+    VAR CURRENT U32 0
+    VAR ELAPSED U32 0
+    VAR DUE U32 0
+    VAR PERIOD U32 0
+    VAR COUNT U32 0
+    VAR PREVIOUS U32 0
+    VAR SKIPPED U32 0
+    VAR ID U16 0
+    VAR N U16 0
+    VAR IS_ACTIVE U16 0
+    VAR MATH_STATUS U16 0
+    CALL CURRENT NOW
+    SET ID CURSOR
+    SET N 0
+    WHILE LT N 8
+        LOAD IS_ACTIVE ENABLED ID
+        IF NE IS_ACTIVE 0
+            LOAD ELAPSED START_US ID
+            SET ELAPSED CURRENT
+            LOAD DUE START_US ID
+            SUB ELAPSED DUE
+            LOAD DUE NEXT_US ID
+            IF LT ELAPSED 2147483648
+                IF LT ELAPSED DUE
+                ELSE
+                    LOAD PERIOD PERIOD_US ID
+                    LOAD PREVIOUS SEQ ID
+                    IF EQ PERIOD 0
+                        SET COUNT 1
+                        STORE ENABLED ID 0
+                    ELSE
+                        SET COUNT ELAPSED
+                        SUB COUNT DUE
+                        ; Convert time overdue to ticks by subtraction. This loop
+                        ; runs only on firing, never in the no-event poll path.
+                        SET SKIPPED 0
+                        WHILE LT PERIOD COUNT
+                            SUB COUNT PERIOD
+                            ADD SKIPPED 1
+                        END
+                        IF EQ COUNT PERIOD
+                            ADD SKIPPED 1
+                        END
+                        SET COUNT SKIPPED
+                        ADD COUNT 1
+                    END
+                    ; A due deadline is not necessarily a NEW event.
+                    ; Deliver only when the logical sequence has advanced.
+                    ; This prevents repeating the first tick indefinitely
+                    ; when the caller polls faster than the period.
+                    IF LT PREVIOUS COUNT
+                        SET SKIPPED COUNT
+                        SUB SKIPPED PREVIOUS
+                        SUB SKIPPED 1
+                        IF LT 65535 SKIPPED
+                            SET LAST_MISSED 65535
+                        ELSE
+                            SET LAST_MISSED SKIPPED
+                        END
+                        STORE SEQ ID COUNT
+                        SET LAST_SEQUENCE COUNT
+                        SET LAST_ID ID
+                        SET CURSOR ID
+                        ADD CURSOR 1
+                        MOD CURSOR 8 MATH_STATUS
+                        SET ID LAST_ID
+                        ADD ID 1
+                        RETURN ID
+                    END
+                END
+            END
+        END
+        ADD ID 1
+        MOD ID 8 MATH_STATUS
+        ADD N 1
+    END
+    RETURN 0
+END
+
+DEFINE ID U16
+    RETURN LAST_ID
+END
+DEFINE SEQUENCE U32
+    RETURN LAST_SEQUENCE
+END
+; Low 16 bits for short animation sequences (the full SEQUENCE remains U32).
+DEFINE SEQUENCE16 U16
+    ARRAY WORD U32 1 0
+    VAR PTR U32 0
+    VAR LOW U16 0
+    STORE WORD 0 LAST_SEQUENCE
+    SET PTR WORD
+    LOAD LOW PTR 0
+    RETURN LOW
+END
+
+DEFINE MISSED U32
+    RETURN LAST_MISSED
+END

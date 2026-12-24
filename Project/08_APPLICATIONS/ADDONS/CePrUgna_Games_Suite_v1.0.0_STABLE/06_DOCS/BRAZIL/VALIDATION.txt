@@ -1,0 +1,40 @@
+CePrUgna BRAZIL v0.1.2 STABLE validation
+=======================================
+
+1. Build reproducibility
+------------------------
+The v0.1.2 RC candidate build was reproduced byte-for-byte with CePr Language 0.15.4 STABLE + Browser SDK 0.3.17 STABLE before promotion.
+
+2. Stable component promotion
+-----------------------------
+BRAZIL 0.1.0, BRAZILAI 0.1.1 and BRAZILDRAW 0.1.0 were recompiled with STABLE status comments. Their non-comment generated assembly is identical to the validated RC candidates.
+BRAZILGAME source changes are limited to RC/STABLE status text and the displayed banner.
+
+3. Canonical STABLE module
+--------------------------
+Bytes: 32219
+SUM16: 0x5BC6
+SHA-256: dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3
+PIC: PASS / 11621 symbolic checks
+Warnings: 0
+
+4. Rule/AI/draw regressions carried forward
+--------------------------------------------
+BRAZIL rule tests: PASS.
+BRAZILAI maximum-capture/flying-king tests: PASS; optimized AI retained.
+BRAZILDRAW: PASS across 8 regression families, including negative 3K+man vs 1K discrimination; ILL=0; FAULT_LOCK=false.
+
+5. Real hardware acceptance
+----------------------------
+v0.1.2 RC1 completed a full Tang Nano self-play run with Players 0 / White Hard / Black Medium and ended with Player White wins. The game/rules/AI/draw executable logic promoted to STABLE is unchanged except the displayed version string.
+
+6. Browser acceptance and fix
+-----------------------------
+The RC1 Browser omitted BRAZILDRAW from normal page-start registration. RC2 fixed the startup initializer while leaving the Tang module unchanged. The user confirmed the corrected RC2 Browser works.
+The STABLE Browser retains that fix, contains all four required packages, passes JavaScript syntax validation, and recompiles to the canonical STABLE module byte-for-byte.
+
+7. Stable emulator smoke
+------------------------
+OS Shell 0.9.0 STABLE loads 32219 bytes with 0x5BC6; BRAZILGAME RUN with Players 0 / White Hard / Black Medium reaches "Computer White thinking..." with ILL=0 and FAULT_LOCK=false.
+
+FINAL RESULT: PASS - CePrUgna BRAZIL v0.1.2 STABLE.

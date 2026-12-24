@@ -1,0 +1,38 @@
+; Function/stack application: recursive factorial plus Euclid GCD.
+DEFINE FACT U16 N U16
+    VAR N1 U16 0
+    VAR R U16 0
+    IF LT N 2
+        RETURN 1
+    END
+    SET N1 N
+    SUB N1 1
+    CALL R FACT N1
+    MUL R N
+    RETURN R
+END
+
+DEFINE GCD U16 A U16 B U16
+    VAR T U16 0
+    VAR STATUS U16 0
+    WHILE NZ B
+        SET T A
+        MOD T B STATUS
+        SET A B
+        SET B T
+    END
+    RETURN A
+END
+
+DEFINE RUN
+    VAR R U16 0
+    CALL R FACT 6
+    WRITE "fact6="
+    PRINT R 10
+    NL
+    CALL R GCD 1071 462
+    WRITE "gcd="
+    PRINT R 10
+    NL
+    RETURN
+END

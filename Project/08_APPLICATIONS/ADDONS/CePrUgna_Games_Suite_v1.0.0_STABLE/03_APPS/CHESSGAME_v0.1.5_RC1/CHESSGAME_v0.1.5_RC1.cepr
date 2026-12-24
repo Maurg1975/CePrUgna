@@ -1,0 +1,503 @@
+; Buffered grid output, unchanged game logic
+; CePrUgna CHESSGAME 0.1.4 RC2
+; Interactive orthodox chess front-end for CHESS rules 0.1.2 RC3 + CHESSAI 0.1.4 RC1.
+; ASCII board, A1..H8 input, 0/1/2 human players, Easy/Medium/Hard AI.
+; RC4 keeps exact compact position history and anti-shuffle scoring, adds
+; bare-king conversion for queen/rook endings, adjudicates threefold repetition,
+; and reports CHESS insufficient-material draws.
+
+DEFINE PIECECHAR BYTE P U16
+    IF EQ P 0
+        RETURN 46
+    END
+    IF EQ P 1
+        RETURN 80
+    END
+    IF EQ P 2
+        RETURN 78
+    END
+    IF EQ P 3
+        RETURN 66
+    END
+    IF EQ P 4
+        RETURN 82
+    END
+    IF EQ P 5
+        RETURN 81
+    END
+    IF EQ P 6
+        RETURN 75
+    END
+    IF EQ P 9
+        RETURN 111
+    END
+    IF EQ P 10
+        RETURN 110
+    END
+    IF EQ P 11
+        RETURN 98
+    END
+    IF EQ P 12
+        RETURN 114
+    END
+    IF EQ P 13
+        RETURN 113
+    END
+    IF EQ P 14
+        RETURN 107
+    END
+    RETURN 63
+END
+
+DEFINE SHOW S U32
+    ARRAY ROWBUF BYTE 32 0
+    VAR Y U16 7
+    VAR X U16 0
+    VAR SQ U16 0
+    VAR P U16 0
+    VAR R U16 8
+    VAR I U16 0
+    VAR CH BYTE 0
+    ARRAY DIGITS BYTE 10 0
+    STORE DIGITS 0 48
+    STORE DIGITS 1 49
+    STORE DIGITS 2 50
+    STORE DIGITS 3 51
+    STORE DIGITS 4 52
+    STORE DIGITS 5 53
+    STORE DIGITS 6 54
+    STORE DIGITS 7 55
+    STORE DIGITS 8 56
+    STORE DIGITS 9 57
+    NL
+    LINE "    A B C D E F G H"
+    SET Y 7
+    SET R 8
+    WHILE LT Y 8
+        SET I 0
+        STORE ROWBUF I 32
+        ADD I 1
+        STORE ROWBUF I 32
+        ADD I 1
+        LOAD CH DIGITS R
+        STORE ROWBUF I CH
+        ADD I 1
+        STORE ROWBUF I 32
+        ADD I 1
+        SET X 0
+        WHILE LT X 8
+            SET SQ Y
+            MUL SQ 8
+            ADD SQ X
+            CHESS PIECE P S SQ
+            CALL CH PIECECHAR P
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT X 7
+                STORE ROWBUF I 32
+                ADD I 1
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 32
+        ADD I 1
+        LOAD CH DIGITS R
+        STORE ROWBUF I CH
+        ADD I 1
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        IF EQ Y 0
+            SET Y 8
+        ELSE
+            SUB Y 1
+            SUB R 1
+        END
+    END
+    LINE "    A B C D E F G H"
+    NL
+    RETURN
+END
+
+DEFINE SHOWSIDE P U16
+    IF EQ P 1
+        WRITE "White"
+    ELSE
+        WRITE "Black"
+    END
+    RETURN
+END
+
+DEFINE PRINTPOS SQ U16
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ST U16 0
+    VAR C U16 65
+    SET X SQ
+    MOD X 8 ST
+    SET Y SQ
+    DIV Y 8 ST
+    ADD C X
+    PUTC C
+    ADD Y 1
+    PRINT Y 10
+    RETURN
+END
+
+DEFINE INPUTMAX U16 MAX U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR LIMIT U16 0
+    SET LIMIT MAX
+    ADD LIMIT 1
+    WHILE LT MAX V
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        ELSE
+            IF LT V LIMIT
+            ELSE
+                SET V 99
+            END
+        END
+        IF EQ V 99
+            WRITE "Enter a value from 0 to "
+            PRINT MAX 10
+            LINE "."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT13 U16
+    VAR V U16 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 3
+        IF EQ V 99
+            RETURN 0
+        END
+        IF LT V 1
+            SET V 0
+        END
+        IF EQ V 0
+            LINE "Enter 1, 2 or 3."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT12 U16
+    VAR V U16 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 2
+        IF EQ V 99
+            RETURN 0
+        END
+        IF LT V 1
+            SET V 0
+        END
+        IF EQ V 0
+            LINE "Enter 1 or 2."
+        END
+    END
+    RETURN V
+END
+
+; Accept A1..H8 or a1..h8. Returns 0..63; 64 only on input stream failure.
+DEFINE INPUTSQ U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR CB BYTE 0
+    VAR RB BYTE 0
+    VAR EB BYTE 0
+    VAR C U16 0
+    VAR R U16 0
+    VAR E U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR SQ U16 0
+    VAR OK U16 0
+    WHILE EQ OK 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 64
+        END
+        LOAD CB BUFFER 0
+        LOAD RB BUFFER 1
+        LOAD EB BUFFER 2
+        SET C CB
+        SET R RB
+        SET E EB
+        IF LT C 97
+        ELSE
+            IF LT C 105
+                SUB C 32
+            END
+        END
+        SET OK 1
+        IF LT C 65
+            SET OK 0
+        ELSE
+            IF LT C 73
+            ELSE
+                SET OK 0
+            END
+        END
+        IF LT R 49
+            SET OK 0
+        ELSE
+            IF LT R 57
+            ELSE
+                SET OK 0
+            END
+        END
+        IF NZ E
+            SET OK 0
+        END
+        IF NZ OK
+            SET X C
+            SUB X 65
+            SET Y R
+            SUB Y 49
+            SET SQ Y
+            MUL SQ 8
+            ADD SQ X
+        END
+        IF EQ OK 0
+            LINE "Enter a square as A1..H8 (for example E2)."
+        END
+    END
+    RETURN SQ
+END
+
+DEFINE PROMPTPROM U16 S U32 FROM U16 TO U16
+    VAR P U16 0
+    VAR T U16 0
+    VAR Y U16 0
+    VAR ST U16 0
+    VAR V U16 5
+    CHESS PIECE P S FROM
+    CHESS TYPE T P
+    IF NE T 1
+        RETURN 5
+    END
+    SET Y TO
+    DIV Y 8 ST
+    IF EQ Y 0
+    ELSE
+        IF EQ Y 7
+        ELSE
+            RETURN 5
+        END
+    END
+    LINE "Promotion: 2 = Knight, 3 = Bishop, 4 = Rook, 5 = Queen"
+    WRITE "Promote to: "
+    SET V 0
+    WHILE EQ V 0
+        CALL V INPUTMAX 5
+        IF EQ V 99
+            RETURN 5
+        END
+        IF LT V 2
+            SET V 0
+        END
+        IF EQ V 0
+            LINE "Enter 2, 3, 4 or 5."
+        END
+    END
+    RETURN V
+END
+
+DEFINE RUN
+    ARRAY S U16 71 0
+    VAR HUMANS U16 0
+    VAR HUMANSIDE U16 1
+    VAR DIFFW U16 2
+    VAR DIFFB U16 2
+    VAR DIFF U16 2
+    VAR TURN U16 1
+    VAR HUMAN U16 0
+    VAR FROM U16 0
+    VAR TO U16 0
+    VAR PROM U16 5
+    VAR OK U16 0
+    VAR STATE U16 0
+    VAR CHK U16 0
+    VAR REPS U16 0
+
+    LINE "CePrUgna CHESS 0.1.4 RC2"
+    LINE "Orthodox chess. White starts."
+    LINE "Upper-case pieces = White; lower-case pieces = Black (o = Black pawn)."
+    LINE "Human players: 0, 1 or 2"
+    LINE "0 = computer vs computer"
+    LINE "1 = human vs computer; 2 = human vs human"
+    WRITE "Players: "
+    CALL HUMANS INPUTMAX 2
+    IF EQ HUMANS 99
+        LINE "ERR INPUT"
+        RETURN
+    END
+
+    IF EQ HUMANS 1
+        LINE "Choose your side: 1 = White, 2 = Black"
+        WRITE "Side: "
+        CALL HUMANSIDE INPUT12
+        IF EQ HUMANSIDE 0
+            LINE "ERR INPUT"
+            RETURN
+        END
+        LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+        WRITE "Computer difficulty: "
+        CALL DIFF INPUT13
+        IF EQ DIFF 0
+            LINE "ERR INPUT"
+            RETURN
+        END
+        IF EQ HUMANSIDE 1
+            SET DIFFB DIFF
+        ELSE
+            SET DIFFW DIFF
+        END
+    ELSE
+        IF EQ HUMANS 0
+            LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+            WRITE "Computer White difficulty: "
+            CALL DIFFW INPUT13
+            IF EQ DIFFW 0
+                LINE "ERR INPUT"
+                RETURN
+            END
+            WRITE "Computer Black difficulty: "
+            CALL DIFFB INPUT13
+            IF EQ DIFFB 0
+                LINE "ERR INPUT"
+                RETURN
+            END
+        END
+    END
+
+    CHESS START S
+    CHESSAI RESET
+    CHESSAI NOTE S
+    SET STATE 0
+    WHILE EQ STATE 0
+        CALL SHOW S
+        CHESS TURN TURN S
+        CHESS INCHECK CHK S TURN
+        IF NZ CHK
+            WRITE "Check: "
+            CALL SHOWSIDE TURN
+            LINE " king."
+        END
+
+        SET HUMAN 0
+        IF EQ HUMANS 2
+            SET HUMAN 1
+        ELSE
+            IF EQ HUMANS 1
+                IF EQ TURN HUMANSIDE
+                    SET HUMAN 1
+                END
+            END
+        END
+
+        IF NZ HUMAN
+            WRITE "Player "
+            CALL SHOWSIDE TURN
+            LINE "."
+            SET OK 0
+            WHILE EQ OK 0
+                WRITE "From (A1-H8): "
+                CALL FROM INPUTSQ
+                IF EQ FROM 64
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                WRITE "To (A1-H8): "
+                CALL TO INPUTSQ
+                IF EQ TO 64
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                CALL PROM PROMPTPROM S FROM TO
+                CHESS PLAY OK S FROM TO PROM
+                IF EQ OK 0
+                    LINE "Illegal move. Try again."
+                END
+            END
+        ELSE
+            IF EQ TURN 1
+                SET DIFF DIFFW
+            ELSE
+                SET DIFF DIFFB
+            END
+            WRITE "Computer "
+            CALL SHOWSIDE TURN
+            LINE " thinking..."
+            CHESSAI THINK OK S DIFF
+            IF EQ OK 0
+                LINE "ERR AI"
+                RETURN
+            END
+            CHESSAI FROM FROM
+            CHESSAI TO TO
+            CHESSAI PROM PROM
+            WRITE "Computer "
+            CALL SHOWSIDE TURN
+            WRITE " plays "
+            CALL PRINTPOS FROM
+            WRITE "-"
+            CALL PRINTPOS TO
+            NL
+            CHESS PLAY OK S FROM TO PROM
+            IF EQ OK 0
+                LINE "ERR AI MOVE"
+                RETURN
+            END
+        END
+
+        CHESSAI RECORD TURN FROM TO
+        CHESS STATE STATE S
+        IF EQ STATE 0
+            CHESSAI NOTE S
+            CHESSAI REPCOUNT REPS S
+            IF LT 2 REPS
+                SET STATE 6
+            END
+        END
+    END
+
+    CALL SHOW S
+    IF EQ STATE 1
+        LINE "Checkmate. White wins."
+    ELSE
+        IF EQ STATE 2
+            LINE "Checkmate. Black wins."
+        ELSE
+            IF EQ STATE 3
+                LINE "Draw by stalemate."
+            ELSE
+                IF EQ STATE 4
+                    LINE "Draw by the 50-move rule."
+                ELSE
+                    IF EQ STATE 5
+                        LINE "Draw by insufficient material."
+                    ELSE
+                        IF EQ STATE 6
+                            LINE "Draw by threefold repetition."
+                        ELSE
+                            LINE "Game over."
+                        END
+                    END
+                END
+            END
+        END
+    END
+    RETURN
+END

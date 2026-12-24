@@ -1,0 +1,29 @@
+CePrUgna Games Suite v0.8.0 STABLE - Architecture
+==================================================
+
+Canonical layout
+----------------
+01_LIBRARIES  general reusable libraries
+02_GAMES      game rules / AI / game-specific libraries
+03_APPS       loadable user applications; every directory is formally STABLE
+04_BROWSER    accepted Browser SDK artifacts
+05_TESTS      suite audits plus game-specific validation evidence
+06_DOCS       suite and game-specific documentation
+07_TOOLS      suite validation tool
+
+CHESS integration
+-----------------
+CHESS is integrated as first-class suite components:
+- 02_GAMES/CHESS_v0.1.2_RC3
+- 02_GAMES/CHESSAI_v0.1.4_RC1
+- 03_APPS/CHESSGAME_v0.1.4_STABLE
+- 04_BROWSER/CHESSGAME_v0.1.4_STABLE_Browser.html
+- 05_TESTS/chess (selected-package validation evidence)
+- 06_DOCS/CHESS (selected-package design/provenance notes)
+
+The RC labels on CHESS and CHESSAI are historical component provenance. The
+application is promoted to STABLE without modifying its RC2 payload bytes.
+
+Runtime architecture remains unchanged: loadable R4A32 Module Format 5 programs
+run through OS Shell 0.9.0 / Base ABI 0.5 on the Complete Suite 1.1.19 baseline.
+No shared launcher or common chess engine dependency is introduced.

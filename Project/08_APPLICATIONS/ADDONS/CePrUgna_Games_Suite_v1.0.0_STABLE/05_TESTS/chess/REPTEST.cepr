@@ -1,0 +1,224 @@
+DEFINE DOCYCLE U16 S U32
+    VAR OK U16 0
+    ; Ng1-f3, Ng8-f6, Nf3-g1, Nf6-g8 returns exactly to start.
+    CHESS PLAY OK S 6 21 5
+    IF EQ OK 0
+        RETURN 0
+    END
+    CHESSAI NOTE S
+    CHESS PLAY OK S 62 45 5
+    IF EQ OK 0
+        RETURN 0
+    END
+    CHESSAI NOTE S
+    CHESS PLAY OK S 21 6 5
+    IF EQ OK 0
+        RETURN 0
+    END
+    CHESSAI NOTE S
+    CHESS PLAY OK S 45 62 5
+    IF EQ OK 0
+        RETURN 0
+    END
+    CHESSAI NOTE S
+    RETURN 1
+END
+
+DEFINE TESTCOUNT U16
+    ARRAY S U16 71 0
+    VAR OK U16 0
+    VAR C U16 0
+    CHESS START S
+    CHESSAI RESET
+    CHESSAI NOTE S
+    CHESSAI REPCOUNT C S
+    IF NE C 1
+        RETURN 11
+    END
+    CALL OK DOCYCLE S
+    IF EQ OK 0
+        RETURN 12
+    END
+    CHESSAI REPCOUNT C S
+    IF NE C 2
+        RETURN 13
+    END
+    CALL OK DOCYCLE S
+    IF EQ OK 0
+        RETURN 14
+    END
+    CHESSAI REPCOUNT C S
+    IF NE C 3
+        RETURN 15
+    END
+    RETURN 1
+END
+
+DEFINE TESTAVOID U16
+    ARRAY S U16 71 0
+    ARRAY T U16 71 0
+    VAR OK U16 0
+    VAR C U16 0
+    VAR F U16 0
+    VAR TO U16 0
+    VAR PR U16 0
+    VAR I U16 0
+    VAR V U16 0
+    VAR P U32 0
+    VAR Q U32 0
+    CHESS START S
+    CHESSAI RESET
+    CHESSAI NOTE S
+    ; Two full reversible cycles make the initial position a third occurrence
+    ; and Nf3-result positions occur twice. THINK must not choose Nf3 again
+    ; while equal material alternatives exist.
+    CALL OK DOCYCLE S
+    IF EQ OK 0
+        RETURN 21
+    END
+    CALL OK DOCYCLE S
+    IF EQ OK 0
+        RETURN 22
+    END
+    CHESSAI THINK OK S 2
+    IF EQ OK 0
+        RETURN 23
+    END
+    CHESSAI FROM F
+    CHESSAI TO TO
+    IF EQ F 6
+        IF EQ TO 21
+            RETURN 24
+        END
+    END
+    ; Also verify the chosen candidate is not itself a third occurrence.
+    SET I 0
+    WHILE LT I 71
+        SET P S
+        SET Q T
+        SET V I
+        MUL V 2
+        ADD P V
+        ADD Q V
+        LOAD V P 0
+        STORE Q 0 V
+        ADD I 1
+    END
+    CHESSAI PROM PR
+    CHESS PLAY OK T F TO PR
+    IF EQ OK 0
+        RETURN 25
+    END
+    CHESSAI REPCOUNT C T
+    IF LT C 2
+        RETURN 1
+    END
+    RETURN 26
+END
+
+DEFINE SETPOS S U32 I U16 V U16
+    VAR P U32 0
+    SET P S
+    MUL I 2
+    ADD P I
+    STORE P 0 V
+    RETURN
+END
+
+DEFINE USERPOS S U32
+    VAR I U16 0
+    SET I 0
+    WHILE LT I 71
+        CALL SETPOS S I 0
+        ADD I 1
+    END
+    ; Position copied from the user's reported loop, at the A state:
+    ; Black king d5, White knight d2, White to move.
+    CALL SETPOS S 56 12 ; a8 black rook
+    CALL SETPOS S 61 11 ; f8 black bishop
+    CALL SETPOS S 50 9  ; c7 black pawn
+    CALL SETPOS S 55 9  ; h7 black pawn
+    CALL SETPOS S 32 9  ; a5 black pawn
+    CALL SETPOS S 35 14 ; d5 black king
+    CALL SETPOS S 18 1  ; c3 white pawn
+    CALL SETPOS S 20 3  ; e3 white bishop
+    CALL SETPOS S 8 1   ; a2 white pawn
+    CALL SETPOS S 11 2  ; d2 white knight
+    CALL SETPOS S 13 1  ; f2 white pawn
+    CALL SETPOS S 14 1  ; g2 white pawn
+    CALL SETPOS S 15 1  ; h2 white pawn
+    CALL SETPOS S 2 6   ; c1 white king
+    CALL SETPOS S 3 4   ; d1 white rook
+    CALL SETPOS S 7 4   ; h1 white rook
+    CALL SETPOS S 68 64 ; no EP
+    CALL SETPOS S 69 1  ; White to move
+    CALL SETPOS S 70 20 ; reversible phase in progress
+    RETURN
+END
+
+DEFINE USERCYCLE U16 S U32
+    VAR OK U16 0
+    CHESS PLAY OK S 11 21 5 ; Nd2-f3+
+    IF EQ OK 0
+        RETURN 31
+    END
+    CHESSAI NOTE S
+    CHESS PLAY OK S 35 28 5 ; Kd5-e4
+    IF EQ OK 0
+        RETURN 32
+    END
+    CHESSAI NOTE S
+    CHESS PLAY OK S 21 11 5 ; Nf3-d2
+    IF EQ OK 0
+        RETURN 33
+    END
+    CHESSAI NOTE S
+    CHESS PLAY OK S 28 35 5 ; Ke4-d5
+    IF EQ OK 0
+        RETURN 34
+    END
+    CHESSAI NOTE S
+    RETURN 1
+END
+
+DEFINE TESTUSER U16 DIFF U16
+    ARRAY S U16 71 0
+    VAR OK U16 0
+    VAR F U16 0
+    VAR T U16 0
+    CALL USERPOS S
+    CHESSAI RESET
+    CHESSAI NOTE S
+    CALL OK USERCYCLE S
+    IF NE OK 1
+        RETURN OK
+    END
+    CHESSAI THINK OK S DIFF
+    IF EQ OK 0
+        RETURN 35
+    END
+    CHESSAI FROM F
+    CHESSAI TO T
+    IF EQ F 11
+        IF EQ T 21
+            RETURN 36
+        END
+    END
+    RETURN 1
+END
+
+DEFINE TESTUSER1 U16
+    VAR R U16 0
+    CALL R TESTUSER 1
+    RETURN R
+END
+DEFINE TESTUSER2 U16
+    VAR R U16 0
+    CALL R TESTUSER 2
+    RETURN R
+END
+DEFINE TESTUSER3 U16
+    VAR R U16 0
+    CALL R TESTUSER 3
+    RETURN R
+END

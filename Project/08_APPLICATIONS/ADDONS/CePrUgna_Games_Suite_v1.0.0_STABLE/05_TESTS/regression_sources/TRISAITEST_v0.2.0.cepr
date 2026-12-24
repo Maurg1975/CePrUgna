@@ -1,0 +1,58 @@
+; Basic AI validation.
+DEFINE SHOWPOS LABEL U16 POS U16
+    PRINT POS 10
+    NL
+    RETURN
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 9 0
+    VAR POS U16 0
+    VAR OK U16 0
+    VAR W U16 0
+    VAR S U16 0
+
+    ; Empty board: any perfect opening is valid.
+    TRIS START G BOARD
+    TRIS THINK POS G 1
+    WRITE "empty="
+    PRINT POS 10
+    NL
+
+    ; Player 1 opens in corner. Player 2 must choose center to avoid loss.
+    TRIS START G BOARD
+    TRIS PLAY OK G 0 0 1
+    TRIS THINK POS G 2
+    WRITE "reply="
+    PRINT POS 10
+    NL
+
+    ; Immediate winning move for player 2 at position 3.
+    TRIS START G BOARD
+    TRIS PLAY OK G 0 0 2
+    TRIS PLAY OK G 0 1 1
+    TRIS PLAY OK G 1 0 2
+    TRIS AUTO POS G 2
+    TRIS WINNER W G
+    WRITE "winpos="
+    PRINT POS 10
+    WRITE " winner="
+    PRINT W 10
+    NL
+
+    ; Immediate block: player 1 threatens top row at position 3.
+    TRIS START G BOARD
+    TRIS PLAY OK G 0 0 1
+    TRIS PLAY OK G 1 0 1
+    TRIS PLAY OK G 1 1 2
+    TRIS AUTO POS G 2
+    GRID FETCH S G 2 0
+    WRITE "blockpos="
+    PRINT POS 10
+    WRITE " cell="
+    PRINT S 10
+    NL
+
+    RETURN
+END

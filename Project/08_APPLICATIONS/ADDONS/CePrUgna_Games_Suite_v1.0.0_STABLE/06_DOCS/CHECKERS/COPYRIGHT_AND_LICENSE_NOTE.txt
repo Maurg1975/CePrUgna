@@ -1,0 +1,14 @@
+CePrUgna CHECKERS v0.1.0 STABLE - source provenance note
+=======================================================
+
+The CHECKERS, CHECKERSAI and CHECKERSGAME CePr sources in this package were
+written for CePrUgna. No source code from a third-party draughts/checkers engine
+was copied, translated or adapted.
+
+The World Checkers/Draughts Federation published rules were used as a
+specification of game mechanics. This package paraphrases only the mechanics
+needed to document and validate the implementation; it does not redistribute
+the WCDF rules document.
+
+This note concerns source-code provenance. It is not legal advice and does not
+change any license or ownership terms that otherwise apply to CePrUgna.

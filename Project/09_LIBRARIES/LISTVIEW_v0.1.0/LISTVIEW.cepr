@@ -1,0 +1,702 @@
+; LISTVIEW 0.1.0 RC1. One caller-owned page. Ordinals zero based.
+; No receives, no global screen clearing, no file access and no heap.
+VAR STATE U16 0
+VAR DEPTH U16 0
+VAR NC U16 0
+VAR WIDTHV U16 0
+VAR NUM U16 0
+VAR FLAGS U16 0
+VAR CUR U16 0
+VAR TOPV U16 0
+VAR LASTTOP U16 0
+VAR LASTCUR U16 0
+VAR LASTSTYLE U16 0
+VAR REPAINT U16 0
+ARRAY BASES U32 4 0
+ARRAY STRIDES U16 4 0
+ARRAY WIDTHS U16 4 0
+ARRAY SIDES U16 4 0
+ARRAY KEYS U32 32 0
+ARRAY SPACES BYTE 180 0
+VAR IO U16 0
+VAR Y0 U16 0
+VAR X0 U16 0
+VAR STYLE U16 0
+VAR COLOR U16 0
+
+DEFINE RESET
+    VAR I U16 0
+    WHILE LT I NC
+        STORE BASES I 0
+        ADD I 1
+    END
+    SET STATE 0
+    SET NUM 0
+    SET NC 0
+    SET WIDTHV 0
+    SET FLAGS 0
+    SET CUR 0
+    SET TOPV 0
+    SET DEPTH 0
+    SET REPAINT 0
+    RETURN
+END
+
+DEFINE INIT U16 VISIBLE U16
+    VAR I U16 0
+    IF NE STATE 0
+        RETURN 2
+    END
+    IF EQ VISIBLE 0
+        RETURN 5
+    END
+    IF LT 32 VISIBLE
+        RETURN 5
+    END
+    WHILE LT I 180
+        STORE SPACES I 32
+        ADD I 1
+    END
+    SET STATE 1
+    SET WIDTHV 2
+    SET DEPTH VISIBLE
+    RETURN 0
+END
+
+; One array per column. Slot 0 header, slots 1..N data, zero terminated.
+DEFINE COLUMN U16 BASE U32 STRIDE U16 W U16 RIGHT U16
+    VAR SUM U16 0
+    IF NE STATE 1
+        RETURN 1
+    END
+    IF EQ NC 4
+        RETURN 4
+    END
+    IF EQ BASE 0
+        RETURN 6
+    END
+    IF LT STRIDE 2
+        RETURN 6
+    END
+    IF LT 256 STRIDE
+        RETURN 6
+    END
+    IF LT 1 RIGHT
+        RETURN 3
+    END
+    IF LT W 3
+        RETURN 5
+    END
+    IF LT 178 W
+        RETURN 5
+    END
+    SET SUM WIDTHV
+    IF NE NC 0
+        ADD SUM 2
+    END
+    ADD SUM W
+    IF LT 180 SUM
+        RETURN 5
+    END
+    SET WIDTHV SUM
+    STORE BASES NC BASE
+    STORE STRIDES NC STRIDE
+    STORE WIDTHS NC W
+    STORE SIDES NC RIGHT
+    ADD NC 1
+    RETURN 0
+END
+
+DEFINE SLOT U32 C U16 R U16
+    VAR P U32 0
+    VAR S U16 0
+    LOAD P BASES C
+    LOAD S STRIDES C
+    MUL S R
+    ADD P S
+    RETURN P
+END
+; Strict UTF-8 scalar validator adapted from RESOURCESAVE 0.1.1.
+; Reject C1 and U+FEFF, even across a future viewport boundary.
+DEFINE UTFOK U16 UPTR U32 USIZE U16
+    VAR UPOS U16 0
+    VAR C BYTE 0
+    VAR D BYTE 0
+    VAR NEED U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR SECOND BYTE 0
+    WHILE LT UPOS USIZE
+        LOAD C UPTR 0
+        ADD UPTR 1
+        ADD UPOS 1
+        IF LT C 32
+            RETURN 0
+        END
+        IF EQ C 127
+            RETURN 0
+        END
+        IF LE 128 C
+            IF LT C 194
+                RETURN 0
+            END
+            SET NEED 1
+            IF LE 224 C
+                SET NEED 2
+            END
+            IF LE 240 C
+                SET NEED 3
+            END
+            IF LE 245 C
+                RETURN 0
+            END
+            SET LO 128
+            SET HI 191
+            IF EQ C 194
+                SET LO 160
+            END
+            IF EQ C 224
+                SET LO 160
+            END
+            IF EQ C 237
+                SET HI 159
+            END
+            IF EQ C 240
+                SET LO 144
+            END
+            IF EQ C 244
+                SET HI 143
+            END
+            WHILE NE NEED 0
+                IF LE USIZE UPOS
+                    RETURN 0
+                END
+                LOAD D UPTR 0
+                IF EQ C 239
+                    IF EQ NEED 2
+                        SET SECOND D
+                    ELSE
+                        IF EQ SECOND 187
+                            IF EQ D 191
+                                RETURN 0
+                            END
+                        END
+                    END
+                END
+                ADD UPTR 1
+                IF LT D LO
+                    RETURN 0
+                END
+                IF LT HI D
+                    RETURN 0
+                END
+                SET LO 128
+                SET HI 191
+                ADD UPOS 1
+                SUB NEED 1
+            END
+        END
+    END
+    RETURN 1
+END
+; Return length in bytes, or 256 on missing NUL or invalid text.
+DEFINE MEASURE U16 P U32 CAP U16
+    VAR C BYTE 0
+    VAR N U16 0
+    VAR Q U32 0
+    VAR OK U16 0
+    IF EQ P 0
+        RETURN 256
+    END
+    SET Q P
+    WHILE LT N CAP
+        LOAD C Q 0
+        IF EQ C 0
+            CALL OK UTFOK P N
+            IF EQ OK 1
+                RETURN N
+            END
+            RETURN 256
+        END
+        ADD Q 1
+        ADD N 1
+    END
+    RETURN 256
+END
+
+DEFINE CELLS U16 P U32 N U16
+    VAR W U16 0
+    VAR C BYTE 0
+    WHILE NE N 0
+        LOAD C P 0
+        IF LT C 128
+            ADD W 1
+        ELSE
+            IF LT 191 C
+                ADD W 1
+            END
+        END
+        ADD P 1
+        SUB N 1
+    END
+    RETURN W
+END
+
+
+DEFINE KEEP_VISIBLE
+    VAR ENDV U16 0
+    IF LT CUR TOPV
+        SET TOPV CUR
+    END
+    SET ENDV TOPV
+    ADD ENDV DEPTH
+    IF LE ENDV CUR
+        SET TOPV CUR
+        ADD TOPV 1
+        SUB TOPV DEPTH
+    END
+    RETURN
+END
+
+; Validate IDs and every cell before making the page active. On rejected
+; storage blank the previous page, since the caller may reuse its arrays.
+DEFINE REJECT U16 CODE U16
+    SET NUM 0
+    SET FLAGS 0
+    SET CUR 0
+    SET TOPV 0
+    SET REPAINT 1
+    IF EQ STATE 2
+        SET STATE 1
+    END
+    IF EQ STATE 3
+        SET STATE 4
+    END
+    RETURN CODE
+END
+
+DEFINE PAGE U16 IDS U32 N U16 F U16 WANTED U32
+    VAR I U16 0
+    VAR J U16 0
+    VAR Q U32 0
+    VAR P U32 0
+    VAR V U32 0
+    VAR PREV U32 0
+    VAR L U16 0
+    VAR CAP U16 0
+    VAR PICK U16 0
+    VAR ERR U16 0
+    IF EQ STATE 0
+        RETURN 1
+    END
+    IF EQ NC 0
+        RETURN 1
+    END
+    IF LT 32 N
+        CALL ERR REJECT 4
+        RETURN ERR
+    END
+    IF LT 3 F
+        CALL ERR REJECT 3
+        RETURN ERR
+    END
+    IF NE N 0
+        IF EQ IDS 0
+            CALL ERR REJECT 6
+            RETURN ERR
+        END
+    END
+    SET Q IDS
+    WHILE LT I N
+        LOAD V Q 0
+        IF EQ V 0
+            CALL ERR REJECT 3
+            RETURN ERR
+        END
+        SET J 0
+        WHILE LT J I
+            LOAD PREV KEYS J
+            IF EQ V PREV
+                CALL ERR REJECT 3
+                RETURN ERR
+            END
+            ADD J 1
+        END
+        IF EQ V WANTED
+            SET PICK I
+        END
+        STORE KEYS I V
+        ADD Q 4
+        ADD I 1
+    END
+    SET I 0
+    WHILE LT I NC
+        LOAD CAP STRIDES I
+        SET J 0
+        WHILE LE J N
+            CALL P SLOT I J
+            CALL L MEASURE P CAP
+            IF EQ L 256
+                CALL ERR REJECT 6
+                RETURN ERR
+            END
+            ADD J 1
+        END
+        ADD I 1
+    END
+    SET NUM N
+    SET FLAGS F
+    SET CUR PICK
+    SET TOPV 0
+    CALL KEEP_VISIBLE
+    SET REPAINT 1
+    IF LT STATE 3
+        SET STATE 2
+    ELSE
+        SET STATE 3
+    END
+    RETURN 0
+END
+
+DEFINE SELECT_ID U16 ID U32
+    VAR I U16 0
+    VAR V U32 0
+    WHILE LT I NUM
+        LOAD V KEYS I
+        IF EQ V ID
+            SET CUR I
+            CALL KEEP_VISIBLE
+            RETURN 0
+        END
+        ADD I 1
+    END
+    RETURN 3
+END
+DEFINE SELECTED U32
+    VAR V U32 0
+    IF NE NUM 0
+        LOAD V KEYS CUR
+    END
+    RETURN V
+END
+DEFINE ROW_INDEX U16
+    IF EQ NUM 0
+        RETURN 65535
+    END
+    RETURN CUR
+END
+DEFINE TOP_ROW U16
+    RETURN TOPV
+END
+DEFINE ROW_COUNT U16
+    RETURN NUM
+END
+DEFINE TOTAL_WIDTH U16
+    IF NE STATE 2
+        RETURN 0
+    END
+    RETURN WIDTHV
+END
+DEFINE TOTAL_HEIGHT U16
+    VAR H U16 0
+    IF NE STATE 2
+        RETURN 0
+    END
+    SET H DEPTH
+    ADD H 1
+    RETURN H
+END
+DEFINE ATTACH U16
+    IF NE STATE 2
+        RETURN 1
+    END
+    SET STATE 3
+    RETURN 0
+END
+
+; 8 Move, 9 Pick, 10 Previous page, 11 Next page.
+DEFINE NAVIGATE U16 K U16
+    VAR OLD U16 0
+    VAR J U16 0
+    IF NE STATE 3
+        RETURN 0
+    END
+    IF EQ K 75
+        IF EQ FLAGS 1
+            RETURN 10
+        END
+        IF EQ FLAGS 3
+            RETURN 10
+        END
+        RETURN 0
+    END
+    IF EQ K 78
+        IF LE 2 FLAGS
+            RETURN 11
+        END
+        RETURN 0
+    END
+    IF EQ NUM 0
+        RETURN 0
+    END
+    IF EQ K 40
+        RETURN 9
+    END
+    IF EQ K 88
+        RETURN 9
+    END
+    SET OLD CUR
+    IF EQ K 74
+        SET CUR 0
+    END
+    IF EQ K 77
+        SET CUR NUM
+        SUB CUR 1
+    END
+    IF EQ K 82
+        IF NE CUR 0
+            SUB CUR 1
+        END
+    END
+    IF EQ K 81
+        SET J CUR
+        ADD J 1
+        IF LT J NUM
+            SET CUR J
+        END
+    END
+    IF NE CUR OLD
+        CALL KEEP_VISIBLE
+        RETURN 8
+    END
+    RETURN 0
+END
+DEFINE DIRTY U16
+    IF NE REPAINT 0
+        RETURN 1
+    END
+    IF NE CUR LASTCUR
+        RETURN 1
+    END
+    IF NE TOPV LASTTOP
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE PAD N U16
+    IF EQ IO 0
+        IF NE N 0
+            TERMINAL UTF8 IO SPACES N
+        END
+    END
+    RETURN
+END
+
+; U+002E repeated 3 times on clipping. No partial scalars.
+DEFINE DRAW_CELL C U16 SLOTNO U16
+    VAR P U32 0
+    VAR Q U32 0
+    VAR LEN U16 0
+    VAR W U16 0
+    VAR SIZE U16 0
+    VAR GAP U16 0
+    VAR SIDE U16 0
+    VAR CH BYTE 0
+    VAR CAP U16 0
+    CALL P SLOT C SLOTNO
+    LOAD CAP STRIDES C
+    LOAD W WIDTHS C
+    LOAD SIDE SIDES C
+    SET Q P
+    WHILE LT LEN CAP
+        LOAD CH Q 0
+        IF EQ CH 0
+            SET CAP LEN
+        ELSE
+            ADD LEN 1
+            ADD Q 1
+        END
+    END
+    IF NE CH 0
+        SET IO 6
+        RETURN
+    END
+    CALL SIZE CELLS P LEN
+    IF LT W SIZE
+        SUB W 3
+        WHILE LT W SIZE
+            SUB LEN 1
+            SUB Q 1
+            LOAD CH Q 0
+            IF LT CH 128
+                SUB SIZE 1
+            ELSE
+                IF LT 191 CH
+                    SUB SIZE 1
+                END
+            END
+        END
+        IF NE LEN 0
+            TERMINAL UTF8 IO P LEN
+        END
+        IF EQ IO 0
+            TERMINAL TEXT IO "..."
+        END
+        RETURN
+    END
+    SET GAP W
+    SUB GAP SIZE
+    IF NE SIDE 0
+        CALL PAD GAP
+    END
+    IF EQ IO 0
+        IF NE LEN 0
+            TERMINAL UTF8 IO P LEN
+        END
+    END
+    IF EQ SIDE 0
+        CALL PAD GAP
+    END
+    RETURN
+END
+
+; S=0 header. S=1..DEPTH physical viewport slot.
+DEFINE DRAW_ROW S U16
+    VAR Y U16 0
+    VAR IDX U16 0
+    VAR FG U16 7
+    VAR BG U16 0
+    VAR MARK U16 0
+    VAR C U16 0
+    VAR W U16 0
+    IF NE IO 0
+        RETURN
+    END
+    SET Y Y0
+    ADD Y S
+    IF EQ S 0
+        SET FG 0
+        SET BG 14
+    ELSE
+        SET IDX TOPV
+        ADD IDX S
+        SUB IDX 1
+        IF LT IDX NUM
+            IF EQ CUR IDX
+                SET MARK 1
+                SET FG 14
+                IF EQ STYLE 1
+                    SET FG 15
+                    SET BG 4
+                    SET MARK 2
+                END
+            END
+        END
+        ADD IDX 1
+    END
+    IF EQ STYLE 2
+        SET FG 8
+        SET BG 0
+    END
+    IF NE COLOR 0
+        TERMINAL COLORS IO FG BG
+        IF NE IO 0
+            RETURN
+        END
+    END
+    TERMINAL CURSOR IO Y X0
+    IF NE IO 0
+        RETURN
+    END
+    IF EQ STATE 4
+        CALL PAD WIDTHV
+        RETURN
+    END
+    IF LT NUM IDX
+        IF EQ NUM 0
+            IF EQ S 1
+                IF LE 11 WIDTHV
+                    TERMINAL TEXT IO "  (empty)  "
+                    SET W WIDTHV
+                    SUB W 11
+                    CALL PAD W
+                    RETURN
+                END
+            END
+        END
+        CALL PAD WIDTHV
+        RETURN
+    END
+    IF EQ MARK 2
+        TERMINAL TEXT IO "> "
+    ELSE
+        IF EQ MARK 1
+            TERMINAL TEXT IO "* "
+        ELSE
+            CALL PAD 2
+        END
+    END
+    WHILE LT C NC
+        IF NE C 0
+            CALL PAD 2
+        END
+        IF NE IO 0
+            RETURN
+        END
+        CALL DRAW_CELL C IDX
+        IF NE IO 0
+            RETURN
+        END
+        ADD C 1
+    END
+    RETURN
+END
+
+DEFINE PAINT U16 Y U16 X U16 FOCUS U16 HAS_COLORS U16
+    VAR S U16 0
+    VAR N U16 0
+    IF LT STATE 3
+        RETURN 1
+    END
+    SET Y0 Y
+    SET X0 X
+    SET STYLE FOCUS
+    SET COLOR HAS_COLORS
+    SET IO 0
+    IF NE REPAINT 0
+        CALL DRAW_ROW 0
+    END
+    IF NE TOPV LASTTOP
+        SET REPAINT 1
+    END
+    IF NE STYLE LASTSTYLE
+        SET REPAINT 1
+    END
+    IF NE REPAINT 0
+        SET S 1
+        WHILE LE S DEPTH
+            CALL DRAW_ROW S
+            ADD S 1
+        END
+    ELSE
+        IF NE LASTCUR CUR
+            SET S LASTCUR
+            SUB S TOPV
+            ADD S 1
+            CALL DRAW_ROW S
+            SET S CUR
+            SUB S TOPV
+            ADD S 1
+            CALL DRAW_ROW S
+        END
+    END
+    IF NE IO 0
+        RETURN 8
+    END
+    SET LASTCUR CUR
+    SET LASTTOP TOPV
+    SET LASTSTYLE STYLE
+    SET REPAINT 0
+    RETURN 0
+END

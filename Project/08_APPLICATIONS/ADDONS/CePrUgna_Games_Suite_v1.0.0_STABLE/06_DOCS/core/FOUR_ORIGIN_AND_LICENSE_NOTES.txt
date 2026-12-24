@@ -1,0 +1,13 @@
+Origin and license notes
+========================
+
+FOURAI 0.3.0 STABLE was written specifically for the CePrUgna project from the
+project-owned FOURAI 0.2.0 RC1 implementation and original changes made for this
+revision. No third-party Connect Four source, executable engine, opening book,
+solved-position database, solver table or copied game-specific implementation is
+embedded or adapted.
+
+General ideas such as minimax/negamax, alpha-beta pruning, transposition tables,
+move ordering, quiescence/forced-line search and gravity-aware evaluation are
+standard algorithmic techniques. This package contains its own CePr
+implementation of those ideas.

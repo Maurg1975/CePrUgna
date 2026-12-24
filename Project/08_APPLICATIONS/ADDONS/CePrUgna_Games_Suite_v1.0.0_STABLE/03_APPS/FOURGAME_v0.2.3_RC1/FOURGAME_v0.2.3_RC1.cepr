@@ -1,0 +1,233 @@
+; Buffered grid output, unchanged game logic
+; CePrUgna FOURGAME 0.2.2 STABLE
+; Interactive front-end for FOUR 0.1.0 RC1 + FOURAI 0.3.0 STABLE.
+; Entirely written in CePr.
+;
+; Human players:
+;   0 = computer vs computer
+;   1 = human vs computer (human chooses X or O)
+;   2 = human vs human
+
+DEFINE SHOW G U32
+    ARRAY ROWBUF BYTE 24 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    NL
+    LINE "    1 2 3 4 5 6 7"
+    SET Y 0
+    WHILE LT Y 6
+        SET I 0
+        SET X 0
+        WHILE LT X 4
+            STORE ROWBUF I 32
+            ADD I 1
+            ADD X 1
+        END
+        SET X 0
+        WHILE LT X 7
+            GRID FETCH V G X Y
+            SET CH 46
+            IF EQ V 1
+                SET CH 88
+            ELSE
+                IF EQ V 2
+                    SET CH 79
+                END
+            END
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT X 6
+                STORE ROWBUF I 32
+                ADD I 1
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    NL
+    RETURN
+END
+
+DEFINE INPUTMAX U16 MAX U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR LIMIT U16 0
+    SET LIMIT MAX
+    ADD LIMIT 1
+    WHILE LT MAX V
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        ELSE
+            IF LT V LIMIT
+                ; valid 0..MAX
+            ELSE
+                SET V 99
+            END
+        END
+        IF EQ V 99
+            WRITE "Enter a value from 0 to "
+            PRINT MAX 10
+            LINE "."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT17 U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 0
+    WHILE EQ V 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 0
+        ELSE
+            IF LT V 1
+                SET V 0
+            ELSE
+                IF LT V 8
+                    ; valid 1..7
+                ELSE
+                    SET V 0
+                END
+            END
+        END
+        IF EQ V 0
+            LINE "Enter a column from 1 to 7."
+        END
+    END
+    RETURN V
+END
+
+DEFINE SHOWMARK PLAYER U16
+    IF EQ PLAYER 1
+        WRITE "X"
+    ELSE
+        WRITE "O"
+    END
+    RETURN
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 42 0
+    VAR HUMANS U16 0
+    VAR HUMANMARK U16 1
+    VAR TURN U16 1
+    VAR STATE U16 0
+    VAR COL U16 0
+    VAR X U16 0
+    VAR OK U16 0
+    VAR HUMAN U16 0
+
+    LINE "CePrUgna FOUR"
+    LINE "Human players: 0, 1 or 2"
+    LINE "0 = computer vs computer"
+    LINE "1 = human vs computer; 2 = human vs human"
+    WRITE "Players: "
+    CALL HUMANS INPUTMAX 2
+    IF EQ HUMANS 99
+        NL
+        LINE "ERR INPUT"
+        RETURN
+    END
+
+    IF EQ HUMANS 1
+        LINE "Choose your mark: 1 = X, 2 = O"
+        WRITE "Mark: "
+        CALL HUMANMARK INPUTMAX 2
+        IF LT HUMANMARK 1
+            LINE "ERR INPUT"
+            RETURN
+        END
+    END
+
+    LINE "X starts."
+    FOUR START G BOARD
+    SET TURN 1
+    SET STATE 0
+
+    WHILE EQ STATE 0
+        CALL SHOW G
+        SET HUMAN 0
+        IF EQ HUMANS 2
+            SET HUMAN 1
+        ELSE
+            IF EQ HUMANS 1
+                IF EQ TURN HUMANMARK
+                    SET HUMAN 1
+                END
+            END
+        END
+
+        IF NZ HUMAN
+            WRITE "Player "
+            CALL SHOWMARK TURN
+            WRITE " - column (1-7): "
+            SET OK 0
+            WHILE EQ OK 0
+                CALL COL INPUT17
+                IF EQ COL 0
+                    NL
+                    LINE "ERR INPUT"
+                    RETURN
+                END
+                SET X COL
+                SUB X 1
+                FOUR DROP OK G X TURN
+                IF EQ OK 0
+                    LINE "Column full. Choose another column."
+                    WRITE "Column (1-7): "
+                END
+            END
+        ELSE
+            WRITE "Computer "
+            CALL SHOWMARK TURN
+            LINE " thinking..."
+            FOURAI AUTO COL G TURN
+            IF LT COL 7
+                WRITE "Computer "
+                CALL SHOWMARK TURN
+                WRITE " plays column "
+                ADD COL 1
+                PRINT COL 10
+                NL
+            ELSE
+                LINE "ERR AI"
+                RETURN
+            END
+        END
+
+        FOUR STATE STATE G
+        IF EQ STATE 0
+            FOUR NEXT TURN TURN
+        END
+    END
+
+    CALL SHOW G
+    IF EQ STATE 3
+        LINE "Draw."
+    ELSE
+        WRITE "Player "
+        CALL SHOWMARK STATE
+        LINE " wins."
+    END
+    RETURN
+END

@@ -1,0 +1,13 @@
+CePrUgna INTERNATIONAL v0.1.1 RC1 - copyright / licence note
+=============================================================
+
+The implementation source and AI in this package were written specifically for
+CePrUgna. No third-party draughts-engine source code is incorporated.
+
+The International Draughts rules are treated as factual game constraints. FMJD
+rule descriptions are used as the correctness reference, but no federation
+software, source code, tables or rule document is bundled or copied into the
+implementation.
+
+The names "International Draughts" and "Dama Internazionale" are used
+descriptively to identify the traditional game variant.

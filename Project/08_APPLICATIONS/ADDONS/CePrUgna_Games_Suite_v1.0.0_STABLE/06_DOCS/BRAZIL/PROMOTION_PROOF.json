@@ -1,0 +1,78 @@
+{
+  "status": "PASS",
+  "candidateTangModule": {
+    "bytes": 32216,
+    "sum16": "0x5BA9",
+    "sha256": "2cec6762586389fab4c8db25f9105073ba08e7236361a39b656322fe759cbb57"
+  },
+  "stableModule": {
+    "bytes": 32219,
+    "sum16": "0x5BC6",
+    "sha256": "dc4b4c3cccc3ea7d061c6a5cb9c8c240470e133e38cc095238ae592b7f995da3",
+    "picAudit": {
+      "status": "PASS",
+      "symbolicChecks": 11621,
+      "warnings": [],
+      "fixedSymbols": []
+    },
+    "warnings": [],
+    "load": "LOAD 32219 0x5BC6",
+    "compileStats": {
+      "sourceOperations": 581,
+      "blocks": 136,
+      "conditions": 119,
+      "compilerLibraries": [
+        "BRAZIL",
+        "BRAZILAI",
+        "BRAZILDRAW",
+        "CMP",
+        "CONSOLE",
+        "DATA",
+        "FLOW",
+        "FUNC",
+        "MATH",
+        "MEM",
+        "TEXT"
+      ],
+      "runtimeLibraries": [
+        "BRAZIL",
+        "BRAZILAI",
+        "BRAZILDRAW"
+      ],
+      "peepholeRemoved": 17,
+      "directAbiCalls": 133,
+      "branchFusions": 119,
+      "readOccurrences": 4,
+      "stackRelativeStores": 234,
+      "stackRelativeLoads": 249,
+      "constantMulLowered": 3,
+      "readHelperCalls": 4,
+      "sharedReadHelpers": 1,
+      "constants": 0,
+      "variables": 0,
+      "arrays": 0,
+      "localVariables": 82,
+      "localArrays": 6,
+      "allocatableScopes": 17,
+      "functions": 17,
+      "stringLiterals": 84
+    },
+    "linkedPackages": [
+      "BRAZILGAME",
+      "BRAZIL",
+      "BRAZILAI",
+      "BRAZILDRAW",
+      "GRID"
+    ]
+  },
+  "componentSemanticAssemblyIdentity": {
+    "BRAZIL_0.1.0": true,
+    "BRAZILAI_0.1.1": true,
+    "BRAZILDRAW_0.1.0": true
+  },
+  "gameSourceFunctionalChanges": "none; only RC/STABLE status comments and displayed version banner changed",
+  "candidateTangAcceptance": "PASS: complete 0-player White Hard / Black Medium game ended White win on Tang",
+  "candidateBrowserAcceptance": "PASS: user confirmed v0.1.2 RC2 corrected standalone Browser works",
+  "stableBrowserBuild": "PASS: byte-identical to stable canonical module",
+  "stableEmulatorSmoke": "PASS: OS Shell 0.9.0 loads module; 0-player Hard/Medium reaches Computer White thinking; ILL=0; FAULT_LOCK=false"
+}

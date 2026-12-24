@@ -1,0 +1,7 @@
+REM "CePrUgna English draughts / American checkers interactive game STABLE"
+MODULE CHECKERSGAME
+VERSION 0 1 1
+USE GRID 0.2.2
+USE CHECKERS 0.1.0
+USE CHECKERSAI 0.1.0
+COMMAND RUN RUN

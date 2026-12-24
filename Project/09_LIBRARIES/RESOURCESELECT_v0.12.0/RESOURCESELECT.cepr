@@ -1,0 +1,3339 @@
+; RESOURCESELECT 0.12.0 RC2 - explicit catalog selection, including Boolean expressions.
+; Baseline SEARCH and FILE only. No application launch or local content/index algorithm.
+ARRAY EVENTS BYTE 255 0
+ARRAY FILTERBUF BYTE 249 0
+ARRAY QUERYBUF BYTE 249 0
+ARRAY APPBUF BYTE 249 0
+ARRAY ANSWER BYTE 161 0
+ARRAY METAKEY BYTE 97 0
+VAR MODE U16 0
+VAR MENU_MODE U16 0
+VAR NAV_MODE U16 0
+VAR VIEWFLAGS U16 3
+VAR NAV_ROW U16 0
+VAR NAV_KEY U16 0
+VAR NAV_IO U16 0
+VAR NAV_VIS_MANAGED U16 0
+ARRAY RBUF BYTE 161 0
+ARRAY DETAIL_CURSOR BYTE 161 0
+ARRAY BROWSE_LABEL BYTE 161 0
+ARRAY IDS U32 60 0
+VAR PAGE_LIMIT U16 8
+VAR LABEL_LIMIT U16 64
+VAR INFO_MODE U16 0
+VAR NAME_DELETED U16 0
+VAR TYPE_LIMIT U16 24
+VAR DESC_LIMIT U16 64
+VAR SUB_LIMIT U16 24
+VAR ROW_BUDGET U16 0
+VAR DETAIL_SUB_PAGE U16 1
+VAR DETAIL_META_PAGE U16 1
+ARRAY TOKENWORD BYTE 16 0
+ARRAY DECPLACES U32 10 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ST U16 0
+VAR ACCEPTED U16 0
+VAR REMOTE U16 0xFFFF
+VAR ERR U16 0
+VAR RESULT U16 0
+VAR SELECTED U32 0
+VAR OWN_GEOMETRY U16 0
+VAR HOST_COLS U16 0
+VAR HOST_ROWS U16 0
+VAR FLEN U16 0
+VAR QLEN U16 0
+VAR CURSOR U32 0
+VAR NEXTCURSOR U32 0
+VAR PAGE U32 0
+VAR CNT U16 0
+VAR CHOICE U16 0
+VAR VALID U16 0
+VAR RID U32 0
+VAR I U16 0
+VAR TEMP U16 0
+VAR FILTERSTR STR 0
+VAR QUERYSTR STR 0
+
+; Validate UTF-8 bytes, reject control bytes (including ESC). NUL is STR terminator.
+; Native selector. Only the active form consumes decoded INPUT events.
+VAR COLS_UI U16 0
+VAR ROWS_UI U16 0
+VAR WIDE U16 0
+VAR OPENED U16 0
+VAR UI U16 0
+VAR ACT U16 0
+VAR KEYCODE U16 0
+VAR TEXTCHAR U16 0
+VAR FIELD_ID U16 0
+VAR CHOSEN U32 0
+VAR SAVED_ID U32 0
+VAR SAVED_PAGE U32 0
+VAR SAVED_NEXT U32 0
+VAR SAVED_NEXT_PAGE U32 0
+ARRAY ID_TEXT BYTE 156 0
+ARRAY NAMES BYTE 2093 0
+ARRAY KINDS BYTE 1677 0
+ARRAY SIZES BYTE 156 0
+ARRAY DESCS BYTE 1548 0
+ARRAY TOPICS BYTE 1344 0
+ARRAY TEMPBUF BYTE 180 0
+ARRAY TITLEBUF BYTE 80 0
+ARRAY MENU_IDS U32 7 0
+VAR USER_ID U32 0
+
+DEFINE UTFOK U16 PTR U32 SIZE U16
+    VAR POS U16 0
+    VAR C BYTE 0
+    VAR D BYTE 0
+    VAR NEED U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    WHILE LT POS SIZE
+        LOAD C PTR 0
+        ADD PTR 1
+        ADD POS 1
+        IF LT C 32
+            RETURN 0
+        END
+        IF EQ C 127
+            RETURN 0
+        END
+        IF LE 128 C
+            IF LT C 194
+                RETURN 0
+            END
+            SET NEED 1
+            IF LE 224 C
+                SET NEED 2
+            END
+            IF LE 240 C
+                SET NEED 3
+            END
+            IF LE 245 C
+                RETURN 0
+            END
+            SET LO 128
+            SET HI 191
+            IF EQ C 224
+                SET LO 160
+            END
+            IF EQ C 237
+                SET HI 159
+            END
+            IF EQ C 240
+                SET LO 144
+            END
+            IF EQ C 244
+                SET HI 143
+            END
+            WHILE NE NEED 0
+                IF LE SIZE POS
+                    RETURN 0
+                END
+                LOAD D PTR 0
+                ADD PTR 1
+                IF LT D LO
+                    RETURN 0
+                END
+                IF LT HI D
+                    RETURN 0
+                END
+                SET LO 128
+                SET HI 191
+                ADD POS 1
+                SUB NEED 1
+            END
+        END
+    END
+    RETURN 1
+END
+
+; Only structural keywords outside JSON strings, balanced parentheses and quotes.
+; No evaluation or search here. Remote parser validates the complete expression.
+DEFINE FILTEROK U16
+    VAR POS U16 0
+    VAR C U16 0
+    VAR QUOTED U16 0
+    VAR ESCAPED U16 0
+    VAR DEPTH U16 0
+    VAR N U16 0
+    VAR CMP U16 0
+    VAR ALPHA U16 0
+    WHILE LT POS FLEN
+        LOAD C FILTERBUF POS
+        ADD POS 1
+        IF EQ QUOTED 1
+            IF EQ ESCAPED 1
+                SET ESCAPED 0
+            ELSE
+                IF EQ C 92
+                    SET ESCAPED 1
+                ELSE
+                    IF EQ C 34
+                        SET QUOTED 0
+                    END
+                END
+            END
+        ELSE
+            IF EQ C 34
+                SET QUOTED 1
+            ELSE
+                IF EQ C 40
+                    ADD DEPTH 1
+                ELSE
+                    IF EQ C 41
+                        IF EQ DEPTH 0
+                            RETURN 0
+                        END
+                        SUB DEPTH 1
+                    ELSE
+                        SET ALPHA 0
+                        IF LE 65 C
+                            IF LE C 90
+                                SET ALPHA 1
+                            END
+                        END
+                        IF LE 97 C
+                            IF LE C 122
+                                SET ALPHA 1
+                            END
+                        END
+                        IF EQ ALPHA 1
+                            SET N 0
+                            WHILE EQ ALPHA 1
+                                IF LE 15 N
+                                    RETURN 0
+                                END
+                                IF LE 65 C
+                                    IF LE C 90
+                                        ADD C 32
+                                    END
+                                END
+                                STORE TOKENWORD N C TRUNCATE
+                                ADD N 1
+                                SET ALPHA 0
+                                IF LT POS FLEN
+                                    LOAD C FILTERBUF POS
+                                    IF LE 65 C
+                                        IF LE C 90
+                                            SET ALPHA 1
+                                        END
+                                    END
+                                    IF LE 97 C
+                                        IF LE C 122
+                                            SET ALPHA 1
+                                        END
+                                    END
+                                    IF EQ ALPHA 1
+                                        ADD POS 1
+                                    END
+                                END
+                            END
+                            STORE TOKENWORD N 0
+                            CALL CMP KEYWORDOK
+                            IF EQ CMP 0
+                                RETURN 0
+                            END
+                        ELSE
+                            ; Permit only grammar punctuation and decimal digits outside quotes.
+                            IF NE C 32
+                                IF NE C 58
+                                    IF NE C 61
+                                        IF NE C 45
+                                            IF NE C 46
+                                                IF LT C 48
+                                                    RETURN 0
+                                                END
+                                                IF LT 57 C
+                                                    RETURN 0
+                                                END
+                                            END
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    IF NE QUOTED 0
+        RETURN 0
+    END
+    IF NE DEPTH 0
+        RETURN 0
+    END
+    RETURN 1
+END
+DEFINE KEYWORDOK U16
+    VAR C U16 0
+    TEXT COMPARE C TOKENWORD "name"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "subject"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "meta"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "package"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "id"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "and"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "or"
+    IF EQ C 0
+        RETURN 1
+    END
+    TEXT COMPARE C TOKENWORD "not"
+    IF EQ C 0
+        RETURN 1
+    END
+    RETURN 0
+END
+
+DEFINE APPEND_BYTE B U16
+    IF LT QLEN 247
+        STORE QUERYBUF QLEN B TRUNCATE
+        ADD QLEN 1
+        STORE QUERYBUF QLEN 0
+    ELSE
+        SET VALID 0
+    END
+    RETURN
+END
+DEFINE APPEND_TEXT T STR
+    VAR P U32 0
+    VAR B BYTE 0
+    TEXT TEXTCOPY APPBUF T TEMP
+    IF NE TEMP 0
+        SET VALID 0
+        RETURN
+    END
+    SET P APPBUF
+    LOAD B P 0
+    WHILE NE B 0
+        CALL APPEND_BYTE B
+        ADD P 1
+        LOAD B P 0
+    END
+    RETURN
+END
+DEFINE PREFIX
+    SET QLEN 0
+    SET VALID 1
+    STORE QUERYBUF 0 0
+    IF NE FLEN 0
+        CALL APPEND_BYTE 40
+        CALL APPEND_TEXT FILTERSTR
+        CALL APPEND_TEXT ") AND "
+    END
+    RETURN
+END
+DEFINE APPEND_QUOTED T U32 SIZE U16
+    VAR PTR U32 0
+    VAR P U16 0
+    VAR B BYTE 0
+    SET PTR T
+    CALL APPEND_BYTE 34
+    WHILE LT P SIZE
+        LOAD B PTR 0
+        IF EQ B 34
+            CALL APPEND_BYTE 92
+        END
+        IF EQ B 92
+            CALL APPEND_BYTE 92
+        END
+        CALL APPEND_BYTE B
+        ADD PTR 1
+        ADD P 1
+    END
+    CALL APPEND_BYTE 34
+    RETURN
+END
+; Validate unsigned nonzero decimal before sending it to the existing parser.
+DEFINE DECIMAL_OK U16 SIZE U16
+    VAR P U16 0
+    VAR B U16 0
+    VAR MAXDIG BYTE 0
+    VAR LESS U16 0
+    VAR PTR U32 0
+    IF EQ SIZE 0
+        RETURN 0
+    END
+    IF LT 10 SIZE
+        RETURN 0
+    END
+    LOAD B ANSWER 0
+    IF EQ B 48
+        RETURN 0
+    END
+    TEXT TEXTCOPY APPBUF "4294967295" TEMP
+    SET PTR APPBUF
+    WHILE LT P SIZE
+        LOAD B ANSWER P
+        IF LT B 48
+            RETURN 0
+        END
+        IF LT 57 B
+            RETURN 0
+        END
+        IF EQ SIZE 10
+            LOAD MAXDIG PTR 0
+            IF EQ LESS 0
+                IF LT MAXDIG B
+                    RETURN 0
+                END
+                IF LT B MAXDIG
+                    SET LESS 1
+                END
+            END
+        END
+        ADD PTR 1
+        ADD P 1
+    END
+    RETURN 1
+END
+; Raw advanced input must not close the enclosing group. JSON quote/escape
+; boundaries match the baseline lexer for valid strings. No semantic parser here.
+DEFINE EXPRESSION_BOUNDARY U16 SIZE U16
+    VAR POS U16 0
+    VAR C U16 0
+    VAR QUOTED U16 0
+    VAR ESCAPED U16 0
+    VAR DEPTH U16 0
+    VAR NONSPACE U16 0
+    WHILE LT POS SIZE
+        LOAD C ANSWER POS
+        ADD POS 1
+        IF NE C 32
+            SET NONSPACE 1
+        END
+        IF EQ QUOTED 1
+            IF EQ ESCAPED 1
+                SET ESCAPED 0
+            ELSE
+                IF EQ C 92
+                    SET ESCAPED 1
+                ELSE
+                    IF EQ C 34
+                        SET QUOTED 0
+                    END
+                END
+            END
+        ELSE
+            IF EQ C 34
+                SET QUOTED 1
+            ELSE
+                IF EQ C 40
+                    ADD DEPTH 1
+                ELSE
+                    IF EQ C 41
+                        IF EQ DEPTH 0
+                            RETURN 0
+                        END
+                        SUB DEPTH 1
+                    END
+                END
+            END
+        END
+    END
+    IF NE QUOTED 0
+        RETURN 0
+    END
+    IF NE DEPTH 0
+        RETURN 0
+    END
+    RETURN NONSPACE
+END
+DEFINE BUILD_QUERY U16
+    VAR N U16 0
+    VAR K U16 0
+    VAR GOOD U16 0
+    VAR P U16 0
+    VAR C U16 0
+    TEXT LENGTH N ANSWER
+    CALL GOOD UTFOK ANSWER N
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    CALL PREFIX
+    IF EQ MODE 0
+        IF EQ N 0
+            CALL APPEND_TEXT "(id:1 OR NOT id:1)"
+        ELSE
+            CALL APPEND_TEXT "name:"
+            CALL APPEND_QUOTED ANSWER N
+        END
+    END
+    IF EQ MODE 1
+        IF EQ N 0
+            RETURN 0
+        END
+        IF LT 128 N
+            RETURN 0
+        END
+        SET P 0
+        WHILE LT P N
+            LOAD C ANSWER P
+            IF NE C 32
+                SET GOOD 2
+            END
+            ADD P 1
+        END
+        IF NE GOOD 2
+            RETURN 0
+        END
+        CALL APPEND_TEXT "subject:"
+        CALL APPEND_QUOTED ANSWER N
+    END
+    IF EQ MODE 2
+        IF LT 128 N
+            RETURN 0
+        END
+        TEXT LENGTH K METAKEY
+        CALL APPEND_TEXT "meta:"
+        CALL APPEND_QUOTED METAKEY K
+        CALL APPEND_BYTE 61
+        CALL APPEND_QUOTED ANSWER N
+    END
+    IF EQ MODE 5
+        IF EQ N 0
+            RETURN 0
+        END
+        SET P 0
+        WHILE LT P N
+            LOAD C ANSWER P
+            IF NE C 32
+                SET GOOD 2
+            END
+            ADD P 1
+        END
+        IF NE GOOD 2
+            RETURN 0
+        END
+        CALL APPEND_TEXT "content:"
+        CALL APPEND_QUOTED ANSWER N
+    END
+    IF EQ MODE 6
+        CALL GOOD EXPRESSION_BOUNDARY N
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        CALL APPEND_BYTE 40
+        SET QUERYSTR ANSWER
+        CALL APPEND_TEXT QUERYSTR
+        CALL APPEND_BYTE 41
+    END
+    IF EQ MODE 3
+        CALL GOOD DECIMAL_OK N
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        CALL APPEND_TEXT "package:"
+        SET QUERYSTR ANSWER
+        CALL APPEND_TEXT QUERYSTR
+    END
+    IF EQ MODE 4
+        CALL GOOD DECIMAL_OK N
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        CALL APPEND_TEXT "id:"
+        SET QUERYSTR ANSWER
+        CALL APPEND_TEXT QUERYSTR
+    END
+    RETURN VALID
+END
+DEFINE ID_QUERY U16 ID U32
+    VAR VALUE U32 0
+    VAR PLACE U32 0
+    VAR POS U16 0
+    VAR DIG U16 0
+    VAR SHOW U16 0
+    SET VALUE ID
+    CALL PREFIX
+    CALL APPEND_TEXT "id:"
+    WHILE LT POS 10
+        LOAD PLACE DECPLACES POS
+        SET DIG 0
+        WHILE LE PLACE VALUE
+            SUB VALUE PLACE
+            ADD DIG 1
+        END
+        IF NE DIG 0
+            SET SHOW 1
+        END
+        IF EQ POS 9
+            SET SHOW 1
+        END
+        IF EQ SHOW 1
+            ADD DIG 48
+            CALL APPEND_BYTE DIG
+        END
+        ADD POS 1
+    END
+    RETURN VALID
+END
+DEFINE WAIT_REPLY U16 MODE U16
+    SET REMOTE 0xFFFF
+    IF NE ST 0
+        SET ERR 3
+        RETURN 0
+    END
+    WHILE EQ 1 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            SET ERR 3
+            RETURN 0
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                SET ERR 3
+                RETURN 0
+            END
+        END
+        IF EQ MODE 1
+            SEARCH ACCEPT ACCEPTED EVENTS EP OP LEN
+        ELSE
+            FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        END
+        IF EQ ACCEPTED 2
+            SET ERR 4
+            RETURN 0
+        END
+        IF EQ ACCEPTED 1
+            IF EQ MODE 1
+                SEARCH STATUS REMOTE
+            ELSE
+                FILE STATUS REMOTE
+            END
+            IF NE REMOTE 0
+                SET ERR 5
+                RETURN 0
+            END
+            RETURN 1
+        END
+    END
+    RETURN 0
+END
+DEFINE DISPLAY_SETUP
+    VAR COLS U16 0
+    VAR ROWS U16 0
+    VAR TS U16 0
+    SET PAGE_LIMIT 8
+    SET DETAIL_SUB_PAGE 1
+    SET DETAIL_META_PAGE 1
+    SET LABEL_LIMIT 64
+    SET INFO_MODE 0
+    SET TYPE_LIMIT 24
+    SET DESC_LIMIT 64
+    SET SUB_LIMIT 24
+    IF EQ OWN_GEOMETRY 1
+        SET COLS HOST_COLS
+        SET ROWS HOST_ROWS
+    ELSE
+        TERMINAL FORGET
+        IF EQ NAV_MODE 1
+            TERMINAL QUERY_UI TS
+        ELSE
+            TERMINAL QUERY TS
+        END
+        IF NE TS 0
+            SET NAV_MODE 0
+            RETURN
+        END
+        TERMINAL COLUMNS COLS
+        TERMINAL ROWS ROWS
+    END
+    IF EQ NAV_MODE 1
+        IF LT COLS 80
+            SET NAV_MODE 0
+        END
+        IF LT ROWS 30
+            SET NAV_MODE 0
+        END
+        IF EQ NAV_MODE 1
+            TERMINAL CURSOR TS 0 0
+            IF NE TS 0
+                SET NAV_MODE 0
+            END
+        END
+    END
+    SET COLS_UI COLS
+    SET ROWS_UI ROWS
+    SET WIDE COLS
+    IF LT 170 WIDE
+        SET WIDE 170
+    END
+    SUB WIDE 4
+    ; Detail screen groups records but preserves one-record wire reads.
+    ; Subject <=128 bytes (3 lines); metadata key <=96 and value <=128
+    ; (2+3 lines), at the existing 64-byte wrap. Reserve six rows.
+    IF LE 80 COLS
+        IF LE 16 ROWS
+            SET ROW_BUDGET ROWS
+            SUB ROW_BUDGET 6
+            IF LT 60 ROW_BUDGET
+                SET ROW_BUDGET 60
+            END
+            SET DETAIL_SUB_PAGE 0
+            WHILE LE 3 ROW_BUDGET
+                SUB ROW_BUDGET 3
+                ADD DETAIL_SUB_PAGE 1
+            END
+            SET ROW_BUDGET ROWS
+            SUB ROW_BUDGET 6
+            IF LT 60 ROW_BUDGET
+                SET ROW_BUDGET 60
+            END
+            SET DETAIL_META_PAGE 0
+            WHILE LE 5 ROW_BUDGET
+                SUB ROW_BUDGET 5
+                ADD DETAIL_META_PAGE 1
+            END
+        END
+    END
+    ; At ordinary geometries, reserve three lines per result. Small or unknown
+    ; terminal keeps the compact legacy view. Page size frozen for the session.
+    IF LE 64 COLS
+        IF LE 20 ROWS
+            SET INFO_MODE 1
+            IF LT COLS 80
+                SET DESC_LIMIT 50
+                SET SUB_LIMIT 18
+            END
+            IF LE 120 COLS
+                SET SUB_LIMIT 48
+                SET TYPE_LIMIT 48
+            END
+        END
+    END
+    IF EQ INFO_MODE 1
+        ; Reserve ID, brackets and two optional ellipses (24 bytes total).
+        SUB COLS TYPE_LIMIT
+        SUB COLS 24
+        IF LT COLS LABEL_LIMIT
+            SET LABEL_LIMIT COLS
+        END
+    ELSE
+        IF LE 20 COLS
+            SUB COLS 16
+            IF LT COLS LABEL_LIMIT
+                SET LABEL_LIMIT COLS
+            END
+        END
+    END
+    IF LE 10 ROWS
+        SUB ROWS 8
+        IF EQ INFO_MODE 1
+            SET ROW_BUDGET ROWS
+            IF LT 180 ROW_BUDGET
+                SET ROW_BUDGET 180
+            END
+            SET PAGE_LIMIT 0
+            WHILE LE 3 ROW_BUDGET
+                SUB ROW_BUDGET 3
+                ADD PAGE_LIMIT 1
+            END
+        ELSE
+            IF LT 60 ROWS
+                SET ROWS 60
+            END
+            SET PAGE_LIMIT ROWS
+        END
+    END
+    IF EQ NAV_MODE 1
+        ; Twelve results fit in 30 rows, including preview and commands.
+        SET PAGE_LIMIT 12
+    END
+    RETURN
+END
+DEFINE FETCH U16
+    VAR GOOD U16 0
+    VAR IDX U16 0
+    VAR ID U32 0
+    SET QUERYSTR QUERYBUF
+    SEARCH QUERY_VIEW ST QUERYSTR CURSOR PAGE_LIMIT VIEWFLAGS
+    CALL GOOD WAIT_REPLY 1
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    SEARCH COUNT CNT
+    SEARCH NEXT NEXTCURSOR
+    WHILE LT IDX CNT
+        SEARCH ID ID IDX
+        STORE IDS IDX ID
+        ADD IDX 1
+    END
+    RETURN 1
+END
+DEFINE BUILD_LABEL U16 COUNT U16
+    VAR READP U16 0
+    VAR WRITEP U16 0
+    VAR NEED U16 0
+    VAR P U16 0
+    VAR TESTP U16 0
+    VAR CODE_BYTES U16 0
+    VAR J U16 0
+    VAR BAD U16 0
+    VAR LO U16 128
+    VAR HI U16 191
+    VAR C BYTE 0
+    VAR D BYTE 0
+    WHILE LT READP COUNT
+        IF LT WRITEP LABEL_LIMIT
+            LOAD C RBUF READP
+            IF EQ C 10
+                SET READP COUNT
+            ELSE
+                IF EQ C 13
+                    SET READP COUNT
+                ELSE
+                    IF LT C 128
+                        IF LT C 32
+                            SET C 63
+                        END
+                        IF EQ C 127
+                            SET C 63
+                        END
+                        STORE BROWSE_LABEL WRITEP C
+                        ADD WRITEP 1
+                        ADD READP 1
+                    ELSE
+                        SET NEED 0
+                        SET BAD 0
+                        IF LT C 194
+                            SET BAD 1
+                        ELSE
+                            IF LT C 224
+                                SET NEED 1
+                            ELSE
+                                IF LT C 240
+                                    SET NEED 2
+                                ELSE
+                                    IF LT C 245
+                                        SET NEED 3
+                                    ELSE
+                                        SET BAD 1
+                                    END
+                                END
+                            END
+                        END
+                        SET CODE_BYTES NEED
+                        ADD CODE_BYTES 1
+                        SET P READP
+                        ADD P CODE_BYTES
+                        IF LT COUNT P
+                            SET BAD 1
+                        END
+                        SET P WRITEP
+                        ADD P CODE_BYTES
+                        IF LT LABEL_LIMIT P
+                            STORE BROWSE_LABEL WRITEP 0
+                            RETURN WRITEP
+                        END
+                        SET LO 128
+                        SET HI 191
+                        IF EQ C 224
+                            SET LO 160
+                        END
+                        IF EQ C 237
+                            SET HI 159
+                        END
+                        IF EQ C 240
+                            SET LO 144
+                        END
+                        IF EQ C 244
+                            SET HI 143
+                        END
+                        IF EQ BAD 0
+                            SET J 0
+                            WHILE LT J NEED
+                                SET TESTP READP
+                                ADD TESTP 1
+                                ADD TESTP J
+                                LOAD D RBUF TESTP
+                                IF LT D LO
+                                    SET BAD 1
+                                END
+                                IF LT HI D
+                                    SET BAD 1
+                                END
+                                SET LO 128
+                                SET HI 191
+                                ADD J 1
+                            END
+                        END
+                        IF EQ C 194
+                            IF LT D 160
+                                SET BAD 1
+                            END
+                        END
+                        IF EQ C 239
+                            IF EQ NEED 2
+                                IF EQ BAD 0
+                                    SET TESTP READP
+                                    ADD TESTP 1
+                                    LOAD D RBUF TESTP
+                                    IF EQ D 187
+                                        ADD TESTP 1
+                                        LOAD D RBUF TESTP
+                                        IF EQ D 191
+                                            SET BAD 1
+                                        END
+                                    END
+                                END
+                            END
+                        END
+                        IF EQ BAD 1
+                            STORE BROWSE_LABEL WRITEP 63
+                            ADD WRITEP 1
+                            ADD READP 1
+                        ELSE
+                            SET J 0
+                            WHILE LT J CODE_BYTES
+                                SET TESTP READP
+                                ADD TESTP J
+                                LOAD D RBUF TESTP
+                                STORE BROWSE_LABEL WRITEP D
+                                ADD WRITEP 1
+                                ADD J 1
+                            END
+                            ADD READP CODE_BYTES
+                        END
+                    END
+                END
+            END
+        ELSE
+            SET READP COUNT
+        END
+    END
+    STORE BROWSE_LABEL WRITEP 0
+    RETURN WRITEP
+END
+
+
+DEFINE PRINT_NAME U16 ID U32
+    VAR N U16 0
+    VAR COUNT U16 0
+    VAR GOOD U16 0
+    SET NAME_DELETED 0
+    FILE NAME_GET ST ID
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        ; A deleted entry can still be displayed by ID, but never selected unchecked.
+        IF EQ ERR 5
+            IF EQ REMOTE 2
+                SET NAME_DELETED 1
+                CONSOLE WRITE "[deleted]"
+                SET ERR 0
+                SET REMOTE 0xFFFF
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+    FILE NAME_DATA N RBUF 161
+    IF EQ N 0xFFFF
+        SET ERR 4
+        RETURN 0
+    END
+    IF EQ N 0
+        CONSOLE WRITE "[unnamed]"
+    ELSE
+        SET COUNT N
+        CALL N BUILD_LABEL N
+        CONSOLE WRITE BROWSE_LABEL
+        IF EQ INFO_MODE 1
+            IF LT N COUNT
+                CONSOLE WRITE "..."
+            END
+        END
+    END
+    RETURN 1
+END
+; Only catalog metadata is read. No content/preview or generated description.
+; All text goes through the same terminal-safe UTF-8 label builder as names.
+DEFINE PRINT_INFO_LABEL COUNT U16 LIMIT U16
+    VAR SAVED U16 0
+    VAR N U16 0
+    SET SAVED LABEL_LIMIT
+    SET LABEL_LIMIT LIMIT
+    CALL N BUILD_LABEL COUNT
+    SET LABEL_LIMIT SAVED
+    IF EQ N 0
+        CONSOLE WRITE "[empty]"
+    ELSE
+        CONSOLE WRITE BROWSE_LABEL
+    END
+    IF LT N COUNT
+        CONSOLE WRITE "..."
+    END
+    RETURN
+END
+; Display declared kind/MIME only; never infer from the filename or read content.
+DEFINE PRINT_TYPE U16 ID U32
+    VAR GOOD U16 0
+    VAR KIND U16 0
+    VAR N U16 0
+    VAR CMP U16 0
+    IF EQ NAME_DELETED 1
+        RETURN 1
+    END
+    FILE META_GET_TYPED ST ID "resource.kind"
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        IF NE ERR 5
+            RETURN 0
+        END
+        IF NE REMOTE 2
+            RETURN 0
+        END
+        SET ERR 0
+        SET REMOTE 0xFFFF
+    ELSE
+        FILE META_TYPE KIND
+        IF EQ KIND 0
+            FILE META_TYPED_TEXT N RBUF 161
+            IF EQ N 0xFFFF
+                SET ERR 4
+                RETURN 0
+            END
+            IF EQ N 7
+                TEXT COMPARE CMP RBUF "package"
+                IF EQ CMP 0
+                    CONSOLE WRITE " [PACKAGE]"
+                    RETURN 1
+                END
+            END
+        END
+    END
+    FILE META_GET_TYPED ST ID "content.type"
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        IF NE ERR 5
+            RETURN 0
+        END
+        IF NE REMOTE 2
+            RETURN 0
+        END
+        SET ERR 0
+        SET REMOTE 0xFFFF
+        CONSOLE WRITE " [type not set]"
+        RETURN 1
+    END
+    FILE META_TYPE KIND
+    IF NE KIND 0
+        CONSOLE WRITE " [type not text]"
+        RETURN 1
+    END
+    FILE META_TYPED_TEXT N RBUF 161
+    IF EQ N 0xFFFF
+        SET ERR 4
+        RETURN 0
+    END
+    IF EQ N 0
+        CONSOLE WRITE " [type empty]"
+        RETURN 1
+    END
+    CONSOLE WRITE " ["
+    CALL PRINT_INFO_LABEL N TYPE_LIMIT
+    CONSOLE WRITE "]"
+    RETURN 1
+END
+DEFINE PRINT_INFO U16 ID U32
+    VAR GOOD U16 0
+    VAR N U16 0
+    VAR KIND U16 0
+    VAR TOTAL U16 0
+    VAR MORE U16 0
+    VAR IDX U16 0
+    CONSOLE WRITE "  Desc: "
+    IF EQ NAME_DELETED 1
+        LINE "[deleted]"
+        LINE "  Subjects: [deleted]"
+        RETURN 1
+    END
+    FILE META_GET_TYPED ST ID "resource.description"
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        IF EQ ERR 5
+            IF EQ REMOTE 2
+                CONSOLE WRITE "[not set]"
+                SET ERR 0
+                SET REMOTE 0xFFFF
+            ELSE
+                RETURN 0
+            END
+        ELSE
+            RETURN 0
+        END
+    ELSE
+        FILE META_TYPE KIND
+        IF EQ KIND 0
+            FILE META_TYPED_TEXT N RBUF 161
+            IF EQ N 0xFFFF
+                SET ERR 4
+                RETURN 0
+            END
+            CALL PRINT_INFO_LABEL N DESC_LIMIT
+        ELSE
+            CONSOLE WRITE "[not text]"
+        END
+    END
+    NL
+    CONSOLE WRITE "  Subjects: "
+    FILE SUBJECT_LIST ST ID 2 ""
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        IF EQ ERR 5
+            IF EQ REMOTE 2
+                LINE "[unavailable]"
+                SET ERR 0
+                SET REMOTE 0xFFFF
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+    FILE SUBJECT_COUNT TOTAL
+    FILE SUBJECT_MORE MORE
+    IF LT 2 TOTAL
+        SET ERR 4
+        RETURN 0
+    END
+    IF EQ TOTAL 0
+        CONSOLE WRITE "[none]"
+    ELSE
+        WHILE LT IDX TOTAL
+            IF NE IDX 0
+                CONSOLE WRITE ", "
+            END
+            FILE SUBJECT_DATA N IDX RBUF 161
+            IF EQ N 0xFFFF
+                SET ERR 4
+                RETURN 0
+            END
+            CALL PRINT_INFO_LABEL N SUB_LIMIT
+            ADD IDX 1
+        END
+    END
+    IF NE MORE 0
+        CONSOLE WRITE " (+)"
+    END
+    NL
+    RETURN 1
+END
+; Detail text is printed in UTF-8-safe chunks, not shortened to list width.
+; ASCII control bytes become visible question marks; no raw terminal commands.
+DEFINE DETAIL_TEXT COUNT U16
+    VAR POS U16 0
+    VAR C BYTE 0
+    VAR N U16 0
+    VAR LEFT U16 0
+    VAR SRC U16 0
+    VAR SAVED U16 0
+    IF EQ COUNT 0
+        LINE "[empty]"
+        RETURN
+    END
+    WHILE LT POS COUNT
+        LOAD C RBUF POS
+        IF LT C 32
+            STORE RBUF POS 63
+        END
+        IF EQ C 127
+            STORE RBUF POS 63
+        END
+        ADD POS 1
+    END
+    SET SAVED LABEL_LIMIT
+    SET LABEL_LIMIT 64
+    WHILE NE COUNT 0
+        CALL N BUILD_LABEL COUNT
+        CONSOLE WRITE BROWSE_LABEL
+        NL
+        IF EQ N 0
+            SET LABEL_LIMIT SAVED
+            RETURN
+        END
+        SUB COUNT N
+        SET POS 0
+        SET SRC N
+        WHILE LT POS COUNT
+            LOAD C RBUF SRC
+            STORE RBUF POS C
+            ADD POS 1
+            ADD SRC 1
+        END
+    END
+    SET LABEL_LIMIT SAVED
+    RETURN
+END
+DEFINE DETAIL_MISSING U16
+    IF EQ ERR 5
+        IF EQ REMOTE 2
+            SET ERR 0
+            SET REMOTE 0xFFFF
+            RETURN 1
+        END
+    END
+    RETURN 0
+END
+DEFINE DETAIL_META U16 ID U32 KEY STR
+    VAR GOOD U16 0
+    VAR KIND U16 0
+    VAR N U16 0
+    FILE META_GET_TYPED ST ID KEY
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        CALL GOOD DETAIL_MISSING
+        IF EQ GOOD 1
+            LINE "[not set]"
+        END
+        RETURN GOOD
+    END
+    FILE META_TYPE KIND
+    IF EQ KIND 1
+        CONSOLE WRITE "[number] "
+    END
+    FILE META_TYPED_TEXT N RBUF 161
+    IF EQ N 0xFFFF
+        SET ERR 4
+        RETURN 0
+    END
+    CALL DETAIL_TEXT N
+    RETURN 1
+END
+; A single item per wire request keeps the existing cursor and payload bounds.
+; Several records are printed before a user-facing page prompt.
+; Cursor is copied before another FILE request overwrites the response buffer.
+DEFINE DETAIL_LIST U16 ID U32 KIND U16
+    VAR GOOD U16 0
+    VAR N U16 0
+    VAR TOTAL U16 0
+    VAR MORE U16 0
+    VAR CMD U16 0
+    VAR CMP U16 0
+    VAR CURSTR STR 0
+    VAR DISPLAYED U16 0
+    VAR LIMIT U16 1
+    SET LIMIT DETAIL_SUB_PAGE
+    IF EQ KIND 1
+        SET LIMIT DETAIL_META_PAGE
+    END
+    SET CURSTR DETAIL_CURSOR
+    STORE DETAIL_CURSOR 0 0
+    WHILE EQ 1 1
+        IF EQ DISPLAYED 0
+            IF EQ KIND 0
+                LINE "-- SUBJECTS --"
+            ELSE
+                LINE "-- METADATA --"
+            END
+        END
+        IF EQ KIND 0
+            FILE SUBJECT_LIST ST ID 1 CURSTR
+        ELSE
+            FILE META_LIST ST ID 1 CURSTR
+        END
+        CALL GOOD WAIT_REPLY 2
+        IF EQ GOOD 0
+            CALL GOOD DETAIL_MISSING
+            IF EQ GOOD 1
+                LINE "[unavailable]"
+            END
+            RETURN GOOD
+        END
+        IF EQ KIND 0
+            FILE SUBJECT_COUNT TOTAL
+            FILE SUBJECT_MORE MORE
+        ELSE
+            FILE KEY_COUNT TOTAL
+            FILE KEY_MORE MORE
+        END
+        IF LT 1 TOTAL
+            SET ERR 4
+            RETURN 0
+        END
+        IF EQ TOTAL 0
+            IF NE MORE 0
+                SET ERR 4
+                RETURN 0
+            END
+            LINE "[none or end of list]"
+            RETURN 1
+        END
+        IF EQ KIND 0
+            FILE SUBJECT_DATA N 0 RBUF 161
+        ELSE
+            FILE KEY_DATA N 0 RBUF 161
+        END
+        IF EQ N 0xFFFF
+            SET ERR 4
+            RETURN 0
+        END
+        IF EQ N 0
+            SET ERR 4
+            RETURN 0
+        END
+        TEXT COMPARE CMP RBUF DETAIL_CURSOR
+        IF EQ CMP 0
+            SET ERR 4
+            RETURN 0
+        END
+        TEXT TEXTCOPY DETAIL_CURSOR RBUF ST
+        IF NE ST 0
+            SET ERR 4
+            RETURN 0
+        END
+        CALL DETAIL_TEXT N
+        IF EQ KIND 1
+            CALL GOOD DETAIL_META ID CURSTR
+            IF EQ GOOD 0
+                RETURN 0
+            END
+        END
+        IF EQ MORE 0
+            LINE "[end of list]"
+            RETURN 1
+        END
+        ADD DISPLAYED 1
+        IF EQ DISPLAYED LIMIT
+            SET CMD 0
+            WHILE NE CMD 78
+                LINE "Detail list (N Next | B Back):"
+                CONSOLE READ ANSWER ST
+                IF EQ ST 2
+                    SET ERR 3
+                    RETURN 0
+                END
+                TEXT LENGTH N ANSWER
+                IF EQ ST 0
+                    IF EQ N 1
+                        LOAD CMD ANSWER 0
+                        IF LE 97 CMD
+                            IF LE CMD 122
+                                SUB CMD 32
+                            END
+                        END
+                        IF EQ CMD 66
+                            RETURN 1
+                        END
+                    END
+                END
+            END
+            SET DISPLAYED 0
+        END
+    END
+    RETURN 1
+END
+DEFINE DETAIL_CARD U16 ID U32
+    VAR GOOD U16 0
+    VAR SIZE U32 0
+    VAR N U16 0
+    VAR CMD U16 0
+    IF EQ NAV_MODE 1
+        CALL GOOD NAV_DETAIL_CARD ID
+        RETURN GOOD
+    END
+    LINE "-- RESOURCE INFORMATION --"
+    CONSOLE WRITE "ID: "
+    CONSOLE PRINT ID 10
+    NL
+    FILE NAME_GET ST ID
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        CALL GOOD DETAIL_MISSING
+        IF EQ GOOD 1
+            LINE "Resource no longer exists."
+        END
+        RETURN GOOD
+    END
+    FILE NAME_DATA N RBUF 161
+    IF EQ N 0xFFFF
+        SET ERR 4
+        RETURN 0
+    END
+    LINE "Name:"
+    CALL DETAIL_TEXT N
+    FILE STAT ST ID
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 0
+        CALL GOOD DETAIL_MISSING
+        IF EQ GOOD 1
+            LINE "Resource no longer exists."
+        END
+        RETURN GOOD
+    END
+    FILE SIZE SIZE
+    CONSOLE WRITE "Size (bytes): "
+    CONSOLE PRINT SIZE 10
+    NL
+    LINE "Kind:"
+    CALL GOOD DETAIL_META ID "resource.kind"
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    LINE "Type:"
+    CALL GOOD DETAIL_META ID "content.type"
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    LINE "Charset:"
+    CALL GOOD DETAIL_META ID "content.charset"
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    LINE "Description:"
+    CALL GOOD DETAIL_META ID "resource.description"
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    LINE "Created:"
+    CALL GOOD DETAIL_META ID "content.created"
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    LINE "Modified:"
+    CALL GOOD DETAIL_META ID "content.modified"
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    WHILE EQ 1 1
+        LINE "Detail action (S Subjects | M Metadata | B Back):"
+        CONSOLE READ ANSWER ST
+        IF EQ ST 2
+            SET ERR 3
+            RETURN 0
+        END
+        TEXT LENGTH N ANSWER
+        IF EQ ST 0
+            IF EQ N 1
+                LOAD CMD ANSWER 0
+                IF LE 97 CMD
+                    IF LE CMD 122
+                        SUB CMD 32
+                    END
+                END
+                IF EQ CMD 66
+                    RETURN 1
+                END
+                IF EQ CMD 83
+                    CALL GOOD DETAIL_LIST ID 0
+                    IF EQ GOOD 0
+                        RETURN 0
+                    END
+                END
+                IF EQ CMD 77
+                    CALL GOOD DETAIL_LIST ID 1
+                    IF EQ GOOD 0
+                        RETURN 0
+                    END
+                END
+            END
+        END
+    END
+    RETURN 1
+END
+; NAV detail pages use the existing one-record cursor protocol. Forward pages
+; continue at the saved cursor; previous pages replay keys from the beginning.
+; No cached catalog contents, writes, or changes to the caller's relation cursor.
+DEFINE NAV_DETAIL_LIST U16 ID U32 KIND U16
+    VAR GOOD U16 0
+    VAR N U16 0
+    VAR TOTAL U16 0
+    VAR MORE U16 1
+    VAR CMD U16 0
+    VAR CMP U16 0
+    VAR CURSTR STR 0
+    VAR DISPLAYED U16 0
+    VAR LIMIT U16 1
+    VAR PNUM U32 1
+    VAR SKIP U32 0
+    VAR STEPS U32 0
+    VAR RELOAD U16 1
+    VAR READING U16 0
+    VAR DONE U16 0
+    SET LIMIT DETAIL_SUB_PAGE
+    IF EQ KIND 1
+        SET LIMIT DETAIL_META_PAGE
+    END
+    SET CURSTR DETAIL_CURSOR
+    STORE DETAIL_CURSOR 0 0
+    WHILE EQ 1 1
+        TERMINAL CLEAR NAV_IO
+        TERMINAL CURSOR NAV_IO 0 0
+        IF EQ KIND 0
+            CONSOLE WRITE "-- SUBJECTS | Page "
+        ELSE
+            CONSOLE WRITE "-- METADATA | Page "
+        END
+        CONSOLE PRINT PNUM 10
+        LINE " --"
+        SET DISPLAYED 0
+        SET MORE 1
+        IF EQ RELOAD 1
+            STORE DETAIL_CURSOR 0 0
+            SET SKIP 0
+            SET STEPS PNUM
+            SUB STEPS 1
+            WHILE NE STEPS 0
+                ADD SKIP LIMIT
+                SUB STEPS 1
+            END
+        END
+        SET RELOAD 0
+        SET READING 1
+        WHILE EQ READING 1
+            IF EQ KIND 0
+                FILE SUBJECT_LIST ST ID 1 CURSTR
+            ELSE
+                FILE META_LIST ST ID 1 CURSTR
+            END
+            CALL GOOD WAIT_REPLY 2
+            IF EQ GOOD 0
+                CALL GOOD DETAIL_MISSING
+                IF EQ GOOD 0
+                    RETURN 0
+                END
+                LINE "[unavailable]"
+                SET MORE 0
+            ELSE
+                IF EQ KIND 0
+                    FILE SUBJECT_COUNT TOTAL
+                    FILE SUBJECT_MORE MORE
+                ELSE
+                    FILE KEY_COUNT TOTAL
+                    FILE KEY_MORE MORE
+                END
+                IF LT 1 TOTAL
+                    SET ERR 4
+                    RETURN 0
+                END
+                IF EQ TOTAL 0
+                    IF NE MORE 0
+                        SET ERR 4
+                        RETURN 0
+                    END
+                ELSE
+                    IF EQ KIND 0
+                        FILE SUBJECT_DATA N 0 RBUF 161
+                    ELSE
+                        FILE KEY_DATA N 0 RBUF 161
+                    END
+                    IF EQ N 0xFFFF
+                        SET ERR 4
+                        RETURN 0
+                    END
+                    IF EQ N 0
+                        SET ERR 4
+                        RETURN 0
+                    END
+                    TEXT COMPARE CMP RBUF DETAIL_CURSOR
+                    IF EQ CMP 0
+                        SET ERR 4
+                        RETURN 0
+                    END
+                    TEXT TEXTCOPY DETAIL_CURSOR RBUF ST
+                    IF NE ST 0
+                        SET ERR 4
+                        RETURN 0
+                    END
+                    IF NE SKIP 0
+                        SUB SKIP 1
+                    ELSE
+                        CALL DETAIL_TEXT N
+                        IF EQ KIND 1
+                            CALL GOOD DETAIL_META ID CURSTR
+                            IF EQ GOOD 0
+                                RETURN 0
+                            END
+                        END
+                        ADD DISPLAYED 1
+                        IF EQ DISPLAYED LIMIT
+                            SET READING 0
+                        END
+                    END
+                END
+            END
+            IF EQ MORE 0
+                SET READING 0
+            END
+        END
+        IF EQ DISPLAYED 0
+            LINE "[none or end of list]"
+        END
+        IF EQ MORE 0
+            LINE "[end of list]"
+        END
+        LINE "Detail list (PgUp/PgDn Page | Home First | Esc Back):"
+        SET DONE 0
+        WHILE EQ DONE 0
+            CALL CMD NAV_EVENT
+            IF EQ CMD 0xFFFF
+                RETURN 0
+            END
+            IF EQ CMD 41
+                RETURN 1
+            END
+            IF EQ CMD 322
+                RETURN 1
+            END
+            IF EQ CMD 78
+                IF NE MORE 0
+                    ADD PNUM 1
+                    SET SKIP 0
+                    SET DONE 1
+                END
+            END
+            IF EQ CMD 75
+                IF LT 1 PNUM
+                    SUB PNUM 1
+                    SET RELOAD 1
+                    SET DONE 1
+                END
+            END
+            IF EQ CMD 74
+                IF LT 1 PNUM
+                    SET PNUM 1
+                    SET RELOAD 1
+                    SET DONE 1
+                END
+            END
+        END
+    END
+    RETURN 1
+END
+; Fixed-position menu. Overview and description/date pages are separate so
+; full protocol-bounded text fits the standard 80x30 terminal without scrolling.
+DEFINE NAV_DETAIL_CARD U16 ID U32
+    VAR GOOD U16 0
+    VAR SIZE U32 0
+    VAR N U16 0
+    VAR K U16 0
+    VAR FOCUS U16 0
+    VAR SECTION U16 0
+    VAR OLD U16 0
+    VAR R U16 0
+    VAR DONE U16 0
+    WHILE EQ 1 1
+        TERMINAL CLEAR NAV_IO
+        TERMINAL CURSOR NAV_IO 0 0
+        LINE "-- RESOURCE INFORMATION --"
+        LINE "  Overview"
+        LINE "  Description and dates"
+        LINE "  Subjects"
+        LINE "  Metadata"
+        LINE "  Back"
+        NL
+        CONSOLE WRITE "ID: "
+        CONSOLE PRINT ID 10
+        NL
+        IF EQ SECTION 0
+            FILE NAME_GET ST ID
+            CALL GOOD WAIT_REPLY 2
+            IF EQ GOOD 0
+                CALL GOOD DETAIL_MISSING
+                RETURN GOOD
+            END
+            FILE NAME_DATA N RBUF 161
+            IF EQ N 0xFFFF
+                SET ERR 4
+                RETURN 0
+            END
+            LINE "Name:"
+            CALL DETAIL_TEXT N
+            FILE STAT ST ID
+            CALL GOOD WAIT_REPLY 2
+            IF EQ GOOD 0
+                CALL GOOD DETAIL_MISSING
+                RETURN GOOD
+            END
+            FILE SIZE SIZE
+            CONSOLE WRITE "Size (bytes): "
+            CONSOLE PRINT SIZE 10
+            NL
+            LINE "Kind:"
+            CALL GOOD DETAIL_META ID "resource.kind"
+            IF EQ GOOD 0
+                RETURN 0
+            END
+            LINE "Type:"
+            CALL GOOD DETAIL_META ID "content.type"
+            IF EQ GOOD 0
+                RETURN 0
+            END
+            LINE "Charset:"
+            CALL GOOD DETAIL_META ID "content.charset"
+            IF EQ GOOD 0
+                RETURN 0
+            END
+        ELSE
+            LINE "Description:"
+            CALL GOOD DETAIL_META ID "resource.description"
+            IF EQ GOOD 0
+                RETURN 0
+            END
+            LINE "Created:"
+            CALL GOOD DETAIL_META ID "content.created"
+            IF EQ GOOD 0
+                RETURN 0
+            END
+            LINE "Modified:"
+            CALL GOOD DETAIL_META ID "content.modified"
+            IF EQ GOOD 0
+                RETURN 0
+            END
+        END
+        SET R FOCUS
+        ADD R 1
+        CALL NAV_MARK R 1
+        TERMINAL CURSOR NAV_IO 6 0
+        LINE "Detail menu ready | Up/Down Move | Enter Open | Esc Back"
+        SET DONE 0
+        WHILE EQ DONE 0
+            CALL K NAV_EVENT
+            IF EQ K 0xFFFF
+                RETURN 0
+            END
+            IF EQ K 41
+                RETURN 1
+            END
+            IF EQ K 322
+                RETURN 1
+            END
+            SET OLD FOCUS
+            IF EQ K 82
+                IF NE FOCUS 0
+                    SUB FOCUS 1
+                END
+            END
+            IF EQ K 81
+                IF LT FOCUS 4
+                    ADD FOCUS 1
+                END
+            END
+            IF NE OLD FOCUS
+                SET R OLD
+                ADD R 1
+                CALL NAV_MARK R 0
+                SET R FOCUS
+                ADD R 1
+                CALL NAV_MARK R 1
+                TERMINAL CURSOR NAV_IO 6 0
+            END
+            IF EQ K 339
+                SET FOCUS 2
+                SET K 40
+            END
+            IF EQ K 333
+                SET FOCUS 3
+                SET K 40
+            END
+            IF EQ K 88
+                SET K 40
+            END
+            IF EQ K 40
+                IF EQ FOCUS 4
+                    RETURN 1
+                END
+                IF LT FOCUS 2
+                    SET SECTION FOCUS
+                ELSE
+                    SET R FOCUS
+                    SUB R 2
+                    CALL GOOD NAV_DETAIL_LIST ID R
+                    IF EQ GOOD 0
+                        RETURN 0
+                    END
+                END
+                SET DONE 1
+            END
+        END
+    END
+    RETURN 1
+END
+
+; Centralized mode choice; MIME is an ordinary metadata predicate.
+; Stateless keyboard event decoding: no shared INPUT/TEXTINPUT state is reset.
+; KEY DOWN only, exactly two bytes. TEXT commands come only from TEXT frames.
+DEFINE NAV_EVENT U16
+    VAR C U16 0
+    VAR PTR U32 0
+    WHILE EQ 1 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            SET ERR 3
+            RETURN 0xFFFF
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                SET ERR 3
+                RETURN 0xFFFF
+            END
+        END
+        IF EQ EP 1
+            IF EQ OP 1
+                IF EQ LEN 2
+                    SET PTR EVENTS
+                    LOAD C PTR 0
+                    IF LT C 256
+                        RETURN C
+                    END
+                END
+            END
+        END
+        IF EQ EP 2
+            IF EQ OP 1
+                IF EQ LEN 1
+                    LOAD C EVENTS 0
+                    IF LE 97 C
+                        IF LE C 122
+                            SUB C 32
+                        END
+                    END
+                    ADD C 256
+                    RETURN C
+                END
+            END
+        END
+    END
+    RETURN 0xFFFF
+END
+DEFINE NAV_MARK ROW U16 MARK U16
+    TERMINAL CURSOR NAV_IO ROW 0
+    IF EQ MARK 1
+        TERMINAL TEXT NAV_IO "> "
+    ELSE
+        TERMINAL TEXT NAV_IO "  "
+    END
+    RETURN
+END
+DEFINE NAV_VISIBILITY VALUE U16
+    IF EQ NAV_MODE 1
+        SET NAV_VIS_MANAGED 1
+        TERMINAL VISIBLE NAV_IO VALUE
+    END
+    RETURN
+END
+DEFINE AT_SLOT U32 BASE U32 IDX U16 STRIDE U16
+    MUL IDX STRIDE
+    ADD BASE IDX
+    RETURN BASE
+END
+DEFINE COPY_STR DEST U32 S STR
+    VAR C BYTE 0
+    VAR P U32 0
+    VAR R U16 0
+    TEXT TEXTCOPY TEMPBUF S R
+    SET P TEMPBUF
+    LOAD C P 0
+    WHILE NE C 0
+        STORE DEST 0 C
+        ADD DEST 1
+        ADD P 1
+        LOAD C P 0
+    END
+    STORE DEST 0 0
+    RETURN
+END
+DEFINE WRITE_NUM DEST U32 VALUE U32
+    VAR PLACE U32 0
+    VAR POS U16 0
+    VAR DIG U16 0
+    VAR CHARV BYTE 0
+    VAR SHOW U16 0
+    WHILE LT POS 10
+        LOAD PLACE DECPLACES POS
+        SET DIG 0
+        WHILE LE PLACE VALUE
+            SUB VALUE PLACE
+            ADD DIG 1
+        END
+        IF NE DIG 0
+            SET SHOW 1
+        END
+        IF EQ POS 9
+            SET SHOW 1
+        END
+        IF EQ SHOW 1
+            ADD DIG 48
+            STORE TEMPBUF 0 DIG TRUNCATE
+            LOAD CHARV TEMPBUF 0
+            STORE DEST 0 CHARV
+            ADD DEST 1
+        END
+        ADD POS 1
+    END
+    STORE DEST 0 0
+    RETURN
+END
+DEFINE OPEN_FORM
+    FORM BEGIN_UI UI COLS_UI ROWS_UI
+    IF EQ UI 0
+        SET OPENED 1
+        INPUT RESET
+    END
+    RETURN
+END
+DEFINE END_FORM U16 GOOD U16
+    VAR R U16 0
+    IF EQ OPENED 1
+        FORM CLOSE R
+        INPUT RESET
+        SET OPENED 0
+    END
+    IF NE R 0
+        SET UI R
+    END
+    IF NE UI 0
+        SET ERR 3
+        SET RESULT 3
+        RETURN 0
+    END
+    RETURN GOOD
+END
+DEFINE ADD_LABEL ID U16 Y U16 X U16 W U16 S STR
+    IF EQ UI 0
+        FORM LABEL UI ID Y X W
+        IF EQ UI 0
+            FORM CAPTION UI ID S
+        END
+    END
+    RETURN
+END
+DEFINE ADD_FIELD ID U16 Y U16 BUF U32 CAP U16
+    IF EQ UI 0
+        FORM FIELD UI ID Y 2 WIDE
+        IF EQ UI 0
+            FORM BIND UI ID BUF CAP
+        END
+    END
+    RETURN
+END
+DEFINE EVENT_STEP U16 LINE_INPUT U16
+    VAR KIND U16 0
+    VAR RC U16 0
+    VAR IDX U16 0
+    VAR C BYTE 0
+    VAR SUBMIT U16 0
+    SET KEYCODE 0
+    SET TEXTCHAR 0
+    SET ACT 0
+    IF NE UI 0
+        RETURN 0
+    END
+    FORM PAINT UI
+    IF NE UI 0
+        RETURN 0
+    END
+    WHILE EQ 1 1
+        TERMINAL POLL_UI LEN EVENTS 255
+        IF EQ LEN 256
+            EVENT AWAIT EVENTS 255 EP OP LEN IO
+        ELSE
+            SET IO 0
+            TERMINAL UI_ENDPOINT EP
+            TERMINAL UI_OPCODE OP
+        END
+        IF NE IO 0
+            SET UI 8
+            RETURN 0
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                SET UI 8
+                RETURN 0
+            END
+        ELSE
+            IF LE EP 2
+                ; Accept a complete text line sent by the Shell client.
+                IF EQ LINE_INPUT 1
+                    IF EQ EP 2
+                        IF EQ OP 1
+                            IF NE LEN 0
+                                SET IDX LEN
+                                SUB IDX 1
+                                LOAD C EVENTS IDX
+                                IF EQ C 10
+                                    SET LEN IDX
+                                    SET SUBMIT 1
+                                    IF EQ LEN 0
+                                        SET KEYCODE 40
+                                        RETURN 1
+                                    END
+                                END
+                            END
+                        END
+                    END
+                END
+                INPUT DECODE RC EP OP EVENTS LEN
+                IF EQ RC 0
+                    INPUT KIND KIND
+                    IF EQ KIND 1
+                        INPUT KEY KEYCODE
+                    END
+                    IF EQ KIND 10
+                        IF EQ LEN 1
+                            LOAD C EVENTS 0
+                            SET TEXTCHAR C
+                            IF LE 97 TEXTCHAR
+                                IF LE TEXTCHAR 122
+                                    SUB TEXTCHAR 32
+                                END
+                            END
+                        END
+                    END
+                    FORM STEP UI
+                    IF NE UI 0
+                        RETURN 0
+                    END
+                    FORM ACTION ACT
+                    IF EQ SUBMIT 1
+                        IF EQ ACT 1
+                            SET KEYCODE 40
+                        END
+                    END
+                    RETURN 1
+                END
+            END
+        END
+    END
+    RETURN 0
+END
+DEFINE MENU_ROW ID U16 S STR
+    VAR P U32 0
+    VAR J U16 0
+    VAR V U32 0
+    SET J ID
+    SUB J 1
+    ADD V ID
+    STORE MENU_IDS J V
+    CALL P AT_SLOT NAMES ID 161
+    CALL COPY_STR P S
+    RETURN
+END
+DEFINE NAV_MENU U16
+    VAR GOOD U16 0
+    CALL OPEN_FORM
+    CALL ADD_LABEL 1 1 2 WIDE "CePrUgna  /  RESOURCESELECT search setup"
+    CALL ADD_LABEL 2 14 2 WIDE "Up/Down  Move     Enter  Search     Esc  Cancel"
+    CALL ADD_LABEL 3 16 2 WIDE "Choose Name / all and press Enter twice to list all matches."
+    CALL COPY_STR NAMES "Search by"
+    CALL MENU_ROW 1 "Name / all"
+    CALL MENU_ROW 2 "Subject"
+    CALL MENU_ROW 3 "Metadata"
+    CALL MENU_ROW 4 "Package"
+    CALL MENU_ROW 5 "ID"
+    CALL MENU_ROW 6 "Content"
+    CALL MENU_ROW 7 "Expression"
+    IF EQ UI 0
+        LISTVIEW INIT UI 7
+    END
+    IF EQ UI 0
+        LISTVIEW COLUMN UI NAMES 161 36 0
+    END
+    IF EQ UI 0
+        LISTVIEW PAGE UI MENU_IDS 7 0 0
+    END
+    IF EQ UI 0
+        FORM LIST UI 4 4 2
+    END
+    IF EQ UI 0
+        FORM START UI 4
+    END
+    WHILE EQ UI 0
+        CALL GOOD EVENT_STEP 0
+        IF EQ GOOD 0
+            CALL GOOD END_FORM 0
+            RETURN 0
+        END
+        IF EQ TEXTCHAR 81
+            SET ACT 4
+        END
+        IF EQ ACT 4
+            SET RESULT 2
+            CALL GOOD END_FORM 0
+            RETURN 0
+        END
+        IF EQ ACT 9
+            LISTVIEW INDEX MODE
+            CALL GOOD END_FORM 1
+            RETURN GOOD
+        END
+    END
+    CALL GOOD END_FORM 0
+    RETURN 0
+END
+DEFINE READ_ID U32 N U16
+    VAR V U32 0
+    VAR B U32 0
+    VAR P U16 0
+    VAR DIG U16 0
+    WHILE LT P N
+        LOAD DIG ANSWER P
+        SUB DIG 48
+        SET B V
+        ADD V V
+        ADD V V
+        ADD V B
+        ADD V V
+        ADD V DIG
+        ADD P 1
+    END
+    RETURN V
+END
+; PICK_ONLY uses the current ID array and never accepts an off-page ID.
+DEFINE QUERY_FORM U16 PICK_ONLY U16 RETRY U16
+    VAR LABEL STR 0
+    VAR TIP STR 0
+    VAR GOOD U16 0
+    VAR P U16 0
+    VAR N U16 0
+    VAR CAP U16 161
+    VAR TWO U16 0
+    VAR PREV_FIELD U16 0
+    VAR FOUND U16 0
+    VAR V U32 0
+    IF EQ RETRY 0
+        STORE ANSWER 0 0
+        STORE METAKEY 0 0
+    END
+    SET LABEL "Name contains (empty = all)"
+    SET TIP "Leave the field empty to list every matching resource."
+    IF EQ MODE 1
+        SET CAP 129
+        SET LABEL "Subject (exact)"
+        SET TIP "Enter one subject, for example Roma."
+    END
+    IF EQ MODE 2
+        SET CAP 129
+        SET TWO 1
+        SET LABEL "Metadata key"
+        SET TIP "Example: content.type and text/plain. The value may be empty."
+    END
+    IF EQ MODE 3
+        SET CAP 11
+        SET LABEL "Package ID"
+        SET TIP "Enter the numeric ID of a package."
+    END
+    IF EQ MODE 4
+        SET CAP 11
+        SET LABEL "Resource ID"
+        SET TIP "Enter an ID from 1 to 4294967295."
+    END
+    IF EQ MODE 5
+        SET LABEL "Content contains (nonempty text)"
+        SET TIP "Search inside indexed or readable text."
+    END
+    IF EQ MODE 6
+        SET LABEL "Expression (AND / OR / NOT)"
+        SET TIP "Example: name:""Appunti"" AND subject:""roma"""
+    END
+    IF EQ PICK_ONLY 1
+        SET TWO 0
+        SET CAP 11
+        SET LABEL "ID Select (shown ID)"
+        SET TIP "Enter an ID from this page. Esc returns to the list."
+    END
+    CALL OPEN_FORM
+    CALL ADD_LABEL 1 1 2 WIDE "CePrUgna  /  RESOURCESELECT  /  SEARCH QUERY"
+    CALL ADD_LABEL 2 4 2 WIDE LABEL
+    SET FIELD_ID 3
+    IF EQ TWO 1
+        CALL ADD_FIELD 3 6 METAKEY 97
+        CALL ADD_LABEL 4 9 2 WIDE "Metadata text value (empty allowed)"
+        CALL ADD_FIELD 5 11 ANSWER CAP
+        CALL ADD_LABEL 6 18 2 WIDE "Tab  Change field     Enter  Next / Search     Esc  Cancel"
+    ELSE
+        CALL ADD_FIELD 3 6 ANSWER CAP
+        CALL ADD_LABEL 6 18 2 WIDE "Enter  Confirm     Esc  Cancel"
+        IF EQ UI 0
+            FORM POLICY UI 1
+        END
+    END
+    CALL ADD_LABEL 7 14 2 WIDE TIP
+    IF EQ RETRY 1
+        CALL ADD_LABEL 8 16 2 WIDE "Search rejected. Check your query or press Esc."
+    ELSE
+        CALL ADD_LABEL 8 16 2 WIDE ""
+    END
+    IF EQ UI 0
+        FORM START UI 3
+    END
+    WHILE EQ UI 0
+        SET PREV_FIELD FIELD_ID
+        CALL GOOD EVENT_STEP 1
+        IF EQ GOOD 0
+            CALL GOOD END_FORM 0
+            RETURN 0
+        END
+        IF EQ ACT 4
+            IF EQ PICK_ONLY 0
+                SET RESULT 2
+            END
+            CALL GOOD END_FORM 0
+            RETURN 0
+        END
+        IF EQ ACT 2
+            FORM SOURCE FIELD_ID
+        END
+        IF EQ ACT 1
+            FORM CAPTION UI 8 ""
+        END
+        IF EQ ACT 6
+            FORM CAPTION UI 8 "Field full. Input was not inserted."
+        END
+        IF EQ ACT 7
+            FORM CAPTION UI 8 "Use one line of UTF-8 text."
+        END
+        IF EQ KEYCODE 88
+            SET KEYCODE 40
+        END
+        IF EQ KEYCODE 40
+            SET ACT 3
+            IF EQ TWO 1
+                IF EQ PREV_FIELD 3
+                    SET ACT 0
+                    SET FIELD_ID 5
+                    FORM FOCUS UI 5
+                END
+            END
+        END
+        IF EQ ACT 3
+            SET GOOD 1
+            IF EQ TWO 1
+                TEXT LENGTH N METAKEY
+                IF EQ N 0
+                    SET GOOD 0
+                    SET FIELD_ID 3
+                    FORM FOCUS UI 3
+                    FORM CAPTION UI 8 "Enter a metadata key."
+                ELSE
+                    SET FIELD_ID 5
+                    FORM FOCUS UI 5
+                END
+            END
+            IF EQ GOOD 1
+                IF EQ PICK_ONLY 1
+                    TEXT LENGTH N ANSWER
+                    CALL GOOD DECIMAL_OK N
+                    IF EQ GOOD 1
+                        CALL USER_ID READ_ID N
+                        SET P 0
+                        SET FOUND 0
+                        WHILE LT P CNT
+                            LOAD V IDS P
+                            IF EQ V USER_ID
+                                SET FOUND 1
+                                SET NAV_ROW P
+                            END
+                            ADD P 1
+                        END
+                        SET GOOD FOUND
+                    END
+                    IF EQ GOOD 0
+                        FORM CAPTION UI 8 "Enter an ID shown on this page."
+                    END
+                ELSE
+                    CALL GOOD BUILD_QUERY
+                    IF EQ GOOD 0
+                        FORM CAPTION UI 8 "Invalid input or query too long. Edit the field and retry."
+                    END
+                END
+                IF EQ GOOD 1
+                    CALL GOOD END_FORM 1
+                    RETURN GOOD
+                END
+            END
+        END
+    END
+    CALL GOOD END_FORM 0
+    RETURN 0
+END
+; Catalog summaries. No BLOBs are read to render or move within a page.
+DEFINE CLEAN_TEXT DEST U32 N U16 MAXLEN U16
+    VAR C U16 0
+    VAR J U16 0
+    VAR B BYTE 0
+    VAR PTR U32 0
+    VAR S STR 0
+    VAR OLD U16 0
+    SET OLD LABEL_LIMIT
+    SET LABEL_LIMIT MAXLEN
+    CALL C BUILD_LABEL N
+    SET LABEL_LIMIT OLD
+    IF EQ C 0
+        CALL COPY_STR DEST "-"
+        RETURN
+    END
+    SET S BROWSE_LABEL
+    CALL COPY_STR DEST S
+    IF LT MAXLEN 128
+        IF LE N C
+            RETURN
+        END
+        SET PTR DEST
+        ADD PTR C
+        CALL COPY_STR PTR "..."
+    END
+    RETURN
+END
+DEFINE OPTIONAL U16
+    VAR GOOD U16 0
+    CALL GOOD WAIT_REPLY 2
+    IF EQ GOOD 1
+        RETURN 1
+    END
+    IF EQ ERR 5
+        IF EQ REMOTE 2
+            SET ERR 0
+            SET REMOTE 0xFFFF
+            RETURN 2
+        END
+    END
+    RETURN 0
+END
+DEFINE READ_META U16 ID U32 K STR DEST U32
+    VAR GOOD U16 0
+    VAR N U16 0
+    VAR T U16 0
+    CALL COPY_STR DEST "-"
+    FILE META_GET_TYPED ST ID K
+    CALL GOOD OPTIONAL
+    IF NE GOOD 1
+        RETURN GOOD
+    END
+    FILE META_TYPE T
+    IF NE T 0
+        CALL COPY_STR DEST "[not text]"
+        RETURN 1
+    END
+    FILE META_TYPED_TEXT N RBUF 161
+    IF EQ N 0xFFFF
+        SET ERR 4
+        RETURN 0
+    END
+    CALL CLEAN_TEXT DEST N 128
+    RETURN 1
+END
+DEFINE READ_ROW U16 J U16
+    VAR JUNK BYTE 0
+    VAR ID U32 0
+    VAR K U16 0
+    VAR GOOD U16 0
+    VAR N U16 0
+    VAR MP U32 0
+    VAR NP U32 0
+    VAR DP U32 0
+    VAR SP U32 0
+    VAR ZP U32 0
+    VAR P U32 0
+    VAR S STR 0
+    VAR SZ U32 0
+    VAR MORE U16 0
+    VAR TOTAL U16 0
+    LOAD ID IDS J
+    SET K J
+    ADD K 1
+    CALL P AT_SLOT ID_TEXT K 12
+    CALL WRITE_NUM P ID
+    CALL NP AT_SLOT NAMES K 161
+    CALL MP AT_SLOT KINDS K 129
+    CALL ZP AT_SLOT SIZES K 12
+    CALL DP AT_SLOT DESCS J 129
+    CALL SP AT_SLOT TOPICS J 112
+    CALL COPY_STR MP "-"
+    CALL COPY_STR DP "-"
+    CALL COPY_STR SP "-"
+    CALL COPY_STR ZP "-"
+    FILE NAME_GET ST ID
+    CALL GOOD OPTIONAL
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    IF EQ GOOD 2
+        CALL COPY_STR NP "[deleted]"
+        RETURN 1
+    END
+    FILE NAME_DATA N RBUF 161
+    IF EQ N 0xFFFF
+        SET ERR 4
+        RETURN 0
+    END
+    CALL CLEAN_TEXT NP N 160
+    FILE STAT ST ID
+    CALL GOOD OPTIONAL
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    IF EQ GOOD 1
+        FILE SIZE SZ
+        CALL WRITE_NUM ZP SZ
+    END
+    CALL GOOD READ_META ID "resource.kind" MP
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    SET S MP
+    TEXT COMPARE N S "package"
+    IF EQ N 0
+        CALL COPY_STR MP "PACKAGE"
+    ELSE
+        CALL GOOD READ_META ID "content.type" MP
+        IF EQ GOOD 0
+            RETURN 0
+        END
+    END
+    CALL GOOD READ_META ID "resource.description" DP
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    FILE SUBJECT_LIST ST ID 2 ""
+    CALL GOOD OPTIONAL
+    IF NE GOOD 1
+        RETURN GOOD
+    END
+    FILE SUBJECT_COUNT TOTAL
+    FILE SUBJECT_MORE MORE
+    IF LT 2 TOTAL
+        SET ERR 4
+        RETURN 0
+    END
+    SET K 0
+    SET P SP
+    WHILE LT K TOTAL
+        FILE SUBJECT_DATA N K RBUF 161
+        IF EQ N 0xFFFF
+            SET ERR 4
+            RETURN 0
+        END
+        IF NE K 0
+            CALL COPY_STR P ", "
+            ADD P 2
+        END
+        CALL CLEAN_TEXT P N 48
+        LOAD JUNK P 0
+        WHILE NE JUNK 0
+            ADD P 1
+            LOAD JUNK P 0
+        END
+        ADD K 1
+    END
+    IF NE MORE 0
+        CALL COPY_STR P " (+)"
+    END
+    RETURN 1
+END
+
+DEFINE PREVIEW
+    VAR P U32 0
+    VAR S STR 0
+    VAR K U16 0
+    IF NE UI 0
+        RETURN
+    END
+    LISTVIEW SELECTED CHOSEN
+    IF EQ CHOSEN 0
+        SET NAV_ROW 0
+        FORM CAPTION UI 8 "No matching resources on this page."
+        RETURN
+    END
+    LISTVIEW INDEX NAV_ROW
+    SET K NAV_ROW
+    ADD K 1
+    CALL P AT_SLOT NAMES K 161
+    SET S P
+    FORM CAPTION UI 8 S
+    IF EQ UI 0
+        CALL P AT_SLOT DESCS NAV_ROW 129
+        SET S P
+        FORM CAPTION UI 9 S
+    END
+    IF EQ UI 0
+        CALL P AT_SLOT TOPICS NAV_ROW 112
+        SET S P
+        FORM CAPTION UI 10 S
+    END
+    RETURN
+END
+DEFINE REG_COL BASE U32 STRIDE U16 W U16 RIGHT U16
+    IF EQ UI 0
+        LISTVIEW COLUMN UI BASE STRIDE W RIGHT
+    END
+    RETURN
+END
+DEFINE SHOW_PAGE U16
+    VAR P U32 0
+    VAR S STR 0
+    VAR N U16 0
+    VAR FLAGS U16 0
+    VAR W U16 0
+    VAR TW U16 22
+    VAR Y U16 0
+    VAR GOOD U16 0
+    CALL COPY_STR ID_TEXT "ID"
+    CALL COPY_STR NAMES "Name"
+    CALL COPY_STR KINDS "Content type"
+    CALL COPY_STR SIZES "Bytes"
+    WHILE LT N CNT
+        CALL GOOD READ_ROW N
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        ADD N 1
+    END
+    CALL OPEN_FORM
+    SET P TITLEBUF
+    CALL COPY_STR P "RESOURCESELECT  /  Page "
+    TEXT LENGTH N TITLEBUF
+    ADD P N
+    SET RID PAGE
+    ADD RID 1
+    CALL WRITE_NUM P RID
+    SET S TITLEBUF
+    CALL ADD_LABEL 1 1 2 36 S
+    SET S "Latest    |    ID ascending"
+    IF EQ VIEWFLAGS 0
+        SET S "All versions    |    ID ascending"
+    END
+    IF EQ VIEWFLAGS 2
+        SET S "All versions    |    ID descending"
+    END
+    IF EQ VIEWFLAGS 3
+        SET S "Latest    |    ID descending"
+    END
+    CALL ADD_LABEL 2 1 40 36 S
+    SET W WIDE
+    IF LE 120 WIDE
+        SET TW 38
+    END
+    SUB W 28
+    SUB W TW
+    IF EQ UI 0
+        LISTVIEW INIT UI PAGE_LIMIT
+    END
+    CALL REG_COL ID_TEXT 12 10 1
+    CALL REG_COL NAMES 161 W 0
+    CALL REG_COL KINDS 129 TW 0
+    CALL REG_COL SIZES 12 10 1
+    IF NE PAGE 0
+        SET FLAGS 1
+    END
+    IF NE NEXTCURSOR 0
+        ADD FLAGS 2
+    END
+    IF EQ UI 0
+        LISTVIEW PAGE UI IDS CNT FLAGS CHOSEN
+    END
+    IF EQ UI 0
+        FORM LIST UI 3 3 2
+    END
+    SET Y PAGE_LIMIT
+    ADD Y 5
+    SET S "Only page"
+    IF EQ FLAGS 1
+        SET S "PgUp  Previous page"
+    END
+    IF EQ FLAGS 2
+        SET S "PgDn  Next page"
+    END
+    IF EQ FLAGS 3
+        SET S "PgUp  Previous page    PgDn  Next page"
+    END
+    CALL ADD_LABEL 5 Y 2 41 S
+    ADD Y 2
+    SET W WIDE
+    SUB W 14
+    CALL ADD_LABEL 6 Y 2 14 "Name"
+    CALL ADD_LABEL 8 Y 16 W ""
+    ADD Y 1
+    CALL ADD_LABEL 7 Y 2 14 "Description"
+    CALL ADD_LABEL 9 Y 16 W ""
+    ADD Y 1
+    CALL ADD_LABEL 11 Y 2 14 "Subjects"
+    CALL ADD_LABEL 10 Y 16 W ""
+    ADD Y 2
+    CALL ADD_LABEL 12 Y 2 WIDE "Up/Down  Move    Enter  Select    I  Info    D  ID    Esc  Cancel"
+    ADD Y 1
+    CALL ADD_LABEL 13 Y 2 WIDE "R  Search    T  History    O  Order    Home  First page    End  Last row"
+    ADD Y 2
+    SET S "Navigation ready"
+    IF EQ CNT 0
+        SET S "Navigation ready    R  Search again    Enter  Return empty"
+    END
+    CALL ADD_LABEL 14 Y 2 WIDE S
+    IF EQ UI 0
+        FORM START UI 3
+    END
+    CALL PREVIEW
+    IF NE UI 0
+        CALL GOOD END_FORM 0
+        RETURN 0
+    END
+    RETURN 1
+END
+DEFINE SWITCH_PAGE CMD U16
+    VAR TARGET U32 0
+    VAR RECALL U32 0
+    SET TARGET PAGE
+    IF EQ CMD 78
+        ADD TARGET 1
+        IF EQ TARGET SAVED_NEXT_PAGE
+            SET RECALL SAVED_NEXT
+        END
+        SET SAVED_PAGE PAGE
+        SET SAVED_ID CHOSEN
+    ELSE
+        IF NE PAGE 0
+            SUB TARGET 1
+            IF EQ TARGET SAVED_PAGE
+                SET RECALL SAVED_ID
+            END
+        END
+        SET SAVED_NEXT_PAGE PAGE
+        SET SAVED_NEXT CHOSEN
+    END
+    SET CHOSEN RECALL
+    RETURN
+END
+DEFINE NAV_RESULT U16
+    VAR GOOD U16 0
+    VAR CMD U16 0
+    VAR RC U16 0
+    VAR A U16 0
+    STORE ANSWER 0 0
+    STORE ANSWER 1 0
+    CALL GOOD SHOW_PAGE
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    WHILE EQ A 0
+        CALL GOOD EVENT_STEP 0
+        IF EQ GOOD 0
+            CALL GOOD END_FORM 0
+            RETURN 0
+        END
+        IF EQ ACT 8
+            CALL PREVIEW
+        END
+        IF EQ ACT 9
+            SET A 4
+        END
+        IF EQ ACT 4
+            SET CMD 81
+        END
+        IF EQ ACT 10
+            SET CMD 80
+        END
+        IF EQ ACT 11
+            SET CMD 78
+        END
+        IF EQ KEYCODE 74
+            SET CMD 70
+        END
+        IF EQ KEYCODE 60
+            SET CMD 82
+        END
+        IF EQ TEXTCHAR 82
+            SET CMD 82
+        END
+        IF EQ TEXTCHAR 81
+            SET CMD 81
+        END
+        IF EQ TEXTCHAR 84
+            SET CMD 84
+        END
+        IF EQ TEXTCHAR 79
+            SET CMD 79
+        END
+        IF EQ CNT 0
+            IF EQ KEYCODE 40
+                SET CMD 90
+            END
+            IF EQ KEYCODE 88
+                SET CMD 90
+            END
+            IF EQ TEXTCHAR 90
+                SET CMD 90
+            END
+            IF EQ CMD 90
+                IF NE PAGE 0
+                    SET CMD 70
+                END
+            END
+        ELSE
+            IF EQ TEXTCHAR 73
+                SET A 3
+            END
+            IF EQ TEXTCHAR 68
+                SET A 2
+            END
+        END
+        IF NE CMD 0
+            SET A 1
+            STORE ANSWER 0 CMD TRUNCATE
+            IF EQ CMD 78
+                CALL SWITCH_PAGE CMD
+            END
+            IF EQ CMD 80
+                CALL SWITCH_PAGE CMD
+            END
+            IF EQ CMD 84
+                SET CHOSEN 0
+                SET SAVED_ID 0
+                SET SAVED_NEXT 0
+            END
+            IF EQ CMD 79
+                SET CHOSEN 0
+                SET SAVED_ID 0
+                SET SAVED_NEXT 0
+            END
+            IF EQ CMD 70
+                SET CHOSEN 0
+                SET SAVED_ID 0
+                SET SAVED_NEXT 0
+            END
+        END
+    END
+    CALL RC END_FORM A
+    IF EQ RC 2
+        CALL GOOD QUERY_FORM 1 0
+        IF EQ GOOD 0
+            IF NE ERR 0
+                RETURN 0
+            END
+            STORE ANSWER 0 0
+            RETURN 1
+        END
+        SET CHOSEN USER_ID
+        RETURN 4
+    END
+    IF EQ RC 3
+        CALL NAV_VISIBILITY 0
+    END
+    RETURN RC
+END
+
+DEFINE MENU_INPUT U16
+    VAR N U16 0
+    VAR C U16 0
+    IF EQ NAV_MODE 1
+        CALL C NAV_MENU
+        RETURN C
+    END
+    LINE "-- RESOURCESELECT search setup --"
+    WHILE EQ 1 1
+        LINE "Search mode (Enter = Name / all):"
+        LINE "0 Name | 1 Subject | 2 Metadata | 3 Package"
+        LINE "4 ID | 5 Content | 6 Expression | Q Cancel"
+        CONSOLE READ ANSWER ST
+        IF EQ ST 2
+            SET ERR 3
+            RETURN 0
+        END
+        IF EQ ST 0
+            TEXT LENGTH N ANSWER
+            IF EQ N 0
+                SET MODE 0
+                RETURN 1
+            END
+            IF EQ N 1
+                LOAD C ANSWER 0
+                IF EQ C 81
+                    SET RESULT 2
+                    RETURN 0
+                END
+                IF EQ C 113
+                    SET RESULT 2
+                    RETURN 0
+                END
+                IF LE 48 C
+                    IF LE C 54
+                        SUB C 48
+                        SET MODE C
+                        RETURN 1
+                    END
+                END
+            END
+        END
+        LINE "Invalid search mode; try again."
+    END
+    RETURN 0
+END
+DEFINE NEW_QUERY U16
+    VAR GOOD U16 0
+    VAR K U16 0
+    VAR C U16 0
+    IF EQ MENU_MODE 1
+        CALL GOOD MENU_INPUT
+        IF EQ GOOD 0
+            RETURN 0
+        END
+    END
+    SET VIEWFLAGS 3
+    IF LE 4 MODE
+        SET VIEWFLAGS 2
+    END
+    IF EQ NAV_MODE 1
+        CALL GOOD QUERY_FORM 0 0
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        SET CURSOR 0
+        SET PAGE 0
+        SET NAV_ROW 0
+        SET CHOSEN 0
+        SET SAVED_ID 0
+        SET SAVED_NEXT 0
+        RETURN 1
+    END
+    WHILE EQ 1 1
+        LINE "-- SEARCH QUERY (Enter to search) --"
+        IF EQ MODE 0
+            LINE "Name contains (empty = all):"
+        END
+        IF EQ MODE 1
+            LINE "Subject (exact):"
+        END
+        IF EQ MODE 2
+            LINE "Metadata key:"
+            CONSOLE READ ANSWER ST
+            IF EQ ST 2
+                SET ERR 3
+                RETURN 0
+            END
+            IF EQ ST 0
+                TEXT LENGTH K ANSWER
+                IF LE 1 K
+                    IF LE K 96
+                        CALL GOOD UTFOK ANSWER K
+                        IF EQ GOOD 1
+                            ; baseline parser validates key semantics.
+                            TEXT TEXTCOPY METAKEY ANSWER ST
+                            IF EQ ST 0
+                                LINE "Metadata text value (empty allowed):"
+                            END
+                        ELSE
+                            SET ST 1
+                        END
+                    ELSE
+                        SET ST 1
+                    END
+                ELSE
+                    SET ST 1
+                END
+            END
+        ELSE
+            SET ST 0
+        END
+        IF EQ MODE 3
+            LINE "Package ID:"
+        END
+        IF EQ MODE 4
+            LINE "Resource ID:"
+        END
+        IF EQ MODE 5
+            LINE "Content contains (nonempty text):"
+        END
+        IF EQ MODE 6
+            LINE "Expression (AND / OR / NOT):"
+        END
+        IF EQ ST 0
+            CONSOLE READ ANSWER ST
+            IF EQ ST 2
+                SET ERR 3
+                RETURN 0
+            END
+            IF EQ ST 0
+                CALL GOOD BUILD_QUERY
+                IF EQ GOOD 1
+                    SET CURSOR 0
+                    SET PAGE 0
+                    SET NAV_ROW 0
+                    CALL NAV_VISIBILITY 0
+                    RETURN 1
+                END
+            END
+        END
+        LINE "Invalid input or query too long; try again."
+    END
+    RETURN 0
+END
+DEFINE PREVIOUS U16
+    VAR TARGET U32 0
+    VAR WALK U32 0
+    VAR GOOD U16 0
+    SET TARGET PAGE
+    SUB TARGET 1
+    SET CURSOR 0
+    SET PAGE 0
+    WHILE LT WALK TARGET
+        CALL GOOD FETCH
+        IF EQ GOOD 0
+            RETURN 0
+        END
+        IF EQ NEXTCURSOR 0
+            LINE "Catalog changed; returning to first page."
+            SET CURSOR 0
+            RETURN 1
+        END
+        SET CURSOR NEXTCURSOR
+        ADD WALK 1
+    END
+    SET PAGE TARGET
+    RETURN 1
+END
+DEFINE SESSION U32 FILTER STR
+    VAR GOOD U16 0
+    VAR N U16 0
+    VAR DIG U16 0
+    VAR POS U16 0
+    VAR FOUND U16 0
+    VAR PICK U32 0
+    VAR INDEX U16 0
+    VAR DETAILS U16 0
+    VAR ACTION U16 0
+    TEXT TEXTCOPY FILTERBUF FILTER ST
+    IF NE ST 0
+        SET ERR 1
+        RETURN 0
+    END
+    TEXT LENGTH FLEN FILTERBUF
+    SET FILTERSTR FILTERBUF
+    ; reserve 20 bytes for browsing wrapper and ID verification.
+    IF LT 220 FLEN
+        SET ERR 1
+        RETURN 0
+    END
+    CALL GOOD UTFOK FILTERBUF FLEN
+    IF EQ GOOD 0
+        SET ERR 1
+        RETURN 0
+    END
+    CALL GOOD FILTEROK
+    IF EQ GOOD 0
+        SET ERR 1
+        RETURN 0
+    END
+    IF NE FLEN 0
+        ; Validate the standalone filter before constructing any combined query.
+        SET FILTERSTR FILTERBUF
+        SEARCH QUERY ST FILTERSTR 0 1
+        CALL GOOD WAIT_REPLY 1
+        IF EQ GOOD 0
+            RETURN 0
+        END
+    END
+    SET NAV_ROW 0
+    CALL DISPLAY_SETUP
+    CALL GOOD NEW_QUERY
+    IF EQ GOOD 0
+        RETURN 0
+    END
+    WHILE EQ 1 1
+        CALL GOOD FETCH
+        WHILE EQ GOOD 0
+            IF EQ NAV_MODE 0
+                RETURN 0
+            END
+            IF NE ERR 5
+                RETURN 0
+            END
+            IF NE REMOTE 1
+                RETURN 0
+            END
+            SET ERR 0
+            SET REMOTE 0xFFFF
+            CALL GOOD QUERY_FORM 0 1
+            IF EQ GOOD 0
+                RETURN 0
+            END
+            SET PAGE 0
+            SET CURSOR 0
+            SET CHOSEN 0
+            SET SAVED_ID 0
+            SET SAVED_NEXT 0
+            CALL GOOD FETCH
+        END
+        SET ACTION 0
+        IF EQ NAV_MODE 1
+            CALL ACTION NAV_RESULT
+            IF EQ ACTION 0
+                RETURN 0
+            END
+            SET ST 0
+        ELSE
+            CONSOLE WRITE "-- RESOURCESELECT results | Page "
+            SET RID PAGE
+            ADD RID 1
+            CONSOLE PRINT RID 10
+            CONSOLE WRITE " | "
+            IF EQ VIEWFLAGS 1
+                CONSOLE WRITE "Terminal"
+            ELSE
+                IF EQ VIEWFLAGS 3
+                    CONSOLE WRITE "Terminal"
+                ELSE
+                    CONSOLE WRITE "All"
+                END
+            END
+            IF LE 2 VIEWFLAGS
+                CONSOLE WRITE " ID desc"
+            ELSE
+                CONSOLE WRITE " ID asc"
+            END
+            CONSOLE WRITE " --"
+            NL
+            IF EQ CNT 0
+                LINE "No matching resources on this page."
+            END
+            SET INDEX 0
+            WHILE LT INDEX CNT
+                LOAD RID IDS INDEX
+                CONSOLE WRITE "ID "
+                CONSOLE PRINT RID 10
+                CONSOLE WRITE "  "
+                CALL GOOD PRINT_NAME RID
+                IF EQ GOOD 0
+                    NL
+                    RETURN 0
+                END
+                IF EQ INFO_MODE 1
+                    CALL GOOD PRINT_TYPE RID
+                    IF EQ GOOD 0
+                        NL
+                        RETURN 0
+                    END
+                END
+                NL
+                IF EQ INFO_MODE 1
+                    CALL GOOD PRINT_INFO RID
+                    IF EQ GOOD 0
+                        RETURN 0
+                    END
+                END
+                ADD INDEX 1
+            END
+            LINE "R Search | N Next | P Previous | F First | T History | O Order"
+            LINE "I Info | Q Cancel | Z Empty"
+            LINE "ID Select (shown ID or command):"
+            CONSOLE READ ANSWER ST
+        END
+        IF EQ ST 2
+            SET ERR 3
+            RETURN 0
+        END
+        IF EQ ST 0
+            SET DETAILS 0
+            TEXT LENGTH N ANSWER
+            IF LE 3 ACTION
+                SET N 0
+            END
+            IF EQ N 1
+                LOAD CHOICE ANSWER 0
+                IF LE 97 CHOICE
+                    IF LE CHOICE 122
+                        SUB CHOICE 32
+                    END
+                END
+                IF EQ CHOICE 81
+                    SET RESULT 2
+                    RETURN 0
+                END
+                IF EQ CHOICE 90
+                    IF EQ CNT 0
+                        IF EQ PAGE 0
+                            SET RESULT 4
+                            RETURN 0
+                        END
+                    END
+                END
+                IF EQ CHOICE 82
+                    SET N 0
+                    CALL GOOD NEW_QUERY
+                    IF EQ GOOD 0
+                        RETURN 0
+                    END
+                END
+                IF EQ CHOICE 84
+                    IF EQ VIEWFLAGS 0
+                        SET VIEWFLAGS 1
+                    ELSE
+                        IF EQ VIEWFLAGS 1
+                            SET VIEWFLAGS 0
+                        ELSE
+                            IF EQ VIEWFLAGS 2
+                                SET VIEWFLAGS 3
+                            ELSE
+                                SET VIEWFLAGS 2
+                            END
+                        END
+                    END
+                    SET PAGE 0
+                    SET CURSOR 0
+                    SET NAV_ROW 0
+                    SET N 0
+                END
+                IF EQ CHOICE 79
+                    IF LE 2 VIEWFLAGS
+                        SUB VIEWFLAGS 2
+                    ELSE
+                        ADD VIEWFLAGS 2
+                    END
+                    SET PAGE 0
+                    SET CURSOR 0
+                    SET NAV_ROW 0
+                    SET N 0
+                END
+                IF EQ CHOICE 70
+                    SET PAGE 0
+                    SET CURSOR 0
+                    SET NAV_ROW 0
+                END
+                IF EQ CHOICE 78
+                    IF NE NEXTCURSOR 0
+                        SET CURSOR NEXTCURSOR
+                        ADD PAGE 1
+                        SET NAV_ROW 0
+                    ELSE
+                        LINE "Last page."
+                    END
+                END
+                IF EQ CHOICE 80
+                    IF NE PAGE 0
+                        CALL GOOD PREVIOUS
+                        SET NAV_ROW 0
+                        IF EQ GOOD 0
+                            RETURN 0
+                        END
+                    END
+                END
+            END
+            IF EQ N 1
+                IF EQ CHOICE 73
+                    SET DETAILS 1
+                    LINE "Info ID (shown ID):"
+                    CONSOLE READ ANSWER ST
+                    IF EQ ST 2
+                        SET ERR 3
+                        RETURN 0
+                    END
+                    TEXT LENGTH N ANSWER
+                    IF NE ST 0
+                        SET N 0
+                    END
+                END
+            END
+            ; Numeric selection is always a real resource ID on the displayed page.
+            CALL GOOD DECIMAL_OK N
+            IF LE 3 ACTION
+                SET GOOD 1
+            END
+            IF EQ GOOD 1
+                CALL PICK READ_ID N
+                IF LE 3 ACTION
+                    LOAD PICK IDS NAV_ROW
+                    IF EQ ACTION 3
+                        SET DETAILS 1
+                    END
+                END
+                SET FOUND 0
+                SET INDEX 0
+                WHILE LT INDEX CNT
+                    LOAD RID IDS INDEX
+                    IF EQ RID PICK
+                        SET FOUND 1
+                    END
+                    ADD INDEX 1
+                END
+                IF EQ FOUND 1
+                    IF EQ DETAILS 1
+                        CALL GOOD DETAIL_CARD PICK
+                        IF EQ GOOD 0
+                            RETURN 0
+                        END
+                    ELSE
+                        CALL GOOD ID_QUERY PICK
+                        IF EQ GOOD 0
+                            SET ERR 1
+                            RETURN 0
+                        END
+                        SET QUERYSTR QUERYBUF
+                        SEARCH QUERY_VIEW ST QUERYSTR 0 1 VIEWFLAGS
+                        CALL GOOD WAIT_REPLY 1
+                        IF EQ GOOD 0
+                            RETURN 0
+                        END
+                        SEARCH COUNT N
+                        IF EQ N 1
+                            SEARCH ID RID 0
+                            IF EQ PICK RID
+                                SET RESULT 1
+                                RETURN PICK
+                            END
+                        END
+                        LINE "Resource no longer eligible; start a new search."
+                        CALL GOOD NEW_QUERY
+                        IF EQ GOOD 0
+                            RETURN 0
+                        END
+                    END
+                ELSE
+                    LINE "ID not on this page."
+                END
+            ELSE
+                IF LT 1 N
+                    LINE "Enter an ID shown on this page or a menu command."
+                    LINE "Use R + Enter to enter a new query."
+                ELSE
+                    IF EQ N 1
+                        IF LE 48 CHOICE
+                            IF LE CHOICE 57
+                                LINE "Enter a valid nonzero resource ID."
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    RETURN 0
+END
+DEFINE CHOOSE_CORE U32 FILTER STR KIND U16
+    VAR PENDING U16 0
+    SET SELECTED 0
+    SET RESULT 3
+    SET ERR 0
+    SET REMOTE 0xFFFF
+    IF LT 6 KIND
+        SET ERR 1
+        RETURN 0
+    END
+    SET MODE KIND
+    FILE INFLIGHT PENDING
+    IF NE PENDING 0
+        SET ERR 2
+        RETURN 0
+    END
+    SEARCH INFLIGHT PENDING
+    IF NE PENDING 0
+        SET ERR 2
+        RETURN 0
+    END
+    ; Same decimal powers as RS 0.11.0, generated like FILES to avoid
+    ; a PIC warning for 100000 when linking the two libraries together.
+    VAR TEN_POWER U32 1
+    VAR PREVIOUS_POWER U32 0
+    VAR EXP_INDEX U16 9
+    STORE DECPLACES EXP_INDEX TEN_POWER
+    WHILE NE EXP_INDEX 0
+        SET PREVIOUS_POWER TEN_POWER
+        ADD TEN_POWER TEN_POWER
+        ADD TEN_POWER TEN_POWER
+        ADD TEN_POWER PREVIOUS_POWER
+        ADD TEN_POWER TEN_POWER
+        SUB EXP_INDEX 1
+        STORE DECPLACES EXP_INDEX TEN_POWER
+    END
+    SET NAV_VIS_MANAGED 0
+    CALL SELECTED SESSION FILTER
+    IF EQ NAV_MODE 1
+        IF NE ERR 3
+            TERMINAL CLEAR NAV_IO
+            TERMINAL CURSOR NAV_IO 0 0
+        END
+    END
+    IF EQ NAV_VIS_MANAGED 1
+        TERMINAL VISIBLE NAV_IO 1
+        SET NAV_VIS_MANAGED 0
+    END
+    IF NE RESULT 1
+        SET SELECTED 0
+    END
+    RETURN SELECTED
+END
+DEFINE CHOOSE_BY U32 FILTER STR KIND U16
+    VAR ID U32 0
+    SET OWN_GEOMETRY 0
+    SET MENU_MODE 0
+    CALL ID CHOOSE_CORE FILTER KIND
+    RETURN ID
+END
+; Host owns terminal cache, display, and event-reader handoff. No terminal query.
+DEFINE CHOOSE_HOST U32 FILTER STR KIND U16 COLS U16 ROWS U16
+    VAR ID U32 0
+    SET OWN_GEOMETRY 1
+    SET MENU_MODE 0
+    SET HOST_COLS COLS
+    SET HOST_ROWS ROWS
+    CALL ID CHOOSE_CORE FILTER KIND
+    SET OWN_GEOMETRY 0
+    RETURN ID
+END
+DEFINE CHOOSE U32 FILTER STR
+    VAR ID U32 0
+    CALL ID CHOOSE_BY FILTER 0
+    RETURN ID
+END
+DEFINE CHOOSE_MENU U32 FILTER STR
+    VAR ID U32 0
+    SET MENU_MODE 1
+    SET OWN_GEOMETRY 0
+    CALL ID CHOOSE_CORE FILTER 0
+    SET MENU_MODE 0
+    RETURN ID
+END
+DEFINE CHOOSE_MENU_HOST U32 FILTER STR COLS U16 ROWS U16
+    VAR ID U32 0
+    SET MENU_MODE 1
+    SET OWN_GEOMETRY 1
+    SET HOST_COLS COLS
+    SET HOST_ROWS ROWS
+    CALL ID CHOOSE_CORE FILTER 0
+    SET OWN_GEOMETRY 0
+    SET MENU_MODE 0
+    RETURN ID
+END
+DEFINE CHOOSE_NAV U32 FILTER STR
+    VAR ID U32 0
+    SET NAV_MODE 1
+    CALL ID CHOOSE_MENU FILTER
+    SET NAV_MODE 0
+    RETURN ID
+END
+DEFINE CHOOSE_NAV_HOST U32 FILTER STR COLS U16 ROWS U16
+    VAR ID U32 0
+    SET NAV_MODE 1
+    CALL ID CHOOSE_MENU_HOST FILTER COLS ROWS
+    SET NAV_MODE 0
+    RETURN ID
+END
+DEFINE LAST_ID U32
+    RETURN SELECTED
+END
+DEFINE LAST_STATUS U16
+    RETURN RESULT
+END
+DEFINE LAST_ERROR U16
+    RETURN ERR
+END
+DEFINE LAST_REMOTE U16
+    RETURN REMOTE
+END

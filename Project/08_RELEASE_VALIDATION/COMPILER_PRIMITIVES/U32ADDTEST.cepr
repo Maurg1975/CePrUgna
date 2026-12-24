@@ -1,0 +1,12 @@
+DEFINE RUN
+    VAR X U32 0
+    VAR U U16 40000
+    VAR S S16 -5
+    ADD X U
+    PRINT X 10
+    NL
+    ADD X S
+    PRINT X 10
+    NL
+    RETURN
+END

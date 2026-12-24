@@ -1,0 +1,76 @@
+{
+  "raw_and_static_checks": 1373,
+  "status": "PASS",
+  "benchmark": [
+    {
+      "bytes": 16,
+      "direction": "forward",
+      "old_retired": 350,
+      "new_retired": 151,
+      "speedup": 2.318
+    },
+    {
+      "bytes": 16,
+      "direction": "backward",
+      "old_retired": 364,
+      "new_retired": 165,
+      "speedup": 2.206
+    },
+    {
+      "bytes": 256,
+      "direction": "forward",
+      "old_retired": 4670,
+      "new_retired": 481,
+      "speedup": 9.709
+    },
+    {
+      "bytes": 256,
+      "direction": "backward",
+      "old_retired": 4684,
+      "new_retired": 495,
+      "speedup": 9.463
+    },
+    {
+      "bytes": 1024,
+      "direction": "forward",
+      "old_retired": 18494,
+      "new_retired": 1537,
+      "speedup": 12.033
+    },
+    {
+      "bytes": 1024,
+      "direction": "backward",
+      "old_retired": 18508,
+      "new_retired": 1551,
+      "speedup": 11.933
+    },
+    {
+      "bytes": 16384,
+      "direction": "forward",
+      "old_retired": 294974,
+      "new_retired": 22657,
+      "speedup": 13.019
+    },
+    {
+      "bytes": 16384,
+      "direction": "backward",
+      "old_retired": 294988,
+      "new_retired": 22671,
+      "speedup": 13.012
+    },
+    {
+      "bytes": 65535,
+      "direction": "forward",
+      "old_retired": 1179692,
+      "new_retired": 90267,
+      "speedup": 13.069
+    },
+    {
+      "bytes": 65535,
+      "direction": "backward",
+      "old_retired": 1179710,
+      "new_retired": 90287,
+      "speedup": 13.066
+    }
+  ]
+}

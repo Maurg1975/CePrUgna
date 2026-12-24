@@ -1,0 +1,12 @@
+; Primo programma: CONSOLE usa i servizi dell'OS.
+DEFINE RUN
+    VAR I U16 0
+    CONSOLE LINE "Ciao da CePr!"
+    WHILE LT I 3
+        CONSOLE WRITE "Passo "
+        CONSOLE PRINT I 10
+        CONSOLE NL
+        ADD I 1
+    END
+    RETURN
+END

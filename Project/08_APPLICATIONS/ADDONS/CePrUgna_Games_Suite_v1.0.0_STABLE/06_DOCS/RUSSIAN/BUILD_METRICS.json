@@ -1,0 +1,141 @@
+{
+  "bytes": 37559,
+  "sum16": "0x757F",
+  "sha256": "02811ed3d1b1b83f48417d5d773f0ac8e4e8036f3a71d2728bd8e58a6bd78edb",
+  "picAudit": {
+    "status": "PASS",
+    "symbolicChecks": 14753,
+    "warnings": [],
+    "fixedSymbols": []
+  },
+  "warnings": [],
+  "compileStats": {
+    "sourceOperations": 686,
+    "blocks": 154,
+    "conditions": 132,
+    "compilerLibraries": [
+      "CMP",
+      "CONSOLE",
+      "DATA",
+      "FLOW",
+      "FUNC",
+      "GRID",
+      "MATH",
+      "MEM",
+      "RUSSIAN",
+      "RUSSIANAI",
+      "RUSSIANDRAW",
+      "TEXT"
+    ],
+    "runtimeLibraries": [
+      "GRID",
+      "RUSSIAN",
+      "RUSSIANAI",
+      "RUSSIANDRAW"
+    ],
+    "peepholeRemoved": 22,
+    "directAbiCalls": 156,
+    "branchFusions": 132,
+    "readOccurrences": 4,
+    "stackRelativeStores": 255,
+    "stackRelativeLoads": 264,
+    "constantMulLowered": 3,
+    "readHelperCalls": 4,
+    "sharedReadHelpers": 1,
+    "constants": 0,
+    "variables": 0,
+    "arrays": 0,
+    "localVariables": 90,
+    "localArrays": 10,
+    "allocatableScopes": 22,
+    "functions": 22,
+    "stringLiterals": 106
+  },
+  "project": {
+    "name": "RUSSIANGAME",
+    "version": [
+      0,
+      1,
+      2
+    ],
+    "uses": [
+      {
+        "name": "GRID",
+        "major": 0,
+        "version": "0.2.2"
+      },
+      {
+        "name": "RUSSIAN",
+        "major": 0,
+        "version": "0.1.0"
+      },
+      {
+        "name": "RUSSIANAI",
+        "major": 0,
+        "version": "0.1.1"
+      },
+      {
+        "name": "RUSSIANDRAW",
+        "major": 0,
+        "version": "0.1.0"
+      }
+    ],
+    "publics": {
+      "ENTRY_RUN": {
+        "name": "ENTRY_RUN",
+        "args": [],
+        "ret": "VOID",
+        "symbol": "cepl_russiangame_fn_run"
+      },
+      "ENTRY_PROOFCHOICE": {
+        "name": "ENTRY_PROOFCHOICE",
+        "args": [],
+        "ret": "VOID",
+        "symbol": "cepl_russiangame_fn_proofchoice"
+      },
+      "ENTRY_PROOFPROMOTE": {
+        "name": "ENTRY_PROOFPROMOTE",
+        "args": [],
+        "ret": "VOID",
+        "symbol": "cepl_russiangame_fn_proofpromote"
+      },
+      "ENTRY_PROOFALL": {
+        "name": "ENTRY_PROOFALL",
+        "args": [],
+        "ret": "VOID",
+        "symbol": "cepl_russiangame_fn_proofall"
+      }
+    },
+    "commands": [
+      {
+        "name": "RUN",
+        "lib": "RUSSIANGAME",
+        "func": "ENTRY_RUN"
+      },
+      {
+        "name": "PROOFCHOICE",
+        "lib": "RUSSIANGAME",
+        "func": "ENTRY_PROOFCHOICE"
+      },
+      {
+        "name": "PROOFPROMOTE",
+        "lib": "RUSSIANGAME",
+        "func": "ENTRY_PROOFPROMOTE"
+      },
+      {
+        "name": "PROOFALL",
+        "lib": "RUSSIANGAME",
+        "func": "ENTRY_PROOFALL"
+      }
+    ],
+    "inlines": {},
+    "fixeds": {}
+  },
+  "linked": [
+    "RUSSIANGAME 0.1.2",
+    "GRID 0.2.2",
+    "RUSSIAN 0.1.0",
+    "RUSSIANAI 0.1.1",
+    "RUSSIANDRAW 0.1.0"
+  ]
+}

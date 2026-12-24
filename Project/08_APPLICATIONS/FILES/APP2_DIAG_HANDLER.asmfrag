@@ -1,0 +1,55 @@
+cmd_run_app_return:
+    JZ R2,cmd_run_app_accepted
+    ; APP2 RC3: R2 retains the stable accept/busy/invalid contract.
+    ; On failure only, R3 is a diagnostic reason code (1..9).
+    MOV R0,R3
+    ADD R0,#-1
+    JZ R0,app_err_busy
+    ADD R0,#-1
+    JZ R0,app_err_mode
+    ADD R0,#-1
+    JZ R0,app_err_inactive
+    ADD R0,#-1
+    JZ R0,app_err_argc
+    ADD R0,#-1
+    JZ R0,app_err_caller
+    ADD R0,#-1
+    JZ R0,app_err_namespace
+    ADD R0,#-1
+    JZ R0,app_err_command
+    ADD R0,#-1
+    JZ R0,app_err_minargs
+    ADD R0,#-1
+    JZ R0,app_err_maxargs
+    LEA A0,app_request_error
+    JMP app_err_write
+app_err_busy:
+    LEA A0,app_request_error_busy
+    JMP app_err_write
+app_err_mode:
+    LEA A0,app_request_error_mode
+    JMP app_err_write
+app_err_inactive:
+    LEA A0,app_request_error_inactive
+    JMP app_err_write
+app_err_argc:
+    LEA A0,app_request_error_argc
+    JMP app_err_write
+app_err_caller:
+    LEA A0,app_request_error_caller
+    JMP app_err_write
+app_err_namespace:
+    LEA A0,app_request_error_namespace
+    JMP app_err_write
+app_err_command:
+    LEA A0,app_request_error_command
+    JMP app_err_write
+app_err_minargs:
+    LEA A0,app_request_error_minargs
+    JMP app_err_write
+app_err_maxargs:
+    LEA A0,app_request_error_maxargs
+app_err_write:
+    MOV A1,#ABI_WRITE
+    LEA A2,cmd_run_app_failed
+    JMP A1

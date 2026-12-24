@@ -1,0 +1,241 @@
+{
+  "version": "0.1.0_RC1",
+  "cases": [
+    {
+      "id": 1,
+      "category": "CHECKED_OK",
+      "value": 0,
+      "expected_byte": 0,
+      "expected_status": 0
+    },
+    {
+      "id": 2,
+      "category": "CHECKED_OK",
+      "value": 1,
+      "expected_byte": 1,
+      "expected_status": 0
+    },
+    {
+      "id": 3,
+      "category": "CHECKED_OK",
+      "value": 2,
+      "expected_byte": 2,
+      "expected_status": 0
+    },
+    {
+      "id": 4,
+      "category": "CHECKED_OK",
+      "value": 42,
+      "expected_byte": 42,
+      "expected_status": 0
+    },
+    {
+      "id": 5,
+      "category": "CHECKED_OK",
+      "value": 127,
+      "expected_byte": 127,
+      "expected_status": 0
+    },
+    {
+      "id": 6,
+      "category": "CHECKED_OK",
+      "value": 128,
+      "expected_byte": 128,
+      "expected_status": 0
+    },
+    {
+      "id": 7,
+      "category": "CHECKED_OK",
+      "value": 254,
+      "expected_byte": 254,
+      "expected_status": 0
+    },
+    {
+      "id": 8,
+      "category": "CHECKED_OK",
+      "value": 255,
+      "expected_byte": 255,
+      "expected_status": 0
+    },
+    {
+      "id": 9,
+      "category": "CHECKED_REJECT",
+      "value": 256,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 10,
+      "category": "CHECKED_REJECT",
+      "value": 257,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 11,
+      "category": "CHECKED_REJECT",
+      "value": 300,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 12,
+      "category": "CHECKED_REJECT",
+      "value": 511,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 13,
+      "category": "CHECKED_REJECT",
+      "value": 512,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 14,
+      "category": "CHECKED_REJECT",
+      "value": 1023,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 15,
+      "category": "CHECKED_REJECT",
+      "value": 32768,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 16,
+      "category": "CHECKED_REJECT",
+      "value": 65535,
+      "expected_byte": 90,
+      "expected_status": 1
+    },
+    {
+      "id": 17,
+      "category": "TRUNCATE",
+      "value": 0,
+      "expected_byte": 0,
+      "expected_status": 2345
+    },
+    {
+      "id": 18,
+      "category": "TRUNCATE",
+      "value": 1,
+      "expected_byte": 1,
+      "expected_status": 2345
+    },
+    {
+      "id": 19,
+      "category": "TRUNCATE",
+      "value": 127,
+      "expected_byte": 127,
+      "expected_status": 2345
+    },
+    {
+      "id": 20,
+      "category": "TRUNCATE",
+      "value": 255,
+      "expected_byte": 255,
+      "expected_status": 2345
+    },
+    {
+      "id": 21,
+      "category": "TRUNCATE",
+      "value": 256,
+      "expected_byte": 0,
+      "expected_status": 2345
+    },
+    {
+      "id": 22,
+      "category": "TRUNCATE",
+      "value": 257,
+      "expected_byte": 1,
+      "expected_status": 2345
+    },
+    {
+      "id": 23,
+      "category": "TRUNCATE",
+      "value": 300,
+      "expected_byte": 44,
+      "expected_status": 2345
+    },
+    {
+      "id": 24,
+      "category": "TRUNCATE",
+      "value": 511,
+      "expected_byte": 255,
+      "expected_status": 2345
+    },
+    {
+      "id": 25,
+      "category": "TRUNCATE",
+      "value": 512,
+      "expected_byte": 0,
+      "expected_status": 2345
+    },
+    {
+      "id": 26,
+      "category": "TRUNCATE",
+      "value": 32768,
+      "expected_byte": 0,
+      "expected_status": 2345
+    },
+    {
+      "id": 27,
+      "category": "TRUNCATE",
+      "value": 65534,
+      "expected_byte": 254,
+      "expected_status": 2345
+    },
+    {
+      "id": 28,
+      "category": "TRUNCATE",
+      "value": 65535,
+      "expected_byte": 255,
+      "expected_status": 2345
+    },
+    {
+      "id": 29,
+      "category": "REUSE",
+      "value": [
+        65535,
+        19
+      ],
+      "expected_byte": 19,
+      "expected_status": 0
+    },
+    {
+      "id": 30,
+      "category": "REUSE",
+      "value": [
+        300,
+        255
+      ],
+      "expected_byte": 255,
+      "expected_status": 0
+    },
+    {
+      "id": 31,
+      "category": "REUSE",
+      "value": [
+        256,
+        0
+      ],
+      "expected_byte": 0,
+      "expected_status": 0
+    },
+    {
+      "id": 32,
+      "category": "REUSE",
+      "value": [
+        32768,
+        128
+      ],
+      "expected_byte": 128,
+      "expected_status": 0
+    }
+  ]
+}

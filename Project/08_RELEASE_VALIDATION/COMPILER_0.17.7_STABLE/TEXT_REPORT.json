@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "checks": 750,
+  "benchmark": [
+    {
+      "n": 17,
+      "op": "len",
+      "old": 165,
+      "new": 141,
+      "speedup": 1.17
+    },
+    {
+      "n": 17,
+      "op": "cmp",
+      "old": 284,
+      "new": 172,
+      "speedup": 1.651
+    },
+    {
+      "n": 17,
+      "op": "cmp_last",
+      "old": 273,
+      "new": 182,
+      "speedup": 1.5
+    },
+    {
+      "n": 257,
+      "op": "len",
+      "old": 2085,
+      "new": 1701,
+      "speedup": 1.226
+    },
+    {
+      "n": 257,
+      "op": "cmp",
+      "old": 3884,
+      "new": 2092,
+      "speedup": 1.857
+    },
+    {
+      "n": 257,
+      "op": "cmp_last",
+      "old": 3873,
+      "new": 2102,
+      "speedup": 1.843
+    },
+    {
+      "n": 16385,
+      "op": "len",
+      "old": 131109,
+      "new": 106533,
+      "speedup": 1.231
+    },
+    {
+      "n": 16385,
+      "op": "cmp",
+      "old": 245804,
+      "new": 131116,
+      "speedup": 1.875
+    },
+    {
+      "n": 16385,
+      "op": "cmp_last",
+      "old": 245793,
+      "new": 131126,
+      "speedup": 1.874
+    }
+  ]
+}

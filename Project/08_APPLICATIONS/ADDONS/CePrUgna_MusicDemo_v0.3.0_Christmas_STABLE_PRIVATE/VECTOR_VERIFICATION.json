@@ -1,0 +1,107 @@
+{
+  "status": "PASS",
+  "scope": "Actual JS CPU, firmware, OS, protocol receivers; simulated clock and stub audio. Pixel extents derived from exact client mapCoord formula, not live browser rendering.",
+  "baseline_identical_scenes": 869,
+  "relative_timestamps_identical": true,
+  "startup_offset_ms": -10,
+  "profiles": [
+    {
+      "width": 640,
+      "height": 480,
+      "aspect": [
+        4,
+        3
+      ],
+      "min_ratio": 1.2457337883959045,
+      "max_ratio": 1.254180602006689,
+      "frames": 855
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "aspect": [
+        16,
+        9
+      ],
+      "min_ratio": 1.245243128964059,
+      "max_ratio": 1.2538293216630196,
+      "frames": 855
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "aspect": [
+        683,
+        384
+      ],
+      "min_ratio": 1.2464646464646465,
+      "max_ratio": 1.2526766595289078,
+      "frames": 855
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "aspect": [
+        16,
+        9
+      ],
+      "min_ratio": 1.2482369534555713,
+      "max_ratio": 1.251808972503618,
+      "frames": 855
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "aspect": [
+        16,
+        9
+      ],
+      "min_ratio": 1.2491506228765572,
+      "max_ratio": 1.2513904338153503,
+      "frames": 855
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "aspect": [
+        16,
+        9
+      ],
+      "min_ratio": 1.248719824433065,
+      "max_ratio": 1.251599147121535,
+      "frames": 855
+    }
+  ],
+  "unchanged_files": {
+    "module/program_wave_voice0_s8.bin": "7157a1094bf3037a818e47e5de2bbfaeba3c489015d61a724ffc176dbfab4dcf",
+    "module/program_wave_voice1_s8.bin": "45be6edbb0514a579d9bc8f50f540a858c38175188d74d2f8a52977f14f92376",
+    "module/program_wave_voice2_s8.bin": "1a294f5925d34b8465ee1d71eb896c49058e7eb3ec8d2a4a84ae4eeb25ef4d33",
+    "module/program_wave_voice3_s8.bin": "79e8efeebb94f3c8891efd1e13148f0379e6ab27f749b860baf1db56bf0cdcf6",
+    "module/program_waves_s8.bin": "bedd502421f5fdb7bbc8948c314e33bf853f7f45482bbbc643f9da0fcc555bd6",
+    "module/score_packed_meta.bin": "04709a8ea0b99ae8ee200b5d177293bce024d24d0ecd0fb8b98e4072eeb2cb82",
+    "module/score_packed_notes.bin": "ba667a5c727114217b08305dd09de5dfb5647d18264092a68a07cdde4c2fe718",
+    "runtime/audio_core.js": "6b4a2e673055743794fe7f37cddffaa1431d5acca1c0e0fe377fa009d05eea5f",
+    "runtime/data_core.js": "8ce29a7426afe8c33c974814a617b5092b9fe9cb9cfb045d0bfe41029fb0111b",
+    "runtime/endpoint_events.js": "918f37fadf33311997c0cf1a50607e8231d2baf72ecd45b7c64bceeb3d3ad449",
+    "runtime/music_rolling_ext.js": "aacc63dcc3302023473299e6d0422ba7621d8a905956ee0c4622e1f32b4b7ae6",
+    "runtime/music_scheduler_ext.js": "d9629341e90c3be7223eb2fc9a6a23f89605e65973d2c333d3d9ee1cd8c725ea",
+    "runtime/music_wave_core.js": "b97cc182edd03d8b643596e004a4d2bd7503db891d005a78472097bae1d525c0",
+    "tools/compiler/CORE/cepr_lang_core_v0.17.7_STABLE.js": "cc88a0bf1ee246b747548f2a46d2c70026417cad10d194072cecb68bea774e89",
+    "tools/compiler/CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js": "2641a1d63092d0678993e91509721de5a9a4db46c24ba4024e151ab7d5659cb4",
+    "tools/compiler/TIMER.cpl.json": "073bfe66f348e741e4f638d6535d0bd54f566ead37a9e2124e19f31a7caa3767",
+    "virtual/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin": "0554f29def86106ebc3772eb4d32f2defc8dba9ea4a7bcbebd833d7ec5049b10",
+    "virtual/display_core.js": "af602b91a945036548be9266423f1ba304a1f3b63df4fc47306cfe473f79d502",
+    "virtual/serial_loader.bin": "75c66d72a780ff3f5f035cd3eb8218de1b75309138780aecf743f92565624887",
+    "virtual/sound_core.js": "d258841617b85567342ca5a86dd5fa80472ad293e51591ca26103ea2e74f94f4",
+    "virtual/synth_core.js": "407b2f6a9fbb33464642e9c524933b8fb86481e73a3ff99dad15adf5b85cd84c",
+    "virtual/terminal_core.js": "744f47e7d0315f5050b281576b840c8a1ae1d8bf0412bcc8d53c9fd176d0abc1",
+    "virtual/timer_core.js": "61120148e36963e1c6e390bb490a480c217a2d77db9df53f75cb3f932d6c173c",
+    "virtual/vector_core.js": "50bce5b66b24a7629d70ad85d78d8f0d8610874c8491c77e597d4988353af695",
+    "virtual/virtual_cpu.js": "8cbff2ef4501c73e4a101a5cbb3c46f15243d41fe6d8c81316b996ffa9cb39c2"
+  },
+  "build_reproducible": true,
+  "additional_aspect_tests": [
+    "3:4",
+    "65535:49151"
+  ]
+}

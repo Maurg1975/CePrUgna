@@ -1,0 +1,20 @@
+{
+  "1": {
+    "seeds_tested": 1000,
+    "unique_solution_pass": 1000,
+    "clues": 40,
+    "distinct_puzzles": 1000
+  },
+  "2": {
+    "seeds_tested": 1000,
+    "unique_solution_pass": 1000,
+    "clues": 32,
+    "distinct_puzzles": 1000
+  },
+  "3": {
+    "seeds_tested": 1000,
+    "unique_solution_pass": 1000,
+    "clues": 26,
+    "distinct_puzzles": 1000
+  }
+}

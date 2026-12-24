@@ -1,0 +1,305 @@
+{
+  "modules": [
+    {
+      "name": "DEV",
+      "label": "Developer tools",
+      "category": "System",
+      "source": "08_APPLICATIONS/DEV/DEV.bin",
+      "provenance": "Unified 2.9.0 NAV candidate (JS CPU / DB model)",
+      "version": "0.3.10 RC2",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "EDITOR",
+      "label": "Editor",
+      "category": "System",
+      "source": "08_APPLICATIONS/EDITOR/EDITOR.bin",
+      "provenance": "Unified 2.9.0 NAV candidate (JS CPU / DB model)",
+      "version": "0.6.6 RC2",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "FILES",
+      "label": "Files",
+      "category": "System",
+      "source": "08_APPLICATIONS/FILES/FILES.bin",
+      "provenance": "Unified 2.9.0 NAV candidate (JS CPU / DB model)",
+      "version": "0.6.0 RC3",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "PACKAGE",
+      "label": "Resource packages",
+      "category": "System",
+      "source": "08_APPLICATIONS/PACKAGE/PACKAGE.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.1.0",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "PICKER",
+      "label": "Resource picker (legacy)",
+      "category": "System",
+      "source": "08_APPLICATIONS/PICKER/PICKER.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.1.3",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "SEARCHCLI",
+      "label": "Resource search",
+      "category": "System",
+      "source": "08_APPLICATIONS/SEARCHCLI/SEARCHCLI.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "suite 2.6.0",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "RASTERLAB",
+      "label": "Raster lab",
+      "category": "Graphics",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/RASTERLAB_v0.3.0_ENDPOINT_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.3.0_ENDPOINT_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "VECTORLAB",
+      "label": "Vector lab",
+      "category": "Graphics",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/VECTORLAB_v0.3.0_ENDPOINT_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.3.0_ENDPOINT_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "AUDIOLAB",
+      "label": "Audiolab",
+      "category": "Audio & music",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/AUDIOLAB_v0.2.0_EVENTS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.0_EVENTS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "MUSICDEMO",
+      "label": "Music demo",
+      "category": "Audio & music",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_MusicDemo_v0.2.2_STABLE/CePrUgna_MUSICDEMO_Tang_v0.2.2_STABLE/MUSICDEMO.bin",
+      "provenance": "MusicDemo 0.2.2",
+      "version": "0.2.2",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "SOUNDLAB",
+      "label": "Soundlab",
+      "category": "Audio & music",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/SOUNDLAB_v0.2.0_EVENTS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.0_EVENTS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "SYNTHLAB",
+      "label": "Synthlab",
+      "category": "Audio & music",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/SYNTHLAB_v0.2.0_EVENTS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.0_EVENTS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "BRAZILGAME",
+      "label": "Brazilian checkers",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/BRAZILGAME_v0.1.3_RC2/BRAZILGAME_v0.1.3_RC2.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.1.3_RC2",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "CHECKERSGAME",
+      "label": "English checkers",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/CHECKERSGAME_v0.1.1_RC1/CHECKERSGAME_v0.1.1_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.1.1_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "CHESSGAME",
+      "label": "Chess",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/CHESSGAME_v0.1.5_RC1/CHESSGAME_v0.1.5_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.1.5_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "DAMAGAME",
+      "label": "Italian checkers",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/DAMAGAME_v0.2.6_RC1/DAMAGAME_v0.2.6_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.2.6_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "FOURGAME",
+      "label": "Connect Four",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/FOURGAME_v0.2.3_RC1/FOURGAME_v0.2.3_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.2.3_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "INTERNATIONALGAME",
+      "label": "International draughts",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/INTERNATIONALGAME_v0.1.3_RC2/INTERNATIONALGAME_v0.1.3_RC2.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.1.3_RC2",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "NAVALGAME",
+      "label": "Battleship",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/NAVALGAME_v0.1.4_RC1/NAVALGAME_v0.1.4_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.1.4_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "REVERSIGAME",
+      "label": "Reversi",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/REVERSIGAME_v0.3.1_RC1/REVERSIGAME_v0.3.1_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.3.1_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "RUSSIANGAME",
+      "label": "Russian draughts",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/RUSSIANGAME_v0.1.3_RC2/RUSSIANGAME_v0.1.3_RC2.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.1.3_RC2",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "SUDOKUGAME",
+      "label": "Sudoku",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/SUDOKUGAME_v0.2.1_RC1/SUDOKUGAME_v0.2.1_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.2.1_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "TRISGAME",
+      "label": "Tic-tac-toe",
+      "category": "Games",
+      "source": "08_APPLICATIONS/ADDONS/CePrUgna_Games_Suite_v1.0.0_STABLE/03_APPS/TRISGAME_v0.2.1_RC1/TRISGAME_v0.2.1_RC1.bin",
+      "provenance": "Games Suite 1.0.0",
+      "version": "0.2.1_RC1",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "HELLO",
+      "label": "Hello World",
+      "category": "Examples",
+      "source": "03_OS/CURRENT_EVENTS/04_TESTS/fixtures/HELLO.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "fixture OS 0.16.0",
+      "previously_virtual_verified": true
+    },
+    {
+      "name": "NOTE",
+      "label": "Note example",
+      "category": "Examples",
+      "source": "06_EXAMPLES/FILE/NOTE/NOTE.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.3",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "DATALAB",
+      "label": "Datalab",
+      "category": "Labs",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/DATALAB_v0.2.0_EVENTS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.0_EVENTS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "GAMEPADLAB",
+      "label": "Gamepadlab",
+      "category": "Labs",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/GAMEPADLAB_v0.2.0_EVENTS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.0_EVENTS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "POINTERLAB",
+      "label": "Pointerlab",
+      "category": "Labs",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/POINTERLAB_v0.2.0_EVENTS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.0_EVENTS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "TERMLAB",
+      "label": "Termlab",
+      "category": "Labs",
+      "source": "03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/TERMLAB_v0.2.1_CAPS_RC1.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "0.2.1_CAPS_RC1",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "STREAMTEST",
+      "label": "Streamtest",
+      "category": "Diagnostics",
+      "source": "08_APPLICATIONS/STREAMTEST/STREAMTEST_v0.1.0.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "suite 2.6.0",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "TEXTTEST",
+      "label": "Texttest",
+      "category": "Diagnostics",
+      "source": "08_APPLICATIONS/TEXTTEST/TEXTTEST.bin",
+      "provenance": "Unified 2.6.0",
+      "version": "suite 2.6.0",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "RSDEMO",
+      "label": "Resource selector demo",
+      "category": "Diagnostics",
+      "source": "08_APPLICATIONS/RSDEMO/RSDEMO.bin",
+      "provenance": "Unified 2.9.0 NAV candidate (JS CPU / DB model)",
+      "version": "0.10.0 NAV RC3",
+      "previously_virtual_verified": false
+    },
+    {
+      "name": "RSCALL",
+      "label": "Resource selector caller tests",
+      "category": "Diagnostics",
+      "source": "08_APPLICATIONS/RSCALL/RSCALL.bin",
+      "provenance": "Unified 2.9.0 NAV candidate (JS CPU / DB model)",
+      "version": "0.10.0 NAV RC3",
+      "previously_virtual_verified": false
+    }
+  ],
+  "images": {
+    "virtual_images/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin": "03_OS/CURRENT_EVENTS/02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin",
+    "virtual_images/serial_loader.bin": "02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/02_PLATFORM_COMMON/firmware/serial_loader.bin"
+  }
+}

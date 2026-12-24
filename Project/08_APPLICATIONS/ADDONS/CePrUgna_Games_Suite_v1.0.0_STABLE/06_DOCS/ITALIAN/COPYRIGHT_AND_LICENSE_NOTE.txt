@@ -1,0 +1,12 @@
+CePrUgna DRAUGHTSAI 0.1.1 RC1 / DAMAGAME 0.2.1 RC1
+===================================================
+
+The computer-player implementation in this package was written specifically for
+CePrUgna in CePr. No source code from a third-party draughts/checkers engine was
+copied, translated or adapted.
+
+The rules implemented by DRAUGHTS describe game mechanics and are kept separate
+from the original AI implementation. Published Federazione Italiana Dama rules
+were used as a specification of Italian-draughts mechanics and endgame count.
+This note concerns source-code provenance; it is not legal advice and does not
+alter any license applying to CePrUgna itself.

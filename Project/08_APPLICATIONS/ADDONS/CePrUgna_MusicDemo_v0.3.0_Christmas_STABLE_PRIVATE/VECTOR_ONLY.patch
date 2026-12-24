@@ -1,0 +1,481 @@
+--- RC14/MUSICDEMO.cepr
++++ RC9/MUSICDEMO.cepr
+@@ -1,4 +1,4 @@
+-; CePrUgna MUSICDEMO 0.3.0 RC8 - Bach score adapter; derived from CePrUgna application runtime.
++; CePrUgna MUSICDEMO 0.3.0 RC9 - Bach score adapter; derived from CePrUgna application runtime.
+ ; Endpoint AUDIO 7, extension opcodes HELLO 0x40 [2], BEGIN 0x41 flags 1, BATCH32 0x46.
+ ; Audio-clock anchor established by browser; native OS TIMER regulates batch dispatch.
+ ARRAY TX BYTE 255 0
+@@ -88,7 +88,40 @@
+ VAR DESTPTR U32 0
+ VAR ACK_TARGET U16 0
+ VAR NEXT_SLOT U16 0
+-VAR PROGRESS_X U16 0
++VAR GLOW U16 0
++VAR WPH U16 0
++VAR DIST U16 0
++VAR W U16 0
++VAR WTMP U16 0
++VAR GR U16 0
++VAR GG U16 0
++VAR GB U16 0
++VAR VX U16 0
++VAR VY U16 0
++VAR VOP U16 0
++VAR ASPECT_X U16 0
++VAR ASPECT_Y U16 0
++VAR CAP_ITEMS U16 0
++VAR CAP_FLAGS U16 0
++VAR ASPECT_W U32 0
++VAR ASPECT_H U32 0
++VAR SCALE_NUM U32 0
++VAR SCALE_DEN U32 0
++VAR SCALE_REM U32 0
++VAR SCALE_IN U16 0
++VAR SCALE_OUT U16 0
++VAR SCALE_BIT U16 0
++VAR STEPX U16 0
++VAR STEPY U16 0
++VAR IX U16 0
++VAR NLINE U16 0
++VAR AX U16 0
++VAR AY U16 0
++VAR LEFTX U16 0
++VAR RIGHTX U16 0
++VAR UPY U16 0
++VAR DOWNY U16 0
++VAR IEND U16 0
+ VAR GMISSED U16 0
+ VAR GMISSED_TOTAL U16 0
+ VAR GRAPH_FRAMES U16 0
+@@ -492,7 +525,7 @@
+             RETURN
+         END
+         CONSOLE LINE "MUSIC WAVE: 4 VOICES / 4 WAVE SLOTS LOADED BY CEPR"
+-        CALL SEND_SYNC
++        CALL SEND_VECTOR_CAP
+         RETURN
+     END
+     IF EQ PHASE 9
+@@ -563,6 +596,93 @@
+ END
+ 
+ 
++DEFINE SEND_VECTOR_CAP
++    ; Query before the audio clock is anchored: no note deadline affected.
++    SET PHASE 11
++    EVENT PUBLISH 5 9 VTX 0 ST
++    CALL CHECK_ST
++    IF EQ ACTIVE 1
++        CALL ARM_WATCHDOG
++    END
++    RETURN
++END
++
++DEFINE HANDLE_VECTOR_CAP
++    IF NE PHASE 11
++        RETURN
++    END
++    IF NE LENGTH 8
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    SET P RX
++    LOAD CAP_ITEMS P 0
++    LOAD ASPECT_X P 2
++    LOAD ASPECT_Y P 4
++    LOAD CAP_FLAGS P 6
++    IF EQ ASPECT_X 0
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    IF EQ ASPECT_Y 0
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    IF LT CAP_ITEMS 140
++        SET ERROR 378
++        SET ACTIVE 0
++        RETURN
++    END
++    CALL CANCEL_WATCHDOG
++    IF EQ ACTIVE 0
++        RETURN
++    END
++    ; Compare physical aspect to the original 4:3 viewport.
++    ; U32 avoids overflow even for maximum u16 aspect components.
++    SET ASPECT_W 0
++    ADD ASPECT_W ASPECT_X
++    ADD ASPECT_W ASPECT_X
++    ADD ASPECT_W ASPECT_X
++    SET ASPECT_H 0
++    ADD ASPECT_H ASPECT_Y
++    ADD ASPECT_H ASPECT_Y
++    ADD ASPECT_H ASPECT_Y
++    ADD ASPECT_H ASPECT_Y
++    CONSOLE WRITE "VECTOR ASPECT "
++    CONSOLE PRINT ASPECT_X 10
++    CONSOLE WRITE ":"
++    CONSOLE PRINT ASPECT_Y 10
++    CONSOLE NL
++    CALL SEND_SYNC
++    RETURN
++END
++
++DEFINE SCALE_STEP
++    ; floor(SCALE_IN * SCALE_NUM / SCALE_DEN), 0 < NUM <= DEN.
++    ; Binary long multiplication/division, no truncated u16 products.
++    ; Input <= 1680: process 11 bits; remainder < DEN at each iteration.
++    SET SCALE_REM 0
++    SET SCALE_OUT 0
++    SET SCALE_BIT 1024
++    WHILE NE SCALE_BIT 0
++        ADD SCALE_OUT SCALE_OUT
++        ADD SCALE_REM SCALE_REM
++        IF LE SCALE_BIT SCALE_IN
++            SUB SCALE_IN SCALE_BIT
++            ADD SCALE_REM SCALE_NUM
++        END
++        WHILE LE SCALE_DEN SCALE_REM
++            SUB SCALE_REM SCALE_DEN
++            ADD SCALE_OUT 1
++        END
++        DIV SCALE_BIT 2
++    END
++    RETURN
++END
++
+ DEFINE HANDLE_DISPLAY
+     IF NE PHASE 10
+         RETURN
+@@ -598,7 +718,7 @@
+         CALL VECTOR_INIT
+     END
+     IF EQ ACTIVE 1
+-        TIMER ARM ST 2 1 133 133
++        TIMER ARM ST 2 1 240 240
+         CALL CHECK_ST
+     END
+     IF EQ ACTIVE 1
+@@ -608,66 +728,247 @@
+ END
+ 
+ DEFINE VECTOR_INIT
+-    STORE VTX 0 0
+-    STORE VTX 1 0
+-    STORE VTX 2 0
++    STORE VTX 0 4
++    STORE VTX 1 12
++    STORE VTX 2 25
+     EVENT PUBLISH 5 3 VTX 3 ST
+     CALL CHECK_ST
+     RETURN
+ END
+ 
++DEFINE VECTOR_POINT
++    IF EQ ACTIVE 0
++        RETURN
++    END
++    SET P VTX
++    STORE P 0 VX
++    STORE P 2 VY
++    EVENT PUBLISH 5 VOP VTX 4 ST
++    CALL CHECK_ST
++    RETURN
++END
++
++DEFINE VECTOR_COLOR
++    STORE VTX 0 GR TRUNCATE
++    STORE VTX 1 GG TRUNCATE
++    STORE VTX 2 GB TRUNCATE
++    EVENT PUBLISH 5 4 VTX 3 ST
++    CALL CHECK_ST
++    RETURN
++END
++
+ DEFINE DRAW_FRAME
+-    ; Independent progress indicator. Fixed 60,000-unit track, 500 ticks.
+     IF EQ ACTIVE 0
+         RETURN
+     END
+-    SET PROGRESS_X TIMER_TICKS
+-    IF LT 579 PROGRESS_X
+-        SET PROGRESS_X 579
+-    END
+-    IF EQ PROGRESS_X 579
+-        SET PROGRESS_X 60000
++    ; 24-frame triangle, active until the module exits.
++    SET GLOW GRAPH_FRAMES
++    MOD GLOW 24
++    IF LT 12 GLOW
++        SET GR 24
++        SUB GR GLOW
++        SET GLOW GR
++    END
++    SET STEPX GLOW
++    MUL STEPX 6
++    ADD STEPX 936
++    SET STEPY GLOW
++    MUL STEPY 10
++    ADD STEPY 1560
++    ; Fit a 4:3 design into the reported aspect, preserving physical shape.
++    ; Wider displays shrink X; narrower displays shrink Y. 4:3 unchanged.
++    IF LT ASPECT_H ASPECT_W
++        SET SCALE_NUM ASPECT_H
++        SET SCALE_DEN ASPECT_W
++        SET SCALE_IN STEPX
++        CALL SCALE_STEP
++        SET STEPX SCALE_OUT
++    END
++    IF LT ASPECT_W ASPECT_H
++        SET SCALE_NUM ASPECT_W
++        SET SCALE_DEN ASPECT_H
++        SET SCALE_IN STEPY
++        CALL SCALE_STEP
++        SET STEPY SCALE_OUT
++    END
++    SET NLINE GRAPH_FRAMES
++    ADD NLINE 1
++    IF LT 15 NLINE
++        SET NLINE 15
++    END
++    EVENT PUBLISH 5 11 VTX 0 ST
++    CALL CHECK_ST
++    ; Complementary distances x=i*step_x, y=(16-i)*step_y.
++    SET WPH GRAPH_FRAMES
++    MOD WPH 32
++    DIV WPH 2
++    ; Common scale for the axes and all strands during the initial build.
++    MUL STEPX NLINE
++    DIV STEPX 15
++    MUL STEPY NLINE
++    DIV STEPY 15
++    SET IX NLINE
++    SUB IX 1
++    DIV IX 2
++    SET IEND 8
++    ADD IEND IX
++    SET WTMP 8
++    SUB WTMP IX
++    SET IX WTMP
++    WHILE LE IX IEND
++        ; Light front travels from middle strands towards both tips.
++        SET DIST IX
++        IF LT IX 8
++            SET DIST 8
++            SUB DIST IX
++        ELSE
++            SUB DIST 8
++        END
++        SET W DIST
++        IF LT DIST WPH
++            SET W WPH
++            SUB W DIST
++        ELSE
++            SUB W WPH
++        END
++        IF LT W 3
++            SET WTMP 3
++            SUB WTMP W
++            SET W WTMP
++        ELSE
++            SET W 0
++        END
++        SET GR GLOW
++        MUL GR 4
++        ADD GR 145
++        SET GG GLOW
++        MUL GG 3
++        ADD GG 112
++        SET GB GLOW
++        MUL GB 2
++        ADD GB 72
++        IF LT 5 IX
++            IF LT IX 11
++                ADD GR 20
++                ADD GG 20
++                ADD GB 20
++            END
++        END
++        SET WTMP W
++        MUL WTMP 10
++        ADD GR WTMP
++        SET WTMP W
++        MUL WTMP 16
++        ADD GG WTMP
++        SET WTMP W
++        MUL WTMP 22
++        ADD GB WTMP
++        CALL VECTOR_COLOR
++        SET AX IX
++        MUL AX STEPX
++        SET AY 16
++        SUB AY IX
++        MUL AY STEPY
++        SET LEFTX 32768
++        SUB LEFTX AX
++        SET RIGHTX 32768
++        ADD RIGHTX AX
++        SET UPY 32768
++        SUB UPY AY
++        SET DOWNY 32768
++        ADD DOWNY AY
++        SET VX RIGHTX
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY UPY
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX LEFTX
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY UPY
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX LEFTX
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY DOWNY
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX RIGHTX
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY DOWNY
++        SET VOP 6
++        CALL VECTOR_POINT
++        ADD IX 1
++    END
++    ; Four centre-out rays during growth; exact RC7 axes after growth.
++    SET GR 120
++    SET GG 117
++    SET GB 100
++    CALL VECTOR_COLOR
++    SET AX STEPX
++    MUL AX 16
++    SET AY STEPY
++    MUL AY 16
++    IF LT NLINE 15
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SUB VX AX
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        ADD VX AX
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SUB VY AY
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        ADD VY AY
++        SET VOP 6
++        CALL VECTOR_POINT
+     ELSE
+-        MUL PROGRESS_X 103
+-    END
+-    ADD PROGRESS_X 2500
+-    EVENT PUBLISH 5 11 VTX 0 ST
+-    CALL CHECK_ST
+-    IF EQ ACTIVE 0
+-        RETURN
+-    END
+-    ; Neutral full-length track.
+-    STORE VTX 0 64
+-    STORE VTX 1 72
+-    STORE VTX 2 80
+-    EVENT PUBLISH 5 4 VTX 3 ST
+-    CALL CHECK_ST
+-    STORE VTX 0 196
+-    STORE VTX 1 9
+-    STORE VTX 2 0
+-    STORE VTX 3 128
+-    EVENT PUBLISH 5 5 VTX 4 ST
+-    CALL CHECK_ST
+-    STORE VTX 0 36
+-    STORE VTX 1 244
+-    EVENT PUBLISH 5 6 VTX 4 ST
+-    CALL CHECK_ST
+-    ; Colored playback progress, based only on native timer.
+-    STORE VTX 0 80
+-    STORE VTX 1 220
+-    STORE VTX 2 180
+-    EVENT PUBLISH 5 4 VTX 3 ST
+-    CALL CHECK_ST
+-    STORE VTX 0 196
+-    STORE VTX 1 9
+-    STORE VTX 2 0
+-    STORE VTX 3 128
+-    EVENT PUBLISH 5 5 VTX 4 ST
+-    CALL CHECK_ST
+-    SET P VTX
+-    STORE P 0 PROGRESS_X
+-    EVENT PUBLISH 5 6 VTX 4 ST
+-    CALL CHECK_ST
++        SET VX 32768
++        SUB VX AX
++        SET VY 32768
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VX 32768
++        ADD VX AX
++        SET VOP 6
++        CALL VECTOR_POINT
++        SET VX 32768
++        SET VY 32768
++        SUB VY AY
++        SET VOP 5
++        CALL VECTOR_POINT
++        SET VY 32768
++        ADD VY AY
++        SET VOP 6
++        CALL VECTOR_POINT
++    END
+     EVENT PUBLISH 5 12 VTX 0 ST
+     CALL CHECK_ST
+     ADD GRAPH_FRAMES 1
+@@ -763,7 +1064,7 @@
+     SET WAVE_OFFSET_BYTE 0
+     SET WAVE_SLOT 0
+     SET WAVE_SLOT_BYTE 0
+-    CONSOLE LINE "MUSICDEMO 0.3.0 BACH RC12 - SOLEMN 62 BPM"
++    CONSOLE LINE "MUSICDEMO 0.3.0 CHRISTMAS VECTOR RC9 - STAR OF BETHLEHEM - 62 BPM"
+     TIMER RESET
+     TIMER REQUEST ST
+     CALL CHECK_ST
+@@ -793,6 +1094,11 @@
+                     CALL HANDLE_MUSIC
+                 END
+             END
++            IF EQ EP 5
++                IF EQ OP 10
++                    CALL HANDLE_VECTOR_CAP
++                END
++            END
+             IF EQ EP 9
+                 IF EQ OP 2
+                     CALL HANDLE_DISPLAY

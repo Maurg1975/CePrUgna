@@ -1,0 +1,10 @@
+CePrUgna MEMORY v0.1.0 STABLE / optional second hardware run
+================================================================
+The exact accepted RC1 binary is retained (the console banner says RC1).
+On Tang Nano 20K, OS 0.15.3, from a clean boot with no other live DMA1 users:
+  1. LOAD MODULE FILE: MEMORYTEST.bin
+  2. Shell: MEMORYTEST RUN
+  3. Expected: TOTAL 109 PASSED=109 FAILED=0 FIRST=0
+               MEMORYTEST COMPLETE - PASS
+  4. Optional outstanding check: run MEMORYTEST RUN again WITHOUT reload.
+Do not run MEMORYTEST alongside apps owning OS-global dynamic memory.

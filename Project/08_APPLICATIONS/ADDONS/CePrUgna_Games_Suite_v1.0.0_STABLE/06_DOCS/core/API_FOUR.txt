@@ -1,0 +1,29 @@
+CePrUgna FOUR 0.1.0 STABLE - API
+================================
+
+Board
+-----
+7 columns x 6 rows, stored through a GRID descriptor.
+Cell encoding: 0 empty, 1 X/player 1, 2 O/player 2.
+
+FOUR START G DATA
+  G U32, DATA U32 -> VOID
+  Initializes G as a 7x6 board using caller-owned 42 x U16 cell storage and
+  clears all cells.
+
+FOUR DROP G COLUMN PLAYER -> U16
+  COLUMN is zero-based 0..6. PLAYER is 1 or 2.
+  Applies gravity and returns 1 when accepted, 0 for invalid/full column or
+  invalid player.
+
+FOUR WINNER G -> U16
+  Returns 0 for no winner, otherwise 1 or 2.
+
+FOUR FULL G -> U16
+  Returns 1 when no empty cell remains, otherwise 0.
+
+FOUR STATE G -> U16
+  0 in progress, 1 player 1 wins, 2 player 2 wins, 3 draw.
+
+FOUR NEXT PLAYER -> U16
+  1 -> 2, 2 -> 1, invalid input -> 0.

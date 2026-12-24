@@ -1,0 +1,114 @@
+{
+  "kind": "LIBRARY",
+  "name": "OLDCOPY",
+  "warnings": [],
+  "commands": []
+}
+{
+  "kind": "MODULE",
+  "name": "FIXTURE",
+  "bytes": 806,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 15
+  },
+  "fitsTarget": true,
+  "warnings": [],
+  "commands": [
+    "FIXTURE RUN"
+  ]
+}
+{
+  "kind": "MODULE",
+  "name": "FIXTURE",
+  "bytes": 1256,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 15
+  },
+  "fitsTarget": true,
+  "warnings": [],
+  "commands": [
+    "FIXTURE RUN"
+  ]
+}
+{
+  "kind": "MODULE",
+  "name": "MEMCOPYTEST",
+  "bytes": 75468,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 1551
+  },
+  "fitsTarget": true,
+  "warnings": [
+    {
+      "code": "PIC_NUMERIC_ADDRESS_SUSPECT",
+      "line": 556,
+      "message": "line 556: A0 receives literal 0x000186A0 in the reference OS/module address region. Numeric U32 values cannot be proven to be addresses; verify that this is data, not a fixed internal pointer."
+    }
+  ],
+  "commands": [
+    "MEMCOPYTEST RUN"
+  ]
+}
+{
+  "kind": "LIBRARY",
+  "name": "OLDFILL",
+  "warnings": [],
+  "commands": []
+}
+{
+  "kind": "MODULE",
+  "name": "FIXTURE",
+  "bytes": 7573,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 15
+  },
+  "fitsTarget": true,
+  "warnings": [],
+  "commands": [
+    "FIXTURE RUN"
+  ]
+}
+{
+  "kind": "MODULE",
+  "name": "FIXTURE",
+  "bytes": 9141,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 15
+  },
+  "fitsTarget": true,
+  "warnings": [],
+  "commands": [
+    "FIXTURE RUN"
+  ]
+}
+{
+  "kind": "MODULE",
+  "name": "MEMFILLTEST",
+  "bytes": 90797,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 1551
+  },
+  "fitsTarget": true,
+  "warnings": [
+    {
+      "code": "PIC_NUMERIC_ADDRESS_SUSPECT",
+      "line": 556,
+      "message": "line 556: A0 receives literal 0x000186A0 in the reference OS/module address region. Numeric U32 values cannot be proven to be addresses; verify that this is data, not a fixed internal pointer."
+    }
+  ],
+  "commands": [
+    "MEMFILLTEST RUN"
+  ]
+}

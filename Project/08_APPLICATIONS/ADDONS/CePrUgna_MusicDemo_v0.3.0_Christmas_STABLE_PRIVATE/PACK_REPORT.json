@@ -1,0 +1,12 @@
+{
+  "notes": 1191,
+  "batches": 216,
+  "note_bytes": 14292,
+  "meta_bytes": 1512,
+  "max_skew_ms": 3,
+  "long_notes": 6,
+  "max_duration_ms": 12581,
+  "end_ms": 206132,
+  "timer_threshold": 579,
+  "stop_tick": 580
+}

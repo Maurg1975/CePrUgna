@@ -1,0 +1,836 @@
+; CePrUgna MUSICDEMO 0.3.0 RC8 - Bach score adapter; derived from CePrUgna application runtime.
+; Endpoint AUDIO 7, extension opcodes HELLO 0x40 [2], BEGIN 0x41 flags 1, BATCH32 0x46.
+; Audio-clock anchor established by browser; native OS TIMER regulates batch dispatch.
+ARRAY TX BYTE 255 0
+ARRAY SCORE BYTE 14292 0
+ARRAY META BYTE 1512 0
+ARRAY WAVE BYTE 1024 0
+ARRAY RX BYTE 255 0
+VAR ACTIVE U16 0
+VAR PHASE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR KEY BYTE 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR KIND U16 0
+VAR TIMER_EVT U16 0
+VAR TIMER_ID U16 0
+VAR SID U16 0x2350
+VAR LEAD U16 2800
+VAR SYNC_LEAD U16 1800
+VAR FLAGS U16 1
+VAR WAVE_OFFSET U16 0
+VAR WAVE_OFFSET_BYTE BYTE 0
+VAR WAVE_COUNT BYTE 64
+VAR WAVE_SLOT U16 0
+VAR WAVE_SLOT_BYTE BYTE 0
+VAR WAVE_HARMONICS BYTE 4
+VAR VOICE_VOLUME BYTE 255
+VAR ATTACK_MS U16 5
+VAR RELEASE_MS U16 5
+; Per-voice numerical parameters.
+; The user may customize each voice before rebuilding the module.
+VAR V0_VOLUME BYTE 255
+VAR V1_VOLUME BYTE 190
+VAR V2_VOLUME BYTE 205
+VAR V3_VOLUME BYTE 225
+VAR V0_ATTACK U16 8
+VAR V1_ATTACK U16 12
+VAR V2_ATTACK U16 12
+VAR V3_ATTACK U16 10
+VAR V0_RELEASE U16 12
+VAR V1_RELEASE U16 18
+VAR V2_RELEASE U16 18
+VAR V3_RELEASE U16 15
+VAR SEQ BYTE 0
+VAR ACCEPTED U16 0
+VAR LATE U16 0
+VAR RESULT BYTE 0
+VAR REPLY_SID U16 0
+VAR NEXT_BATCH U16 0
+VAR LAST_SENT U16 0
+VAR TX_SEQ U16 0
+VAR BASE_MS U32 0
+VAR SLOTS U16 0
+VAR WAITING U16 0
+VAR MUSIC_STATUS U16 0
+VAR BAD_SEQ U16 0
+VAR BAD_PHASE U16 0
+VAR RETRY_PENDING U16 0
+VAR RETRY_COUNT U16 0
+VAR RETRY_TOTAL U16 0
+VAR RETRY_LIMIT U16 3
+VAR ACK_PREV U16 0
+VAR TOTAL_BATCH U16 216
+VAR EXPECTED U16 1191
+VAR TIMER_TICKS U16 0
+VAR MISSED U16 0
+VAR MISSED_TOTAL U16 0
+VAR P U32 0
+VAR OFFSET U32 0
+VAR O U16 0
+VAR NOTE_I U16 0
+VAR HZ U32 0
+VAR DURATION U16 0
+VAR VELOCITY BYTE 88
+VAR ONE BYTE 2
+VAR TMP U16 0
+VAR BEFORE U16 0
+VAR SEND_COUNT U16 0
+VAR COUNT_BYTE BYTE 0
+VAR SEND_BYTES U16 0
+VAR SOURCE_OFFSET U16 0
+VAR SRCPTR U32 0
+VAR DESTPTR U32 0
+VAR ACK_TARGET U16 0
+VAR NEXT_SLOT U16 0
+VAR PROGRESS_X U16 0
+VAR GMISSED U16 0
+VAR GMISSED_TOTAL U16 0
+VAR GRAPH_FRAMES U16 0
+VAR DISPLAY_RESULT BYTE 0
+VAR DISPLAY_VIEW BYTE 0
+ARRAY VTX BYTE 8 0
+
+DEFINE CHECK_ST
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE ARM_WATCHDOG
+    TIMER ARM ST 1 0 5000 0
+    CALL CHECK_ST
+    RETURN
+END
+DEFINE CANCEL_WATCHDOG
+    TIMER CANCEL ST 1
+    CALL CHECK_ST
+    RETURN
+END
+DEFINE SEND_CAP
+    STORE TX 0 2
+    EVENT PUBLISH 7 64 TX 1 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+DEFINE SEND_BEGIN
+    SET P TX
+    STORE P 0 SID
+    STORE P 2 LEAD
+    STORE P 4 FLAGS
+    EVENT PUBLISH 7 65 TX 6 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+
+DEFINE SEND_VIEW_VECTOR
+    ; DISPLAY endpoint 9, SET opcode1 [view=1 VECTOR, flags=1 ACK].
+    ; First switch is acknowledged before any VECTOR frames are emitted.
+    STORE TX 0 1
+    STORE TX 1 1
+    SET PHASE 10
+    EVENT PUBLISH 9 1 TX 2 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+DEFINE RESTORE_VIEW_TERMINAL
+    ; Best effort, no ACK left in shell's EVENT mailbox after RETURN.
+    STORE TX 0 0
+    STORE TX 1 0
+    EVENT PUBLISH 9 1 TX 2 ST
+    RETURN
+END
+
+DEFINE SEND_SYNC
+    ; Re-anchor the audio clock only AFTER all WAVE/VOICE ACKs.
+    ; Makes the note lookahead independent of how long the CPU/client take
+    ; to transfer the 16 WAVE chunks and configure four voices.
+    SET P TX
+    STORE P 0 SID
+    STORE P 2 SYNC_LEAD
+    SET PHASE 9
+    EVENT PUBLISH 7 77 TX 4 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+
+DEFINE SEND_WAVE_CHUNK
+    ; Four 64-byte chunks, sequential ACKs. Generic waveform payload.
+    SET P TX
+    STORE P 0 SID
+    STORE TX 2 WAVE_SLOT_BYTE
+    STORE TX 3 WAVE_OFFSET_BYTE
+    STORE TX 4 WAVE_COUNT
+    SET SRCPTR WAVE
+    SET SOURCE_OFFSET WAVE_SLOT
+    MUL SOURCE_OFFSET 256
+    ADD SOURCE_OFFSET WAVE_OFFSET
+    ADD SRCPTR SOURCE_OFFSET
+    SET DESTPTR TX
+    ADD DESTPTR 5
+    COPY DESTPTR SRCPTR 64
+    SET PHASE 6
+    EVENT PUBLISH 7 73 TX 69 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+DEFINE SEND_WAVE_APPLY
+    ; Select 4 harmonics of the 256 sample wave, computed generically by device.
+    SET P TX
+    STORE P 0 SID
+    STORE TX 2 WAVE_SLOT_BYTE
+    STORE TX 3 WAVE_HARMONICS
+    SET PHASE 7
+    EVENT PUBLISH 7 74 TX 4 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+
+DEFINE SEND_VOICE_SET
+    IF EQ WAVE_SLOT 0
+        SET VOICE_VOLUME V0_VOLUME
+        SET ATTACK_MS V0_ATTACK
+        SET RELEASE_MS V0_RELEASE
+    END
+    IF EQ WAVE_SLOT 1
+        SET VOICE_VOLUME V1_VOLUME
+        SET ATTACK_MS V1_ATTACK
+        SET RELEASE_MS V1_RELEASE
+    END
+    IF EQ WAVE_SLOT 2
+        SET VOICE_VOLUME V2_VOLUME
+        SET ATTACK_MS V2_ATTACK
+        SET RELEASE_MS V2_RELEASE
+    END
+    IF EQ WAVE_SLOT 3
+        SET VOICE_VOLUME V3_VOLUME
+        SET ATTACK_MS V3_ATTACK
+        SET RELEASE_MS V3_RELEASE
+    END
+    SET P TX
+    STORE P 0 SID
+    STORE TX 2 WAVE_SLOT_BYTE
+    STORE TX 3 WAVE_SLOT_BYTE
+    STORE TX 4 VOICE_VOLUME
+    STORE P 5 ATTACK_MS
+    STORE P 7 RELEASE_MS
+    SET PHASE 8
+    EVENT PUBLISH 7 75 TX 9 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+
+DEFINE SEND_BATCH
+    ; Table-driven assembly of one BATCH32 from compact immutable byte arrays.
+    ; Metadata record: U16 payload_offset, BYTE count, U16 dispatch_slot_next, U16 accepted_after_this.
+    SET P META
+    SET O TX_SEQ
+    MUL O 7
+    ADD P O
+    LOAD SOURCE_OFFSET P 0
+    LOAD COUNT_BYTE P 2
+    LOAD NEXT_SLOT P 3
+    LOAD ACK_TARGET P 5
+    SET SEND_COUNT COUNT_BYTE
+    SET SEND_BYTES SEND_COUNT
+    MUL SEND_BYTES 12
+    SET SRCPTR SCORE
+    ADD SRCPTR SOURCE_OFFSET
+    SET DESTPTR TX
+    ADD DESTPTR 4
+    COPY DESTPTR SRCPTR SEND_BYTES
+    SET P TX
+    STORE P 0 SID
+    STORE P 2 TX_SEQ
+    STORE TX 3 COUNT_BYTE
+    ADD SEND_BYTES 4
+    SET ACK_PREV ACCEPTED
+    SET LAST_SENT TX_SEQ
+    ADD TX_SEQ 1
+    ADD NEXT_BATCH 1
+    SET WAITING 1
+    EVENT PUBLISH 7 76 TX SEND_BYTES ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+
+DEFINE SEND_COMMIT
+    SET P TX
+    STORE P 0 SID
+    STORE P 2 EXPECTED
+    SET PHASE 4
+    EVENT PUBLISH 7 67 TX 4 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL ARM_WATCHDOG
+    END
+    RETURN
+END
+DEFINE MAYBE_NEXT
+    IF EQ RETRY_PENDING 1
+        RETURN
+    END
+    IF NE PHASE 3
+        RETURN
+    END
+    IF NE WAITING 0
+        RETURN
+    END
+    IF LT NEXT_BATCH TOTAL_BATCH
+        IF LT SLOTS NEXT_SLOT
+            RETURN
+        END
+        CALL SEND_BATCH
+    END
+    RETURN
+END
+DEFINE RETRY_BATCH
+    ; All accepted counters and sequence IDs are preserved by a rejected BATCH32.
+    ; Wait until the *next native TIMER0 tick*, never spin on a full browser queue.
+    IF LT RETRY_COUNT RETRY_LIMIT
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        SUB TX_SEQ 1
+        SUB NEXT_BATCH 1
+        SET WAITING 0
+        SET RETRY_PENDING 1
+        ADD RETRY_COUNT 1
+        ADD RETRY_TOTAL 1
+        CONSOLE WRITE "MUSIC RETRY "
+        CONSOLE PRINT RETRY_COUNT 10
+        CONSOLE WRITE " / "
+        CONSOLE PRINT RETRY_LIMIT 10
+        CONSOLE NL
+        RETURN
+    END
+    ; All attempts exhausted: report precise last browser status, without hiding any lost note.
+    SET ERROR 352
+    SET ACTIVE 0
+    RETURN
+END
+
+DEFINE HANDLE_MUSIC
+    IF NE LENGTH 8
+        SET ERROR 351
+        SET ACTIVE 0
+        RETURN
+    END
+    SET P RX
+    LOAD REPLY_SID P 0
+    LOAD SEQ RX 2
+    LOAD RESULT RX 3
+    LOAD ACCEPTED P 4
+    LOAD LATE P 6
+    IF NE RESULT 0
+        ; A rejected packet has NOT been committed by the rolling receiver.
+        ; Record the actual browser status; RC4 previously collapsed every status to ERROR 352.
+        SET MUSIC_STATUS RESULT
+        SET BAD_SEQ SEQ
+        SET BAD_PHASE PHASE
+        CONSOLE WRITE "MUSIC STATUS "
+        CONSOLE PRINT MUSIC_STATUS 10
+        CONSOLE WRITE " PHASE "
+        CONSOLE PRINT BAD_PHASE 10
+        CONSOLE WRITE " SEQ "
+        CONSOLE PRINT BAD_SEQ 10
+        CONSOLE WRITE " ACCEPTED "
+        CONSOLE PRINT ACCEPTED 10
+        CONSOLE NL
+        IF EQ PHASE 3
+            ; Only 6=AHEAD and 7=CAPACITY are transient and safe to retry.
+            ; Validate identity, sequence and unchanged accepted counter first.
+            IF EQ REPLY_SID SID
+                IF EQ SEQ LAST_SENT
+                    IF EQ ACCEPTED ACK_PREV
+                        IF EQ RESULT 6
+                            CALL RETRY_BATCH
+                            RETURN
+                        END
+                        IF EQ RESULT 7
+                            CALL RETRY_BATCH
+                            RETURN
+                        END
+                    END
+                END
+            END
+        END
+        SET ERROR 352
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ PHASE 1
+        IF NE SEQ 253
+            SET ERROR 353
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        SET PHASE 2
+        CALL SEND_BEGIN
+        RETURN
+    END
+    IF NE REPLY_SID SID
+        SET ERROR 354
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ PHASE 2
+        IF NE SEQ 255
+            SET ERROR 355
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        SET WAVE_OFFSET 0
+        SET WAVE_OFFSET_BYTE 0
+        CALL SEND_WAVE_CHUNK
+        RETURN
+    END
+    IF EQ PHASE 6
+        IF NE SEQ 250
+            SET ERROR 362
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        ADD WAVE_OFFSET 64
+        IF EQ WAVE_OFFSET 64
+            SET WAVE_OFFSET_BYTE 64
+        END
+        IF EQ WAVE_OFFSET 128
+            SET WAVE_OFFSET_BYTE 128
+        END
+        IF EQ WAVE_OFFSET 192
+            SET WAVE_OFFSET_BYTE 192
+        END
+        IF LT WAVE_OFFSET 256
+            CALL SEND_WAVE_CHUNK
+        ELSE
+            CALL SEND_WAVE_APPLY
+        END
+        RETURN
+    END
+    IF EQ PHASE 7
+        IF NE SEQ 249
+            SET ERROR 363
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        CALL SEND_VOICE_SET
+        RETURN
+    END
+    IF EQ PHASE 8
+        IF NE SEQ 248
+            SET ERROR 364
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        ADD WAVE_SLOT 1
+        IF EQ WAVE_SLOT 1
+            SET WAVE_SLOT_BYTE 1
+        END
+        IF EQ WAVE_SLOT 2
+            SET WAVE_SLOT_BYTE 2
+        END
+        IF EQ WAVE_SLOT 3
+            SET WAVE_SLOT_BYTE 3
+        END
+        IF LT WAVE_SLOT 4
+            SET WAVE_OFFSET 0
+            SET WAVE_OFFSET_BYTE 0
+            CALL SEND_WAVE_CHUNK
+            RETURN
+        END
+        CONSOLE LINE "MUSIC WAVE: 4 VOICES / 4 WAVE SLOTS LOADED BY CEPR"
+        CALL SEND_SYNC
+        RETURN
+    END
+    IF EQ PHASE 9
+        IF NE SEQ 247
+            SET ERROR 365
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        CONSOLE LINE "MUSIC SYNC: CLOCK REANCHORED AFTER WAVE UPLOAD"
+        ; Display ownership is an explicit CPU command, not inferred from VIDEO packets.
+        CALL SEND_VIEW_VECTOR
+        RETURN
+    END
+    IF EQ PHASE 3
+        IF NE SEQ LAST_SENT
+            SET ERROR 356
+            SET ACTIVE 0
+            RETURN
+        END
+        SET TMP ACK_TARGET
+        IF NE ACCEPTED TMP
+            SET ERROR 357
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        SET RETRY_COUNT 0
+        SET RETRY_PENDING 0
+        SET WAITING 0
+        IF EQ NEXT_BATCH TOTAL_BATCH
+            CALL SEND_COMMIT
+        ELSE
+            CALL MAYBE_NEXT
+        END
+        RETURN
+    END
+    IF EQ PHASE 4
+        IF NE SEQ 254
+            SET ERROR 358
+            SET ACTIVE 0
+            RETURN
+        END
+        IF NE ACCEPTED EXPECTED
+            SET ERROR 359
+            SET ACTIVE 0
+            RETURN
+        END
+        CALL CANCEL_WATCHDOG
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        SET PHASE 5
+        CONSOLE WRITE "MUSICDEMO QUEUED "
+        CONSOLE PRINT ACCEPTED 10
+        CONSOLE WRITE " LATE "
+        CONSOLE PRINT LATE 10
+        CONSOLE NL
+        RETURN
+    END
+    RETURN
+END
+
+
+DEFINE HANDLE_DISPLAY
+    IF NE PHASE 10
+        RETURN
+    END
+    IF NE LENGTH 2
+        SET ERROR 375
+        SET ACTIVE 0
+        RETURN
+    END
+    LOAD DISPLAY_RESULT RX 0
+    LOAD DISPLAY_VIEW RX 1
+    IF NE DISPLAY_RESULT 0
+        SET ERROR 376
+        SET ACTIVE 0
+        RETURN
+    END
+    IF NE DISPLAY_VIEW 1
+        SET ERROR 377
+        SET ACTIVE 0
+        RETURN
+    END
+    CALL CANCEL_WATCHDOG
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    CONSOLE LINE "DISPLAY SELECT VECTOR - ACK FROM CLIENT"
+    SET PHASE 3
+    SET SLOTS 0
+    SET NEXT_SLOT 0
+    TIMER ARM ST 0 1 360 360
+    CALL CHECK_ST
+    IF EQ ACTIVE 1
+        CALL VECTOR_INIT
+    END
+    IF EQ ACTIVE 1
+        TIMER ARM ST 2 1 133 133
+        CALL CHECK_ST
+    END
+    IF EQ ACTIVE 1
+        CALL MAYBE_NEXT
+    END
+    RETURN
+END
+
+DEFINE VECTOR_INIT
+    STORE VTX 0 0
+    STORE VTX 1 0
+    STORE VTX 2 0
+    EVENT PUBLISH 5 3 VTX 3 ST
+    CALL CHECK_ST
+    RETURN
+END
+
+DEFINE DRAW_FRAME
+    ; Independent progress indicator. Fixed 60,000-unit track, 500 ticks.
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    SET PROGRESS_X TIMER_TICKS
+    IF LT 579 PROGRESS_X
+        SET PROGRESS_X 579
+    END
+    IF EQ PROGRESS_X 579
+        SET PROGRESS_X 60000
+    ELSE
+        MUL PROGRESS_X 103
+    END
+    ADD PROGRESS_X 2500
+    EVENT PUBLISH 5 11 VTX 0 ST
+    CALL CHECK_ST
+    IF EQ ACTIVE 0
+        RETURN
+    END
+    ; Neutral full-length track.
+    STORE VTX 0 64
+    STORE VTX 1 72
+    STORE VTX 2 80
+    EVENT PUBLISH 5 4 VTX 3 ST
+    CALL CHECK_ST
+    STORE VTX 0 196
+    STORE VTX 1 9
+    STORE VTX 2 0
+    STORE VTX 3 128
+    EVENT PUBLISH 5 5 VTX 4 ST
+    CALL CHECK_ST
+    STORE VTX 0 36
+    STORE VTX 1 244
+    EVENT PUBLISH 5 6 VTX 4 ST
+    CALL CHECK_ST
+    ; Colored playback progress, based only on native timer.
+    STORE VTX 0 80
+    STORE VTX 1 220
+    STORE VTX 2 180
+    EVENT PUBLISH 5 4 VTX 3 ST
+    CALL CHECK_ST
+    STORE VTX 0 196
+    STORE VTX 1 9
+    STORE VTX 2 0
+    STORE VTX 3 128
+    EVENT PUBLISH 5 5 VTX 4 ST
+    CALL CHECK_ST
+    SET P VTX
+    STORE P 0 PROGRESS_X
+    EVENT PUBLISH 5 6 VTX 4 ST
+    CALL CHECK_ST
+    EVENT PUBLISH 5 12 VTX 0 ST
+    CALL CHECK_ST
+    ADD GRAPH_FRAMES 1
+    RETURN
+END
+
+DEFINE HANDLE_TIMER
+    TIMER KIND KIND
+    IF EQ KIND 1
+        TIMER READY ST
+        IF EQ ST 0
+            SET ERROR 370
+            SET ACTIVE 0
+            RETURN
+        END
+        SET PHASE 1
+        CALL SEND_CAP
+        RETURN
+    END
+    TIMER ID TIMER_ID
+    TIMER EVENT TIMER_EVT
+    IF NE TIMER_EVT 2
+        RETURN
+    END
+    IF EQ TIMER_ID 1
+        SET ERROR 371
+        SET ACTIVE 0
+        RETURN
+    END
+    IF EQ TIMER_ID 2
+        TIMER MISSED GMISSED
+        ADD GMISSED_TOTAL GMISSED
+        CALL DRAW_FRAME
+        RETURN
+    END
+    IF NE TIMER_ID 0
+        RETURN
+    END
+    TIMER MISSED MISSED
+    ADD MISSED_TOTAL MISSED
+    ADD TIMER_TICKS 1
+    ADD TIMER_TICKS MISSED
+    ADD SLOTS 1
+    ADD SLOTS MISSED
+    IF EQ PHASE 3
+        IF EQ RETRY_PENDING 1
+            SET RETRY_PENDING 0
+            CALL SEND_BATCH
+        ELSE
+            CALL MAYBE_NEXT
+        END
+    END
+    IF EQ PHASE 5
+        IF LT 579 TIMER_TICKS
+            SET ACTIVE 0
+        END
+    END
+    RETURN
+END
+
+DEFINE SEND_CANCEL
+    SET P TX
+    STORE P 0 SID
+    EVENT PUBLISH 7 69 TX 2 ST
+    RETURN
+END
+
+DEFINE RUN
+    SET ACTIVE 1
+    SET ERROR 0
+    SET CANCELLED 0
+    SET PHASE 0
+    SET ACCEPTED 0
+    SET LATE 0
+    SET SLOTS 0
+    SET WAITING 0
+    SET MUSIC_STATUS 0
+    SET BAD_SEQ 0
+    SET BAD_PHASE 0
+    SET RETRY_COUNT 0
+    SET RETRY_TOTAL 0
+    SET RETRY_PENDING 0
+    SET ACK_PREV 0
+    SET NEXT_BATCH 0
+    SET TX_SEQ 0
+    SET BASE_MS 0
+    SET TIMER_TICKS 0
+    SET MISSED_TOTAL 0
+    SET GMISSED_TOTAL 0
+    SET GRAPH_FRAMES 0
+    SET NEXT_SLOT 0
+    SET WAVE_OFFSET 0
+    SET WAVE_OFFSET_BYTE 0
+    SET WAVE_SLOT 0
+    SET WAVE_SLOT_BYTE 0
+    CONSOLE LINE "MUSICDEMO 0.3.0 BACH RC12 - SOLEMN 62 BPM"
+    TIMER RESET
+    TIMER REQUEST ST
+    CALL CHECK_ST
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT RX 255 EP OP LENGTH IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    LOAD KEY RX 0
+                    IF EQ KEY 41
+                        SET CANCELLED 1
+                        SET ACTIVE 0
+                    END
+                END
+            END
+            IF EQ EP 8
+                TIMER DECODE ST EP OP RX LENGTH
+                IF EQ ST 0
+                    CALL HANDLE_TIMER
+                END
+            END
+            IF EQ EP 7
+                IF EQ OP 68
+                    CALL HANDLE_MUSIC
+                END
+            END
+            IF EQ EP 9
+                IF EQ OP 2
+                    CALL HANDLE_DISPLAY
+                END
+            END
+        END
+    END
+    TIMER CANCELALL ST
+    IF LT 1 PHASE
+        CALL SEND_CANCEL
+    END
+    CALL RESTORE_VIEW_TERMINAL
+    IF NE CANCELLED 0
+        CONSOLE LINE "MUSICDEMO CANCELLED"
+        RETURN
+    END
+    IF NE ERROR 0
+        CONSOLE WRITE "MUSICDEMO ERROR "
+        CONSOLE PRINT ERROR 10
+        CONSOLE NL
+        CONSOLE LINE "CHECK MUSIC ROLLING CLIENT / AUDIO / VECTOR"
+        RETURN
+    END
+    CONSOLE LINE "MUSICDEMO FINISHED"
+    CONSOLE WRITE "ACCEPTED "
+    CONSOLE PRINT ACCEPTED 10
+    CONSOLE WRITE " LATE "
+    CONSOLE PRINT LATE 10
+    CONSOLE WRITE " TIMER MISSED "
+    CONSOLE PRINT MISSED_TOTAL 10
+    CONSOLE WRITE " GRAPH FRAMES "
+    CONSOLE PRINT GRAPH_FRAMES 10
+    CONSOLE WRITE " GRAPH MISSED "
+    CONSOLE PRINT GMISSED_TOTAL 10
+    CONSOLE WRITE " MUSIC RETRIES "
+    CONSOLE PRINT RETRY_TOTAL 10
+    CONSOLE NL
+    RETURN
+END
+
+

@@ -1,0 +1,6 @@
+CePrUgna Games Suite v0.8.0 STABLE: PASS
+ applications: 11/11 STABLE
+ inherited v0.7.1 application binaries identity-preserved: 10/10
+ CHESS RC2 payload mappings identity-preserved: 11
+ CHESS binary: 30102 bytes, SUM16 0x0628
+ nested ZIPs: 0; generated/linked ASM: 0; __pycache__: 0

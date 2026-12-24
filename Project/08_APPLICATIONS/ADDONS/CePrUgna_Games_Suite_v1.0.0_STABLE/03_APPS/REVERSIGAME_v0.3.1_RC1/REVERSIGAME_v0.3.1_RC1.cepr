@@ -1,0 +1,285 @@
+; CePrUgna REVERSIGAME 0.3.1 RC1 — buffered board rows.
+; Interactive Reversi front-end for REVERSI 0.1.0 STABLE + REVERSIAI 0.3.0 STABLE.
+; Entirely written in CePr.
+;
+; Human players:
+;   0 = computer vs computer
+;   1 = human vs computer (human chooses X or O)
+;   2 = human vs human
+
+; Board rows are assembled as a NUL-terminated BYTE buffer then emitted
+; with one WRITE each. The ABI_WRITE primitive already performs one buffered
+; UTF-8 transfer per call in LINK mode. This requires no compiler changes.
+DEFINE SHOW G U32
+    ARRAY ROWBUF BYTE 21 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR I U16 0
+    VAR CH BYTE 0
+    ARRAY ROWDIGITS BYTE 8 0
+    STORE ROWDIGITS 0 49
+    STORE ROWDIGITS 1 50
+    STORE ROWDIGITS 2 51
+    STORE ROWDIGITS 3 52
+    STORE ROWDIGITS 4 53
+    STORE ROWDIGITS 5 54
+    STORE ROWDIGITS 6 55
+    STORE ROWDIGITS 7 56
+    NL
+    LINE "    1 2 3 4 5 6 7 8"
+    SET Y 0
+    WHILE LT Y 8
+        STORE ROWBUF 0 32
+        STORE ROWBUF 1 32
+        LOAD CH ROWDIGITS Y
+        STORE ROWBUF 2 CH
+        STORE ROWBUF 3 32
+        SET X 0
+        SET I 4
+        WHILE LT X 8
+            GRID FETCH V G X Y
+            SET CH 46
+            IF EQ V 1
+                SET CH 88
+            ELSE
+                IF EQ V 2
+                    SET CH 79
+                END
+            END
+            STORE ROWBUF I CH
+            ADD I 1
+            IF LT X 7
+                STORE ROWBUF I 32
+                ADD I 1
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        ADD Y 1
+    END
+    NL
+    RETURN
+END
+
+DEFINE SHOWMARK PLAYER U16
+    IF EQ PLAYER 1
+        WRITE "X"
+    ELSE
+        WRITE "O"
+    END
+    RETURN
+END
+
+DEFINE INPUTMAX U16 MAX U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR LIMIT U16 0
+    SET LIMIT MAX
+    ADD LIMIT 1
+    WHILE LT MAX V
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        ELSE
+            IF LT V LIMIT
+            ELSE
+                SET V 99
+            END
+        END
+        IF EQ V 99
+            WRITE "Enter a value from 0 to "
+            PRINT MAX 10
+            LINE "."
+        END
+    END
+    RETURN V
+END
+
+DEFINE INPUT18 U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 0
+    WHILE EQ V 0
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 0
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 0
+        ELSE
+            IF LT V 1
+                SET V 0
+            ELSE
+                IF LT V 9
+                ELSE
+                    SET V 0
+                END
+            END
+        END
+        IF EQ V 0
+            LINE "Enter a value from 1 to 8."
+        END
+    END
+    RETURN V
+END
+
+DEFINE SCORELINE G U32
+    VAR XN U16 0
+    VAR ON U16 0
+    REVERSI COUNT XN G 1
+    REVERSI COUNT ON G 2
+    WRITE "Score X="
+    PRINT XN 10
+    WRITE " O="
+    PRINT ON 10
+    NL
+    RETURN
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY BOARD U16 64 0
+    VAR HUMANS U16 0
+    VAR HUMANMARK U16 1
+    VAR TURN U16 1
+    VAR STATE U16 0
+    VAR ROW U16 0
+    VAR COL U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR POS U16 64
+    VAR OK U16 0
+    VAR MOVE U16 0
+    VAR HUMAN U16 0
+    VAR DIVSTATUS U16 0
+
+    LINE "CePrUgna REVERSI"
+    LINE "X = dark, O = light. X starts."
+    LINE "Human players: 0, 1 or 2"
+    LINE "0 = computer vs computer"
+    LINE "1 = human vs computer; 2 = human vs human"
+    WRITE "Players: "
+    CALL HUMANS INPUTMAX 2
+    IF EQ HUMANS 99
+        NL
+        LINE "ERR INPUT"
+        RETURN
+    END
+
+    IF EQ HUMANS 1
+        LINE "Choose your mark: 1 = X, 2 = O"
+        WRITE "Mark: "
+        CALL HUMANMARK INPUTMAX 2
+        IF LT HUMANMARK 1
+            LINE "ERR INPUT"
+            RETURN
+        END
+    END
+
+    REVERSI START G BOARD
+    SET TURN 1
+    SET STATE 0
+
+    WHILE EQ STATE 0
+        CALL SHOW G
+        CALL SCORELINE G
+        REVERSI HASMOVE MOVE G TURN
+        IF EQ MOVE 0
+            WRITE "Player "
+            CALL SHOWMARK TURN
+            LINE " has no legal move and passes."
+            REVERSI NEXT TURN TURN
+        ELSE
+            SET HUMAN 0
+            IF EQ HUMANS 2
+                SET HUMAN 1
+            ELSE
+                IF EQ HUMANS 1
+                    IF EQ TURN HUMANMARK
+                        SET HUMAN 1
+                    END
+                END
+            END
+
+            IF NZ HUMAN
+                WRITE "Player "
+                CALL SHOWMARK TURN
+                LINE " - choose a legal square."
+                SET OK 0
+                WHILE EQ OK 0
+                    WRITE "Row (1-8): "
+                    CALL ROW INPUT18
+                    IF EQ ROW 0
+                        NL
+                        LINE "ERR INPUT"
+                        RETURN
+                    END
+                    WRITE "Column (1-8): "
+                    CALL COL INPUT18
+                    IF EQ COL 0
+                        NL
+                        LINE "ERR INPUT"
+                        RETURN
+                    END
+                    SET X COL
+                    SUB X 1
+                    SET Y ROW
+                    SUB Y 1
+                    REVERSI PLAY OK G X Y TURN
+                    IF EQ OK 0
+                        LINE "Illegal move. Choose another square."
+                    END
+                END
+            ELSE
+                WRITE "Computer "
+                CALL SHOWMARK TURN
+                LINE " thinking..."
+                REVERSIAI AUTO POS G TURN
+                IF LT POS 64
+                    SET X POS
+                    MOD X 8 DIVSTATUS
+                    SET Y POS
+                    DIV Y 8 DIVSTATUS
+                    WRITE "Computer "
+                    CALL SHOWMARK TURN
+                    WRITE " plays row "
+                    ADD Y 1
+                    PRINT Y 10
+                    WRITE ", column "
+                    ADD X 1
+                    PRINT X 10
+                    NL
+                ELSE
+                    LINE "ERR AI"
+                    RETURN
+                END
+            END
+
+            REVERSI STATE STATE G
+            IF EQ STATE 0
+                REVERSI NEXT TURN TURN
+            END
+        END
+    END
+
+    CALL SHOW G
+    CALL SCORELINE G
+    IF EQ STATE 3
+        LINE "Draw."
+    ELSE
+        WRITE "Player "
+        CALL SHOWMARK STATE
+        LINE " wins."
+    END
+    RETURN
+END

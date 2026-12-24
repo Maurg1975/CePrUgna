@@ -1,0 +1,278 @@
+; PCMDEMO: three sampled sine tones, 8000 Hz U8 mono, 60 x 240 bytes.
+; Sixteen blocks prebuffered (480 ms); wait for returned credit before normal cleanup.
+; One EVENT AWAIT. STOP clears PCM only; RETURN preserves LINKTERM.
+ARRAY FRAME BYTE 255 0
+ARRAY SAMPLES BYTE 240 128
+ARRAY WAVE BYTE 32 128
+VAR ACTIVE U16 0
+VAR ERROR U16 0
+VAR CANCELLED U16 0
+VAR PHASE U16 0
+VAR BLOCKS U16 0
+VAR STARTED U16 0
+VAR WAVE_PHASE U16 0
+VAR OTHER U16 0
+VAR ST U16 0
+VAR EP U16 0
+VAR OP U16 0
+VAR LENGTH U16 0
+VAR IO U16 0
+VAR KIND U16 0
+VAR REMOTE U16 0
+
+DEFINE INIT_WAVE
+    STORE WAVE 0 128
+    STORE WAVE 1 134
+    STORE WAVE 2 140
+    STORE WAVE 3 146
+    STORE WAVE 4 151
+    STORE WAVE 5 155
+    STORE WAVE 6 158
+    STORE WAVE 7 159
+    STORE WAVE 8 160
+    STORE WAVE 9 159
+    STORE WAVE 10 158
+    STORE WAVE 11 155
+    STORE WAVE 12 151
+    STORE WAVE 13 146
+    STORE WAVE 14 140
+    STORE WAVE 15 134
+    STORE WAVE 16 128
+    STORE WAVE 17 122
+    STORE WAVE 18 116
+    STORE WAVE 19 110
+    STORE WAVE 20 105
+    STORE WAVE 21 101
+    STORE WAVE 22 98
+    STORE WAVE 23 97
+    STORE WAVE 24 96
+    STORE WAVE 25 97
+    STORE WAVE 26 98
+    STORE WAVE 27 101
+    STORE WAVE 28 105
+    STORE WAVE 29 110
+    STORE WAVE 30 116
+    STORE WAVE 31 122
+    RETURN
+END
+
+DEFINE CHECK_IO
+    IF NE ST 0
+        SET ERROR ST
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE CHECK_CAP U16
+    VAR V U16 0
+    PCM MAXDATA V
+    IF LT V 240
+        RETURN 300
+    END
+    PCM MAXBUFFER V
+    IF LT V 3840
+        RETURN 300
+    END
+    PCM MINRATE V
+    IF LT 8000 V
+        RETURN 300
+    END
+    PCM MAXRATE V
+    IF LT V 8000
+        RETURN 300
+    END
+    PCM RECOMMENDED V
+    IF NE V 0
+        IF LT V 8000
+            RETURN 300
+        END
+    END
+    RETURN 0
+END
+
+DEFINE FILL_BLOCK
+    VAR I U16 0
+    VAR STEP U16 1
+    VAR SAMPLE BYTE 128
+    IF LT 19 BLOCKS
+        SET STEP 2
+    END
+    IF LT 39 BLOCKS
+        SET STEP 3
+    END
+    WHILE LT I 240
+        LOAD SAMPLE WAVE WAVE_PHASE
+        STORE SAMPLES I SAMPLE
+        ADD WAVE_PHASE STEP
+        BIT AND WAVE_PHASE 31
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE MAY_SEND
+    VAR V U16 0
+    WHILE LT BLOCKS 60
+        PCM CREDIT V
+        IF LT V 240
+            RETURN
+        END
+        CALL FILL_BLOCK
+        PCM SEND ST SAMPLES 240 240
+        CALL CHECK_IO
+        IF EQ ACTIVE 0
+            RETURN
+        END
+        ADD BLOCKS 1
+        IF EQ STARTED 0
+            IF EQ BLOCKS 16
+                PCM START ST
+                CALL CHECK_IO
+                IF EQ ACTIVE 0
+                    RETURN
+                END
+                SET STARTED 1
+            END
+        END
+    END
+    PCM DRAINED V
+    IF EQ V 1
+        SET ACTIVE 0
+    END
+    RETURN
+END
+
+DEFINE ON_PCM
+    VAR V U16 0
+    PCM KIND KIND
+    IF EQ KIND 1
+        IF EQ PHASE 0
+            CALL ST CHECK_CAP
+            CALL CHECK_IO
+            IF EQ ACTIVE 1
+                PCM CONFIG ST 8000 3840
+                CALL CHECK_IO
+                SET PHASE 1
+            END
+        END
+        RETURN
+    END
+    IF EQ KIND 2
+        PCM STATUS REMOTE
+        IF NE REMOTE 0
+            SET ERROR 302
+            SET ACTIVE 0
+            RETURN
+        END
+        PCM RATE V
+        IF NE V 8000
+            SET ERROR 300
+            SET ACTIVE 0
+            RETURN
+        END
+        PCM BUFFER V
+        IF LT V 3840
+            SET ERROR 300
+            SET ACTIVE 0
+            RETURN
+        END
+        SET PHASE 2
+        RETURN
+    END
+    IF EQ KIND 3
+        CALL MAY_SEND
+    END
+    RETURN
+END
+
+DEFINE RUN
+    VAR P U32 0
+    VAR KEY U16 0
+    SET ACTIVE 1
+    SET ERROR 0
+    SET CANCELLED 0
+    SET PHASE 0
+    SET BLOCKS 0
+    SET STARTED 0
+    SET WAVE_PHASE 0
+    SET OTHER 0
+    SET REMOTE 0
+    CALL INIT_WAVE
+    PCM RESET
+    PCM STOP ST
+    CALL CHECK_IO
+    IF EQ ACTIVE 1
+        PCM REQUEST ST
+        CALL CHECK_IO
+    END
+    CONSOLE LINE "PCMDEMO RUN - THREE TONES; ESC STOPS"
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT FRAME 255 EP OP LENGTH IO
+        IF NE IO 0
+            SET ERROR IO
+            SET ACTIVE 0
+        ELSE
+            IF EQ EP 1
+                IF EQ OP 1
+                    IF EQ LENGTH 2
+                        SET P FRAME
+                        LOAD KEY P 0
+                        IF EQ KEY 41
+                            SET CANCELLED 1
+                            SET ACTIVE 0
+                        END
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                IF EQ EP 0
+                    IF EQ OP 3
+                        SET ERROR 301
+                        SET ACTIVE 0
+                    END
+                END
+            END
+            IF EQ ACTIVE 1
+                PCM DECODE ST EP OP FRAME LENGTH
+                IF EQ ST 269
+                    ; Old CREDIT/CONFIG_STATUS before the new negotiation.
+                    IF LT PHASE 2
+                        SET ST 256
+                    END
+                END
+                IF EQ ST 256
+                    ADD OTHER 1
+                ELSE
+                    IF NE ST 0
+                        SET ERROR ST
+                        SET ACTIVE 0
+                    ELSE
+                        CALL ON_PCM
+                    END
+                END
+            END
+        END
+    END
+    PCM STOP ST
+    IF NE ST 0
+        SET ERROR ST
+    END
+    IF NE ERROR 0
+        CONSOLE WRITE "PCMDEMO ERROR "
+        CONSOLE PRINT ERROR 10
+        CONSOLE WRITE " REMOTE "
+        CONSOLE PRINT REMOTE 10
+        CONSOLE NL
+        IF EQ ERROR 302
+            CONSOLE LINE "CHECK ABILITA AUDIO IN CLIENT AND PCM SUPPORT"
+        END
+    ELSE
+        IF EQ CANCELLED 1
+            CONSOLE LINE "PCMDEMO CANCELLED"
+        ELSE
+            CONSOLE LINE "PCMDEMO OK"
+        END
+    END
+    RETURN
+END

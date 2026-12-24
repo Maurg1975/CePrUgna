@@ -1,0 +1,214 @@
+DEFINE RUN
+    RETURN
+END
+
+DEFINE BASIC U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    CHESS START S
+    CHESS PIECE V S 4
+    IF NE V 6
+        RETURN 0
+    END
+    CHESS PIECE V S 60
+    IF NE V 14
+        RETURN 0
+    END
+    CHESS LEGAL V S 12 28 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 12 28 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS TURN V S
+    IF NE V 2
+        RETURN 0
+    END
+    CHESS PIECE V S 28
+    IF NE V 1
+        RETURN 0
+    END
+    CHESS PIECE V S 12
+    IF NE V 0
+        RETURN 0
+    END
+    RETURN 1
+END
+
+; Fool's mate: 1.f3 e5 2.g4 Qh4# => black wins.
+DEFINE FOOL U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    CHESS START S
+    CHESS PLAY V S 13 21 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 52 36 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 14 30 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 59 31 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS STATE V S
+    IF NE V 2
+        RETURN 0
+    END
+    RETURN 1
+END
+
+; Prepare and execute white king-side castling.
+DEFINE CASTLE U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    CHESS START S
+    ; e4 e5, Nf3 Nc6, Bc4 Nf6, O-O
+    CHESS PLAY V S 12 28 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 52 36 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 6 21 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 57 42 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 5 26 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 62 45 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 4 6 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PIECE V S 6
+    IF NE V 6
+        RETURN 0
+    END
+    CHESS PIECE V S 5
+    IF NE V 4
+        RETURN 0
+    END
+    RETURN 1
+END
+
+; 1.e4 a6 2.e5 d5 3.exd6 en passant.
+DEFINE ENPASS U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    CHESS START S
+    CHESS PLAY V S 12 28 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 48 40 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 28 36 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 51 35 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PLAY V S 36 43 5
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PIECE V S 43
+    IF NE V 1
+        RETURN 0
+    END
+    CHESS PIECE V S 35
+    IF NE V 0
+        RETURN 0
+    END
+    RETURN 1
+END
+
+
+DEFINE PROMOTE U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    STORE S 4 6
+    STORE S 48 1
+    STORE S 60 14
+    STORE S 64 0
+    STORE S 65 0
+    STORE S 66 0
+    STORE S 67 0
+    STORE S 68 64
+    STORE S 69 1
+    STORE S 70 0
+    CHESS PLAY V S 48 56 2
+    IF EQ V 0
+        RETURN 0
+    END
+    CHESS PIECE V S 56
+    IF NE V 2
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE SELFCHECK U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    STORE S 4 6
+    STORE S 12 4
+    STORE S 60 12
+    STORE S 63 14
+    STORE S 64 0
+    STORE S 65 0
+    STORE S 66 0
+    STORE S 67 0
+    STORE S 68 64
+    STORE S 69 1
+    STORE S 70 0
+    CHESS LEGAL V S 12 13 5
+    IF NZ V
+        RETURN 0
+    END
+    RETURN 1
+END
+
+DEFINE STALE U16
+    ARRAY S U16 71 0
+    VAR V U16 0
+    ; White Kc6/Qb6, Black Ka8, Black to move.
+    STORE S 42 6
+    STORE S 41 5
+    STORE S 56 14
+    STORE S 64 0
+    STORE S 65 0
+    STORE S 66 0
+    STORE S 67 0
+    STORE S 68 64
+    STORE S 69 2
+    STORE S 70 0
+    CHESS STATE V S
+    IF NE V 3
+        RETURN 0
+    END
+    RETURN 1
+END

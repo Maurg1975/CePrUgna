@@ -1,0 +1,47 @@
+CePrUgna SUDOKU 0.2.0 RC1 validation
+=====================================
+
+Compiler / linker
+-----------------
+CePr Language 0.15.5 STABLE + Browser SDK 0.3.18 STABLE
+SUDOKUGAME.bin: 10163 bytes
+SUM16: 0x5A31
+SHA-256: ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20
+Warnings: 0
+PIC audit: PASS
+PIC symbolic checks: 3256
+Linked: SUDOKUGAME 0.2.0, GRID 0.2.2, SUDOKU 0.2.0
+SUDOKU compiler statistic stackPassedArguments: 23
+
+Randomized uniqueness test
+--------------------------
+Independent Python solver, first 1000 seeds per difficulty:
+Easy:   1000/1000 unique-solution PASS; 40 clues; 1000 distinct visible puzzles
+Medium: 1000/1000 unique-solution PASS; 32 clues; 1000 distinct visible puzzles
+Hard:   1000/1000 unique-solution PASS; 26 clues; 1000 distinct visible puzzles
+Total: 3000 puzzles checked.
+
+Exact R4A32 runtime test
+------------------------
+OS Shell 0.9.0 STABLE Python ISA-3 reference emulator:
+- module LOAD PASS;
+- Easy generated; action 12 generated a second visibly different board;
+- first two runtime seeds: 0x2CDE and 0xCF5B;
+- randomized Easy + action 11 solver PASS;
+- randomized Hard generation PASS;
+- ILL=0;
+- FAULT_LOCK=false.
+
+Browser standalone
+------------------
+All inline JavaScript blocks: syntax PASS.
+Embedded CePr project + embedded GRID/SUDOKU packages were compiled using the exact
+CePr 0.15.5 / Browser SDK 0.3.18 cores. Result is byte-for-byte identical to the
+packaged SUDOKUGAME.bin:
+  10163 bytes, SUM16 0x5A31,
+  SHA-256 ef498213f64d0f926cc19fa74d6a5ccaf22cb1eaf43063d813a78759b73b8a20.
+
+Physical hardware
+-----------------
+The previous SUDOKU/SUDOKUGAME 0.1.0 RC1 was accepted by the user on Tang Nano 20K.
+0.2.0 RC1 is a new binary and remains RC until retested physically.

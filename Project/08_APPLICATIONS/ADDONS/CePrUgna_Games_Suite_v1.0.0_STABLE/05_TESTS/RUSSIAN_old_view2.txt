@@ -1,0 +1,40 @@
+RUSSIANGAME RUN
+CePrUgna RUSSIAN 0.1.2 STABLE
+Human players: 0, 1 or 2
+0 = computer vs computer
+1 = human vs computer; 2 = human vs human
+9 = advanced options
+Players: 9
+
+Advanced options
+Board view:
+1 = Board (A-H / 1-8)
+2 = Compact (internal active squares 1-32)
+View: 2
+Piece symbols:
+1 = White x/%   Black o/@
+2 = White x/X   Black o/O
+3 = White w/W   Black b/B
+Symbols: 1
+
+Human players: 0, 1 or 2
+0 = computer vs computer
+1 = human vs computer; 2 = human vs human
+9 = advanced options
+Players: 2
+White starts.
+Compact coordinates: internal active-square numbers 1..32.
+White x = man, % = king; Black o = man, @ = king.
+
+01o     02o     03o     04o
+    05o     06o     07o     08o
+09o     10o     11o     12o
+    13.     14.     15.     16.
+17.     18.     19.     20.
+    21x     22x     23x     24x
+25x     26x     27x     28x
+    29x     30x     31x     32x
+
+Pieces White=12 (kings 0)  Black=12 (kings 0)
+Player White.
+From (1-32): 

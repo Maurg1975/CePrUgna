@@ -1,0 +1,286 @@
+; Buffered grid output, unchanged game logic
+; CePrUgna SUDOKUGAME 0.2.0 RC1
+; Interactive terminal front-end for SUDOKU 0.2.0 RC1.
+; Every new game is randomized from the 1 MHz platform timer.
+
+DEFINE INPUTMAX U16 MAX U16
+    ARRAY BUFFER BYTE 16 0
+    VAR STATUS U16 0
+    VAR V U16 99
+    VAR LIMIT U16 0
+    SET LIMIT MAX
+    ADD LIMIT 1
+    WHILE LT MAX V
+        READ BUFFER STATUS
+        IF NE STATUS 0
+            RETURN 99
+        END
+        PARSE V BUFFER 10 STATUS
+        IF NE STATUS 0
+            SET V 99
+        ELSE
+            IF LT V LIMIT
+            ELSE
+                SET V 99
+            END
+        END
+        IF EQ V 99
+            WRITE "Enter a value from 0 to "
+            PRINT MAX 10
+            LINE "."
+        END
+    END
+    RETURN V
+END
+
+DEFINE SHOW G U32
+    ARRAY ROWBUF BYTE 32 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR R U16 0
+    VAR CH BYTE 0
+    ARRAY DIGITS BYTE 10 0
+    VAR I U16 0
+    STORE DIGITS 0 48
+    STORE DIGITS 1 49
+    STORE DIGITS 2 50
+    STORE DIGITS 3 51
+    STORE DIGITS 4 52
+    STORE DIGITS 5 53
+    STORE DIGITS 6 54
+    STORE DIGITS 7 55
+    STORE DIGITS 8 56
+    STORE DIGITS 9 57
+    LINE "    1 2 3   4 5 6   7 8 9"
+    LINE "  +-------+-------+-------+"
+    SET Y 0
+    WHILE LT Y 9
+        SET R Y
+        ADD R 1
+        SET I 0
+        LOAD CH DIGITS R
+        STORE ROWBUF I CH
+        ADD I 1
+        STORE ROWBUF I 32
+        ADD I 1
+        STORE ROWBUF I 124
+        ADD I 1
+        STORE ROWBUF I 32
+        ADD I 1
+        SET X 0
+        WHILE LT X 9
+            GRID FETCH V G X Y
+            SET CH 46
+            IF NZ V
+                LOAD CH DIGITS V
+            END
+            STORE ROWBUF I CH
+            ADD I 1
+            IF EQ X 2
+                STORE ROWBUF I 32
+                ADD I 1
+                STORE ROWBUF I 124
+                ADD I 1
+                STORE ROWBUF I 32
+                ADD I 1
+            ELSE
+                IF EQ X 5
+                    STORE ROWBUF I 32
+                    ADD I 1
+                    STORE ROWBUF I 124
+                    ADD I 1
+                    STORE ROWBUF I 32
+                    ADD I 1
+                ELSE
+                    STORE ROWBUF I 32
+                    ADD I 1
+                    IF EQ X 8
+                        STORE ROWBUF I 124
+                        ADD I 1
+                    END
+                END
+            END
+            ADD X 1
+        END
+        STORE ROWBUF I 10
+        ADD I 1
+        STORE ROWBUF I 0
+        WRITE ROWBUF
+        IF EQ Y 2
+            LINE "  +-------+-------+-------+"
+        ELSE
+            IF EQ Y 5
+                LINE "  +-------+-------+-------+"
+            END
+        END
+        ADD Y 1
+    END
+    LINE "  +-------+-------+-------+"
+    NL
+    RETURN
+END
+
+DEFINE HINT G U32 SOLUTION U32
+    VAR X U16 0
+    VAR Y U16 0
+    VAR V U16 0
+    VAR A U16 0
+    SET Y 0
+    WHILE LT Y 9
+        SET X 0
+        WHILE LT X 9
+            GRID FETCH V G X Y
+            IF EQ V 0
+                SUDOKU RAWCELL A SOLUTION X Y
+                WRITE "Hint: row "
+                SET V Y
+                ADD V 1
+                PRINT V 10
+                WRITE ", column "
+                SET V X
+                ADD V 1
+                PRINT V 10
+                WRITE " = "
+                PRINT A 10
+                NL
+                RETURN
+            END
+            ADD X 1
+        END
+        ADD Y 1
+    END
+    LINE "No empty cells."
+    RETURN
+END
+
+DEFINE NEWPUZZLE U16 G U32 STORAGE U32 LEVEL U16 OLDSEED U16
+    VAR TIMER U32 0xFFFFFF10
+    VAR SEED U16 0
+    LOAD SEED TIMER 0
+    ADD SEED OLDSEED
+    ADD SEED LEVEL
+    IF EQ SEED 0
+        SET SEED 0xACE1
+    END
+    SUDOKU GENERATE G STORAGE LEVEL SEED
+    RETURN SEED
+END
+
+DEFINE RUN
+    ARRAY G U16 4 0
+    ARRAY STORAGE U16 243 0
+    VAR BOARD U32 0
+    VAR FIXED U32 0
+    VAR SOLUTION U32 0
+    VAR LEVEL U16 0
+    VAR CLUES U16 0
+    VAR ROW U16 0
+    VAR COL U16 0
+    VAR VALUE U16 0
+    VAR X U16 0
+    VAR Y U16 0
+    VAR ISFIXED U16 0
+    VAR OK U16 0
+    VAR SEED U16 0
+    VAR LOOP U16 1
+
+    SET BOARD STORAGE
+    SET FIXED STORAGE
+    ADD FIXED 162
+    SET SOLUTION STORAGE
+    ADD SOLUTION 324
+
+    LINE "CePrUgna SUDOKU"
+    LINE "Randomized CePr puzzle generator + solver"
+    LINE "Difficulty: 1 = Easy, 2 = Medium, 3 = Hard"
+    WRITE "Difficulty: "
+    CALL LEVEL INPUTMAX 3
+    IF EQ LEVEL 99
+        RETURN
+    END
+    IF EQ LEVEL 0
+        SET LEVEL 1
+    END
+
+    SUDOKU CLUES CLUES LEVEL
+    CALL SEED NEWPUZZLE G STORAGE LEVEL 0
+    WRITE "Puzzle with "
+    PRINT CLUES 10
+    WRITE " fixed clues. Seed "
+    PRINT SEED 16
+    LINE "."
+    NL
+
+    WHILE NZ LOOP
+        CALL SHOW G
+        SUDOKU COMPLETE OK G
+        IF NZ OK
+            LINE "Solved. Well done!"
+            RETURN
+        END
+
+        LINE "Row: 1-9 | 0 quit | 10 hint | 11 solve | 12 new puzzle"
+        WRITE "Row/action: "
+        CALL ROW INPUTMAX 12
+        IF EQ ROW 99
+            RETURN
+        END
+        IF EQ ROW 0
+            LINE "Game ended."
+            RETURN
+        END
+        IF EQ ROW 10
+            CALL HINT G SOLUTION
+        ELSE
+            IF EQ ROW 11
+                LINE "Solving..."
+                SUDOKU SOLVE OK G
+                IF NZ OK
+                    CALL SHOW G
+                    LINE "Solved by CePrUgna."
+                    RETURN
+                ELSE
+                    LINE "The current entries have no solution. Clear or correct a value."
+                END
+            ELSE
+                IF EQ ROW 12
+                    CALL SEED NEWPUZZLE G STORAGE LEVEL SEED
+                    WRITE "New puzzle. Seed "
+                    PRINT SEED 16
+                    LINE "."
+                ELSE
+                    WRITE "Column (1-9): "
+                    CALL COL INPUTMAX 9
+                    IF EQ COL 99
+                        RETURN
+                    END
+                    IF EQ COL 0
+                        LINE "Column must be 1-9."
+                    ELSE
+                        WRITE "Value (1-9, 0 clears): "
+                        CALL VALUE INPUTMAX 9
+                        IF EQ VALUE 99
+                            RETURN
+                        END
+
+                        SET Y ROW
+                        SUB Y 1
+                        SET X COL
+                        SUB X 1
+                        SUDOKU RAWCELL ISFIXED FIXED X Y
+                        IF NZ ISFIXED
+                            LINE "That cell is a fixed clue."
+                        ELSE
+                            SUDOKU EDIT OK G X Y VALUE
+                            IF EQ OK 0
+                                LINE "That value conflicts with its row, column or 3x3 box."
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    RETURN
+END

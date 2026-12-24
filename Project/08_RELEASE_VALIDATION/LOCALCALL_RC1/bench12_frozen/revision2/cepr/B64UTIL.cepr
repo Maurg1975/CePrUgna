@@ -1,0 +1,27 @@
+DEFINE SYMBOL U16 VALUE U16
+    IF GE VALUE 65
+        IF LE VALUE 90
+            SUB VALUE 65
+            RETURN VALUE
+        END
+    END
+    IF GE VALUE 97
+        IF LE VALUE 122
+            SUB VALUE 71
+            RETURN VALUE
+        END
+    END
+    IF GE VALUE 48
+        IF LE VALUE 57
+            ADD VALUE 4
+            RETURN VALUE
+        END
+    END
+    IF EQ VALUE 43
+        RETURN 62
+    END
+    IF EQ VALUE 47
+        RETURN 63
+    END
+    RETURN 256
+END

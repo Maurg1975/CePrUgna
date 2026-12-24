@@ -1,0 +1,86 @@
+; LOCALLAB v0.1.0 RC2: verify target-owned hardware 1 MHz counter.
+; No endpoint TIMER and no network timer event involved.
+; One-shot after 2000ms; second independent periodic at 133ms.
+; No UART/ETH input is read during RUN; returns after 24 periodic ticks.
+VAR POLLED U16 0
+VAR RETCODE U16 0
+VAR TICKS U16 0
+VAR LAST_SEQ U32 0
+VAR PREV_SEQ U32 0
+VAR BAD_SEQ U16 0
+VAR LAST_SKIP U32 0
+VAR STARTED U16 0
+VAR ACTIVE U16 0
+VAR TIME_START U32 0
+VAR TIME_NOW U32 0
+VAR DELTA U32 0
+DEFINE RUN
+    LOCTIMER RESET
+    LOCTIMER NOW TIME_START
+    SET TICKS 0
+    SET PREV_SEQ 0
+    SET BAD_SEQ 0
+    SET ACTIVE 1
+    SET STARTED 0
+    CONSOLE LINE "LOCALLAB RC2 - Tang hardware TIMER, no browser scheduling"
+    LOCTIMER ARM RETCODE 0 0 2000 0
+    IF NE RETCODE 0
+        CONSOLE LINE "ERROR: one-shot ARM"
+        RETURN
+    END
+    LOCTIMER ARM RETCODE 1 1 133 133
+    IF NE RETCODE 0
+        CONSOLE LINE "ERROR: periodic ARM"
+        RETURN
+    END
+    CONSOLE LINE "Timer 0: one-shot 2000 ms; Timer 1: periodic 133 ms"
+    WHILE NE ACTIVE 0
+        LOCTIMER POLL POLLED
+        IF EQ POLLED 1
+            SET STARTED 1
+            CONSOLE LINE "LOCAL ONE-SHOT: 2000 ms elapsed"
+        END
+        IF EQ POLLED 2
+            ADD TICKS 1
+            LOCTIMER SEQUENCE LAST_SEQ
+            LOCTIMER MISSED LAST_SKIP
+            IF LT PREV_SEQ LAST_SEQ
+                SET PREV_SEQ LAST_SEQ
+            ELSE
+                SET BAD_SEQ 1
+                SET ACTIVE 0
+            END
+            CONSOLE WRITE "TICK "
+            CONSOLE PRINT TICKS 10
+            CONSOLE WRITE " SEQ "
+            CONSOLE PRINT LAST_SEQ 10
+            CONSOLE WRITE " MISSED "
+            CONSOLE PRINT LAST_SKIP 10
+            CONSOLE NL
+            IF LT 23 TICKS
+                SET ACTIVE 0
+            END
+        END
+    END
+    LOCTIMER CANCELALL
+    LOCTIMER NOW TIME_NOW
+    SET DELTA TIME_NOW
+    SUB DELTA TIME_START
+    CONSOLE WRITE "LOCAL ELAPSED US "
+    CONSOLE PRINT DELTA 10
+    CONSOLE NL
+    IF NE BAD_SEQ 0
+        CONSOLE LINE "ERROR: periodic sequence not increasing"
+    ELSE
+        IF EQ STARTED 0
+            CONSOLE LINE "ERROR: one-shot not observed"
+        ELSE
+            IF LT DELTA 3000000
+                CONSOLE LINE "ERROR: elapsed time too short"
+            ELSE
+                CONSOLE LINE "LOCALLAB COMPLETE"
+            END
+        END
+    END
+    RETURN
+END

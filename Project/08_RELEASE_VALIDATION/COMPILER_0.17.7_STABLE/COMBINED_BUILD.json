@@ -1,0 +1,21 @@
+{
+  "kind": "MODULE",
+  "name": "COMPILERTEST",
+  "bytes": 271917,
+  "abi": {
+    "major": 0,
+    "minor": 10,
+    "features": 1551
+  },
+  "fitsTarget": true,
+  "warnings": [
+    {
+      "code": "PIC_NUMERIC_ADDRESS_SUSPECT",
+      "line": 556,
+      "message": "line 556: A0 receives literal 0x000186A0 in the reference OS/module address region. Numeric U32 values cannot be proven to be addresses; verify that this is data, not a fixed internal pointer."
+    }
+  ],
+  "commands": [
+    "COMPILERTEST RUN"
+  ]
+}

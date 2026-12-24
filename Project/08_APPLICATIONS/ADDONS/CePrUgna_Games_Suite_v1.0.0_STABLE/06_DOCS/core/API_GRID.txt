@@ -1,0 +1,30 @@
+GRID v0.2.2 STABLE API
+======================
+
+GRID INIT G DATA WIDTH HEIGHT
+  Initialize descriptor G for caller-owned U16 cell storage DATA.
+
+GRID INDEX RESULT G X Y
+  RESULT = Y * WIDTH + X.
+  Does not perform bounds checking.
+
+GRID VALID RESULT G X Y
+  RESULT = 1 if X,Y is inside WIDTH x HEIGHT; otherwise 0.
+
+GRID ADDRESS RESULT G X Y
+  Return U32 byte address of cell X,Y.
+  Does not perform bounds checking.
+
+GRID FETCH RESULT G X Y
+  Read U16 cell X,Y.
+  Caller is responsible for bounds policy.
+
+GRID PLACE G X Y VALUE
+  Write U16 VALUE to cell X,Y.
+  Caller is responsible for bounds policy.
+
+Notes
+-----
+- GRID is rectangular, not necessarily square.
+- WIDTH and HEIGHT are stored once in G and are not repeated on normal access.
+- GRID is stateless apart from caller-owned descriptor/storage.

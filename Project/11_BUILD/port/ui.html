@@ -1,0 +1,149 @@
+<div id="pv" lang="en">
+ <div class="pbar">
+   <div class="pbrand"><img class="cpMascot" width="44" height="44" src="../../WEB/icons/mascot.svg" alt="">CePrUgna</div>
+   <div class="actions">
+    <button id="pvArchive" disabled aria-label="Archive and backup" title="Archive and backup"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h20v5H2zm2 5v11h16V9M10 13h4"/></svg><span>Archive</span></button>
+    <button data-panel="help" aria-label="Quick guide" title="Quick guide"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Guide</span></button>
+    <button data-panel="tools" aria-label="Tools" title="Tools"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a1 1 0 110 2 1 1 0 010-2M12 11a1 1 0 110 2 1 1 0 010-2M20 11a1 1 0 110 2 1 1 0 010-2"/></svg></button>
+   </div>
+ </div>
+ <div id="pvStorage"><i id="pvLight"></i><span id="pvStore" role="status">Opening archive…</span></div>
+ <div id="pvGrid">
+  <div id="pvLeft">
+   <div class="pframe">
+    <div class="pscreenhead"><span class="processor"><i></i> R4A32</span><span id="pvState">READY</span>
+      <button id="fullView" hidden aria-label="Full screen" title="Full screen"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
+    <div id="pvMount">
+     <div id="pvSplash">
+      <svg viewBox="0 0 640 480" preserveAspectRatio="none" aria-hidden="true">{{LAND}}</svg>
+      <div class="pword">CePrUgna<span>_</span><small>VIRTUAL COMPUTER</small></div>
+     </div>
+    </div>
+   </div>
+   <div id="runningBar" hidden><button id="homeButton"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v11h-7v-7h-4v7H3z"/></svg> Home</button><button data-panel="modules"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Modules</button><button data-panel="tools">Tools</button></div>
+  </div>
+  <div id="pvRight">
+   <section id="pvWelcome">
+    <h1>Quick start</h1>
+    <button disabled id="pvStart" class="pprimary"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5l7 7-7 7M13 19h8"/></svg><b>Start terminal</b><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button>
+    <div class="shortcuts">
+     <button data-cmd="EDITOR NEW" disabled><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-8M17 3a2.8 2.8 0 014 4L11 17l-5 1 1-5z"/></svg><span><b>Editor</b><small>Create a text document</small></span><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     <button data-cmd="DEV RUN" disabled><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/></svg><span><b>Development</b><small>Write and build CePr programs</small></span><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     <button data-cmd="FILES RUN" disabled><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a1 1 0 011-1h6l2 3h8a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V7zM3 10h18"/></svg><span><b>Files</b><small>Open and organize resources</small></span><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     <button data-panel="modules" disabled><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span><b>All modules</b><small>35 apps, games and demos</small></span><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <progress id="pvProgress" max="100" value="0" hidden></progress>
+    <p id="pvInfo" role="status">Open the downloaded file in a browser with JavaScript enabled.</p>
+    <noscript>CePrUgna requires JavaScript.</noscript>
+   </section>
+   <section id="pvRunning" hidden>
+    <div class="ptag" id="pvMode">TERMINAL</div>
+    <div id="pvCommands" hidden>
+     <label for="pvShell">Shell command</label>
+     <div class="sendLine"><input id="pvShell" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="79" placeholder="HELP"><button id="pvExecute" class="pprimary">Send</button></div>
+     <p id="pvResult"></p>
+     <button id="pvSeedAgain" hidden>Try EDITOR with examples</button>
+     <div class="pops">
+      <button data-cmd="EDITOR NEW">New document</button><button data-cmd="EDITOR BROWSE">Open document</button>
+      <button data-cmd="DEV RUN">Development</button><button data-cmd="FILES RUN">Files</button>
+     </div>
+    </div>
+    <div id="otherKeys" hidden>
+     <h2 id="moduleTitle"></h2>
+     <div class="sendLine"><input id="quickText" aria-label="Module input" placeholder="Your response" autocomplete="off" autocapitalize="off"><button class="pprimary" id="quickSend">Enter</button></div>
+     <div class="pkeys"><button data-k="80">←</button><button data-k="82">↑</button><button data-k="81">↓</button><button data-k="79">→</button></div>
+     <div class="pops"><button data-k="41">Esc</button><button data-k="44">Space</button></div>
+     <div id="touchSlot"></div>
+    </div>
+    <div id="pvKeys">
+     <h2 id="riTitle"></h2>
+     <div id="rsInput" hidden>
+      <label id="pvLabel" for="pvText">Text</label>
+      <input id="pvText" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="pkeys"><button id="rsSend">Insert</button><button data-k="80">←</button><button data-k="79">→</button><button data-k="42">⌫</button></div>
+     </div>
+     <div class="pops">
+      <button data-k="82" aria-label="Up">↑</button><button data-k="81" aria-label="Down">↓</button>
+      <button data-k="41">Esc</button><button data-k="40" class="pprimary">Enter ↵</button>
+      <button data-k="75" id="riPrev">PgUp</button><button data-k="78" id="riNext">PgDn</button>
+      <button data-k="74" id="riHome">Home</button><button data-k="77" id="riEnd">End</button>
+      <button data-k="43" id="riDir">Tab · Direction</button>
+      <button data-action="i" id="riInfo">I · Info</button>
+     </div>
+     <div class="pops" id="fileOps" hidden>
+      <button data-action="e" id="fEdit" hidden>E · Editor</button>
+      <button data-action="r" id="fRename" hidden>R · Rename</button>
+      <button data-action="a" id="fAdd" hidden>A · Add</button>
+      <button data-action="d" id="fRemove" hidden>D · Delete</button>
+      <button data-k="80" id="fLeft" hidden>← Cancel</button>
+      <button data-k="79" id="fRight" hidden>Confirm →</button>
+      <button data-k="59" id="fSave" hidden>F2 · Save</button>
+      <button data-k="60" id="fAs" hidden>F3 · Save as</button>
+     </div>
+     <div class="pops" id="devOps" hidden>
+      <button data-action="n" id="devNew">N · New</button><button data-action="c" id="devCode">C · Source</button>
+      <button data-action="s" id="devText">S · Text files</button><button data-action="e" id="devEdit">E · Edit</button>
+      <button data-action="p">P · Project</button><button data-action="l">L · Load</button>
+      <button data-action="b" id="devBuild">B · Build</button><button data-action="d" id="devDiag">D · Diagnostics</button>
+     </div>
+     <div class="pops" id="devSetup" hidden>
+      <button data-action="p">P · Project</button><button data-action="r">R · Unlink</button>
+      <button data-action="a">A · Library</button><button data-action="u">U · Remove</button>
+      <button data-action="t">T · Catalog</button><button data-action="m">M · Mode</button>
+      <button data-action="o">O · Output</button><button data-action="x">X · Reset</button>
+      <button data-action="q">Q · Back</button></div>
+     <div id="riActions" hidden>
+      <div class="ptag">LIST</div>
+      <div class="pops">
+       <button data-action="r" id="rsSearch">R · Search</button><button data-action="o" id="rsOrder">O · Sort</button>
+       <button data-action="t" id="rsHistory">T · History</button><button data-action="d" id="rsID">D · ID on page</button>
+       <button data-action="n" id="rsNew">N · New</button>
+      </div>
+     </div>
+    </div>
+    <p id="pvHint" role="status"></p>
+   </section>
+   <div id="pvDevPanel" hidden></div><div id="pvWarning" role="alert"></div>
+  </div>
+ </div>
+ <div class="pfoot"><span>CePrUgna &nbsp;·&nbsp; 3.5.0 STABLE</span><button data-panel="legal">Credits and licenses</button></div>
+</div>
+<dialog id="drawer" lang="en" aria-labelledby="drawerTitle"><div class="drawerBar"><h2 id="drawerTitle"></h2><button id="closeDrawer" aria-label="Close"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<section id="modules" hidden><input id="findModule" type="search" placeholder="Search 35 modules" aria-label="Find a module"><div id="catalog"></div></section>
+<section id="archive" hidden><p>This browser stores your resources. Export a backup before switching files, profiles or devices.</p>
+<div id="backupSlot"></div><div id="resourcesSlot"></div></section>
+<section id="tools" hidden>
+ <div class="toolList">
+ <button data-panel="examples">Examples and source files <svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+ <button data-panel="settings">Display and audio <svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+ <button data-panel="tech">Advanced tools <svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+ <button data-panel="legal">Credits and licenses <svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+ <p id="webInstall" hidden></p><button id="install" hidden>Install CePrUgna</button>
+ <button id="powerOff" hidden>End session</button>
+</section>
+<section id="examples" hidden>
+ <h3>Try the editor</h3><p>Open the document list. If the archive is empty, CePrUgna will add 16 sample resources.</p>
+ <button id="pvSearch" disabled>Try EDITOR with examples</button>
+ <h3>Development</h3><p>Choose “Add 5 examples” once, then open Development. Each import creates new copies.</p><div id="devSlot"></div>
+</section>
+<section id="settings" hidden></section>
+<section id="tech" hidden></section>
+<section id="help" hidden>
+ <p><b>First time here?</b> Run HELLO to see a short greeting and a count from 0 to 2. When the shell prompt returns, choose Home.</p>
+ <button id="helloDemo">Try HELLO</button>
+ <p>Choose Editor to write a document, or Start terminal to enter commands. Try <b>HELP</b> for a list. Choose All modules to find games such as Tic-tac-toe.</p>
+ <p>Esc goes back. To stop a running program, save your work first and choose Tools → End session. To use a physical keyboard, click the terminal. You can also use the on-screen controls.</p>
+ <button data-panel="examples">Examples and source files</button>
+ <h3>Editor and files</h3>
+ <p><b>EDITOR</b> lists documents and source files. Enter opens a document. I shows details. Esc returns to the list. F2 saves a version and F3 creates a separate resource.</p>
+ <p><b>FILES</b> opens resource details with Enter or I. R renames the resource. D asks you to confirm deletion. Esc goes back one level.</p>
+ <p>Press <b>R</b> to choose a search field. In the sample archive, search for <b>Notes</b> by name, or find <b>Card 01</b> and press <b>T</b> to see both versions. Clear the filter by choosing Name / all and submitting an empty field.</p>
+ <p><b>D</b> accepts IDs on the current page. For other IDs, press <b>R</b> and select ID. <b>O</b> reverses the order. The up and down arrows stop at page boundaries.</p>
+ <p><b>Insert</b> sends the text from the on-screen field. <b>Enter</b> sends and confirms it.</p>
+ <h3>Build a program with DEV</h3>
+ <p>Add the five examples once. Open Development. Press C for CePr source files or S for text and assembly. Press Enter to confirm each command. In the list, I shows details and Enter selects a resource for editing (E) or building (B).</p>
+ <p>Use C to select DOPPIO.cepr, then B to build the library. Use C to select PROVA.cepr. Open project settings with P. Choose P for PROVA.project and A for DOPPIO.cpl.json. Press Esc to return and B to build. Use L to load the CPM6 module. At the shell prompt, type <b>PROVA RUN</b>. The result should be 42.</p>
+ <p>The project and libraries stay selected when you change source files. P followed by X resets the options. CePr mode also accepts .cepr-workspace.json files. M switches modes. O selects the output to save in the archive. Use the buttons below the result to download other files.</p>
+</section>
+<section id="legal" hidden>{{CREDITS}}</section>
+</dialog>
