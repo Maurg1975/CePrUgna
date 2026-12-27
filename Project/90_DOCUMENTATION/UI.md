@@ -41,11 +41,14 @@ Controlla ST dopo ogni chiamata che lo restituisce. Vedi [DEV](../08_APPLICATION
 | --- | --- | --- | --- |
 | EDITOR · Sfoglia | Apre il documento | Scheda in sola lettura | Dal documento si torna all’elenco |
 | DEV · A o L senza build corrente | Carica il modulo CPM5 o CPM6 selezionato e torna alla Shell | Scheda in sola lettura | Esc conserva il sorgente e le opzioni |
-| DEV · C o S | Conferma l’ID e torna al menu | Scheda in sola lettura | Annullare la scelta preserva l’ID precedente |
+| DEV · Tab, C o S | Conferma l’ID e torna al menu | Scheda in sola lettura | Annullare la scelta preserva l’ID precedente |
+| DEV · E o B senza selezione | Apre l’editor o avvia la compilazione | Scheda in sola lettura | Esc annulla l’operazione |
 | FILES | Apre la scheda operativa | Apre la stessa scheda | Dalla scheda si torna all’elenco |
 
 **Esc** dalla scheda torna sempre all’elenco. In un documento con modifiche pendenti il primo Esc mostra l’avviso e un secondo Esc scarta le modifiche non salvate. Dopo **Nuovo testo** e **Apri per ID** si torna alla Shell perché si è entrati direttamente nel documento.
 
 Le frecce verticali spostano la selezione nella pagina. PagSu e PagGiù cambiano pagina. **R** apre la ricerca, **O** cambia l’ordine, **T** alterna le versioni e **D** sceglie un ID della pagina visibile. Per togliere il filtro scegli la ricerca per nome e conferma il campo vuoto. Il filtro del tipo imposto dall’applicazione resta attivo.
 
-Nel menu DEV una lettera evidenzia un comando e Invio lo esegue. Sul tablet **Scrivi** trasferisce il testo del campo al terminale. **Invio** lo trasferisce e conferma o va a capo. **F2** salva, **F3** crea una copia indipendente. Se la copia ha un nome escluso dal filtro, resta salvata ma non compare nel risultato corrente.
+Nel menu DEV una lettera o un numero evidenzia una voce e Invio la conferma. Sul pannello touch basta un tocco sul pulsante della voce. La scelta di una risorsa nell’elenco richiede ancora Invio. Nel menu principale **Tab** apre tutti i sorgenti. Nei sottomenu **M** e **O**, **Esc** conserva l’opzione e torna a **P**.
+
+Sul tablet **Scrivi** trasferisce il testo del campo al terminale. **Invio** lo trasferisce e conferma o va a capo. **F2** salva, **F3** crea una copia indipendente. Se la copia ha un nome escluso dal filtro, resta salvata ma non compare nel risultato corrente.

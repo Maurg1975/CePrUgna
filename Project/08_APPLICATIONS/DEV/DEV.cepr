@@ -1,4 +1,4 @@
-; DEV 0.9.0 RC1 - linked to EDITOR 0.9.0 RC1.
+; DEV 0.10.0 RC1 - linked to EDITOR 0.9.0 RC1.
 ; Uses RESOURCESELECT 0.14.0 and FILE 0.6.1.
 ; BUILD requests compilation from the Browser Client over LINK.
 ARRAY MENU_LINE BYTE 12 0
@@ -26,7 +26,10 @@ VAR ROW_ID U16 0
 VAR NOTE STR 0
 VAR LAST_ID U32 0
 VAR LAST_BYTES U32 0
+; 0 main, 1 project, 2 mode, 3 archive output.
 VAR SETTINGS U16 0
+VAR LEGACY U16 0
+ARRAY PROJECT_NAME BYTE 161 0
 VAR PROJ U32 0
 VAR MODE_ID U16 0
 VAR PRODUCT U16 0
@@ -87,27 +90,173 @@ DEFINE SUMMARY
     CONSOLE WRITE "  Libs "
     CONSOLE PRINT LIB_COUNT 10
     IF EQ CATALOG_ON 1
-        CONSOLE WRITE " + suite"
+        CONSOLE WRITE "  Catalog on"
+    ELSE
+        CONSOLE WRITE "  Catalog off"
     END
     CONSOLE NL
     RETURN
 END
 
+; Images have a symbol table. Only CPM5 modules can provide Paste.
+DEFINE IMAGE_MODE U16
+    IF LE 2 MODE_ID
+        IF LE MODE_ID 4
+            RETURN 1
+        END
+    END
+    RETURN 0
+END
+
+DEFINE OUTPUT_ALLOWED U16 VALUE U16
+    VAR IMAGE U16 0
+    IF EQ VALUE 0
+        RETURN 1
+    END
+    CALL IMAGE IMAGE_MODE
+    IF EQ VALUE 4
+        RETURN IMAGE
+    END
+    IF EQ IMAGE 1
+        RETURN 0
+    END
+    IF EQ VALUE 3
+        IF EQ MODE_ID 5
+            RETURN 0
+        END
+    END
+    IF LT VALUE 4
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; One set of choices for ACTIONMENU and the line-based console.
+DEFINE PICK_ITEM KEY U16 LABEL STR
+    VAR OK U16 0
+    VAR VALUE U16 0
+    IF EQ SETTINGS 3
+        IF NE KEY 81
+            SET VALUE KEY
+            SUB VALUE 49
+            CALL OK OUTPUT_ALLOWED VALUE
+            IF EQ OK 0
+                RETURN
+            END
+        END
+    END
+    IF EQ LEGACY 1
+        CONSOLE WRITE LABEL
+        CONSOLE NL
+    ELSE
+        ACTIONMENU ITEM KEY LABEL
+    END
+    RETURN
+END
+
+DEFINE PICK_ITEMS
+    IF EQ SETTINGS 2
+        CALL PICK_ITEM 49 "1 CePr - source or workspace"
+        CALL PICK_ITEM 50 "2 SDK - assembly and SDK project"
+        CALL PICK_ITEM 51 "3 ASM - raw image"
+        CALL PICK_ITEM 52 "4 OS - system image"
+        CALL PICK_ITEM 53 "5 ROM - loader image"
+        CALL PICK_ITEM 54 "6 Suite - EDITOR, FILES or MUSICDEMO"
+    ELSE
+        CALL PICK_ITEM 49 "1 Auto - primary output"
+        CALL PICK_ITEM 50 "2 ASM - assembly text"
+        CALL PICK_ITEM 51 "3 SDK - SDK project"
+        CALL PICK_ITEM 52 "4 Paste - CPM5 modules only"
+        CALL PICK_ITEM 53 "5 Symbols - address table"
+    END
+    CALL PICK_ITEM 81 "Q Back without changes"
+    RETURN
+END
+
+DEFINE CHANGE_OUTPUT VALUE U16
+    IF NE VALUE PRODUCT
+        SET PRODUCT VALUE
+        SET OPTIONS_CHANGED 1
+        BUILD OUTPUT PRODUCT
+    END
+    RETURN
+END
+
+DEFINE APPLY_PICK K U16
+    VAR VALUE U16 0
+    VAR OK U16 0
+    IF NE K 81
+        IF LT K 49
+            RETURN
+        END
+        IF LT 54 K
+            RETURN
+        END
+        SET VALUE K
+        SUB VALUE 49
+        IF EQ SETTINGS 2
+            IF NE MODE_ID VALUE
+                SET MODE_ID VALUE
+                SET OPTIONS_CHANGED 1
+                BUILD MODE MODE_ID
+                CALL OK OUTPUT_ALLOWED PRODUCT
+                IF EQ OK 0
+                    CALL CHANGE_OUTPUT 0
+                    SET NOTE "Output reset to Auto for this mode."
+                END
+            END
+        ELSE
+            CALL OK OUTPUT_ALLOWED VALUE
+            IF EQ OK 0
+                RETURN
+            END
+            CALL CHANGE_OUTPUT VALUE
+        END
+    END
+    SET ROW_ID 6
+    IF EQ SETTINGS 3
+        SET ROW_ID 7
+    END
+    SET SETTINGS 1
+    RETURN
+END
+
+DEFINE PICK_PROJECT ALL_TEXT U16
+    VAR ST U16 0
+    VAR FILTER STR 0
+    SET FILTER "meta:""content.type""=""text/plain"" AND name:"".project"""
+    IF EQ MODE_ID 1
+        SET FILTER "meta:""content.type""=""text/plain"" AND name:"".sdk-project"""
+    END
+    IF EQ ALL_TEXT 1
+        SET FILTER "meta:""content.type""=""text/plain"""
+    END
+    RESOURCESELECT CHOOSE_NAV_HOST CANDIDATE FILTER COLS ROWS
+    RESOURCESELECT LAST_STATUS ST
+    IF EQ ST 1
+        IF NE PROJ CANDIDATE
+            SET OPTIONS_CHANGED 1
+        END
+        SET PROJ CANDIDATE
+        BUILD PROJECT PROJ
+        CALL READ_NAME PROJ PROJECT_NAME
+    ELSE
+        SET NOTE "Project unchanged. F shows all text files."
+    END
+    RETURN
+END
+
 DEFINE SETUP_ACTION K U16
     VAR ST U16 0
+    IF LE 2 SETTINGS
+        CALL APPLY_PICK K
+        RETURN
+    END
     IF EQ K 80
-        SET CANDIDATE 0
-        RESOURCESELECT CHOOSE_NAV_HOST CANDIDATE "meta:""content.type""=""text/plain""" COLS ROWS
-        RESOURCESELECT LAST_STATUS ST
-        IF EQ ST 1
-            IF NE PROJ CANDIDATE
-                SET OPTIONS_CHANGED 1
-            END
-            SET PROJ CANDIDATE
-            BUILD PROJECT PROJ
-        ELSE
-            SET NOTE "Project unchanged. Import .project as text."
-        END
+        CALL PICK_PROJECT 0
+    END
+    IF EQ K 70
+        CALL PICK_PROJECT 1
     END
     IF EQ K 65
         SET CANDIDATE 0
@@ -147,20 +296,15 @@ DEFINE SETUP_ACTION K U16
         BUILD CATALOG CATALOG_ON
     END
     IF EQ K 77
-        ADD MODE_ID 1
-        IF EQ MODE_ID 6
-            SET MODE_ID 0
-        END
-        SET OPTIONS_CHANGED 1
-        BUILD MODE MODE_ID
+        SET SETTINGS 2
+        SET ROW_ID MODE_ID
     END
     IF EQ K 79
-        ADD PRODUCT 1
-        IF EQ PRODUCT 5
-            SET PRODUCT 0
+        SET SETTINGS 3
+        SET ROW_ID PRODUCT
+        IF EQ PRODUCT 4
+            SET ROW_ID 1
         END
-        SET OPTIONS_CHANGED 1
-        BUILD OUTPUT PRODUCT
     END
     IF EQ K 88
         CALL OPTIONS_RESET
@@ -174,13 +318,20 @@ END
 
 ; Capture the name once per selection. The ID remains authoritative.
 DEFINE SELECT_CANDIDATE
+    SET SELECTED CANDIDATE
+    CALL READ_NAME SELECTED SOURCE_NAME
+    RETURN
+END
+
+DEFINE READ_NAME ID U32 BUF U32
     VAR ST U16 0
     VAR N U16 0
     VAR B BYTE 0
+    VAR ZERO BYTE 0
+    VAR SAFE BYTE 63
     VAR I U16 0
-    SET SELECTED CANDIDATE
-    STORE SOURCE_NAME 0 0
-    FILE NAME_GET ST SELECTED
+    STORE BUF 0 ZERO
+    FILE NAME_GET ST ID
     IF NE ST 0
         RETURN
     END
@@ -199,31 +350,32 @@ DEFINE SELECT_CANDIDATE
             RETURN
         END
         IF EQ ST 1
-            FILE NAME_DATA N SOURCE_NAME 161
+            FILE NAME_DATA N BUF 161
             IF LT 160 N
-                STORE SOURCE_NAME 0 0
+                STORE BUF 0 ZERO
                 RETURN
             END
             ; Labels must fit 64 columns and never inject cursor controls.
             WHILE LT I N
-                LOAD B SOURCE_NAME I
+                LOAD B BUF 0
                 IF LT B 32
-                    STORE SOURCE_NAME I 63
+                    STORE BUF 0 SAFE
                 END
                 IF EQ B 127
-                    STORE SOURCE_NAME I 63
+                    STORE BUF 0 SAFE
                 END
                 IF LE 32 I
                     IF LT B 128
-                        STORE SOURCE_NAME I 0
+                        STORE BUF 0 ZERO
                         RETURN
                     END
                     IF LE 192 B
-                        STORE SOURCE_NAME I 0
+                        STORE BUF 0 ZERO
                         RETURN
                     END
                 END
                 ADD I 1
+                ADD BUF 1
             END
             RETURN
         END
@@ -291,10 +443,11 @@ END
 DEFINE SHOW
     CALL SUMMARY
     LINE "P Project and build options"
-    LINE "DEV 0.9.0 RC1 - Native source workspace"
+    LINE "DEV 0.10.0 RC1 - Native source workspace"
     CALL SOURCE_LINE
     CALL RESULT_LINE
     LINE "N New CePr source"
+    LINE "O All sources (CePr, text, ASM)"
     LINE "S Select text resource"
     LINE "C Select CePr source"
     LINE "E Edit selected resource"
@@ -304,6 +457,11 @@ DEFINE SHOW
     LINE "A Load archived module (CPM5/6)"
     LINE "Q Quit"
     LINE "Choice:"
+    RETURN
+END
+
+DEFINE ALL_SOURCES
+    CALL CHOOSE_SOURCE "meta:""content.type""=""text/x-cepr"" OR meta:""content.type""=""text/plain""" "No sources. Use N or import a source file."
     RETURN
 END
 
@@ -317,7 +475,7 @@ DEFINE SELECT_CODE_SOURCE
     RETURN
 END
 
-; Both filters use the same flow. Only a confirmed ID replaces SELECTED.
+; All source filters use the same flow. Only a confirmed ID replaces SELECTED.
 DEFINE CHOOSE_SOURCE FILTER STR EMPTY_NOTE STR
     SET CANDIDATE 0
     IF EQ DEV_ACTIVE 1
@@ -370,9 +528,10 @@ END
 
 DEFINE EDIT_SELECTED
     IF EQ SELECTED 0
-        SET NOTE "DEV: no resource selected; press N, S or C first"
-        LINE "DEV: no resource selected; press N, S or C first"
-        RETURN
+        CALL ALL_SOURCES
+        IF EQ SELECTED 0
+            RETURN
+        END
     END
     EDITOR OPEN_RESOURCE EDIT_RESULT SELECTED
     ; LAST_ID is valid on successful, unchanged or discarded sessions.
@@ -405,7 +564,6 @@ DEFINE EDIT_SELECTED
     IF EQ EDIT_RESULT 4
         SET NOTE "DEV: editor error"
         LINE "DEV: editor error"
-        SET SELECTED 0
     END
     RETURN
 END
@@ -413,10 +571,12 @@ END
 DEFINE BUILD_SELECTED
     VAR BUILD_STATUS U16 0
     IF EQ SELECTED 0
-        SET NOTE "DEV: select a source first (N, S or C)"
-        LINE "DEV: select a source first (N, S or C)"
-        RETURN
+        CALL ALL_SOURCES
+        IF EQ SELECTED 0
+            RETURN
+        END
     END
+    SET NOTE ""
     LINE "DEV: compiling source through LINK..."
     SET BUILD_SOURCE SELECTED
     SET LAST_ID 0
@@ -514,6 +674,7 @@ DEFINE LOAD_MODULE ARCHIVE U16
 END
 
 DEFINE RUN_LEGACY
+    SET LEGACY 1
     SET SELECTED 0
     SET DEV_ACTIVE 1
     WHILE EQ DEV_ACTIVE 1
@@ -532,15 +693,21 @@ DEFINE RUN_LEGACY
             END
             IF EQ CHOICE 80
                 SET SETTINGS 1
-                WHILE EQ SETTINGS 1
+                WHILE NE SETTINGS 0
                     CALL SUMMARY
-                    LINE "P Project  R Remove project  A Add CPL  U Undo CPL"
-                    LINE "M Mode  O Output  T Suite  X Reset  Q Back"
+                    IF EQ SETTINGS 1
+                        LINE "P Project  F All text  R Remove  A Add CPL  U Undo CPL"
+                        LINE "M Mode  O Archive output  T Catalog  X Reset  Q Back"
+                        CALL SETUP_HINT
+                    ELSE
+                        CALL PICK_ITEMS
+                    END
                     CONSOLE READ MENU_LINE MENU_STATUS
                     LOAD CHOICE MENU_LINE 0
                     IF LE 97 CHOICE
                         SUB CHOICE 32
                     END
+                    SET NOTE ""
                     CALL SETUP_ACTION CHOICE
                     IF NE MENU_STATUS 0
                         SET SETTINGS 0
@@ -569,6 +736,10 @@ DEFINE MAIN_ACTION K U16
         CALL NEW_CEPR
         RETURN
     END
+    IF EQ K 79
+        CALL ALL_SOURCES
+        RETURN
+    END
     IF EQ K 83
         CALL SELECT_SOURCE
         RETURN
@@ -594,29 +765,22 @@ DEFINE MAIN_ACTION K U16
         RETURN
     END
     IF NE K 0
-        LINE "DEV: use N, S, C, E, B, D, L, A, P or Q"
+        LINE "DEV: use N, O, S, C, E, B, D, L, A, P or Q"
     END
     RETURN
 END
 
-; Convenience command: invoke one selection/edit cycle without menu.
+; Shell entries share the same picker and cancellation handling.
 DEFINE EDIT
     SET SELECTED 0
-    CALL SELECT_SOURCE
-    IF NE SELECTED 0
-        CALL EDIT_SELECTED
-    END
+    CALL EDIT_SELECTED
     RETURN
 END
 
-; Convenience entry: choose text source and compile it on the PC host.
 DEFINE BUILD
     CALL OPTIONS_RESET
     SET SELECTED 0
-    CALL SELECT_SOURCE
-    IF NE SELECTED 0
-        CALL BUILD_SELECTED
-    END
+    CALL BUILD_SELECTED
     RETURN
 END
 
@@ -626,22 +790,73 @@ DEFINE LOAD
     RETURN
 END
 
+DEFINE SETUP_HINT
+    VAR IMAGE U16 0
+    IF NE PROJ 0
+        CONSOLE WRITE "Project #"
+        CONSOLE PRINT PROJ 10
+        CONSOLE WRITE "  "
+        CONSOLE WRITE PROJECT_NAME
+        CONSOLE NL
+    END
+    IF NE LIB_COUNT 0
+        CONSOLE WRITE "Last library #"
+        CONSOLE PRINT LIB_LAST 10
+        CONSOLE NL
+    END
+    IF EQ MODE_ID 1
+        IF EQ PROJ 0
+            LINE "SDK needs a .sdk-project. Choose P."
+        END
+    END
+    CALL IMAGE IMAGE_MODE
+    IF EQ IMAGE 1
+        IF NE PROJ 0
+            LINE "Image mode needs only source. R unlinks the project."
+        ELSE
+            IF NE LIB_COUNT 0
+                LINE "Image mode needs only source. U detaches a library."
+            END
+        END
+    END
+    IF NE PRODUCT 0
+        LINE "B archives this output only. Choose Auto for the main file."
+    END
+    CONSOLE WRITE NOTE
+    CONSOLE NL
+    RETURN
+END
+
+DEFINE SETUP_ITEMS
+    IF EQ MODE_ID 1
+        ACTIONMENU ITEM 80 "P Select project (.sdk-project)"
+    ELSE
+        ACTIONMENU ITEM 80 "P Select project (.project)"
+    END
+    ACTIONMENU ITEM 70 "F Select project from all text files"
+    ACTIONMENU ITEM 82 "R Remove project"
+    ACTIONMENU ITEM 65 "A Add library (.cpl.json)"
+    ACTIONMENU ITEM 85 "U Undo last library"
+    ACTIONMENU ITEM 84 "T Toggle built-in catalog"
+    ACTIONMENU ITEM 77 "M Choose build mode"
+    ACTIONMENU ITEM 79 "O Choose output to save in archive"
+    ACTIONMENU ITEM 88 "X Reset build options"
+    ACTIONMENU ITEM 81 "Q Back to DEV"
+    RETURN
+END
+
 DEFINE MENU_VIEW
     ACTIONMENU OPEN_UI MENU_STATUS COLS ROWS 0
     IF NE MENU_STATUS 0
         SET DEV_ACTIVE 0
         RETURN
     END
-    IF EQ SETTINGS 1
-        ACTIONMENU ITEM 80 "P Select project (.project / .sdk-project)"
-        ACTIONMENU ITEM 82 "R Remove project"
-        ACTIONMENU ITEM 65 "A Add library (.cpl.json)"
-        ACTIONMENU ITEM 85 "U Undo last library"
-        ACTIONMENU ITEM 84 "T Toggle suite libraries"
-        ACTIONMENU ITEM 77 "M Mode: CePr / SDK / ASM / OS / ROM / Suite"
-        ACTIONMENU ITEM 79 "O Output: Auto / ASM / SDK / Paste / Symbols"
-        ACTIONMENU ITEM 88 "X Reset build options"
-        ACTIONMENU ITEM 81 "Q Back to DEV"
+    IF NE SETTINGS 0
+        IF EQ SETTINGS 1
+            CALL SETUP_ITEMS
+        ELSE
+            CALL PICK_ITEMS
+        END
     ELSE
         ACTIONMENU ITEM 78 "N New CePr source"
         ACTIONMENU ITEM 83 "S Select text resource"
@@ -666,19 +881,29 @@ DEFINE MENU_VIEW
         RETURN
     END
     TERMINAL CURSOR MENU_STATUS 1 2
-    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.9.0 RC1"
+    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.10.0 RC1"
     TERMINAL CURSOR MENU_STATUS 2 2
     CALL SOURCE_LINE
     TERMINAL CURSOR MENU_STATUS 3 2
     CALL SUMMARY
     TERMINAL CURSOR MENU_STATUS 15 2
-    TERMINAL TEXT MENU_STATUS "Choice: use arrows or letter, then Enter"
+    IF EQ SETTINGS 0
+        TERMINAL TEXT MENU_STATUS "Choice: letter + Enter    Tab: all sources"
+    ELSE
+        IF EQ SETTINGS 1
+            TERMINAL TEXT MENU_STATUS "Choice: letter + Enter    Esc: back to DEV"
+        ELSE
+            IF EQ SETTINGS 2
+                TERMINAL TEXT MENU_STATUS "Choose build mode: number + Enter    Esc: cancel"
+            ELSE
+                TERMINAL TEXT MENU_STATUS "Save in archive: number + Enter    Esc: cancel"
+            END
+            RETURN
+        END
+    END
     TERMINAL CURSOR MENU_STATUS 16 2
     IF EQ SETTINGS 1
-        CONSOLE WRITE "Last library ID "
-        CONSOLE PRINT LIB_LAST 10
-        LINE "   (0 = none)"
-        TERMINAL TEXT MENU_STATUS NOTE
+        CALL SETUP_HINT
         RETURN
     END
     IF EQ CMD 68
@@ -699,7 +924,26 @@ DEFINE MENU_VIEW
     RETURN
 END
 
+; Tab is local to the main menu. Form navigation keeps its normal keys.
+DEFINE MENU_STEP U16
+    VAR KIND U16 0
+    VAR KEY U16 0
+    VAR ACTION U16 0
+    IF EQ SETTINGS 0
+        INPUT KIND KIND
+        IF EQ KIND 1
+            INPUT KEY KEY
+            IF EQ KEY 43
+                RETURN 79
+            END
+        END
+    END
+    ACTIONMENU STEP ACTION
+    RETURN ACTION
+END
+
 DEFINE RUN
+    SET LEGACY 0
     CALL OPTIONS_RESET
     SET SETTINGS 0
     SET SELECTED 0
@@ -750,7 +994,7 @@ DEFINE RUN
                     IF LE EP 2
                         INPUT DECODE IO EP OP EVENTS LEN
                         IF EQ IO 0
-                            ACTIONMENU STEP CMD
+                            CALL CMD MENU_STEP
                         END
                     END
                 END
@@ -764,7 +1008,7 @@ DEFINE RUN
         INPUT RESET
         TERMINAL CURSOR IO 16 2
         SET NOTE ""
-        IF EQ SETTINGS 1
+        IF NE SETTINGS 0
             IF EQ CMD 256
                 SET CMD 81
             END

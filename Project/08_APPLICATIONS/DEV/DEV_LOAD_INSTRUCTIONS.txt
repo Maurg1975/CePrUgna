@@ -1,1 +1,3 @@
-Choose Development on the home screen. Press Enter to confirm each DEV command. See Project/90_DOCUMENTATION/DEV.md.
+Choose Development on the home screen. Tap a command once or type its letter and press Enter.
+All sources (Tab) opens the combined list. Press Enter to select a resource or Esc to cancel.
+See Project/90_DOCUMENTATION/DEV.md.

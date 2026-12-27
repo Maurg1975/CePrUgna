@@ -1,4 +1,4 @@
-# CePrUgna 3.5.0 with DEV 0.9.0 RC1
+# CePrUgna 3.5.0 with DEV 0.10.0 RC1
 
 **Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
 
@@ -9,9 +9,11 @@ To run your first program, choose **Guide → Try HELLO**. You should see “Hel
 | Explore shell commands | Start terminal, then type `HELP` |
 | Write a document | Editor. Press F2 to save |
 | Write and build CePr programs | Development |
-| Load a saved CPM5 or CPM6 module | Development → A → Enter, then select a module |
+| Load a saved CPM5 or CPM6 module | Development → A, then select a module and press Enter |
 | Open and organize resources | Files |
 | Find games and demos | All modules |
+
+In **Development**, tap a command once or type its letter and press Enter. **All sources** (Tab) lists CePr, workspaces, text and assembly together. **Edit** and **Build** ask for a source if needed. Under **Project**, choose **Mode** or **Save output** to see the available options.
 
 **Back up your work before switching versions.** Choose **Archive → Export backup** in your current client. The browser may use different storage for another profile, location or website. Restoring a backup replaces the entire archive. If you see “Memory only”, export your work before closing the page.
 

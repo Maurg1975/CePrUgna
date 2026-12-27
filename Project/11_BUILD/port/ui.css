@@ -58,7 +58,7 @@ body>main,body>header,body>details,#guidedDialog,#guidedDialog::backdrop,[hidden
 #pv .pops,#pv .pkeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
 #pv .pkeys{grid-template-columns:repeat(4,1fr)}
 #pv #rsInput .pkeys{grid-template-columns:1.5fr 1fr 1fr 1fr}
-#pv #devArchive{grid-column:1/-1}
+#pv #devPick button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
 #pv .pkeys button,#pv .pops button{padding:8px 3px;font-size:15px}
 #pv label:not(.filebtn){display:block;font-size:16px;margin:9px 0}
 #pv input[type=text],#quickText,#findModule{box-sizing:border-box;min-width:0;width:100%;font-size:16px;padding:11px 12px;background:#060f16;border:1px solid #37515e;color:white;border-radius:8px}

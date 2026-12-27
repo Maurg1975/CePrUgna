@@ -1,10 +1,15 @@
-# DEV 0.9.0 RC1 e BUILD 0.4.0 · Unified 3.5.0
+# DEV 0.10.0 RC1 e BUILD 0.4.0 · Unified 3.5.0
 
 Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo della candidata](../08_APPLICATIONS/DEV/RELEASE_STATUS.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
 
 ## Flusso di lavoro
 
-Con **N** crea un sorgente autonomo. **C** seleziona i sorgenti CePr e i lavori importati, **S** i testi e gli assembly, **E** modifica la selezione tramite EDITOR. Dopo un salvataggio, B usa l'ID della versione restituita dall'editor. Per file grandi che superano la capacità dell'editor usa direttamente l'importazione e B.
+Nel menu tocca una volta il pulsante del comando. Da tastiera scegli la voce con le frecce o con la lettera indicata e premi Invio. Negli elenchi controlla l’ID e conferma con Invio. Esc annulla la scelta.
+
+- **N** crea un sorgente CePr. Al primo **F2** compaiono nell’ordine descrizione e soggetti facoltativi, poi il nome obbligatorio. Conferma con F2. Le revisioni successive si salvano direttamente con F2.
+- **All sources** o **Tab** apre insieme sorgenti CePr, workspace, testi e assembly. Sul terminale ridotto usa **O** nel menu principale. **C** filtra i sorgenti CePr e i workspace, **S** i testi semplici e gli assembly. La selezione dipende dal tipo della risorsa.
+- **E** modifica la selezione tramite EDITOR. **B** compila l’ID selezionato. Se manca il sorgente, entrambi aprono l’elenco completo e proseguono dopo la conferma. Dalla Shell, **DEV EDIT** e **DEV BUILD** aprono lo stesso elenco. DEV BUILD usa le opzioni iniziali.
+- Dopo il salvataggio DEV segue l’ID restituito dall’editor. Se l’apertura fallisce la selezione rimane disponibile. Per i file troppo grandi per l’editor usa l’importazione e B.
 
 ### Compilazione e caricamento
 
@@ -20,13 +25,16 @@ La compilazione avviene nel client locale. Il modulo sulla CPU passa a BUILD sol
 
 | Comando | Effetto |
 |---|---|
-| P / R | Associa un testo .project o .sdk-project per ID oppure rimuove l'associazione |
+| P | Cerca tra i testi con `.project` nel nome, oppure `.sdk-project` in modalità SDK. Mostra nome e ID del progetto scelto |
+| F / R | F estende la scelta a tutti i testi semplici. R scollega il progetto |
 | A / U | Aggiunge un pacchetto .cpl.json per ID oppure stacca l'ultimo. U lascia intatta la risorsa |
 | T | Attiva o disattiva il catalogo integrato. Disattivalo per riprodurre un insieme chiuso di librerie |
-| M | Cambia modalità nell'ordine riportato qui sotto |
-| O | Passa tra Auto, ASM, SDK, Paste e Symbols |
+| M | Scegli direttamente una delle sei modalità numerate qui sotto |
+| O | Scegli il prodotto da salvare in archivio tra quelli previsti dalla modalità |
 | X | Azzera le opzioni senza cancellare i file |
 | Q o Esc | Torna a DEV |
+
+In **M** e **O** tocca un’opzione oppure digita il numero e premi Invio. **Q** o **Esc** torna a **P** senza modifiche. Un cambio di modalità conserva il prodotto se compatibile, altrimenti lo riporta ad **Auto** con un avviso. Il progetto e le librerie restano associati.
 
 ### Modalità
 
@@ -37,7 +45,15 @@ La compilazione avviene nel client locale. Il modulo sulla CPU passa a BUILD sol
 5. **ROM** usa base zero e segmento 0xF000 per il serial loader.
 6. **Suite** applica i passaggi speciali di EDITOR, FILES e MUSICDEMO Christmas della 3.3.0. EDITOR riceve OPEN opzionale, FILES il collegamento APP2 e MUSICDEMO le tre tabelle musicali predefinite. Per questi tre risultati usa i sorgenti e i progetti corrispondenti della Unified. I passaggi richiedono le strutture assembly attese. Per gli altri programmi scegli CePr.
 
-**Auto** salva il prodotto principale in FILE. Gli altri prodotti disponibili si scaricano dal pannello DEV, fino alla compilazione successiva o alla chiusura della sessione. Scegli O prima di B per pubblicare un prodotto diverso come risorsa. Paste è disponibile per CPM5. Symbols è disponibile per le immagini assemblate. Immagini grezze, librerie e testi sono esclusi da L. DEV non installa il firmware e non programma la FPGA.
+### Prodotto da salvare in archivio
+
+| Modalità | Scelte di O |
+|---|---|
+| CePr, SDK | 1 Auto · 2 ASM · 3 SDK · 4 Paste |
+| ASM, OS, ROM | 1 Auto · 5 Symbols |
+| Suite | 1 Auto · 2 ASM · 3 SDK |
+
+**Auto** salva il prodotto principale in FILE. Gli altri prodotti disponibili si scaricano dal pannello DEV, fino alla compilazione successiva o alla chiusura della sessione. Scegli O prima di B per pubblicare un prodotto diverso come risorsa. La disponibilità finale dipende dal sorgente. Paste richiede CPM5. Se la build non genera il prodotto richiesto, scegli **P → O → 1** e ripeti B. Symbols è disponibile per le immagini assemblate. Immagini grezze, librerie e testi sono esclusi da L. DEV non installa il firmware e non programma la FPGA.
 
 ### Dipendenze e provenienza
 

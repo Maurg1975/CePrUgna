@@ -39,8 +39,11 @@ buildService.onProducts=(p,row)=>{
   last.textContent=p&&buildService.lastBuildId?'LOAD #'+row.id+' '+p.main.name:'LOAD LAST BUILD';
   if(!p)return;
   const msg=document.createElement('p');
-  msg.textContent='#'+row.id+'   '+p.main.name+'   ·   '+row.size+' B\n'+p.warnings.join('\n');
-  out.append(msg);
+  msg.textContent='Saved in archive: #'+row.id+'   '+p.main.name+'   ·   '+row.size+' B\n'
+    +(p.workspace?'Workspace dependencies only.\n':'')+p.warnings.join('\n');
+  const downloads=document.createElement('p');
+  downloads.textContent='Download to device';
+  out.append(msg,downloads);
   for(const f of p.files){
     const button=document.createElement('button');button.textContent='↓ '+f.name;
     button.onclick=()=>{

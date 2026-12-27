@@ -81,18 +81,25 @@
       <button data-k="60" id="fAs" hidden>F3 · Save as</button>
      </div>
      <div class="pops" id="devOps" hidden>
-      <button data-action="n" id="devNew">N · New</button><button data-action="c" id="devCode">C · Source</button>
-      <button data-action="s" id="devText">S · Text files</button><button data-action="e" id="devEdit">E · Edit</button>
+      <button data-action="n" id="devNew">N · New</button><button data-k="43" id="devAll">All sources</button>
+      <button data-action="c" id="devCode">C · CePr</button><button data-action="s" id="devText">S · Text / ASM</button>
+      <button data-action="e" id="devEdit">E · Edit</button><button data-action="b" id="devBuild">B · Build</button>
       <button data-action="p">P · Project</button><button data-action="l" id="devLoad">L · Load</button>
-      <button data-action="b" id="devBuild">B · Build</button><button data-action="d" id="devDiag">D · Diagnostics</button>
-      <button data-action="a" id="devArchive">A · Archived modules</button>
+      <button data-action="d" id="devDiag">D · Diagnostics</button>
+      <button data-action="a" id="devArchive">A · Saved modules</button>
      </div>
      <div class="pops" id="devSetup" hidden>
-      <button data-action="p">P · Project</button><button data-action="r">R · Unlink</button>
-      <button data-action="a">A · Library</button><button data-action="u">U · Remove</button>
-      <button data-action="t">T · Catalog</button><button data-action="m">M · Mode</button>
-      <button data-action="o">O · Output</button><button data-action="x">X · Reset</button>
+      <button data-action="p">P · Project</button><button data-action="f">F · All text</button>
+      <button data-action="r">R · Unlink project</button><button data-action="t">T · Catalog</button>
+      <button data-action="a">A · Library</button><button data-action="u">U · Undo last</button>
+      <button data-action="m">M · Mode</button><button data-action="o">O · Save output</button>
+      <button data-action="x">X · Reset</button>
       <button data-action="q">Q · Back</button></div>
+     <div class="pops" id="devPick" hidden>
+      <button data-action="1"></button><button data-action="2"></button>
+      <button data-action="3"></button><button data-action="4"></button>
+      <button data-action="5"></button><button data-action="6"></button>
+     </div>
      <div id="riActions" hidden>
       <div class="ptag">LIST</div>
       <div class="pops">
@@ -107,7 +114,7 @@
    <div id="pvDevPanel" hidden></div><div id="pvWarning" role="alert"></div>
   </div>
  </div>
- <div class="pfoot"><span>CePrUgna &nbsp;·&nbsp; 3.5.0 + DEV 0.9.0 RC1</span><button data-panel="legal">Credits and licenses</button></div>
+ <div class="pfoot"><span>CePrUgna &nbsp;·&nbsp; 3.5.0 + DEV 0.10.0 RC1</span><button data-panel="legal">Credits and licenses</button></div>
 </div>
 <dialog id="drawer" lang="en" aria-labelledby="drawerTitle"><div class="drawerBar"><h2 id="drawerTitle"></h2><button id="closeDrawer" aria-label="Close"><svg class="ico" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <section id="modules" hidden><input id="findModule" type="search" placeholder="Search 35 modules" aria-label="Find a module"><div id="catalog"></div></section>
@@ -142,10 +149,10 @@
  <p><b>D</b> accepts IDs on the current page. For other IDs, press <b>R</b> and select ID. <b>O</b> reverses the order. The up and down arrows stop at page boundaries.</p>
  <p><b>Insert</b> sends the text from the on-screen field. <b>Enter</b> sends and confirms it.</p>
  <h3>Build a program with DEV</h3>
- <p>Add the five examples once. Open Development. Press C for CePr source files or S for text and assembly. Press Enter to confirm each command. In the list, I shows details and Enter selects a resource for editing (E) or building (B).</p>
+ <p>Add the five examples once. Open Development. Tap a DEV command once, or type its letter and press Enter. All sources (Tab) lists CePr, workspaces, text and assembly. C and S open filtered lists. With no source selected, E or B asks you to choose one. In a list, I shows details and Enter confirms.</p>
  <p>Use C to select DOPPIO.cepr, then B to build the library. Use C to select PROVA.cepr. Open project settings with P. Choose P for PROVA.project and A for DOPPIO.cpl.json. Press Esc to return and B to build. Use L to load the CPM6 module. At the shell prompt, type <b>PROVA RUN</b>. The result should be 42.</p>
  <p>Use A in the main menu to load a saved CPM5 or CPM6 module. Check the ID before pressing Enter. Esc cancels. L loads the current build or opens the archive if the source or options changed. Wait for LOADED before using a Shell command. B shows errors immediately. D recalls the last diagnostic.</p>
- <p>The project and libraries stay selected when you change source files. P followed by X resets the options. CePr mode also accepts .cepr-workspace.json files. M switches modes. O selects the output to save in the archive. Use the buttons below the result to download other files.</p>
+ <p>The project and libraries stay selected when you change source files. P followed by X resets the options. CePr mode also accepts .cepr-workspace.json files. P finds .project files, or .sdk-project in SDK mode. F lists all text files. M lists build modes. O lists archive outputs for that mode. Tap an option or press its number and Enter. Esc cancels. Switching modes resets an incompatible output to Auto. Use the buttons below the result to download other files.</p>
 </section>
 <section id="legal" hidden>{{CREDITS}}</section>
 </dialog>
