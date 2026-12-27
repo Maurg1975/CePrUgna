@@ -40,6 +40,7 @@ Controlla ST dopo ogni chiamata che lo restituisce. Vedi [DEV](../08_APPLICATION
 | Punto di partenza | Invio nell’elenco | I nell’elenco | Ritorno |
 | --- | --- | --- | --- |
 | EDITOR · Sfoglia | Apre il documento | Scheda in sola lettura | Dal documento si torna all’elenco |
+| DEV · A o L senza build corrente | Carica il modulo CPM5 o CPM6 selezionato e torna alla Shell | Scheda in sola lettura | Esc conserva il sorgente e le opzioni |
 | DEV · C o S | Conferma l’ID e torna al menu | Scheda in sola lettura | Annullare la scelta preserva l’ID precedente |
 | FILES | Apre la scheda operativa | Apre la stessa scheda | Dalla scheda si torna all’elenco |
 

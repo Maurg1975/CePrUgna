@@ -48,7 +48,7 @@ module_base:
     .word 0
     .word 10
     .word 0x060F
-    .word 0,8,0
+    .word 0,9,0
 
 module_descs:
     .dword name_run-module_base, cmd_run-module_base
@@ -125,7 +125,7 @@ cmd_load_return:
 
 ; ---- linked sources after SDK INLINE/call expansion ----
 
-; [DEV 0.8.0]
+; [DEV 0.9.0]
 cepl_dev_fn_options_reset:
     ; CEPR_REQUIRES_ABI_0_10_STACK
     ADD A3,#-14
@@ -142,12 +142,12 @@ cepl_dev_fn_options_reset:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_19
+    JZ R0,cepl_dev_stack_frame_ok_23
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_19
+    JZ R0,cepl_dev_stack_frame_ok_23
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_19:
+cepl_dev_stack_frame_ok_23:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -156,6 +156,9 @@ cepl_dev_stack_frame_ok_19:
     ADD A3,#14
     ADD A3,#-4
     MOV [A3],A2
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
     ; SDK expansion: BUILD RESET  -> VOID
     ADD A3,#-4
     MOV [A3],A2
@@ -194,12 +197,12 @@ cepl_dev_fn_summary:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_20
+    JZ R0,cepl_dev_stack_frame_ok_24
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_20
+    JZ R0,cepl_dev_stack_frame_ok_24
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_20:
+cepl_dev_stack_frame_ok_24:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -231,57 +234,57 @@ cepl_dev_stack_frame_ok_20:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_22
-    JMP cepl_dev_if_end_21
-cepl_dev_eq_true_22:
-    LEA A0,cepl_dev_str_1
-    LEA A1,cepl_dev_data_mode_name
-    MOV [A1],A0
-cepl_dev_if_end_21:
-    LEA A0,cepl_dev_data_mode_id
-    MOV R0,[A0]
-    MOV R1,#2
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_24
-    JMP cepl_dev_if_end_23
-cepl_dev_eq_true_24:
-    LEA A0,cepl_dev_str_2
-    LEA A1,cepl_dev_data_mode_name
-    MOV [A1],A0
-cepl_dev_if_end_23:
-    LEA A0,cepl_dev_data_mode_id
-    MOV R0,[A0]
-    MOV R1,#3
-    SUB R0,R1
     JZ R0,cepl_dev_eq_true_26
     JMP cepl_dev_if_end_25
 cepl_dev_eq_true_26:
-    LEA A0,cepl_dev_str_3
+    LEA A0,cepl_dev_str_1
     LEA A1,cepl_dev_data_mode_name
     MOV [A1],A0
 cepl_dev_if_end_25:
     LEA A0,cepl_dev_data_mode_id
     MOV R0,[A0]
-    MOV R1,#4
+    MOV R1,#2
     SUB R0,R1
     JZ R0,cepl_dev_eq_true_28
     JMP cepl_dev_if_end_27
 cepl_dev_eq_true_28:
-    LEA A0,cepl_dev_str_4
+    LEA A0,cepl_dev_str_2
     LEA A1,cepl_dev_data_mode_name
     MOV [A1],A0
 cepl_dev_if_end_27:
     LEA A0,cepl_dev_data_mode_id
     MOV R0,[A0]
-    MOV R1,#5
+    MOV R1,#3
     SUB R0,R1
     JZ R0,cepl_dev_eq_true_30
     JMP cepl_dev_if_end_29
 cepl_dev_eq_true_30:
-    LEA A0,cepl_dev_str_5
+    LEA A0,cepl_dev_str_3
     LEA A1,cepl_dev_data_mode_name
     MOV [A1],A0
 cepl_dev_if_end_29:
+    LEA A0,cepl_dev_data_mode_id
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_32
+    JMP cepl_dev_if_end_31
+cepl_dev_eq_true_32:
+    LEA A0,cepl_dev_str_4
+    LEA A1,cepl_dev_data_mode_name
+    MOV [A1],A0
+cepl_dev_if_end_31:
+    LEA A0,cepl_dev_data_mode_id
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_34
+    JMP cepl_dev_if_end_33
+cepl_dev_eq_true_34:
+    LEA A0,cepl_dev_str_5
+    LEA A1,cepl_dev_data_mode_name
+    MOV [A1],A0
+cepl_dev_if_end_33:
     LEA A0,cepl_dev_str_6
     LEA A1,cepl_dev_data_out_name
     MOV [A1],A0
@@ -289,46 +292,46 @@ cepl_dev_if_end_29:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_32
-    JMP cepl_dev_if_end_31
-cepl_dev_eq_true_32:
-    LEA A0,cepl_dev_str_2
-    LEA A1,cepl_dev_data_out_name
-    MOV [A1],A0
-cepl_dev_if_end_31:
-    LEA A0,cepl_dev_data_product
-    MOV R0,[A0]
-    MOV R1,#2
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_34
-    JMP cepl_dev_if_end_33
-cepl_dev_eq_true_34:
-    LEA A0,cepl_dev_str_1
-    LEA A1,cepl_dev_data_out_name
-    MOV [A1],A0
-cepl_dev_if_end_33:
-    LEA A0,cepl_dev_data_product
-    MOV R0,[A0]
-    MOV R1,#3
-    SUB R0,R1
     JZ R0,cepl_dev_eq_true_36
     JMP cepl_dev_if_end_35
 cepl_dev_eq_true_36:
-    LEA A0,cepl_dev_str_7
+    LEA A0,cepl_dev_str_2
     LEA A1,cepl_dev_data_out_name
     MOV [A1],A0
 cepl_dev_if_end_35:
     LEA A0,cepl_dev_data_product
     MOV R0,[A0]
-    MOV R1,#4
+    MOV R1,#2
     SUB R0,R1
     JZ R0,cepl_dev_eq_true_38
     JMP cepl_dev_if_end_37
 cepl_dev_eq_true_38:
-    LEA A0,cepl_dev_str_8
+    LEA A0,cepl_dev_str_1
     LEA A1,cepl_dev_data_out_name
     MOV [A1],A0
 cepl_dev_if_end_37:
+    LEA A0,cepl_dev_data_product
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_40
+    JMP cepl_dev_if_end_39
+cepl_dev_eq_true_40:
+    LEA A0,cepl_dev_str_7
+    LEA A1,cepl_dev_data_out_name
+    MOV [A1],A0
+cepl_dev_if_end_39:
+    LEA A0,cepl_dev_data_product
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_42
+    JMP cepl_dev_if_end_41
+cepl_dev_eq_true_42:
+    LEA A0,cepl_dev_str_8
+    LEA A1,cepl_dev_data_out_name
+    MOV [A1],A0
+cepl_dev_if_end_41:
     LEA A1,cepl_dev_data_mode_name
     MOV A0,[A1]
     ; SDK expansion: TERMINAL TEXT STR -> U16
@@ -347,9 +350,9 @@ cepl_dev_if_end_37:
     MOV [A1],R0
     LEA A0,cepl_dev_str_9
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_39
+    LEA A2,cepl_dev_abi_after_43
     JMP A1
-cepl_dev_abi_after_39:
+cepl_dev_abi_after_43:
     LEA A1,cepl_dev_data_out_name
     MOV A0,[A1]
     ; SDK expansion: TERMINAL TEXT STR -> U16
@@ -368,46 +371,46 @@ cepl_dev_abi_after_39:
     MOV [A1],R0
     LEA A0,cepl_dev_str_10
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_40
+    LEA A2,cepl_dev_abi_after_44
     JMP A1
-cepl_dev_abi_after_40:
+cepl_dev_abi_after_44:
     MOV R1,#10
     LEA A1,cepl_dev_data_proj
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_41
+    LEA A2,cepl_dev_abi_after_45
     JMP A1
-cepl_dev_abi_after_41:
+cepl_dev_abi_after_45:
     LEA A0,cepl_dev_str_11
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_42
-    JMP A1
-cepl_dev_abi_after_42:
-    MOV R1,#10
-    LEA A0,cepl_dev_data_lib_count
-    MOV R0,[A0]
-    MOV A1,#ABI_PRINT16
-    LEA A2,cepl_dev_abi_after_43
-    JMP A1
-cepl_dev_abi_after_43:
-    LEA A0,cepl_dev_data_catalog_on
-    MOV R0,[A0]
-    MOV R1,#1
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_45
-    JMP cepl_dev_if_end_44
-cepl_dev_eq_true_45:
-    LEA A0,cepl_dev_str_12
     MOV A1,#ABI_WRITE
     LEA A2,cepl_dev_abi_after_46
     JMP A1
 cepl_dev_abi_after_46:
-cepl_dev_if_end_44:
-    MOV R0,#0x000A
-    MOV A1,#ABI_PUTC
+    MOV R1,#10
+    LEA A0,cepl_dev_data_lib_count
+    MOV R0,[A0]
+    MOV A1,#ABI_PRINT16
     LEA A2,cepl_dev_abi_after_47
     JMP A1
 cepl_dev_abi_after_47:
+    LEA A0,cepl_dev_data_catalog_on
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_49
+    JMP cepl_dev_if_end_48
+cepl_dev_eq_true_49:
+    LEA A0,cepl_dev_str_12
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_50
+    JMP A1
+cepl_dev_abi_after_50:
+cepl_dev_if_end_48:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_dev_abi_after_51
+    JMP A1
+cepl_dev_abi_after_51:
 cepl_dev_fn_summary_return_1:
     MOV A2,[A3]
     ADD A3,#4
@@ -428,12 +431,12 @@ cepl_dev_fn_setup_action:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_48
+    JZ R0,cepl_dev_stack_frame_ok_52
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_48
+    JZ R0,cepl_dev_stack_frame_ok_52
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_48:
+cepl_dev_stack_frame_ok_52:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -448,9 +451,9 @@ cepl_dev_stack_frame_ok_48:
     MOV R0,[A3+4]
     MOV R1,#80
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_50
-    JMP cepl_dev_if_end_49
-cepl_dev_eq_true_50:
+    JZ R0,cepl_dev_eq_true_54
+    JMP cepl_dev_if_end_53
+cepl_dev_eq_true_54:
     MOV A0,#0
     LEA A1,cepl_dev_data_candidate
     MOV [A1],A0
@@ -495,9 +498,31 @@ cepl_dev_eq_true_50:
     MOV R0,[A3+8]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_53
-    JMP cepl_dev_if_else_51
-cepl_dev_eq_true_53:
+    JZ R0,cepl_dev_eq_true_57
+    JMP cepl_dev_if_else_55
+cepl_dev_eq_true_57:
+    LEA A0,cepl_dev_data_proj
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    LEA A1,cepl_dev_data_candidate
+    MOV R2,[A1]
+    MOV R3,[A1+2]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_dev_u32_eq_zero_59
+    MOV R0,#1
+    JMP cepl_dev_u32_eq_done_60
+cepl_dev_u32_eq_zero_59:
+    MOV R0,#0
+cepl_dev_u32_eq_done_60:
+    JZ R0,cepl_dev_if_end_58
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
+cepl_dev_if_end_58:
     LEA A1,cepl_dev_data_candidate
     MOV A0,[A1]
     LEA A1,cepl_dev_data_proj
@@ -516,19 +541,19 @@ cepl_dev_eq_true_53:
     CALL A2,cepl_build_fn_project
     MOV A2,[A3]
     ADD A3,#8
-    JMP cepl_dev_if_end_52
-cepl_dev_if_else_51:
+    JMP cepl_dev_if_end_56
+cepl_dev_if_else_55:
     LEA A0,cepl_dev_str_14
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-cepl_dev_if_end_52:
-cepl_dev_if_end_49:
+cepl_dev_if_end_56:
+cepl_dev_if_end_53:
     MOV R0,[A3+4]
     MOV R1,#65
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_55
-    JMP cepl_dev_if_end_54
-cepl_dev_eq_true_55:
+    JZ R0,cepl_dev_eq_true_62
+    JMP cepl_dev_if_end_61
+cepl_dev_eq_true_62:
     MOV A0,#0
     LEA A1,cepl_dev_data_candidate
     MOV [A1],A0
@@ -573,9 +598,9 @@ cepl_dev_eq_true_55:
     MOV R0,[A3+8]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_58
-    JMP cepl_dev_if_else_56
-cepl_dev_eq_true_58:
+    JZ R0,cepl_dev_eq_true_65
+    JMP cepl_dev_if_else_63
+cepl_dev_eq_true_65:
     LEA A1,cepl_dev_data_candidate
     MOV A0,[A1]
     ; SDK expansion: BUILD ATTACH U32 -> U16
@@ -592,37 +617,70 @@ cepl_dev_eq_true_58:
     ADD A3,#8
     MOV [A3+8],R0
     MOV R0,[A3+8]
-    JZ R0,cepl_dev_if_end_59
+    JZ R0,cepl_dev_if_else_66
     LEA A0,cepl_dev_str_16
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-cepl_dev_if_end_59:
-    JMP cepl_dev_if_end_57
-cepl_dev_if_else_56:
+    JMP cepl_dev_if_end_67
+cepl_dev_if_else_66:
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
+cepl_dev_if_end_67:
+    JMP cepl_dev_if_end_64
+cepl_dev_if_else_63:
     LEA A0,cepl_dev_str_17
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-cepl_dev_if_end_57:
-cepl_dev_if_end_54:
+cepl_dev_if_end_64:
+cepl_dev_if_end_61:
     MOV R0,[A3+4]
     MOV R1,#85
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_61
-    JMP cepl_dev_if_end_60
-cepl_dev_eq_true_61:
+    JZ R0,cepl_dev_eq_true_69
+    JMP cepl_dev_if_end_68
+cepl_dev_eq_true_69:
+    LEA A0,cepl_dev_data_lib_count
+    MOV R0,[A0]
+    JZ R0,cepl_dev_if_end_70
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
+cepl_dev_if_end_70:
     ; SDK expansion: BUILD POP  -> VOID
     ADD A3,#-4
     MOV [A3],A2
     CALL A2,cepl_build_fn_pop
     MOV A2,[A3]
     ADD A3,#4
-cepl_dev_if_end_60:
+cepl_dev_if_end_68:
     MOV R0,[A3+4]
     MOV R1,#82
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_63
-    JMP cepl_dev_if_end_62
-cepl_dev_eq_true_63:
+    JZ R0,cepl_dev_eq_true_72
+    JMP cepl_dev_if_end_71
+cepl_dev_eq_true_72:
+    LEA A0,cepl_dev_data_proj
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_dev_u32_eq_zero_74
+    MOV R0,#1
+    JMP cepl_dev_u32_eq_done_75
+cepl_dev_u32_eq_zero_74:
+    MOV R0,#0
+cepl_dev_u32_eq_done_75:
+    JZ R0,cepl_dev_if_end_73
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
+cepl_dev_if_end_73:
     MOV A0,#0
     LEA A1,cepl_dev_data_proj
     MOV [A1],A0
@@ -640,29 +698,32 @@ cepl_dev_eq_true_63:
     CALL A2,cepl_build_fn_project
     MOV A2,[A3]
     ADD A3,#8
-cepl_dev_if_end_62:
+cepl_dev_if_end_71:
     MOV R0,[A3+4]
     MOV R1,#84
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_65
-    JMP cepl_dev_if_end_64
-cepl_dev_eq_true_65:
+    JZ R0,cepl_dev_eq_true_77
+    JMP cepl_dev_if_end_76
+cepl_dev_eq_true_77:
     LEA A0,cepl_dev_data_catalog_on
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_68
-    JMP cepl_dev_if_else_66
-cepl_dev_eq_true_68:
+    JZ R0,cepl_dev_eq_true_80
+    JMP cepl_dev_if_else_78
+cepl_dev_eq_true_80:
     MOV R0,#0
     LEA A1,cepl_dev_data_catalog_on
     MOV [A1],R0
-    JMP cepl_dev_if_end_67
-cepl_dev_if_else_66:
+    JMP cepl_dev_if_end_79
+cepl_dev_if_else_78:
     MOV R0,#1
     LEA A1,cepl_dev_data_catalog_on
     MOV [A1],R0
-cepl_dev_if_end_67:
+cepl_dev_if_end_79:
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
     LEA A0,cepl_dev_data_catalog_on
     MOV R0,[A0]
     ; SDK expansion: BUILD CATALOG U16 -> VOID
@@ -677,13 +738,13 @@ cepl_dev_if_end_67:
     CALL A2,cepl_build_fn_catalog
     MOV A2,[A3]
     ADD A3,#8
-cepl_dev_if_end_64:
+cepl_dev_if_end_76:
     MOV R0,[A3+4]
     MOV R1,#77
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_70
-    JMP cepl_dev_if_end_69
-cepl_dev_eq_true_70:
+    JZ R0,cepl_dev_eq_true_82
+    JMP cepl_dev_if_end_81
+cepl_dev_eq_true_82:
     LEA A0,cepl_dev_data_mode_id
     MOV R0,[A0]
     ADD R0,#1
@@ -692,13 +753,16 @@ cepl_dev_eq_true_70:
     MOV R0,[A0]
     MOV R1,#6
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_72
-    JMP cepl_dev_if_end_71
-cepl_dev_eq_true_72:
+    JZ R0,cepl_dev_eq_true_84
+    JMP cepl_dev_if_end_83
+cepl_dev_eq_true_84:
     MOV R0,#0
     LEA A1,cepl_dev_data_mode_id
     MOV [A1],R0
-cepl_dev_if_end_71:
+cepl_dev_if_end_83:
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
     LEA A0,cepl_dev_data_mode_id
     MOV R0,[A0]
     ; SDK expansion: BUILD MODE U16 -> VOID
@@ -713,13 +777,13 @@ cepl_dev_if_end_71:
     CALL A2,cepl_build_fn_mode
     MOV A2,[A3]
     ADD A3,#8
-cepl_dev_if_end_69:
+cepl_dev_if_end_81:
     MOV R0,[A3+4]
     MOV R1,#79
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_74
-    JMP cepl_dev_if_end_73
-cepl_dev_eq_true_74:
+    JZ R0,cepl_dev_eq_true_86
+    JMP cepl_dev_if_end_85
+cepl_dev_eq_true_86:
     LEA A0,cepl_dev_data_product
     MOV R0,[A0]
     ADD R0,#1
@@ -728,13 +792,16 @@ cepl_dev_eq_true_74:
     MOV R0,[A0]
     MOV R1,#5
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_76
-    JMP cepl_dev_if_end_75
-cepl_dev_eq_true_76:
+    JZ R0,cepl_dev_eq_true_88
+    JMP cepl_dev_if_end_87
+cepl_dev_eq_true_88:
     MOV R0,#0
     LEA A1,cepl_dev_data_product
     MOV [A1],R0
-cepl_dev_if_end_75:
+cepl_dev_if_end_87:
+    MOV R0,#1
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
     LEA A0,cepl_dev_data_product
     MOV R0,[A0]
     ; SDK expansion: BUILD OUTPUT U16 -> VOID
@@ -749,33 +816,33 @@ cepl_dev_if_end_75:
     CALL A2,cepl_build_fn_output
     MOV A2,[A3]
     ADD A3,#8
-cepl_dev_if_end_73:
+cepl_dev_if_end_85:
     MOV R0,[A3+4]
     MOV R1,#88
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_78
-    JMP cepl_dev_if_end_77
-cepl_dev_eq_true_78:
+    JZ R0,cepl_dev_eq_true_90
+    JMP cepl_dev_if_end_89
+cepl_dev_eq_true_90:
     CALL A2,cepl_dev_fn_options_reset
-cepl_dev_if_end_77:
+cepl_dev_if_end_89:
     MOV R0,[A3+4]
     MOV R1,#81
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_80
-    JMP cepl_dev_if_end_79
-cepl_dev_eq_true_80:
+    JZ R0,cepl_dev_eq_true_92
+    JMP cepl_dev_if_end_91
+cepl_dev_eq_true_92:
     MOV R0,#0
     LEA A1,cepl_dev_data_settings
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_dev_data_row_id
     MOV [A1],R0
-cepl_dev_if_end_79:
+cepl_dev_if_end_91:
 cepl_dev_fn_setup_action_return_2:
     MOV A2,[A3]
     ADD A3,#12
     RET A2
-cepl_dev_fn_result_line:
+cepl_dev_fn_select_candidate:
     ; CEPR_REQUIRES_ABI_0_10_STACK
     ADD A3,#-14
     MOV [A3],A0
@@ -785,126 +852,7 @@ cepl_dev_fn_result_line:
     MOV [A3+8],R0
     MOV A0,A3
     ADD A0,#14
-    ADD A0,#-4
-    MOV A1,A3
-    ADD A1,#10
-    MOV [A1],A0
-    MOV R0,[A3+12]
-    ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_81
-    ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_81
-    MOV A1,#ABI_STACK_ABORT
-    JMP A1
-cepl_dev_stack_frame_ok_81:
-    MOV A0,[A3]
-    MOV A1,A3
-    ADD A1,#4
-    MOV A1,[A1]
-    MOV R0,[A3+8]
-    ADD A3,#14
-    ADD A3,#-4
-    MOV [A3],A2
-    ; SDK expansion: BUILD LAST_ID  -> U32
-    ADD A3,#-4
-    MOV [A3],A2
-    CALL A2,cepl_build_fn_last_id
-    MOV A2,[A3]
-    ADD A3,#4
-    LEA A1,cepl_dev_data_last_id
-    MOV [A1],A0
-    ; SDK expansion: BUILD LAST_SIZE  -> U32
-    ADD A3,#-4
-    MOV [A3],A2
-    CALL A2,cepl_build_fn_last_size
-    MOV A2,[A3]
-    ADD A3,#4
-    LEA A1,cepl_dev_data_last_bytes
-    MOV [A1],A0
-    ; SDK expansion: BUILD LAST_KIND  -> U16
-    ADD A3,#-4
-    MOV [A3],A2
-    CALL A2,cepl_build_fn_last_kind
-    MOV A2,[A3]
-    ADD A3,#4
-    LEA A1,cepl_dev_data_output_kind
-    MOV [A1],R0
-    LEA A0,cepl_dev_str_18
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_82
-    JMP A1
-cepl_dev_abi_after_82:
-    MOV R1,#10
-    LEA A1,cepl_dev_data_last_id
-    MOV A0,[A1]
-    MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_83
-    JMP A1
-cepl_dev_abi_after_83:
-    LEA A0,cepl_dev_str_19
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_84
-    JMP A1
-cepl_dev_abi_after_84:
-    MOV R1,#10
-    LEA A1,cepl_dev_data_last_bytes
-    MOV A0,[A1]
-    MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_85
-    JMP A1
-cepl_dev_abi_after_85:
-    MOV R0,#0x000A
-    MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_86
-    JMP A1
-cepl_dev_abi_after_86:
-    ; SDK expansion: BUILD PRINT_DIAG  -> VOID
-    ADD A3,#-4
-    MOV [A3],A2
-    CALL A2,cepl_build_fn_print_diag
-    MOV A2,[A3]
-    ADD A3,#4
-    LEA A0,cepl_dev_data_output_kind
-    MOV R0,[A0]
-    MOV R1,#5
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_88
-    JMP cepl_dev_if_end_87
-cepl_dev_eq_true_88:
-    LEA A0,cepl_dev_str_20
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_89
-    JMP A1
-cepl_dev_abi_after_89:
-cepl_dev_if_end_87:
-    LEA A0,cepl_dev_data_output_kind
-    MOV R0,[A0]
-    MOV R1,#6
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_91
-    JMP cepl_dev_if_end_90
-cepl_dev_eq_true_91:
-    LEA A0,cepl_dev_str_21
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_92
-    JMP A1
-cepl_dev_abi_after_92:
-cepl_dev_if_end_90:
-cepl_dev_fn_result_line_return_3:
-    MOV A2,[A3]
-    ADD A3,#4
-    RET A2
-cepl_dev_fn_show:
-    ; CEPR_REQUIRES_ABI_0_10_STACK
-    ADD A3,#-14
-    MOV [A3],A0
-    MOV A0,A3
-    ADD A0,#4
-    MOV [A0],A1
-    MOV [A3+8],R0
-    MOV A0,A3
-    ADD A0,#14
-    ADD A0,#-4
+    ADD A0,#-20
     MOV A1,A3
     ADD A1,#10
     MOV [A1],A0
@@ -922,19 +870,330 @@ cepl_dev_stack_frame_ok_93:
     MOV A1,[A1]
     MOV R0,[A3+8]
     ADD A3,#14
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    LEA A1,cepl_dev_data_candidate
+    MOV A0,[A1]
+    LEA A1,cepl_dev_data_selected
+    MOV [A1],A0
+    LEA A0,cepl_dev_array_source_name
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    LEA A1,cepl_dev_data_selected
+    MOV A0,[A1]
+    ; SDK expansion: FILE NAME_GET U32 -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_file_fn_nameget
+    MOV A2,[A3]
+    ADD A3,#8
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    JZ R0,cepl_dev_if_end_94
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_94:
+cepl_dev_while_begin_95:
+    MOV R2,#255
+    MOV R3,#255
+    LT R3,R2
+    JZ R3,cepl_dev_event_bounded_97
+    MOV R0,#0
+    MOV R1,#0
+    MOV R3,#0
+    MOV R2,#1
+    JMP cepl_dev_event_done_98
+cepl_dev_event_bounded_97:
+    LEA A0,cepl_dev_array_events
+    MOV A1,#ABI_EVENT_NEXT
+    LEA A2,cepl_dev_abi_after_99
+    JMP A1
+cepl_dev_abi_after_99:
+cepl_dev_event_done_98:
+    LEA A1,cepl_dev_data_ep
+    MOV [A1],R0
+    LEA A1,cepl_dev_data_op
+    MOV [A1],R1
+    LEA A1,cepl_dev_data_len
+    MOV [A1],R3
+    LEA A1,cepl_dev_data_io
+    MOV [A1],R2
+    LEA A0,cepl_dev_data_io
+    MOV R0,[A0]
+    JZ R0,cepl_dev_if_end_100
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_100:
+    LEA A0,cepl_dev_data_ep
+    MOV R0,[A0]
+    JZ R0,cepl_dev_eq_zero_true_102
+    JMP cepl_dev_if_end_101
+cepl_dev_eq_zero_true_102:
+    LEA A0,cepl_dev_data_op
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_104
+    JMP cepl_dev_if_end_103
+cepl_dev_eq_true_104:
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_103:
+cepl_dev_if_end_101:
+    LEA A0,cepl_dev_data_ep
+    MOV R0,[A0]
+    LEA A0,cepl_dev_data_op
+    MOV R1,[A0]
+    LEA A0,cepl_dev_data_len
+    MOV R2,[A0]
+    LEA A0,cepl_dev_array_events
+    ; SDK expansion: FILE ACCEPT U32 U16 U16 U16 -> U16
+    ADD A3,#-20
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],R1
+    MOV A2,A3
+    ADD A2,#16
+    MOV [A2],R2
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#12
+    MOV R1,[A2]
+    MOV A2,A3
+    ADD A2,#16
+    MOV R2,[A2]
+    CALL A2,cepl_file_fn_accept
+    MOV A2,[A3]
+    ADD A3,#20
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#2
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_106
+    JMP cepl_dev_if_end_105
+cepl_dev_eq_true_106:
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_105:
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_108
+    JMP cepl_dev_if_end_107
+cepl_dev_eq_true_108:
+    MOV R0,#161
+    LEA A0,cepl_dev_array_source_name
+    ; SDK expansion: FILE NAME_DATA U32 U16 -> U16
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    CALL A2,cepl_file_fn_namedata
+    MOV A2,[A3]
+    ADD A3,#12
+    MOV [A3+8],R0
+    MOV R0,#160
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_dev_if_end_109
+    LEA A0,cepl_dev_array_source_name
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_109:
+cepl_dev_while_begin_110:
+    MOV R0,[A3+16]
+    MOV R1,[A3+8]
+    LT R0,R1
+    JZ R0,cepl_dev_while_end_111
+    LEA A0,cepl_dev_array_source_name
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    MOV R1,#32
+    LT R0,R1
+    JZ R0,cepl_dev_if_end_112
+    LEA A0,cepl_dev_array_source_name
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,#63
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_dev_if_end_112:
+    MOV R0,[A3+12]
+    MOV R1,#127
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_114
+    JMP cepl_dev_if_end_113
+cepl_dev_eq_true_114:
+    LEA A0,cepl_dev_array_source_name
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,#63
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_dev_if_end_113:
+    MOV R0,[A3+16]
+    MOV R1,#32
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_dev_if_end_115
+    MOV R0,[A3+12]
+    MOV R1,#128
+    LT R0,R1
+    JZ R0,cepl_dev_if_end_116
+    LEA A0,cepl_dev_array_source_name
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_116:
+    MOV R0,[A3+12]
+    MOV R1,#192
+    LT R0,R1
+    MOV R1,#1
+    SUB R1,R0
+    MOV R0,R1
+    JZ R0,cepl_dev_if_end_117
+    LEA A0,cepl_dev_array_source_name
+    MOV R1,[A3+16]
+    ADD A0,R1
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_117:
+cepl_dev_if_end_115:
+    MOV A0,A3
+    ADD A0,#16
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_dev_while_begin_110
+cepl_dev_while_end_111:
+    JMP cepl_dev_fn_select_candidate_return_3
+cepl_dev_if_end_107:
+    JMP cepl_dev_while_begin_95
+cepl_dev_while_end_96:
+cepl_dev_fn_select_candidate_return_3:
+    MOV A2,[A3]
+    ADD A3,#20
+    RET A2
+cepl_dev_fn_source_line:
+    ; CEPR_REQUIRES_ABI_0_10_STACK
+    ADD A3,#-14
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#4
+    MOV [A0],A1
+    MOV [A3+8],R0
+    MOV A0,A3
+    ADD A0,#14
+    ADD A0,#-4
+    MOV A1,A3
+    ADD A1,#10
+    MOV [A1],A0
+    MOV R0,[A3+12]
+    ADD R0,#-0x017E
+    JZ R0,cepl_dev_stack_frame_ok_118
+    ADD R0,#-1
+    JZ R0,cepl_dev_stack_frame_ok_118
+    MOV A1,#ABI_STACK_ABORT
+    JMP A1
+cepl_dev_stack_frame_ok_118:
+    MOV A0,[A3]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A1,[A1]
+    MOV R0,[A3+8]
+    ADD A3,#14
     ADD A3,#-4
     MOV [A3],A2
-    CALL A2,cepl_dev_fn_summary
-    LEA A0,cepl_dev_str_22
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_94
-    JMP A1
-cepl_dev_abi_after_94:
-    LEA A0,cepl_dev_str_23
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_95
-    JMP A1
-cepl_dev_abi_after_95:
     LEA A0,cepl_dev_data_selected
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -945,87 +1204,341 @@ cepl_dev_abi_after_95:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_98
+    JZ R0,cepl_dev_u32_eq_zero_121
     MOV R0,#0
-    JMP cepl_dev_u32_eq_done_99
-cepl_dev_u32_eq_zero_98:
+    JMP cepl_dev_u32_eq_done_122
+cepl_dev_u32_eq_zero_121:
     MOV R0,#1
-cepl_dev_u32_eq_done_99:
-    JZ R0,cepl_dev_if_else_96
-    LEA A0,cepl_dev_str_24
-    LEA A1,cepl_dev_data_note
-    MOV [A1],A0
-    LEA A0,cepl_dev_str_25
+cepl_dev_u32_eq_done_122:
+    JZ R0,cepl_dev_if_else_119
+    LEA A0,cepl_dev_str_18
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_100
+    LEA A2,cepl_dev_abi_after_123
     JMP A1
-cepl_dev_abi_after_100:
-    JMP cepl_dev_if_end_97
-cepl_dev_if_else_96:
-    LEA A0,cepl_dev_str_26
+cepl_dev_abi_after_123:
+    JMP cepl_dev_if_end_120
+cepl_dev_if_else_119:
+    LEA A0,cepl_dev_str_19
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_101
+    LEA A2,cepl_dev_abi_after_124
     JMP A1
-cepl_dev_abi_after_101:
+cepl_dev_abi_after_124:
     MOV R1,#10
     LEA A1,cepl_dev_data_selected
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_102
+    LEA A2,cepl_dev_abi_after_125
     JMP A1
-cepl_dev_abi_after_102:
+cepl_dev_abi_after_125:
+    LEA A0,cepl_dev_str_20
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_126
+    JMP A1
+cepl_dev_abi_after_126:
+    LEA A0,cepl_dev_array_source_name
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_127
+    JMP A1
+cepl_dev_abi_after_127:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_103
+    LEA A2,cepl_dev_abi_after_128
     JMP A1
-cepl_dev_abi_after_103:
-cepl_dev_if_end_97:
+cepl_dev_abi_after_128:
+cepl_dev_if_end_120:
+cepl_dev_fn_source_line_return_4:
+    MOV A2,[A3]
+    ADD A3,#4
+    RET A2
+cepl_dev_fn_current_module:
+    LEA A0,cepl_dev_data_last_build_status
+    MOV R0,[A0]
+    JZ R0,cepl_dev_if_end_129
+    MOV R0,#0
+    JMP cepl_dev_fn_current_module_return_5
+cepl_dev_if_end_129:
+    LEA A0,cepl_dev_data_last_id
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_dev_u32_eq_zero_131
+    MOV R0,#0
+    JMP cepl_dev_u32_eq_done_132
+cepl_dev_u32_eq_zero_131:
+    MOV R0,#1
+cepl_dev_u32_eq_done_132:
+    JZ R0,cepl_dev_if_end_130
+    MOV R0,#0
+    JMP cepl_dev_fn_current_module_return_5
+cepl_dev_if_end_130:
+    LEA A0,cepl_dev_data_selected
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    LEA A1,cepl_dev_data_build_source
+    MOV R2,[A1]
+    MOV R3,[A1+2]
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_dev_u32_eq_zero_134
+    MOV R0,#1
+    JMP cepl_dev_u32_eq_done_135
+cepl_dev_u32_eq_zero_134:
+    MOV R0,#0
+cepl_dev_u32_eq_done_135:
+    JZ R0,cepl_dev_if_end_133
+    MOV R0,#0
+    JMP cepl_dev_fn_current_module_return_5
+cepl_dev_if_end_133:
+    LEA A0,cepl_dev_data_options_changed
+    MOV R0,[A0]
+    JZ R0,cepl_dev_if_end_136
+    MOV R0,#0
+    JMP cepl_dev_fn_current_module_return_5
+cepl_dev_if_end_136:
+    LEA A0,cepl_dev_data_output_kind
+    MOV R0,[A0]
+    MOV R1,#5
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_138
+    JMP cepl_dev_if_end_137
+cepl_dev_eq_true_138:
+    MOV R0,#1
+    JMP cepl_dev_fn_current_module_return_5
+cepl_dev_if_end_137:
+    LEA A0,cepl_dev_data_output_kind
+    MOV R0,[A0]
+    MOV R1,#6
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_140
+    JMP cepl_dev_if_end_139
+cepl_dev_eq_true_140:
+    MOV R0,#1
+    JMP cepl_dev_fn_current_module_return_5
+cepl_dev_if_end_139:
+    MOV R0,#0
+cepl_dev_fn_current_module_return_5:
+    RET A2
+cepl_dev_fn_result_line:
+    ; CEPR_REQUIRES_ABI_0_10_STACK
+    ADD A3,#-14
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#4
+    MOV [A0],A1
+    MOV [A3+8],R0
+    MOV A0,A3
+    ADD A0,#14
+    ADD A0,#-8
+    MOV A1,A3
+    ADD A1,#10
+    MOV [A1],A0
+    MOV R0,[A3+12]
+    ADD R0,#-0x017E
+    JZ R0,cepl_dev_stack_frame_ok_141
+    ADD R0,#-1
+    JZ R0,cepl_dev_stack_frame_ok_141
+    MOV A1,#ABI_STACK_ABORT
+    JMP A1
+cepl_dev_stack_frame_ok_141:
+    MOV A0,[A3]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A1,[A1]
+    MOV R0,[A3+8]
+    ADD A3,#14
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    LEA A0,cepl_dev_data_last_id
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_dev_u32_eq_zero_143
+    MOV R0,#0
+    JMP cepl_dev_u32_eq_done_144
+cepl_dev_u32_eq_zero_143:
+    MOV R0,#1
+cepl_dev_u32_eq_done_144:
+    JZ R0,cepl_dev_if_end_142
+    JMP cepl_dev_fn_result_line_return_6
+cepl_dev_if_end_142:
+    CALL A2,cepl_dev_fn_current_module
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_147
+    JMP cepl_dev_if_else_145
+cepl_dev_eq_true_147:
+    LEA A0,cepl_dev_str_21
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_148
+    JMP A1
+cepl_dev_abi_after_148:
+    JMP cepl_dev_if_end_146
+cepl_dev_if_else_145:
+    LEA A0,cepl_dev_str_22
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_149
+    JMP A1
+cepl_dev_abi_after_149:
+cepl_dev_if_end_146:
+    MOV R1,#10
+    LEA A1,cepl_dev_data_last_id
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_dev_abi_after_150
+    JMP A1
+cepl_dev_abi_after_150:
+    LEA A0,cepl_dev_str_23
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_151
+    JMP A1
+cepl_dev_abi_after_151:
+    MOV R1,#10
+    LEA A1,cepl_dev_data_build_source
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_dev_abi_after_152
+    JMP A1
+cepl_dev_abi_after_152:
+    LEA A0,cepl_dev_str_20
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_153
+    JMP A1
+cepl_dev_abi_after_153:
+    MOV R1,#10
+    LEA A1,cepl_dev_data_last_bytes
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_dev_abi_after_154
+    JMP A1
+cepl_dev_abi_after_154:
+    LEA A0,cepl_dev_str_24
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_155
+    JMP A1
+cepl_dev_abi_after_155:
+    ; SDK expansion: BUILD PRINT_DIAG  -> VOID
+    ADD A3,#-4
+    MOV [A3],A2
+    CALL A2,cepl_build_fn_print_diag
+    MOV A2,[A3]
+    ADD A3,#4
+cepl_dev_fn_result_line_return_6:
+    MOV A2,[A3]
+    ADD A3,#8
+    RET A2
+cepl_dev_fn_show:
+    ; CEPR_REQUIRES_ABI_0_10_STACK
+    ADD A3,#-14
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#4
+    MOV [A0],A1
+    MOV [A3+8],R0
+    MOV A0,A3
+    ADD A0,#14
+    ADD A0,#-4
+    MOV A1,A3
+    ADD A1,#10
+    MOV [A1],A0
+    MOV R0,[A3+12]
+    ADD R0,#-0x017E
+    JZ R0,cepl_dev_stack_frame_ok_156
+    ADD R0,#-1
+    JZ R0,cepl_dev_stack_frame_ok_156
+    MOV A1,#ABI_STACK_ABORT
+    JMP A1
+cepl_dev_stack_frame_ok_156:
+    MOV A0,[A3]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A1,[A1]
+    MOV R0,[A3+8]
+    ADD A3,#14
+    ADD A3,#-4
+    MOV [A3],A2
+    CALL A2,cepl_dev_fn_summary
+    LEA A0,cepl_dev_str_25
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_157
+    JMP A1
+cepl_dev_abi_after_157:
+    LEA A0,cepl_dev_str_26
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_158
+    JMP A1
+cepl_dev_abi_after_158:
+    CALL A2,cepl_dev_fn_source_line
+    CALL A2,cepl_dev_fn_result_line
     LEA A0,cepl_dev_str_27
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_104
+    LEA A2,cepl_dev_abi_after_159
     JMP A1
-cepl_dev_abi_after_104:
+cepl_dev_abi_after_159:
     LEA A0,cepl_dev_str_28
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_105
+    LEA A2,cepl_dev_abi_after_160
     JMP A1
-cepl_dev_abi_after_105:
+cepl_dev_abi_after_160:
     LEA A0,cepl_dev_str_29
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_106
+    LEA A2,cepl_dev_abi_after_161
     JMP A1
-cepl_dev_abi_after_106:
+cepl_dev_abi_after_161:
     LEA A0,cepl_dev_str_30
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_107
+    LEA A2,cepl_dev_abi_after_162
     JMP A1
-cepl_dev_abi_after_107:
+cepl_dev_abi_after_162:
     LEA A0,cepl_dev_str_31
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_108
+    LEA A2,cepl_dev_abi_after_163
     JMP A1
-cepl_dev_abi_after_108:
+cepl_dev_abi_after_163:
     LEA A0,cepl_dev_str_32
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_109
+    LEA A2,cepl_dev_abi_after_164
     JMP A1
-cepl_dev_abi_after_109:
+cepl_dev_abi_after_164:
     LEA A0,cepl_dev_str_33
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_110
+    LEA A2,cepl_dev_abi_after_165
     JMP A1
-cepl_dev_abi_after_110:
+cepl_dev_abi_after_165:
     LEA A0,cepl_dev_str_34
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_111
+    LEA A2,cepl_dev_abi_after_166
     JMP A1
-cepl_dev_abi_after_111:
+cepl_dev_abi_after_166:
     LEA A0,cepl_dev_str_35
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_112
+    LEA A2,cepl_dev_abi_after_167
     JMP A1
-cepl_dev_abi_after_112:
-cepl_dev_fn_show_return_4:
+cepl_dev_abi_after_167:
+    LEA A0,cepl_dev_str_36
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_168
+    JMP A1
+cepl_dev_abi_after_168:
+cepl_dev_fn_show_return_7:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -1045,12 +1558,12 @@ cepl_dev_fn_select_source:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_113
+    JZ R0,cepl_dev_stack_frame_ok_169
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_113
+    JZ R0,cepl_dev_stack_frame_ok_169
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_113:
+cepl_dev_stack_frame_ok_169:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -1063,7 +1576,7 @@ cepl_dev_stack_frame_ok_113:
     LEA A0,cepl_dev_str_13
     MOV A2,A3
     MOV [A2],A0
-    LEA A0,cepl_dev_str_36
+    LEA A0,cepl_dev_str_37
     MOV A2,A3
     ADD A2,#4
     MOV [A2],A0
@@ -1075,7 +1588,7 @@ cepl_dev_stack_frame_ok_113:
     ; CEPR_FAR_A1_LIVE
     CALL A2,cepl_dev_fn_choose_source
     ADD A3,#8
-cepl_dev_fn_select_source_return_5:
+cepl_dev_fn_select_source_return_8:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -1095,12 +1608,12 @@ cepl_dev_fn_select_code_source:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_114
+    JZ R0,cepl_dev_stack_frame_ok_170
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_114
+    JZ R0,cepl_dev_stack_frame_ok_170
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_114:
+cepl_dev_stack_frame_ok_170:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -1110,10 +1623,10 @@ cepl_dev_stack_frame_ok_114:
     ADD A3,#-4
     MOV [A3],A2
     ADD A3,#-8
-    LEA A0,cepl_dev_str_37
+    LEA A0,cepl_dev_str_38
     MOV A2,A3
     MOV [A2],A0
-    LEA A0,cepl_dev_str_38
+    LEA A0,cepl_dev_str_39
     MOV A2,A3
     ADD A2,#4
     MOV [A2],A0
@@ -1125,7 +1638,7 @@ cepl_dev_stack_frame_ok_114:
     ; CEPR_FAR_A1_LIVE
     CALL A2,cepl_dev_fn_choose_source
     ADD A3,#8
-cepl_dev_fn_select_code_source_return_6:
+cepl_dev_fn_select_code_source_return_9:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -1145,12 +1658,12 @@ cepl_dev_fn_choose_source:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_115
+    JZ R0,cepl_dev_stack_frame_ok_171
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_115
+    JZ R0,cepl_dev_stack_frame_ok_171
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_115:
+cepl_dev_stack_frame_ok_171:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -1172,9 +1685,9 @@ cepl_dev_stack_frame_ok_115:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_118
-    JMP cepl_dev_if_else_116
-cepl_dev_eq_true_118:
+    JZ R0,cepl_dev_eq_true_174
+    JMP cepl_dev_if_else_172
+cepl_dev_eq_true_174:
     LEA A0,cepl_dev_data_cols
     MOV R0,[A0]
     LEA A0,cepl_dev_data_rows
@@ -1208,8 +1721,8 @@ cepl_dev_eq_true_118:
     ADD A3,#16
     LEA A1,cepl_dev_data_candidate
     MOV [A1],A0
-    JMP cepl_dev_if_end_117
-cepl_dev_if_else_116:
+    JMP cepl_dev_if_end_173
+cepl_dev_if_else_172:
     MOV A1,A3
     ADD A1,#4
     MOV A0,[A1]
@@ -1227,7 +1740,7 @@ cepl_dev_if_else_116:
     ADD A3,#8
     LEA A1,cepl_dev_data_candidate
     MOV [A1],A0
-cepl_dev_if_end_117:
+cepl_dev_if_end_173:
     ; SDK expansion: RESOURCESELECT LAST_STATUS  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -1240,9 +1753,9 @@ cepl_dev_if_end_117:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_120
-    JMP cepl_dev_if_end_119
-cepl_dev_eq_true_120:
+    JZ R0,cepl_dev_eq_true_176
+    JMP cepl_dev_if_end_175
+cepl_dev_eq_true_176:
     LEA A0,cepl_dev_data_candidate
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -1253,67 +1766,64 @@ cepl_dev_eq_true_120:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_122
+    JZ R0,cepl_dev_u32_eq_zero_178
     MOV R0,#1
-    JMP cepl_dev_u32_eq_done_123
-cepl_dev_u32_eq_zero_122:
+    JMP cepl_dev_u32_eq_done_179
+cepl_dev_u32_eq_zero_178:
     MOV R0,#0
-cepl_dev_u32_eq_done_123:
-    JZ R0,cepl_dev_if_end_121
-    LEA A1,cepl_dev_data_candidate
-    MOV A0,[A1]
-    LEA A1,cepl_dev_data_selected
-    MOV [A1],A0
-    LEA A0,cepl_dev_str_39
+cepl_dev_u32_eq_done_179:
+    JZ R0,cepl_dev_if_end_177
+    CALL A2,cepl_dev_fn_select_candidate
+    LEA A0,cepl_dev_str_40
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_26
+    LEA A0,cepl_dev_str_19
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_124
+    LEA A2,cepl_dev_abi_after_180
     JMP A1
-cepl_dev_abi_after_124:
+cepl_dev_abi_after_180:
     MOV R1,#10
     LEA A1,cepl_dev_data_selected
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_125
+    LEA A2,cepl_dev_abi_after_181
     JMP A1
-cepl_dev_abi_after_125:
+cepl_dev_abi_after_181:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_126
+    LEA A2,cepl_dev_abi_after_182
     JMP A1
-cepl_dev_abi_after_126:
-    JMP cepl_dev_fn_choose_source_return_7
-cepl_dev_if_end_121:
-cepl_dev_if_end_119:
-    LEA A0,cepl_dev_str_40
+cepl_dev_abi_after_182:
+    JMP cepl_dev_fn_choose_source_return_10
+cepl_dev_if_end_177:
+cepl_dev_if_end_175:
+    LEA A0,cepl_dev_str_41
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
     LEA A0,cepl_dev_data_pick_result
     MOV R0,[A0]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_128
-    JMP cepl_dev_if_end_127
-cepl_dev_eq_true_128:
+    JZ R0,cepl_dev_eq_true_184
+    JMP cepl_dev_if_end_183
+cepl_dev_eq_true_184:
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-cepl_dev_if_end_127:
+cepl_dev_if_end_183:
     LEA A0,cepl_dev_data_pick_result
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_130
-    JMP cepl_dev_if_end_129
-cepl_dev_eq_true_130:
-    LEA A0,cepl_dev_str_41
+    JZ R0,cepl_dev_eq_true_186
+    JMP cepl_dev_if_end_185
+cepl_dev_eq_true_186:
+    LEA A0,cepl_dev_str_42
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-cepl_dev_if_end_129:
+cepl_dev_if_end_185:
     LEA A1,cepl_dev_data_note
     MOV A0,[A1]
     ; SDK expansion: TERMINAL TEXT STR -> U16
@@ -1332,10 +1842,10 @@ cepl_dev_if_end_129:
     MOV [A1],R0
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_131
+    LEA A2,cepl_dev_abi_after_187
     JMP A1
-cepl_dev_abi_after_131:
-cepl_dev_fn_choose_source_return_7:
+cepl_dev_abi_after_187:
+cepl_dev_fn_choose_source_return_10:
     MOV A2,[A3]
     ADD A3,#12
     RET A2
@@ -1355,12 +1865,12 @@ cepl_dev_fn_new_cepr:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_132
+    JZ R0,cepl_dev_stack_frame_ok_188
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_132
+    JZ R0,cepl_dev_stack_frame_ok_188
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_132:
+cepl_dev_stack_frame_ok_188:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -1369,7 +1879,7 @@ cepl_dev_stack_frame_ok_132:
     ADD A3,#14
     ADD A3,#-4
     MOV [A3],A2
-    LEA A0,cepl_dev_str_42
+    LEA A0,cepl_dev_str_43
     ; SDK expansion: EDITOR NEW_TYPED STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -1402,63 +1912,60 @@ cepl_dev_stack_frame_ok_132:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_134
+    JZ R0,cepl_dev_u32_eq_zero_190
     MOV R0,#0
-    JMP cepl_dev_u32_eq_done_135
-cepl_dev_u32_eq_zero_134:
+    JMP cepl_dev_u32_eq_done_191
+cepl_dev_u32_eq_zero_190:
     MOV R0,#1
-cepl_dev_u32_eq_done_135:
-    JZ R0,cepl_dev_if_end_133
+cepl_dev_u32_eq_done_191:
+    JZ R0,cepl_dev_if_end_189
     LEA A0,cepl_dev_data_edit_result
     MOV R0,[A0]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_138
-    JMP cepl_dev_if_else_136
-cepl_dev_eq_true_138:
-    LEA A0,cepl_dev_str_43
-    LEA A1,cepl_dev_data_note
-    MOV [A1],A0
+    JZ R0,cepl_dev_eq_true_194
+    JMP cepl_dev_if_else_192
+cepl_dev_eq_true_194:
     LEA A0,cepl_dev_str_44
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_139
-    JMP A1
-cepl_dev_abi_after_139:
-    JMP cepl_dev_if_end_137
-cepl_dev_if_else_136:
-    LEA A0,cepl_dev_str_45
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
+    LEA A0,cepl_dev_str_45
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_195
+    JMP A1
+cepl_dev_abi_after_195:
+    JMP cepl_dev_if_end_193
+cepl_dev_if_else_192:
     LEA A0,cepl_dev_str_46
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_140
-    JMP A1
-cepl_dev_abi_after_140:
-cepl_dev_if_end_137:
-    JMP cepl_dev_fn_new_cepr_return_8
-cepl_dev_if_end_133:
-    LEA A1,cepl_dev_data_candidate
-    MOV A0,[A1]
-    LEA A1,cepl_dev_data_selected
+    LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_26
+    LEA A0,cepl_dev_str_47
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_141
+    LEA A2,cepl_dev_abi_after_196
     JMP A1
-cepl_dev_abi_after_141:
+cepl_dev_abi_after_196:
+cepl_dev_if_end_193:
+    JMP cepl_dev_fn_new_cepr_return_11
+cepl_dev_if_end_189:
+    CALL A2,cepl_dev_fn_select_candidate
+    LEA A0,cepl_dev_str_19
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_197
+    JMP A1
+cepl_dev_abi_after_197:
     MOV R1,#10
     LEA A1,cepl_dev_data_selected
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_142
+    LEA A2,cepl_dev_abi_after_198
     JMP A1
-cepl_dev_abi_after_142:
+cepl_dev_abi_after_198:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_143
+    LEA A2,cepl_dev_abi_after_199
     JMP A1
-cepl_dev_abi_after_143:
-cepl_dev_fn_new_cepr_return_8:
+cepl_dev_abi_after_199:
+cepl_dev_fn_new_cepr_return_11:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -1478,12 +1985,12 @@ cepl_dev_fn_edit_selected:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_144
+    JZ R0,cepl_dev_stack_frame_ok_200
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_144
+    JZ R0,cepl_dev_stack_frame_ok_200
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_144:
+cepl_dev_stack_frame_ok_200:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -1502,23 +2009,23 @@ cepl_dev_stack_frame_ok_144:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_146
+    JZ R0,cepl_dev_u32_eq_zero_202
     MOV R0,#0
-    JMP cepl_dev_u32_eq_done_147
-cepl_dev_u32_eq_zero_146:
+    JMP cepl_dev_u32_eq_done_203
+cepl_dev_u32_eq_zero_202:
     MOV R0,#1
-cepl_dev_u32_eq_done_147:
-    JZ R0,cepl_dev_if_end_145
-    LEA A0,cepl_dev_str_47
+cepl_dev_u32_eq_done_203:
+    JZ R0,cepl_dev_if_end_201
+    LEA A0,cepl_dev_str_48
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_48
+    LEA A0,cepl_dev_str_49
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_148
+    LEA A2,cepl_dev_abi_after_204
     JMP A1
-cepl_dev_abi_after_148:
-    JMP cepl_dev_fn_edit_selected_return_9
-cepl_dev_if_end_145:
+cepl_dev_abi_after_204:
+    JMP cepl_dev_fn_edit_selected_return_12
+cepl_dev_if_end_201:
     LEA A1,cepl_dev_data_selected
     MOV A0,[A1]
     ; SDK expansion: EDITOR OPEN_RESOURCE U32 -> U16
@@ -1542,7 +2049,7 @@ cepl_dev_if_end_145:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_149
+    JZ R0,cepl_dev_if_end_205
     MOV R0,#3
     LEA A1,cepl_dev_data_edit_result
     MOV R1,[A1]
@@ -1550,7 +2057,7 @@ cepl_dev_if_end_145:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_150
+    JZ R0,cepl_dev_if_end_206
     ; SDK expansion: EDITOR LAST_ID  -> U32
     ADD A3,#-4
     MOV [A3],A2
@@ -1569,110 +2076,107 @@ cepl_dev_if_end_145:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_153
+    JZ R0,cepl_dev_u32_eq_zero_209
     MOV R0,#0
-    JMP cepl_dev_u32_eq_done_154
-cepl_dev_u32_eq_zero_153:
+    JMP cepl_dev_u32_eq_done_210
+cepl_dev_u32_eq_zero_209:
     MOV R0,#1
-cepl_dev_u32_eq_done_154:
-    JZ R0,cepl_dev_if_else_151
+cepl_dev_u32_eq_done_210:
+    JZ R0,cepl_dev_if_else_207
     MOV R0,#4
     LEA A1,cepl_dev_data_edit_result
     MOV [A1],R0
-    JMP cepl_dev_if_end_152
-cepl_dev_if_else_151:
-    LEA A1,cepl_dev_data_candidate
-    MOV A0,[A1]
-    LEA A1,cepl_dev_data_selected
-    MOV [A1],A0
-    LEA A0,cepl_dev_str_26
+    JMP cepl_dev_if_end_208
+cepl_dev_if_else_207:
+    CALL A2,cepl_dev_fn_select_candidate
+    LEA A0,cepl_dev_str_19
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_155
+    LEA A2,cepl_dev_abi_after_211
     JMP A1
-cepl_dev_abi_after_155:
+cepl_dev_abi_after_211:
     MOV R1,#10
     LEA A1,cepl_dev_data_selected
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_156
+    LEA A2,cepl_dev_abi_after_212
     JMP A1
-cepl_dev_abi_after_156:
+cepl_dev_abi_after_212:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_157
+    LEA A2,cepl_dev_abi_after_213
     JMP A1
-cepl_dev_abi_after_157:
-cepl_dev_if_end_152:
-cepl_dev_if_end_150:
-cepl_dev_if_end_149:
+cepl_dev_abi_after_213:
+cepl_dev_if_end_208:
+cepl_dev_if_end_206:
+cepl_dev_if_end_205:
     LEA A0,cepl_dev_data_edit_result
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_159
-    JMP cepl_dev_if_end_158
-cepl_dev_eq_true_159:
-    LEA A0,cepl_dev_str_49
+    JZ R0,cepl_dev_eq_true_215
+    JMP cepl_dev_if_end_214
+cepl_dev_eq_true_215:
+    LEA A0,cepl_dev_str_50
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_50
+    LEA A0,cepl_dev_str_51
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_160
+    LEA A2,cepl_dev_abi_after_216
     JMP A1
-cepl_dev_abi_after_160:
-cepl_dev_if_end_158:
+cepl_dev_abi_after_216:
+cepl_dev_if_end_214:
     LEA A0,cepl_dev_data_edit_result
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_162
-    JMP cepl_dev_if_end_161
-cepl_dev_eq_true_162:
-    LEA A0,cepl_dev_str_51
+    JZ R0,cepl_dev_eq_true_218
+    JMP cepl_dev_if_end_217
+cepl_dev_eq_true_218:
+    LEA A0,cepl_dev_str_52
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_52
+    LEA A0,cepl_dev_str_53
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_163
+    LEA A2,cepl_dev_abi_after_219
     JMP A1
-cepl_dev_abi_after_163:
-cepl_dev_if_end_161:
+cepl_dev_abi_after_219:
+cepl_dev_if_end_217:
     LEA A0,cepl_dev_data_edit_result
     MOV R0,[A0]
     MOV R1,#3
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_165
-    JMP cepl_dev_if_end_164
-cepl_dev_eq_true_165:
-    LEA A0,cepl_dev_str_53
+    JZ R0,cepl_dev_eq_true_221
+    JMP cepl_dev_if_end_220
+cepl_dev_eq_true_221:
+    LEA A0,cepl_dev_str_54
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_54
+    LEA A0,cepl_dev_str_55
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_166
+    LEA A2,cepl_dev_abi_after_222
     JMP A1
-cepl_dev_abi_after_166:
-cepl_dev_if_end_164:
+cepl_dev_abi_after_222:
+cepl_dev_if_end_220:
     LEA A0,cepl_dev_data_edit_result
     MOV R0,[A0]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_168
-    JMP cepl_dev_if_end_167
-cepl_dev_eq_true_168:
-    LEA A0,cepl_dev_str_43
+    JZ R0,cepl_dev_eq_true_224
+    JMP cepl_dev_if_end_223
+cepl_dev_eq_true_224:
+    LEA A0,cepl_dev_str_44
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_44
+    LEA A0,cepl_dev_str_45
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_169
+    LEA A2,cepl_dev_abi_after_225
     JMP A1
-cepl_dev_abi_after_169:
+cepl_dev_abi_after_225:
     MOV A0,#0
     LEA A1,cepl_dev_data_selected
     MOV [A1],A0
-cepl_dev_if_end_167:
-cepl_dev_fn_edit_selected_return_9:
+cepl_dev_if_end_223:
+cepl_dev_fn_edit_selected_return_12:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -1686,36 +2190,28 @@ cepl_dev_fn_build_selected:
     MOV [A3+8],R0
     MOV A0,A3
     ADD A0,#14
-    ADD A0,#-16
+    ADD A0,#-8
     MOV A1,A3
     ADD A1,#10
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_170
+    JZ R0,cepl_dev_stack_frame_ok_226
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_170
+    JZ R0,cepl_dev_stack_frame_ok_226
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_170:
+cepl_dev_stack_frame_ok_226:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
     MOV A1,[A1]
     MOV R0,[A3+8]
     ADD A3,#14
-    ADD A3,#-16
+    ADD A3,#-8
     MOV [A3],A2
     MOV R0,#0
     MOV [A3+4],R0
-    MOV A0,#0
-    MOV A1,A3
-    ADD A1,#8
-    MOV [A1],A0
-    MOV A0,#0
-    MOV A1,A3
-    ADD A1,#12
-    MOV [A1],A0
     LEA A0,cepl_dev_data_selected
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -1726,28 +2222,35 @@ cepl_dev_stack_frame_ok_170:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_172
+    JZ R0,cepl_dev_u32_eq_zero_228
     MOV R0,#0
-    JMP cepl_dev_u32_eq_done_173
-cepl_dev_u32_eq_zero_172:
+    JMP cepl_dev_u32_eq_done_229
+cepl_dev_u32_eq_zero_228:
     MOV R0,#1
-cepl_dev_u32_eq_done_173:
-    JZ R0,cepl_dev_if_end_171
-    LEA A0,cepl_dev_str_55
+cepl_dev_u32_eq_done_229:
+    JZ R0,cepl_dev_if_end_227
+    LEA A0,cepl_dev_str_56
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_56
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_174
-    JMP A1
-cepl_dev_abi_after_174:
-    JMP cepl_dev_fn_build_selected_return_10
-cepl_dev_if_end_171:
     LEA A0,cepl_dev_str_57
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_175
+    LEA A2,cepl_dev_abi_after_230
     JMP A1
-cepl_dev_abi_after_175:
+cepl_dev_abi_after_230:
+    JMP cepl_dev_fn_build_selected_return_13
+cepl_dev_if_end_227:
+    LEA A0,cepl_dev_str_58
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_231
+    JMP A1
+cepl_dev_abi_after_231:
+    LEA A1,cepl_dev_data_selected
+    MOV A0,[A1]
+    LEA A1,cepl_dev_data_build_source
+    MOV [A1],A0
+    MOV A0,#0
+    LEA A1,cepl_dev_data_last_id
+    MOV [A1],A0
     LEA A1,cepl_dev_data_selected
     MOV A0,[A1]
     ; SDK expansion: BUILD COMPILE U32 -> U16
@@ -1767,38 +2270,49 @@ cepl_dev_abi_after_175:
     LEA A1,cepl_dev_data_last_build_status
     MOV [A1],R0
     MOV R0,[A3+4]
-    JZ R0,cepl_dev_eq_zero_true_178
-    JMP cepl_dev_if_else_176
-cepl_dev_eq_zero_true_178:
-    CALL A2,cepl_dev_fn_result_line
-    JMP cepl_dev_if_end_177
-cepl_dev_if_else_176:
-    LEA A0,cepl_dev_str_58
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_179
-    JMP A1
-cepl_dev_abi_after_179:
-    MOV R1,#10
-    MOV R0,[A3+4]
-    MOV A1,#ABI_PRINT16
-    LEA A2,cepl_dev_abi_after_180
-    JMP A1
-cepl_dev_abi_after_180:
-    LEA A0,cepl_dev_str_59
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_181
-    JMP A1
-cepl_dev_abi_after_181:
-    ; SDK expansion: BUILD PRINT_DIAG  -> VOID
+    JZ R0,cepl_dev_eq_zero_true_234
+    JMP cepl_dev_if_else_232
+cepl_dev_eq_zero_true_234:
+    ; SDK expansion: BUILD LAST_ID  -> U32
     ADD A3,#-4
     MOV [A3],A2
-    CALL A2,cepl_build_fn_print_diag
+    CALL A2,cepl_build_fn_last_id
     MOV A2,[A3]
     ADD A3,#4
-cepl_dev_if_end_177:
-cepl_dev_fn_build_selected_return_10:
+    LEA A1,cepl_dev_data_last_id
+    MOV [A1],A0
+    ; SDK expansion: BUILD LAST_SIZE  -> U32
+    ADD A3,#-4
+    MOV [A3],A2
+    CALL A2,cepl_build_fn_last_size
     MOV A2,[A3]
-    ADD A3,#16
+    ADD A3,#4
+    LEA A1,cepl_dev_data_last_bytes
+    MOV [A1],A0
+    ; SDK expansion: BUILD LAST_KIND  -> U16
+    ADD A3,#-4
+    MOV [A3],A2
+    CALL A2,cepl_build_fn_last_kind
+    MOV A2,[A3]
+    ADD A3,#4
+    LEA A1,cepl_dev_data_output_kind
+    MOV [A1],R0
+    MOV R0,#0
+    LEA A1,cepl_dev_data_options_changed
+    MOV [A1],R0
+    LEA A0,cepl_dev_str_59
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_235
+    JMP A1
+cepl_dev_abi_after_235:
+    CALL A2,cepl_dev_fn_result_line
+    JMP cepl_dev_if_end_233
+cepl_dev_if_else_232:
+    CALL A2,cepl_dev_fn_show_diagnostic
+cepl_dev_if_end_233:
+cepl_dev_fn_build_selected_return_13:
+    MOV A2,[A3]
+    ADD A3,#8
     RET A2
 cepl_dev_fn_show_diagnostic:
     ; CEPR_REQUIRES_ABI_0_10_STACK
@@ -1816,12 +2330,12 @@ cepl_dev_fn_show_diagnostic:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_182
+    JZ R0,cepl_dev_stack_frame_ok_236
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_182
+    JZ R0,cepl_dev_stack_frame_ok_236
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_182:
+cepl_dev_stack_frame_ok_236:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -1832,50 +2346,78 @@ cepl_dev_stack_frame_ok_182:
     MOV [A3],A2
     LEA A0,cepl_dev_data_last_build_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_eq_zero_true_185
-    JMP cepl_dev_if_else_183
-cepl_dev_eq_zero_true_185:
+    JZ R0,cepl_dev_eq_zero_true_239
+    JMP cepl_dev_if_else_237
+cepl_dev_eq_zero_true_239:
+    LEA A0,cepl_dev_data_last_id
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_dev_u32_eq_zero_242
+    MOV R0,#0
+    JMP cepl_dev_u32_eq_done_243
+cepl_dev_u32_eq_zero_242:
+    MOV R0,#1
+cepl_dev_u32_eq_done_243:
+    JZ R0,cepl_dev_if_else_240
     LEA A0,cepl_dev_str_60
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_186
+    LEA A2,cepl_dev_abi_after_244
     JMP A1
-cepl_dev_abi_after_186:
-    JMP cepl_dev_if_end_184
-cepl_dev_if_else_183:
+cepl_dev_abi_after_244:
+    JMP cepl_dev_if_end_241
+cepl_dev_if_else_240:
+    CALL A2,cepl_dev_fn_result_line
+cepl_dev_if_end_241:
+    JMP cepl_dev_if_end_238
+cepl_dev_if_else_237:
     LEA A0,cepl_dev_str_61
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_187
+    LEA A2,cepl_dev_abi_after_245
     JMP A1
-cepl_dev_abi_after_187:
+cepl_dev_abi_after_245:
+    MOV R1,#10
+    LEA A1,cepl_dev_data_build_source
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_dev_abi_after_246
+    JMP A1
+cepl_dev_abi_after_246:
+    LEA A0,cepl_dev_str_62
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_247
+    JMP A1
+cepl_dev_abi_after_247:
     MOV R1,#10
     LEA A0,cepl_dev_data_last_build_status
     MOV R0,[A0]
     MOV A1,#ABI_PRINT16
-    LEA A2,cepl_dev_abi_after_188
+    LEA A2,cepl_dev_abi_after_248
     JMP A1
-cepl_dev_abi_after_188:
+cepl_dev_abi_after_248:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_189
+    LEA A2,cepl_dev_abi_after_249
     JMP A1
-cepl_dev_abi_after_189:
+cepl_dev_abi_after_249:
     ; SDK expansion: BUILD PRINT_DIAG  -> VOID
     ADD A3,#-4
     MOV [A3],A2
     CALL A2,cepl_build_fn_print_diag
     MOV A2,[A3]
     ADD A3,#4
-    LEA A0,cepl_dev_str_62
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_190
-    JMP A1
-cepl_dev_abi_after_190:
-cepl_dev_if_end_184:
-cepl_dev_fn_show_diagnostic_return_11:
+cepl_dev_if_end_238:
+cepl_dev_fn_show_diagnostic_return_14:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
-cepl_dev_fn_load_last:
+cepl_dev_fn_load_module:
     ; CEPR_REQUIRES_ABI_0_10_STACK
     ADD A3,#-14
     MOV [A3],A0
@@ -1885,103 +2427,198 @@ cepl_dev_fn_load_last:
     MOV [A3+8],R0
     MOV A0,A3
     ADD A0,#14
-    ADD A0,#-12
+    ADD A0,#-24
     MOV A1,A3
     ADD A1,#10
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_191
+    JZ R0,cepl_dev_stack_frame_ok_250
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_191
+    JZ R0,cepl_dev_stack_frame_ok_250
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_191:
+cepl_dev_stack_frame_ok_250:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
     MOV A1,[A1]
     MOV R0,[A3+8]
     ADD A3,#14
-    ADD A3,#-12
+    ADD A3,#-24
     MOV [A3],A2
+    MOV [A3+4],R0
     MOV A0,#0
     MOV A1,A3
-    ADD A1,#4
+    ADD A1,#8
     MOV [A1],A0
     MOV R0,#0
-    MOV [A3+8],R0
-    ; SDK expansion: BUILD LAST_ID  -> U32
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV A0,#0
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    CALL A2,cepl_dev_fn_current_module
+    MOV [A3+16],R0
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_252
+    JMP cepl_dev_if_end_251
+cepl_dev_eq_true_252:
+    MOV R0,#0
+    MOV [A3+16],R0
+cepl_dev_if_end_251:
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_255
+    JMP cepl_dev_if_else_253
+cepl_dev_eq_true_255:
+    LEA A1,cepl_dev_data_last_id
+    MOV A0,[A1]
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    JMP cepl_dev_if_end_254
+cepl_dev_if_else_253:
+    LEA A0,cepl_dev_str_63
+    MOV A1,A3
+    ADD A1,#20
+    MOV [A1],A0
+    LEA A0,cepl_dev_data_dev_active
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_258
+    JMP cepl_dev_if_else_256
+cepl_dev_eq_true_258:
+    LEA A0,cepl_dev_data_cols
+    MOV R0,[A0]
+    LEA A0,cepl_dev_data_rows
+    MOV R1,[A0]
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    ; SDK expansion: RESOURCESELECT CHOOSE_NAV_HOST STR U16 U16 -> U32
+    ADD A3,#-16
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#12
+    MOV [A2],R1
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#12
+    MOV R1,[A2]
+    CALL A2,cepl_resourceselect_fn_choose_nav_host
+    MOV A2,[A3]
+    ADD A3,#16
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+    JMP cepl_dev_if_end_257
+cepl_dev_if_else_256:
+    MOV A1,A3
+    ADD A1,#20
+    MOV A0,[A1]
+    ; SDK expansion: RESOURCESELECT CHOOSE_NAV STR -> U32
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_resourceselect_fn_choose_nav
+    MOV A2,[A3]
+    ADD A3,#8
+    MOV A1,A3
+    ADD A1,#8
+    MOV [A1],A0
+cepl_dev_if_end_257:
+    ; SDK expansion: RESOURCESELECT LAST_STATUS  -> U16
     ADD A3,#-4
     MOV [A3],A2
-    CALL A2,cepl_build_fn_last_id
+    CALL A2,cepl_resourceselect_fn_last_status
     MOV A2,[A3]
     ADD A3,#4
-    MOV A1,A3
-    ADD A1,#4
-    MOV [A1],A0
-    MOV R0,[A3+4]
-    MOV R1,[A3+6]
-    MOV R2,#0
-    MOV R3,#0
-    SUB R0,R2
-    SUB R1,R3
-    NAND R0,R0
-    NAND R1,R1
-    NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_193
-    MOV R0,#0
-    JMP cepl_dev_u32_eq_done_194
-cepl_dev_u32_eq_zero_193:
-    MOV R0,#1
-cepl_dev_u32_eq_done_194:
-    JZ R0,cepl_dev_if_end_192
-    LEA A0,cepl_dev_str_63
+    LEA A1,cepl_dev_data_pick_result
+    MOV [A1],R0
+    LEA A0,cepl_dev_data_pick_result
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_if_end_259
+    LEA A0,cepl_dev_str_64
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_64
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_195
-    JMP A1
-cepl_dev_abi_after_195:
-    JMP cepl_dev_fn_load_last_return_12
-cepl_dev_if_end_192:
-    ; SDK expansion: BUILD LAST_KIND  -> U16
-    ADD A3,#-4
-    MOV [A3],A2
-    CALL A2,cepl_build_fn_last_kind
-    MOV A2,[A3]
-    ADD A3,#4
-    LEA A1,cepl_dev_data_output_kind
-    MOV [A1],R0
-    LEA A0,cepl_dev_data_output_kind
+    LEA A0,cepl_dev_data_pick_result
     MOV R0,[A0]
-    MOV R1,#6
+    MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_dev_if_end_196
-    LEA A0,cepl_dev_data_output_kind
-    MOV R0,[A0]
-    MOV R1,#5
-    SUB R0,R1
-    JZ R0,cepl_dev_if_end_197
+    JZ R0,cepl_dev_eq_true_261
+    JMP cepl_dev_if_end_260
+cepl_dev_eq_true_261:
     LEA A0,cepl_dev_str_65
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
+cepl_dev_if_end_260:
+    LEA A0,cepl_dev_data_pick_result
+    MOV R0,[A0]
+    MOV R1,#4
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_263
+    JMP cepl_dev_if_end_262
+cepl_dev_eq_true_263:
     LEA A0,cepl_dev_str_66
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_198
+    LEA A1,cepl_dev_data_note
+    MOV [A1],A0
+cepl_dev_if_end_262:
+    LEA A1,cepl_dev_data_note
+    MOV A0,[A1]
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_dev_data_menu_status
+    MOV [A1],R0
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_dev_abi_after_264
     JMP A1
-cepl_dev_abi_after_198:
-    JMP cepl_dev_fn_load_last_return_12
-cepl_dev_if_end_197:
-cepl_dev_if_end_196:
+cepl_dev_abi_after_264:
+    JMP cepl_dev_fn_load_module_return_15
+cepl_dev_if_end_259:
+cepl_dev_if_end_254:
     LEA A0,cepl_dev_str_67
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_199
+    LEA A2,cepl_dev_abi_after_265
     JMP A1
-cepl_dev_abi_after_199:
+cepl_dev_abi_after_265:
     MOV A1,A3
-    ADD A1,#4
+    ADD A1,#8
     MOV A0,[A1]
     ; SDK expansion: BUILD QUEUE_LOAD U32 -> U16
     ADD A3,#-8
@@ -1995,84 +2632,99 @@ cepl_dev_abi_after_199:
     CALL A2,cepl_build_fn_queue_load
     MOV A2,[A3]
     ADD A3,#8
-    MOV [A3+8],R0
-    MOV R0,[A3+8]
-    JZ R0,cepl_dev_eq_zero_true_202
-    JMP cepl_dev_if_else_200
-cepl_dev_eq_zero_true_202:
+    MOV [A3+12],R0
+    MOV R0,[A3+12]
+    JZ R0,cepl_dev_eq_zero_true_268
+    JMP cepl_dev_if_else_266
+cepl_dev_eq_zero_true_268:
     LEA A0,cepl_dev_str_68
-    LEA A1,cepl_dev_data_note
-    MOV [A1],A0
-    LEA A0,cepl_dev_str_69
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_203
+    LEA A2,cepl_dev_abi_after_269
     JMP A1
-cepl_dev_abi_after_203:
-    MOV R0,#1
-    LEA A1,cepl_dev_data_autoload_queued
-    MOV [A1],R0
+cepl_dev_abi_after_269:
     MOV R0,#0
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-    JMP cepl_dev_if_end_201
-cepl_dev_if_else_200:
-    MOV R0,[A3+8]
-    MOV R1,#6
+    JMP cepl_dev_if_end_267
+cepl_dev_if_else_266:
+    LEA A0,cepl_dev_str_69
+    LEA A1,cepl_dev_data_note
+    MOV [A1],A0
+    MOV R0,[A3+12]
+    MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_206
-    JMP cepl_dev_if_else_204
-cepl_dev_eq_true_206:
+    JZ R0,cepl_dev_eq_true_271
+    JMP cepl_dev_if_end_270
+cepl_dev_eq_true_271:
     LEA A0,cepl_dev_str_70
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_71
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_207
-    JMP A1
-cepl_dev_abi_after_207:
-    JMP cepl_dev_if_end_205
-cepl_dev_if_else_204:
-    MOV R0,[A3+8]
-    MOV R1,#9
+cepl_dev_if_end_270:
+    MOV R0,[A3+12]
+    MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_210
-    JMP cepl_dev_if_else_208
-cepl_dev_eq_true_210:
+    JZ R0,cepl_dev_eq_true_273
+    JMP cepl_dev_if_end_272
+cepl_dev_eq_true_273:
+    LEA A0,cepl_dev_str_71
+    LEA A1,cepl_dev_data_note
+    MOV [A1],A0
+cepl_dev_if_end_272:
+    MOV R0,[A3+12]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_275
+    JMP cepl_dev_if_end_274
+cepl_dev_eq_true_275:
     LEA A0,cepl_dev_str_72
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
+cepl_dev_if_end_274:
+    MOV R0,[A3+12]
+    MOV R1,#6
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_277
+    JMP cepl_dev_if_end_276
+cepl_dev_eq_true_277:
     LEA A0,cepl_dev_str_73
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_211
-    JMP A1
-cepl_dev_abi_after_211:
-    JMP cepl_dev_if_end_209
-cepl_dev_if_else_208:
+    LEA A1,cepl_dev_data_note
+    MOV [A1],A0
+cepl_dev_if_end_276:
+    MOV R0,[A3+12]
+    MOV R1,#8
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_279
+    JMP cepl_dev_if_end_278
+cepl_dev_eq_true_279:
     LEA A0,cepl_dev_str_74
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_75
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_212
-    JMP A1
-cepl_dev_abi_after_212:
-    MOV R1,#10
-    MOV R0,[A3+8]
-    MOV A1,#ABI_PRINT16
-    LEA A2,cepl_dev_abi_after_213
-    JMP A1
-cepl_dev_abi_after_213:
-    LEA A0,cepl_dev_str_76
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_214
-    JMP A1
-cepl_dev_abi_after_214:
-cepl_dev_if_end_209:
-cepl_dev_if_end_205:
-cepl_dev_if_end_201:
-cepl_dev_fn_load_last_return_12:
+cepl_dev_if_end_278:
+    LEA A1,cepl_dev_data_note
+    MOV A0,[A1]
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
     MOV A2,[A3]
-    ADD A3,#12
+    ADD A3,#8
+    LEA A1,cepl_dev_data_menu_status
+    MOV [A1],R0
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_dev_abi_after_280
+    JMP A1
+cepl_dev_abi_after_280:
+cepl_dev_if_end_267:
+cepl_dev_fn_load_module_return_15:
+    MOV A2,[A3]
+    ADD A3,#24
     RET A2
 cepl_dev_fn_run_legacy:
     ; CEPR_REQUIRES_ABI_0_10_STACK
@@ -2090,12 +2742,12 @@ cepl_dev_fn_run_legacy:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_215
+    JZ R0,cepl_dev_stack_frame_ok_281
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_215
+    JZ R0,cepl_dev_stack_frame_ok_281
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_215:
+cepl_dev_stack_frame_ok_281:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -2107,20 +2759,17 @@ cepl_dev_stack_frame_ok_215:
     MOV A0,#0
     LEA A1,cepl_dev_data_selected
     MOV [A1],A0
-    MOV R0,#0
-    LEA A1,cepl_dev_data_autoload_queued
-    MOV [A1],R0
     MOV R0,#1
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-cepl_dev_while_begin_216:
+cepl_dev_while_begin_282:
     LEA A0,cepl_dev_data_dev_active
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_218
-    JMP cepl_dev_while_end_217
-cepl_dev_eq_true_218:
+    JZ R0,cepl_dev_eq_true_284
+    JMP cepl_dev_while_end_283
+cepl_dev_eq_true_284:
     CALL A2,cepl_dev_fn_show
     LEA A0,cepl_dev_array_menu_line
     MOV R0,#12
@@ -2129,20 +2778,20 @@ cepl_dev_eq_true_218:
     MOV [A1],R0
     LEA A0,cepl_dev_data_menu_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_else_219
-    LEA A0,cepl_dev_str_77
+    JZ R0,cepl_dev_if_else_285
+    LEA A0,cepl_dev_str_75
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
-    LEA A0,cepl_dev_str_78
+    LEA A0,cepl_dev_str_76
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_221
+    LEA A2,cepl_dev_abi_after_287
     JMP A1
-cepl_dev_abi_after_221:
+cepl_dev_abi_after_287:
     MOV R0,#0
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-    JMP cepl_dev_if_end_220
-cepl_dev_if_else_219:
+    JMP cepl_dev_if_end_286
+cepl_dev_if_else_285:
     LEA A0,cepl_dev_array_menu_line
     MOV R0,[A0]
     MOV R1,#0x00FF
@@ -2157,7 +2806,7 @@ cepl_dev_if_else_219:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_222
+    JZ R0,cepl_dev_if_end_288
     MOV R0,#122
     LEA A1,cepl_dev_data_choice
     MOV R1,[A1]
@@ -2165,42 +2814,42 @@ cepl_dev_if_else_219:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_223
+    JZ R0,cepl_dev_if_end_289
     LEA A0,cepl_dev_data_choice
     MOV R0,[A0]
     ADD R0,#-32
     MOV [A0],R0
-cepl_dev_if_end_223:
-cepl_dev_if_end_222:
+cepl_dev_if_end_289:
+cepl_dev_if_end_288:
     LEA A0,cepl_dev_data_choice
     MOV R0,[A0]
     MOV R1,#80
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_225
-    JMP cepl_dev_if_end_224
-cepl_dev_eq_true_225:
+    JZ R0,cepl_dev_eq_true_291
+    JMP cepl_dev_if_end_290
+cepl_dev_eq_true_291:
     MOV R0,#1
     LEA A1,cepl_dev_data_settings
     MOV [A1],R0
-cepl_dev_while_begin_226:
+cepl_dev_while_begin_292:
     LEA A0,cepl_dev_data_settings
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_228
-    JMP cepl_dev_while_end_227
-cepl_dev_eq_true_228:
+    JZ R0,cepl_dev_eq_true_294
+    JMP cepl_dev_while_end_293
+cepl_dev_eq_true_294:
     CALL A2,cepl_dev_fn_summary
-    LEA A0,cepl_dev_str_79
+    LEA A0,cepl_dev_str_77
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_229
+    LEA A2,cepl_dev_abi_after_295
     JMP A1
-cepl_dev_abi_after_229:
-    LEA A0,cepl_dev_str_80
+cepl_dev_abi_after_295:
+    LEA A0,cepl_dev_str_78
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_230
+    LEA A2,cepl_dev_abi_after_296
     JMP A1
-cepl_dev_abi_after_230:
+cepl_dev_abi_after_296:
     LEA A0,cepl_dev_array_menu_line
     MOV R0,#12
     CALL A2,cepl_dev_helper_readline
@@ -2220,238 +2869,172 @@ cepl_dev_abi_after_230:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_231
+    JZ R0,cepl_dev_if_end_297
     LEA A0,cepl_dev_data_choice
     MOV R0,[A0]
     ADD R0,#-32
     MOV [A0],R0
-cepl_dev_if_end_231:
+cepl_dev_if_end_297:
     LEA A0,cepl_dev_data_choice
     MOV R0,[A0]
     CALL A2,cepl_dev_fn_setup_action
     LEA A0,cepl_dev_data_menu_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_end_232
+    JZ R0,cepl_dev_if_end_298
     MOV R0,#0
     LEA A1,cepl_dev_data_settings
     MOV [A1],R0
-cepl_dev_if_end_232:
-    JMP cepl_dev_while_begin_226
-cepl_dev_while_end_227:
+cepl_dev_if_end_298:
+    JMP cepl_dev_while_begin_292
+cepl_dev_while_end_293:
     MOV R0,#0
     LEA A1,cepl_dev_data_choice
     MOV [A1],R0
-cepl_dev_if_end_224:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#78
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_234
-    JMP cepl_dev_if_end_233
-cepl_dev_eq_true_234:
-    CALL A2,cepl_dev_fn_new_cepr
-    MOV R0,#0
-    LEA A1,cepl_dev_data_choice
-    MOV [A1],R0
-cepl_dev_if_end_233:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#110
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_236
-    JMP cepl_dev_if_end_235
-cepl_dev_eq_true_236:
-    CALL A2,cepl_dev_fn_new_cepr
-    MOV R0,#0
-    LEA A1,cepl_dev_data_choice
-    MOV [A1],R0
-cepl_dev_if_end_235:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#67
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_238
-    JMP cepl_dev_if_end_237
-cepl_dev_eq_true_238:
-    CALL A2,cepl_dev_fn_select_code_source
-    MOV R0,#0
-    LEA A1,cepl_dev_data_choice
-    MOV [A1],R0
-cepl_dev_if_end_237:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#99
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_240
-    JMP cepl_dev_if_end_239
-cepl_dev_eq_true_240:
-    CALL A2,cepl_dev_fn_select_code_source
-    MOV R0,#0
-    LEA A1,cepl_dev_data_choice
-    MOV [A1],R0
-cepl_dev_if_end_239:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#83
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_243
-    JMP cepl_dev_if_else_241
-cepl_dev_eq_true_243:
-    CALL A2,cepl_dev_fn_select_source
-    JMP cepl_dev_if_end_242
-cepl_dev_if_else_241:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#115
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_246
-    JMP cepl_dev_if_else_244
-cepl_dev_eq_true_246:
-    CALL A2,cepl_dev_fn_select_source
-    JMP cepl_dev_if_end_245
-cepl_dev_if_else_244:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#69
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_249
-    JMP cepl_dev_if_else_247
-cepl_dev_eq_true_249:
-    CALL A2,cepl_dev_fn_edit_selected
-    JMP cepl_dev_if_end_248
-cepl_dev_if_else_247:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#101
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_252
-    JMP cepl_dev_if_else_250
-cepl_dev_eq_true_252:
-    CALL A2,cepl_dev_fn_edit_selected
-    JMP cepl_dev_if_end_251
-cepl_dev_if_else_250:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#66
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_255
-    JMP cepl_dev_if_else_253
-cepl_dev_eq_true_255:
-    CALL A2,cepl_dev_fn_build_selected
-    JMP cepl_dev_if_end_254
-cepl_dev_if_else_253:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#98
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_258
-    JMP cepl_dev_if_else_256
-cepl_dev_eq_true_258:
-    CALL A2,cepl_dev_fn_build_selected
-    JMP cepl_dev_if_end_257
-cepl_dev_if_else_256:
+cepl_dev_if_end_290:
     LEA A0,cepl_dev_data_choice
     MOV R0,[A0]
     MOV R1,#68
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_261
-    JMP cepl_dev_if_else_259
-cepl_dev_eq_true_261:
+    JZ R0,cepl_dev_eq_true_301
+    JMP cepl_dev_if_else_299
+cepl_dev_eq_true_301:
     CALL A2,cepl_dev_fn_show_diagnostic
-    JMP cepl_dev_if_end_260
-cepl_dev_if_else_259:
+    JMP cepl_dev_if_end_300
+cepl_dev_if_else_299:
     LEA A0,cepl_dev_data_choice
     MOV R0,[A0]
-    MOV R1,#100
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_264
-    JMP cepl_dev_if_else_262
-cepl_dev_eq_true_264:
-    CALL A2,cepl_dev_fn_show_diagnostic
-    JMP cepl_dev_if_end_263
-cepl_dev_if_else_262:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#76
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_267
-    JMP cepl_dev_if_else_265
-cepl_dev_eq_true_267:
-    CALL A2,cepl_dev_fn_load_last
-    JMP cepl_dev_if_end_266
-cepl_dev_if_else_265:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#108
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_270
-    JMP cepl_dev_if_else_268
-cepl_dev_eq_true_270:
-    CALL A2,cepl_dev_fn_load_last
-    JMP cepl_dev_if_end_269
-cepl_dev_if_else_268:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#81
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_273
-    JMP cepl_dev_if_else_271
-cepl_dev_eq_true_273:
-    MOV R0,#0
-    LEA A1,cepl_dev_data_dev_active
-    MOV [A1],R0
-    JMP cepl_dev_if_end_272
-cepl_dev_if_else_271:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    MOV R1,#113
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_276
-    JMP cepl_dev_if_else_274
-cepl_dev_eq_true_276:
-    MOV R0,#0
-    LEA A1,cepl_dev_data_dev_active
-    MOV [A1],R0
-    JMP cepl_dev_if_end_275
-cepl_dev_if_else_274:
-    LEA A0,cepl_dev_data_choice
-    MOV R0,[A0]
-    JZ R0,cepl_dev_if_end_277
-    LEA A0,cepl_dev_str_81
-    LEA A1,cepl_dev_data_note
-    MOV [A1],A0
-    LEA A0,cepl_dev_str_82
+    CALL A2,cepl_dev_fn_main_action
+cepl_dev_if_end_300:
+cepl_dev_if_end_286:
+    JMP cepl_dev_while_begin_282
+cepl_dev_while_end_283:
+    LEA A0,cepl_dev_str_79
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_278
+    LEA A2,cepl_dev_abi_after_302
     JMP A1
-cepl_dev_abi_after_278:
-cepl_dev_if_end_277:
-cepl_dev_if_end_275:
-cepl_dev_if_end_272:
-cepl_dev_if_end_269:
-cepl_dev_if_end_266:
-cepl_dev_if_end_263:
-cepl_dev_if_end_260:
-cepl_dev_if_end_257:
-cepl_dev_if_end_254:
-cepl_dev_if_end_251:
-cepl_dev_if_end_248:
-cepl_dev_if_end_245:
-cepl_dev_if_end_242:
-cepl_dev_if_end_220:
-    JMP cepl_dev_while_begin_216
-cepl_dev_while_end_217:
-    LEA A0,cepl_dev_str_83
-    LEA A1,cepl_dev_data_note
-    MOV [A1],A0
-    LEA A0,cepl_dev_str_84
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_279
-    JMP A1
-cepl_dev_abi_after_279:
-cepl_dev_fn_run_legacy_return_13:
+cepl_dev_abi_after_302:
+cepl_dev_fn_run_legacy_return_16:
     MOV A2,[A3]
     ADD A3,#4
+    RET A2
+cepl_dev_fn_main_action:
+    ; CEPR_REQUIRES_ABI_0_10_STACK
+    ADD A3,#-14
+    MOV [A3],A0
+    MOV A0,A3
+    ADD A0,#4
+    MOV [A0],A1
+    MOV [A3+8],R0
+    MOV A0,A3
+    ADD A0,#14
+    ADD A0,#-8
+    MOV A1,A3
+    ADD A1,#10
+    MOV [A1],A0
+    MOV R0,[A3+12]
+    ADD R0,#-0x017E
+    JZ R0,cepl_dev_stack_frame_ok_303
+    ADD R0,#-1
+    JZ R0,cepl_dev_stack_frame_ok_303
+    MOV A1,#ABI_STACK_ABORT
+    JMP A1
+cepl_dev_stack_frame_ok_303:
+    MOV A0,[A3]
+    MOV A1,A3
+    ADD A1,#4
+    MOV A1,[A1]
+    MOV R0,[A3+8]
+    ADD A3,#14
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#81
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_305
+    JMP cepl_dev_if_end_304
+cepl_dev_eq_true_305:
+    MOV R0,#0
+    LEA A1,cepl_dev_data_dev_active
+    MOV [A1],R0
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_304:
+    MOV R0,[A3+4]
+    MOV R1,#78
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_307
+    JMP cepl_dev_if_end_306
+cepl_dev_eq_true_307:
+    CALL A2,cepl_dev_fn_new_cepr
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_306:
+    MOV R0,[A3+4]
+    MOV R1,#83
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_309
+    JMP cepl_dev_if_end_308
+cepl_dev_eq_true_309:
+    CALL A2,cepl_dev_fn_select_source
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_308:
+    MOV R0,[A3+4]
+    MOV R1,#67
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_311
+    JMP cepl_dev_if_end_310
+cepl_dev_eq_true_311:
+    CALL A2,cepl_dev_fn_select_code_source
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_310:
+    MOV R0,[A3+4]
+    MOV R1,#69
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_313
+    JMP cepl_dev_if_end_312
+cepl_dev_eq_true_313:
+    CALL A2,cepl_dev_fn_edit_selected
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_312:
+    MOV R0,[A3+4]
+    MOV R1,#66
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_315
+    JMP cepl_dev_if_end_314
+cepl_dev_eq_true_315:
+    CALL A2,cepl_dev_fn_build_selected
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_314:
+    MOV R0,[A3+4]
+    MOV R1,#76
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_317
+    JMP cepl_dev_if_end_316
+cepl_dev_eq_true_317:
+    MOV R0,#0
+    CALL A2,cepl_dev_fn_load_module
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_316:
+    MOV R0,[A3+4]
+    MOV R1,#65
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_319
+    JMP cepl_dev_if_end_318
+cepl_dev_eq_true_319:
+    MOV R0,#1
+    CALL A2,cepl_dev_fn_load_module
+    JMP cepl_dev_fn_main_action_return_17
+cepl_dev_if_end_318:
+    MOV R0,[A3+4]
+    JZ R0,cepl_dev_if_end_320
+    LEA A0,cepl_dev_str_80
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_dev_abi_after_321
+    JMP A1
+cepl_dev_abi_after_321:
+cepl_dev_if_end_320:
+cepl_dev_fn_main_action_return_17:
+    MOV A2,[A3]
+    ADD A3,#8
     RET A2
 cepl_dev_fn_edit:
     ; CEPR_REQUIRES_ABI_0_10_STACK
@@ -2469,12 +3052,12 @@ cepl_dev_fn_edit:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_280
+    JZ R0,cepl_dev_stack_frame_ok_322
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_280
+    JZ R0,cepl_dev_stack_frame_ok_322
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_280:
+cepl_dev_stack_frame_ok_322:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -2497,16 +3080,16 @@ cepl_dev_stack_frame_ok_280:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_282
+    JZ R0,cepl_dev_u32_eq_zero_324
     MOV R0,#1
-    JMP cepl_dev_u32_eq_done_283
-cepl_dev_u32_eq_zero_282:
+    JMP cepl_dev_u32_eq_done_325
+cepl_dev_u32_eq_zero_324:
     MOV R0,#0
-cepl_dev_u32_eq_done_283:
-    JZ R0,cepl_dev_if_end_281
+cepl_dev_u32_eq_done_325:
+    JZ R0,cepl_dev_if_end_323
     CALL A2,cepl_dev_fn_edit_selected
-cepl_dev_if_end_281:
-cepl_dev_fn_edit_return_14:
+cepl_dev_if_end_323:
+cepl_dev_fn_edit_return_18:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -2526,12 +3109,12 @@ cepl_dev_fn_build:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_284
+    JZ R0,cepl_dev_stack_frame_ok_326
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_284
+    JZ R0,cepl_dev_stack_frame_ok_326
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_284:
+cepl_dev_stack_frame_ok_326:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -2555,16 +3138,16 @@ cepl_dev_stack_frame_ok_284:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_286
+    JZ R0,cepl_dev_u32_eq_zero_328
     MOV R0,#1
-    JMP cepl_dev_u32_eq_done_287
-cepl_dev_u32_eq_zero_286:
+    JMP cepl_dev_u32_eq_done_329
+cepl_dev_u32_eq_zero_328:
     MOV R0,#0
-cepl_dev_u32_eq_done_287:
-    JZ R0,cepl_dev_if_end_285
+cepl_dev_u32_eq_done_329:
+    JZ R0,cepl_dev_if_end_327
     CALL A2,cepl_dev_fn_build_selected
-cepl_dev_if_end_285:
-cepl_dev_fn_build_return_15:
+cepl_dev_if_end_327:
+cepl_dev_fn_build_return_19:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -2584,12 +3167,12 @@ cepl_dev_fn_load:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_288
+    JZ R0,cepl_dev_stack_frame_ok_330
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_288
+    JZ R0,cepl_dev_stack_frame_ok_330
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_288:
+cepl_dev_stack_frame_ok_330:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -2599,10 +3182,8 @@ cepl_dev_stack_frame_ok_288:
     ADD A3,#-4
     MOV [A3],A2
     MOV R0,#0
-    LEA A1,cepl_dev_data_autoload_queued
-    MOV [A1],R0
-    CALL A2,cepl_dev_fn_load_last
-cepl_dev_fn_load_return_16:
+    CALL A2,cepl_dev_fn_load_module
+cepl_dev_fn_load_return_20:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -2616,25 +3197,25 @@ cepl_dev_fn_menu_view:
     MOV [A3+8],R0
     MOV A0,A3
     ADD A0,#14
-    ADD A0,#-4
+    ADD A0,#-8
     MOV A1,A3
     ADD A1,#10
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_289
+    JZ R0,cepl_dev_stack_frame_ok_331
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_289
+    JZ R0,cepl_dev_stack_frame_ok_331
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_289:
+cepl_dev_stack_frame_ok_331:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
     MOV A1,[A1]
     MOV R0,[A3+8]
     ADD A3,#14
-    ADD A3,#-4
+    ADD A3,#-8
     MOV [A3],A2
     LEA A0,cepl_dev_data_cols
     MOV R0,[A0]
@@ -2669,21 +3250,21 @@ cepl_dev_stack_frame_ok_289:
     MOV [A1],R0
     LEA A0,cepl_dev_data_menu_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_end_290
+    JZ R0,cepl_dev_if_end_332
     MOV R0,#0
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-    JMP cepl_dev_fn_menu_view_return_17
-cepl_dev_if_end_290:
+    JMP cepl_dev_fn_menu_view_return_21
+cepl_dev_if_end_332:
     LEA A0,cepl_dev_data_settings
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_293
-    JMP cepl_dev_if_else_291
-cepl_dev_eq_true_293:
+    JZ R0,cepl_dev_eq_true_335
+    JMP cepl_dev_if_else_333
+cepl_dev_eq_true_335:
     MOV R0,#80
-    LEA A0,cepl_dev_str_85
+    LEA A0,cepl_dev_str_81
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2703,7 +3284,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#82
-    LEA A0,cepl_dev_str_86
+    LEA A0,cepl_dev_str_82
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2723,7 +3304,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#65
-    LEA A0,cepl_dev_str_87
+    LEA A0,cepl_dev_str_83
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2743,7 +3324,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#85
-    LEA A0,cepl_dev_str_88
+    LEA A0,cepl_dev_str_84
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2763,7 +3344,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#84
-    LEA A0,cepl_dev_str_89
+    LEA A0,cepl_dev_str_85
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2783,7 +3364,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#77
-    LEA A0,cepl_dev_str_90
+    LEA A0,cepl_dev_str_86
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2803,7 +3384,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#79
-    LEA A0,cepl_dev_str_91
+    LEA A0,cepl_dev_str_87
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2823,7 +3404,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#88
-    LEA A0,cepl_dev_str_92
+    LEA A0,cepl_dev_str_88
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2843,7 +3424,7 @@ cepl_dev_eq_true_293:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#81
-    LEA A0,cepl_dev_str_93
+    LEA A0,cepl_dev_str_89
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2862,10 +3443,10 @@ cepl_dev_eq_true_293:
     CALL A2,cepl_actionmenu_fn_item
     MOV A2,[A3]
     ADD A3,#12
-    JMP cepl_dev_if_end_292
-cepl_dev_if_else_291:
+    JMP cepl_dev_if_end_334
+cepl_dev_if_else_333:
     MOV R0,#78
-    LEA A0,cepl_dev_str_94
+    LEA A0,cepl_dev_str_90
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2885,7 +3466,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#83
-    LEA A0,cepl_dev_str_95
+    LEA A0,cepl_dev_str_91
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2905,7 +3486,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#67
-    LEA A0,cepl_dev_str_96
+    LEA A0,cepl_dev_str_92
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2925,7 +3506,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#69
-    LEA A0,cepl_dev_str_97
+    LEA A0,cepl_dev_str_93
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2945,7 +3526,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#66
-    LEA A0,cepl_dev_str_98
+    LEA A0,cepl_dev_str_94
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2965,7 +3546,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#68
-    LEA A0,cepl_dev_str_99
+    LEA A0,cepl_dev_str_95
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -2984,8 +3565,61 @@ cepl_dev_if_else_291:
     CALL A2,cepl_actionmenu_fn_item
     MOV A2,[A3]
     ADD A3,#12
+    MOV R0,#0
+    MOV [A3+4],R0
+    CALL A2,cepl_dev_fn_current_module
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_dev_eq_true_338
+    JMP cepl_dev_if_else_336
+cepl_dev_eq_true_338:
     MOV R0,#76
-    LEA A0,cepl_dev_str_100
+    LEA A0,cepl_dev_str_96
+    ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A0,[A2]
+    CALL A2,cepl_actionmenu_fn_item
+    MOV A2,[A3]
+    ADD A3,#12
+    JMP cepl_dev_if_end_337
+cepl_dev_if_else_336:
+    MOV R0,#76
+    LEA A0,cepl_dev_str_97
+    ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV R0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV A0,[A2]
+    CALL A2,cepl_actionmenu_fn_item
+    MOV A2,[A3]
+    ADD A3,#12
+cepl_dev_if_end_337:
+    MOV R0,#65
+    LEA A0,cepl_dev_str_98
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -3005,7 +3639,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#80
-    LEA A0,cepl_dev_str_101
+    LEA A0,cepl_dev_str_99
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -3025,7 +3659,7 @@ cepl_dev_if_else_291:
     MOV A2,[A3]
     ADD A3,#12
     MOV R0,#81
-    LEA A0,cepl_dev_str_102
+    LEA A0,cepl_dev_str_100
     ; SDK expansion: ACTIONMENU ITEM U16 STR -> VOID
     ADD A3,#-12
     MOV [A3],A2
@@ -3044,7 +3678,7 @@ cepl_dev_if_else_291:
     CALL A2,cepl_actionmenu_fn_item
     MOV A2,[A3]
     ADD A3,#12
-cepl_dev_if_end_292:
+cepl_dev_if_end_334:
     LEA A0,cepl_dev_data_row_id
     MOV R0,[A0]
     ; SDK expansion: ACTIONMENU START U16 -> U16
@@ -3063,12 +3697,12 @@ cepl_dev_if_end_292:
     MOV [A1],R0
     LEA A0,cepl_dev_data_menu_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_end_294
+    JZ R0,cepl_dev_if_end_339
     MOV R0,#0
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-    JMP cepl_dev_fn_menu_view_return_17
-cepl_dev_if_end_294:
+    JMP cepl_dev_fn_menu_view_return_21
+cepl_dev_if_end_339:
     MOV R0,#1
     MOV R1,#2
     ; SDK expansion: TERMINAL CURSOR U16 U16 -> U16
@@ -3091,7 +3725,7 @@ cepl_dev_if_end_294:
     ADD A3,#12
     LEA A1,cepl_dev_data_menu_status
     MOV [A1],R0
-    LEA A0,cepl_dev_str_103
+    LEA A0,cepl_dev_str_101
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -3128,48 +3762,7 @@ cepl_dev_if_end_294:
     ADD A3,#12
     LEA A1,cepl_dev_data_menu_status
     MOV [A1],R0
-    LEA A0,cepl_dev_data_selected
-    MOV R0,[A0]
-    MOV R1,[A0+2]
-    MOV R2,#0
-    MOV R3,#0
-    SUB R0,R2
-    SUB R1,R3
-    NAND R0,R0
-    NAND R1,R1
-    NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_297
-    MOV R0,#0
-    JMP cepl_dev_u32_eq_done_298
-cepl_dev_u32_eq_zero_297:
-    MOV R0,#1
-cepl_dev_u32_eq_done_298:
-    JZ R0,cepl_dev_if_else_295
-    LEA A0,cepl_dev_str_25
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_299
-    JMP A1
-cepl_dev_abi_after_299:
-    JMP cepl_dev_if_end_296
-cepl_dev_if_else_295:
-    LEA A0,cepl_dev_str_26
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_300
-    JMP A1
-cepl_dev_abi_after_300:
-    MOV R1,#10
-    LEA A1,cepl_dev_data_selected
-    MOV A0,[A1]
-    MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_301
-    JMP A1
-cepl_dev_abi_after_301:
-    MOV R0,#0x000A
-    MOV A1,#ABI_PUTC
-    LEA A2,cepl_dev_abi_after_302
-    JMP A1
-cepl_dev_abi_after_302:
-cepl_dev_if_end_296:
+    CALL A2,cepl_dev_fn_source_line
     MOV R0,#3
     MOV R1,#2
     ; SDK expansion: TERMINAL CURSOR U16 U16 -> U16
@@ -3215,7 +3808,7 @@ cepl_dev_if_end_296:
     ADD A3,#12
     LEA A1,cepl_dev_data_menu_status
     MOV [A1],R0
-    LEA A0,cepl_dev_str_104
+    LEA A0,cepl_dev_str_102
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -3230,7 +3823,7 @@ cepl_dev_if_end_296:
     ADD A3,#8
     LEA A1,cepl_dev_data_menu_status
     MOV [A1],R0
-    MOV R0,#17
+    MOV R0,#16
     MOV R1,#2
     ; SDK expansion: TERMINAL CURSOR U16 U16 -> U16
     ADD A3,#-12
@@ -3256,26 +3849,26 @@ cepl_dev_if_end_296:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_304
-    JMP cepl_dev_if_end_303
-cepl_dev_eq_true_304:
-    LEA A0,cepl_dev_str_105
+    JZ R0,cepl_dev_eq_true_341
+    JMP cepl_dev_if_end_340
+cepl_dev_eq_true_341:
+    LEA A0,cepl_dev_str_103
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_305
+    LEA A2,cepl_dev_abi_after_342
     JMP A1
-cepl_dev_abi_after_305:
+cepl_dev_abi_after_342:
     MOV R1,#10
     LEA A1,cepl_dev_data_lib_last
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_dev_abi_after_306
+    LEA A2,cepl_dev_abi_after_343
     JMP A1
-cepl_dev_abi_after_306:
-    LEA A0,cepl_dev_str_106
+cepl_dev_abi_after_343:
+    LEA A0,cepl_dev_str_104
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_307
+    LEA A2,cepl_dev_abi_after_344
     JMP A1
-cepl_dev_abi_after_307:
+cepl_dev_abi_after_344:
     LEA A1,cepl_dev_data_note
     MOV A0,[A1]
     ; SDK expansion: TERMINAL TEXT STR -> U16
@@ -3292,25 +3885,25 @@ cepl_dev_abi_after_307:
     ADD A3,#8
     LEA A1,cepl_dev_data_menu_status
     MOV [A1],R0
-    JMP cepl_dev_fn_menu_view_return_17
-cepl_dev_if_end_303:
+    JMP cepl_dev_fn_menu_view_return_21
+cepl_dev_if_end_340:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
     MOV R1,#68
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_310
-    JMP cepl_dev_if_else_308
-cepl_dev_eq_true_310:
+    JZ R0,cepl_dev_eq_true_346
+    JMP cepl_dev_if_end_345
+cepl_dev_eq_true_346:
     CALL A2,cepl_dev_fn_show_diagnostic
-    JMP cepl_dev_if_end_309
-cepl_dev_if_else_308:
+    JMP cepl_dev_fn_menu_view_return_21
+cepl_dev_if_end_345:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
     MOV R1,#66
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_312
-    JMP cepl_dev_if_end_311
-cepl_dev_eq_true_312:
+    JZ R0,cepl_dev_eq_true_348
+    JMP cepl_dev_if_end_347
+cepl_dev_eq_true_348:
     LEA A0,cepl_dev_data_selected
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -3321,29 +3914,27 @@ cepl_dev_eq_true_312:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_dev_u32_eq_zero_314
+    JZ R0,cepl_dev_u32_eq_zero_350
     MOV R0,#1
-    JMP cepl_dev_u32_eq_done_315
-cepl_dev_u32_eq_zero_314:
+    JMP cepl_dev_u32_eq_done_351
+cepl_dev_u32_eq_zero_350:
     MOV R0,#0
-cepl_dev_u32_eq_done_315:
-    JZ R0,cepl_dev_if_end_313
+cepl_dev_u32_eq_done_351:
+    JZ R0,cepl_dev_if_end_349
     LEA A0,cepl_dev_data_last_build_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_eq_zero_true_318
-    JMP cepl_dev_if_else_316
-cepl_dev_eq_zero_true_318:
-    CALL A2,cepl_dev_fn_result_line
-    JMP cepl_dev_if_end_317
-cepl_dev_if_else_316:
-    LEA A0,cepl_dev_str_107
+    JZ R0,cepl_dev_if_end_352
+    CALL A2,cepl_dev_fn_show_diagnostic
+    JMP cepl_dev_fn_menu_view_return_21
+cepl_dev_if_end_352:
+    LEA A0,cepl_dev_str_59
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_319
+    LEA A2,cepl_dev_abi_after_353
     JMP A1
-cepl_dev_abi_after_319:
-cepl_dev_if_end_317:
-cepl_dev_if_end_313:
-cepl_dev_if_end_311:
+cepl_dev_abi_after_353:
+cepl_dev_if_end_349:
+cepl_dev_if_end_347:
+    CALL A2,cepl_dev_fn_result_line
     LEA A1,cepl_dev_data_note
     MOV A0,[A1]
     ; SDK expansion: TERMINAL TEXT STR -> U16
@@ -3360,10 +3951,9 @@ cepl_dev_if_end_311:
     ADD A3,#8
     LEA A1,cepl_dev_data_menu_status
     MOV [A1],R0
-cepl_dev_if_end_309:
-cepl_dev_fn_menu_view_return_17:
+cepl_dev_fn_menu_view_return_21:
     MOV A2,[A3]
-    ADD A3,#4
+    ADD A3,#8
     RET A2
 cepl_dev_fn_run:
     ; CEPR_REQUIRES_ABI_0_10_STACK
@@ -3381,12 +3971,12 @@ cepl_dev_fn_run:
     MOV [A1],A0
     MOV R0,[A3+12]
     ADD R0,#-0x017E
-    JZ R0,cepl_dev_stack_frame_ok_320
+    JZ R0,cepl_dev_stack_frame_ok_354
     ADD R0,#-1
-    JZ R0,cepl_dev_stack_frame_ok_320
+    JZ R0,cepl_dev_stack_frame_ok_354
     MOV A1,#ABI_STACK_ABORT
     JMP A1
-cepl_dev_stack_frame_ok_320:
+cepl_dev_stack_frame_ok_354:
     MOV A0,[A3]
     MOV A1,A3
     ADD A1,#4
@@ -3402,9 +3992,6 @@ cepl_dev_stack_frame_ok_320:
     MOV A0,#0
     LEA A1,cepl_dev_data_selected
     MOV [A1],A0
-    MOV R0,#0
-    LEA A1,cepl_dev_data_autoload_queued
-    MOV [A1],R0
     MOV R0,#1
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
@@ -3414,7 +4001,7 @@ cepl_dev_stack_frame_ok_320:
     MOV R0,#0
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-    LEA A0,cepl_dev_str_108
+    LEA A0,cepl_dev_str_105
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
     ; SDK expansion: TERMINAL FORGET  -> VOID
@@ -3433,14 +4020,14 @@ cepl_dev_stack_frame_ok_320:
     MOV [A1],R0
     LEA A0,cepl_dev_data_menu_status
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_end_321
-    LEA A0,cepl_dev_str_109
+    JZ R0,cepl_dev_if_end_355
+    LEA A0,cepl_dev_str_106
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_322
+    LEA A2,cepl_dev_abi_after_356
     JMP A1
-cepl_dev_abi_after_322:
-    JMP cepl_dev_fn_run_return_18
-cepl_dev_if_end_321:
+cepl_dev_abi_after_356:
+    JMP cepl_dev_fn_run_return_22
+cepl_dev_if_end_355:
     ; SDK expansion: TERMINAL COLUMNS  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -3461,26 +4048,26 @@ cepl_dev_if_end_321:
     MOV R0,[A0]
     MOV R1,#64
     LT R0,R1
-    JZ R0,cepl_dev_if_end_323
+    JZ R0,cepl_dev_if_end_357
     CALL A2,cepl_dev_fn_run_legacy
-    JMP cepl_dev_fn_run_return_18
-cepl_dev_if_end_323:
+    JMP cepl_dev_fn_run_return_22
+cepl_dev_if_end_357:
     LEA A0,cepl_dev_data_rows
     MOV R0,[A0]
     MOV R1,#22
     LT R0,R1
-    JZ R0,cepl_dev_if_end_324
+    JZ R0,cepl_dev_if_end_358
     CALL A2,cepl_dev_fn_run_legacy
-    JMP cepl_dev_fn_run_return_18
-cepl_dev_if_end_324:
-cepl_dev_while_begin_325:
+    JMP cepl_dev_fn_run_return_22
+cepl_dev_if_end_358:
+cepl_dev_while_begin_359:
     LEA A0,cepl_dev_data_dev_active
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_327
-    JMP cepl_dev_while_end_326
-cepl_dev_eq_true_327:
+    JZ R0,cepl_dev_eq_true_361
+    JMP cepl_dev_while_end_360
+cepl_dev_eq_true_361:
     ; SDK expansion: INPUT RESET  -> VOID
     ADD A3,#-4
     MOV [A3],A2
@@ -3493,19 +4080,19 @@ cepl_dev_eq_true_327:
     MOV [A1],R0
     LEA A0,cepl_dev_data_dev_active
     MOV R0,[A0]
-    JZ R0,cepl_dev_eq_zero_true_329
-    JMP cepl_dev_if_end_328
-cepl_dev_eq_zero_true_329:
+    JZ R0,cepl_dev_eq_zero_true_363
+    JMP cepl_dev_if_end_362
+cepl_dev_eq_zero_true_363:
     MOV R0,#257
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-cepl_dev_if_end_328:
-cepl_dev_while_begin_330:
+cepl_dev_if_end_362:
+cepl_dev_while_begin_364:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
-    JZ R0,cepl_dev_eq_zero_true_332
-    JMP cepl_dev_while_end_331
-cepl_dev_eq_zero_true_332:
+    JZ R0,cepl_dev_eq_zero_true_366
+    JMP cepl_dev_while_end_365
+cepl_dev_eq_zero_true_366:
     MOV R0,#255
     LEA A0,cepl_dev_array_events
     ; SDK expansion: TERMINAL POLL_UI U32 U16 -> U16
@@ -3532,25 +4119,25 @@ cepl_dev_eq_zero_true_332:
     MOV R0,[A0]
     MOV R1,#256
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_335
-    JMP cepl_dev_if_else_333
-cepl_dev_eq_true_335:
+    JZ R0,cepl_dev_eq_true_369
+    JMP cepl_dev_if_else_367
+cepl_dev_eq_true_369:
     MOV R2,#255
     MOV R3,#255
     LT R3,R2
-    JZ R3,cepl_dev_event_bounded_336
+    JZ R3,cepl_dev_event_bounded_370
     MOV R0,#0
     MOV R1,#0
     MOV R3,#0
     MOV R2,#1
-    JMP cepl_dev_event_done_337
-cepl_dev_event_bounded_336:
+    JMP cepl_dev_event_done_371
+cepl_dev_event_bounded_370:
     LEA A0,cepl_dev_array_events
     MOV A1,#ABI_EVENT_NEXT
-    LEA A2,cepl_dev_abi_after_338
+    LEA A2,cepl_dev_abi_after_372
     JMP A1
-cepl_dev_abi_after_338:
-cepl_dev_event_done_337:
+cepl_dev_abi_after_372:
+cepl_dev_event_done_371:
     LEA A1,cepl_dev_data_ep
     MOV [A1],R0
     LEA A1,cepl_dev_data_op
@@ -3559,8 +4146,8 @@ cepl_dev_event_done_337:
     MOV [A1],R3
     LEA A1,cepl_dev_data_io
     MOV [A1],R2
-    JMP cepl_dev_if_end_334
-cepl_dev_if_else_333:
+    JMP cepl_dev_if_end_368
+cepl_dev_if_else_367:
     MOV R0,#0
     LEA A1,cepl_dev_data_io
     MOV [A1],R0
@@ -3580,33 +4167,33 @@ cepl_dev_if_else_333:
     ADD A3,#4
     LEA A1,cepl_dev_data_op
     MOV [A1],R0
-cepl_dev_if_end_334:
+cepl_dev_if_end_368:
     LEA A0,cepl_dev_data_io
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_else_339
+    JZ R0,cepl_dev_if_else_373
     MOV R0,#257
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-    JMP cepl_dev_if_end_340
-cepl_dev_if_else_339:
+    JMP cepl_dev_if_end_374
+cepl_dev_if_else_373:
     LEA A0,cepl_dev_data_ep
     MOV R0,[A0]
-    JZ R0,cepl_dev_eq_zero_true_343
-    JMP cepl_dev_if_else_341
-cepl_dev_eq_zero_true_343:
+    JZ R0,cepl_dev_eq_zero_true_377
+    JMP cepl_dev_if_else_375
+cepl_dev_eq_zero_true_377:
     LEA A0,cepl_dev_data_op
     MOV R0,[A0]
     MOV R1,#3
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_345
-    JMP cepl_dev_if_end_344
-cepl_dev_eq_true_345:
+    JZ R0,cepl_dev_eq_true_379
+    JMP cepl_dev_if_end_378
+cepl_dev_eq_true_379:
     MOV R0,#257
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-cepl_dev_if_end_344:
-    JMP cepl_dev_if_end_342
-cepl_dev_if_else_341:
+cepl_dev_if_end_378:
+    JMP cepl_dev_if_end_376
+cepl_dev_if_else_375:
     MOV R0,#2
     LEA A1,cepl_dev_data_ep
     MOV R1,[A1]
@@ -3614,7 +4201,7 @@ cepl_dev_if_else_341:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_346
+    JZ R0,cepl_dev_if_end_380
     LEA A0,cepl_dev_data_ep
     MOV R0,[A0]
     LEA A0,cepl_dev_data_op
@@ -3656,9 +4243,9 @@ cepl_dev_if_else_341:
     MOV [A1],R0
     LEA A0,cepl_dev_data_io
     MOV R0,[A0]
-    JZ R0,cepl_dev_eq_zero_true_348
-    JMP cepl_dev_if_end_347
-cepl_dev_eq_zero_true_348:
+    JZ R0,cepl_dev_eq_zero_true_382
+    JMP cepl_dev_if_end_381
+cepl_dev_eq_zero_true_382:
     ; SDK expansion: ACTIONMENU STEP  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -3667,12 +4254,12 @@ cepl_dev_eq_zero_true_348:
     ADD A3,#4
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-cepl_dev_if_end_347:
-cepl_dev_if_end_346:
-cepl_dev_if_end_342:
-cepl_dev_if_end_340:
-    JMP cepl_dev_while_begin_330
-cepl_dev_while_end_331:
+cepl_dev_if_end_381:
+cepl_dev_if_end_380:
+cepl_dev_if_end_376:
+cepl_dev_if_end_374:
+    JMP cepl_dev_while_begin_364
+cepl_dev_while_end_365:
     ; SDK expansion: ACTIONMENU INDEX  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -3691,11 +4278,11 @@ cepl_dev_while_end_331:
     MOV [A1],R0
     LEA A0,cepl_dev_data_io
     MOV R0,[A0]
-    JZ R0,cepl_dev_if_end_349
+    JZ R0,cepl_dev_if_end_383
     MOV R0,#257
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-cepl_dev_if_end_349:
+cepl_dev_if_end_383:
     ; SDK expansion: INPUT RESET  -> VOID
     ADD A3,#-4
     MOV [A3],A2
@@ -3724,62 +4311,48 @@ cepl_dev_if_end_349:
     ADD A3,#12
     LEA A1,cepl_dev_data_io
     MOV [A1],R0
-    LEA A0,cepl_dev_str_108
+    LEA A0,cepl_dev_str_105
     LEA A1,cepl_dev_data_note
     MOV [A1],A0
     LEA A0,cepl_dev_data_settings
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_352
-    JMP cepl_dev_if_else_350
-cepl_dev_eq_true_352:
+    JZ R0,cepl_dev_eq_true_386
+    JMP cepl_dev_if_else_384
+cepl_dev_eq_true_386:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
     MOV R1,#256
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_354
-    JMP cepl_dev_if_end_353
-cepl_dev_eq_true_354:
+    JZ R0,cepl_dev_eq_true_388
+    JMP cepl_dev_if_end_387
+cepl_dev_eq_true_388:
     MOV R0,#81
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-cepl_dev_if_end_353:
+cepl_dev_if_end_387:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
     MOV R1,#257
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_357
-    JMP cepl_dev_if_else_355
-cepl_dev_eq_true_357:
+    JZ R0,cepl_dev_eq_true_391
+    JMP cepl_dev_if_else_389
+cepl_dev_eq_true_391:
     MOV R0,#0
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-    JMP cepl_dev_if_end_356
-cepl_dev_if_else_355:
+    JMP cepl_dev_if_end_390
+cepl_dev_if_else_389:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
     CALL A2,cepl_dev_fn_setup_action
     MOV R0,#0
     LEA A1,cepl_dev_data_cmd
     MOV [A1],R0
-cepl_dev_if_end_356:
-    JMP cepl_dev_if_end_351
-cepl_dev_if_else_350:
-    LEA A0,cepl_dev_data_cmd
-    MOV R0,[A0]
-    MOV R1,#80
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_359
-    JMP cepl_dev_if_end_358
-cepl_dev_eq_true_359:
-    MOV R0,#1
-    LEA A1,cepl_dev_data_settings
-    MOV [A1],R0
-    MOV R0,#0
-    LEA A1,cepl_dev_data_row_id
-    MOV [A1],R0
-cepl_dev_if_end_358:
+cepl_dev_if_end_390:
+    JMP cepl_dev_if_end_385
+cepl_dev_if_else_384:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
     MOV R1,#256
@@ -3787,79 +4360,41 @@ cepl_dev_if_end_358:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_dev_if_end_360
+    JZ R0,cepl_dev_if_else_392
     MOV R0,#0
     LEA A1,cepl_dev_data_dev_active
     MOV [A1],R0
-cepl_dev_if_end_360:
+    JMP cepl_dev_if_end_393
+cepl_dev_if_else_392:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
-    MOV R1,#81
+    MOV R1,#80
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_362
-    JMP cepl_dev_if_end_361
-cepl_dev_eq_true_362:
-    MOV R0,#0
-    LEA A1,cepl_dev_data_dev_active
+    JZ R0,cepl_dev_eq_true_396
+    JMP cepl_dev_if_else_394
+cepl_dev_eq_true_396:
+    MOV R0,#1
+    LEA A1,cepl_dev_data_settings
     MOV [A1],R0
-cepl_dev_if_end_361:
+    MOV R0,#0
+    LEA A1,cepl_dev_data_row_id
+    MOV [A1],R0
+    JMP cepl_dev_if_end_395
+cepl_dev_if_else_394:
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
-    MOV R1,#78
+    MOV R1,#68
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_364
-    JMP cepl_dev_if_end_363
-cepl_dev_eq_true_364:
-    CALL A2,cepl_dev_fn_new_cepr
-cepl_dev_if_end_363:
+    JZ R0,cepl_dev_if_end_397
     LEA A0,cepl_dev_data_cmd
     MOV R0,[A0]
-    MOV R1,#83
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_366
-    JMP cepl_dev_if_end_365
-cepl_dev_eq_true_366:
-    CALL A2,cepl_dev_fn_select_source
-cepl_dev_if_end_365:
-    LEA A0,cepl_dev_data_cmd
-    MOV R0,[A0]
-    MOV R1,#67
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_368
-    JMP cepl_dev_if_end_367
-cepl_dev_eq_true_368:
-    CALL A2,cepl_dev_fn_select_code_source
-cepl_dev_if_end_367:
-    LEA A0,cepl_dev_data_cmd
-    MOV R0,[A0]
-    MOV R1,#69
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_370
-    JMP cepl_dev_if_end_369
-cepl_dev_eq_true_370:
-    CALL A2,cepl_dev_fn_edit_selected
-cepl_dev_if_end_369:
-    LEA A0,cepl_dev_data_cmd
-    MOV R0,[A0]
-    MOV R1,#66
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_372
-    JMP cepl_dev_if_end_371
-cepl_dev_eq_true_372:
-    CALL A2,cepl_dev_fn_build_selected
-cepl_dev_if_end_371:
-    LEA A0,cepl_dev_data_cmd
-    MOV R0,[A0]
-    MOV R1,#76
-    SUB R0,R1
-    JZ R0,cepl_dev_eq_true_374
-    JMP cepl_dev_if_end_373
-cepl_dev_eq_true_374:
-    CALL A2,cepl_dev_fn_load_last
-cepl_dev_if_end_373:
-cepl_dev_if_end_351:
-    JMP cepl_dev_while_begin_325
-cepl_dev_while_end_326:
+    CALL A2,cepl_dev_fn_main_action
+cepl_dev_if_end_397:
+cepl_dev_if_end_395:
+cepl_dev_if_end_393:
+cepl_dev_if_end_385:
+    JMP cepl_dev_while_begin_359
+cepl_dev_while_end_360:
     ; SDK expansion: TERMINAL CLEAR  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -3894,21 +4429,21 @@ cepl_dev_while_end_326:
     MOV R0,[A0]
     MOV R1,#257
     SUB R0,R1
-    JZ R0,cepl_dev_eq_true_376
-    JMP cepl_dev_if_end_375
-cepl_dev_eq_true_376:
-    LEA A0,cepl_dev_str_110
+    JZ R0,cepl_dev_eq_true_399
+    JMP cepl_dev_if_end_398
+cepl_dev_eq_true_399:
+    LEA A0,cepl_dev_str_107
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_377
+    LEA A2,cepl_dev_abi_after_400
     JMP A1
-cepl_dev_abi_after_377:
-cepl_dev_if_end_375:
-    LEA A0,cepl_dev_str_84
+cepl_dev_abi_after_400:
+cepl_dev_if_end_398:
+    LEA A0,cepl_dev_str_79
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_dev_abi_after_378
+    LEA A2,cepl_dev_abi_after_401
     JMP A1
-cepl_dev_abi_after_378:
-cepl_dev_fn_run_return_18:
+cepl_dev_abi_after_401:
+cepl_dev_fn_run_return_22:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -4045,99 +4580,96 @@ cepl_dev_str_14: .byte 0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x75,0x6E,0x63,0x
 cepl_dev_str_15: .byte 0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x61,0x70,0x70,0x6C,0x69,0x63,0x61,0x74,0x69,0x6F,0x6E,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x2D,0x63,0x70,0x6C,0x22,0x00
 cepl_dev_str_16: .byte 0x44,0x75,0x70,0x6C,0x69,0x63,0x61,0x74,0x65,0x20,0x49,0x44,0x20,0x6F,0x72,0x20,0x36,0x30,0x20,0x70,0x61,0x63,0x6B,0x61,0x67,0x65,0x73,0x20,0x61,0x6C,0x72,0x65,0x61,0x64,0x79,0x20,0x61,0x74,0x74,0x61,0x63,0x68,0x65,0x64,0x2E,0x00
 cepl_dev_str_17: .byte 0x4E,0x6F,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x20,0x61,0x64,0x64,0x65,0x64,0x2E,0x20,0x42,0x75,0x69,0x6C,0x64,0x20,0x61,0x20,0x4C,0x49,0x42,0x52,0x41,0x52,0x59,0x20,0x6F,0x72,0x20,0x69,0x6D,0x70,0x6F,0x72,0x74,0x20,0x2E,0x63,0x70,0x6C,0x2E,0x6A,0x73,0x6F,0x6E,0x2E,0x00
-cepl_dev_str_18: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x4F,0x4B,0x2C,0x20,0x49,0x44,0x20,0x00
-cepl_dev_str_19: .byte 0x2C,0x20,0x62,0x79,0x74,0x65,0x73,0x20,0x00
-cepl_dev_str_20: .byte 0x20,0x20,0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x43,0x50,0x4D,0x35,0x20,0x62,0x69,0x6E,0x61,0x72,0x79,0x0A,0x00
-cepl_dev_str_21: .byte 0x20,0x20,0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x43,0x50,0x4D,0x36,0x20,0x62,0x69,0x6E,0x61,0x72,0x79,0x0A,0x00
-cepl_dev_str_22: .byte 0x50,0x20,0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x61,0x6E,0x64,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x6F,0x70,0x74,0x69,0x6F,0x6E,0x73,0x0A,0x00
-cepl_dev_str_23: .byte 0x44,0x45,0x56,0x20,0x30,0x2E,0x38,0x2E,0x30,0x20,0x52,0x43,0x31,0x20,0x2D,0x20,0x4E,0x61,0x74,0x69,0x76,0x65,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x77,0x6F,0x72,0x6B,0x73,0x70,0x61,0x63,0x65,0x0A,0x00
-cepl_dev_str_24: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x00
-cepl_dev_str_25: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x0A,0x00
-cepl_dev_str_26: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x49,0x44,0x20,0x00
+cepl_dev_str_18: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x0A,0x00
+cepl_dev_str_19: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x49,0x44,0x20,0x00
+cepl_dev_str_20: .byte 0x20,0x20,0x00
+cepl_dev_str_21: .byte 0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x23,0x00
+cepl_dev_str_22: .byte 0x4C,0x61,0x73,0x74,0x20,0x6F,0x75,0x74,0x70,0x75,0x74,0x20,0x23,0x00
+cepl_dev_str_23: .byte 0x20,0x66,0x72,0x6F,0x6D,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x23,0x00
+cepl_dev_str_24: .byte 0x20,0x42,0x0A,0x00
+cepl_dev_str_25: .byte 0x50,0x20,0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x61,0x6E,0x64,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x6F,0x70,0x74,0x69,0x6F,0x6E,0x73,0x0A,0x00
+cepl_dev_str_26: .byte 0x44,0x45,0x56,0x20,0x30,0x2E,0x39,0x2E,0x30,0x20,0x52,0x43,0x31,0x20,0x2D,0x20,0x4E,0x61,0x74,0x69,0x76,0x65,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x77,0x6F,0x72,0x6B,0x73,0x70,0x61,0x63,0x65,0x0A,0x00
 cepl_dev_str_27: .byte 0x4E,0x20,0x4E,0x65,0x77,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x0A,0x00
 cepl_dev_str_28: .byte 0x53,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x74,0x65,0x78,0x74,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x0A,0x00
 cepl_dev_str_29: .byte 0x43,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x0A,0x00
 cepl_dev_str_30: .byte 0x45,0x20,0x45,0x64,0x69,0x74,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x0A,0x00
 cepl_dev_str_31: .byte 0x42,0x20,0x42,0x75,0x69,0x6C,0x64,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x0A,0x00
 cepl_dev_str_32: .byte 0x44,0x20,0x53,0x68,0x6F,0x77,0x20,0x6C,0x61,0x73,0x74,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x64,0x69,0x61,0x67,0x6E,0x6F,0x73,0x74,0x69,0x63,0x0A,0x00
-cepl_dev_str_33: .byte 0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x6C,0x61,0x73,0x74,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x28,0x72,0x65,0x74,0x75,0x72,0x6E,0x20,0x74,0x6F,0x20,0x53,0x68,0x65,0x6C,0x6C,0x29,0x0A,0x00
-cepl_dev_str_34: .byte 0x51,0x20,0x51,0x75,0x69,0x74,0x0A,0x00
-cepl_dev_str_35: .byte 0x43,0x68,0x6F,0x69,0x63,0x65,0x3A,0x0A,0x00
-cepl_dev_str_36: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x74,0x65,0x78,0x74,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x2E,0x20,0x55,0x73,0x65,0x20,0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x4E,0x45,0x57,0x2E,0x00
-cepl_dev_str_37: .byte 0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x74,0x65,0x78,0x74,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x22,0x00
-cepl_dev_str_38: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x2E,0x20,0x55,0x73,0x65,0x20,0x4E,0x20,0x74,0x6F,0x20,0x63,0x72,0x65,0x61,0x74,0x65,0x20,0x6F,0x6E,0x65,0x2E,0x00
-cepl_dev_str_39: .byte 0x45,0x20,0x45,0x64,0x69,0x74,0x20,0x20,0x20,0x20,0x42,0x20,0x42,0x75,0x69,0x6C,0x64,0x00
-cepl_dev_str_40: .byte 0x44,0x45,0x56,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x6F,0x72,0x20,0x65,0x72,0x72,0x6F,0x72,0x00
-cepl_dev_str_41: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x69,0x6F,0x6E,0x20,0x63,0x61,0x6E,0x63,0x65,0x6C,0x6C,0x65,0x64,0x00
-cepl_dev_str_42: .byte 0x74,0x65,0x78,0x74,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x00
-cepl_dev_str_43: .byte 0x44,0x45,0x56,0x3A,0x20,0x65,0x64,0x69,0x74,0x6F,0x72,0x20,0x65,0x72,0x72,0x6F,0x72,0x00
-cepl_dev_str_44: .byte 0x44,0x45,0x56,0x3A,0x20,0x65,0x64,0x69,0x74,0x6F,0x72,0x20,0x65,0x72,0x72,0x6F,0x72,0x0A,0x00
-cepl_dev_str_45: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x6E,0x65,0x77,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x00
-cepl_dev_str_46: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x6E,0x65,0x77,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x0A,0x00
-cepl_dev_str_47: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x3B,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x20,0x66,0x69,0x72,0x73,0x74,0x00
-cepl_dev_str_48: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x3B,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x20,0x66,0x69,0x72,0x73,0x74,0x0A,0x00
-cepl_dev_str_49: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x00
-cepl_dev_str_50: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x0A,0x00
-cepl_dev_str_51: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x75,0x6E,0x63,0x68,0x61,0x6E,0x67,0x65,0x64,0x00
-cepl_dev_str_52: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x75,0x6E,0x63,0x68,0x61,0x6E,0x67,0x65,0x64,0x0A,0x00
-cepl_dev_str_53: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x6E,0x73,0x61,0x76,0x65,0x64,0x20,0x63,0x68,0x61,0x6E,0x67,0x65,0x73,0x20,0x64,0x69,0x73,0x63,0x61,0x72,0x64,0x65,0x64,0x3B,0x20,0x6C,0x61,0x73,0x74,0x20,0x70,0x75,0x62,0x6C,0x69,0x73,0x68,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x00
-cepl_dev_str_54: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x6E,0x73,0x61,0x76,0x65,0x64,0x20,0x63,0x68,0x61,0x6E,0x67,0x65,0x73,0x20,0x64,0x69,0x73,0x63,0x61,0x72,0x64,0x65,0x64,0x3B,0x20,0x6C,0x61,0x73,0x74,0x20,0x70,0x75,0x62,0x6C,0x69,0x73,0x68,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x0A,0x00
-cepl_dev_str_55: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x20,0x61,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x66,0x69,0x72,0x73,0x74,0x20,0x28,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x29,0x00
-cepl_dev_str_56: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x20,0x61,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x66,0x69,0x72,0x73,0x74,0x20,0x28,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x29,0x0A,0x00
-cepl_dev_str_57: .byte 0x44,0x45,0x56,0x3A,0x20,0x63,0x6F,0x6D,0x70,0x69,0x6C,0x69,0x6E,0x67,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x74,0x68,0x72,0x6F,0x75,0x67,0x68,0x20,0x4C,0x49,0x4E,0x4B,0x2E,0x2E,0x2E,0x0A,0x00
-cepl_dev_str_58: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x46,0x41,0x49,0x4C,0x45,0x44,0x20,0x28,0x73,0x74,0x61,0x74,0x75,0x73,0x20,0x00
-cepl_dev_str_59: .byte 0x29,0x3A,0x20,0x00
-cepl_dev_str_60: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x64,0x69,0x61,0x67,0x6E,0x6F,0x73,0x74,0x69,0x63,0x0A,0x00
-cepl_dev_str_61: .byte 0x44,0x45,0x56,0x3A,0x20,0x6C,0x61,0x73,0x74,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x73,0x74,0x61,0x74,0x75,0x73,0x20,0x00
-cepl_dev_str_62: .byte 0x44,0x45,0x56,0x3A,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x45,0x20,0x74,0x6F,0x20,0x63,0x6F,0x72,0x72,0x65,0x63,0x74,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x2C,0x20,0x74,0x68,0x65,0x6E,0x20,0x42,0x20,0x74,0x6F,0x20,0x72,0x65,0x62,0x75,0x69,0x6C,0x64,0x0A,0x00
-cepl_dev_str_63: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x73,0x75,0x63,0x63,0x65,0x73,0x73,0x66,0x75,0x6C,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x74,0x6F,0x20,0x6C,0x6F,0x61,0x64,0x00
-cepl_dev_str_64: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x73,0x75,0x63,0x63,0x65,0x73,0x73,0x66,0x75,0x6C,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x74,0x6F,0x20,0x6C,0x6F,0x61,0x64,0x0A,0x00
-cepl_dev_str_65: .byte 0x4F,0x6E,0x6C,0x79,0x20,0x43,0x50,0x4D,0x35,0x2F,0x36,0x20,0x63,0x61,0x6E,0x20,0x75,0x73,0x65,0x20,0x4C,0x2E,0x20,0x45,0x78,0x70,0x6F,0x72,0x74,0x20,0x6F,0x74,0x68,0x65,0x72,0x20,0x70,0x72,0x6F,0x64,0x75,0x63,0x74,0x73,0x20,0x69,0x6E,0x20,0x74,0x68,0x65,0x20,0x63,0x6C,0x69,0x65,0x6E,0x74,0x2E,0x00
-cepl_dev_str_66: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x73,0x20,0x43,0x50,0x4D,0x35,0x2F,0x36,0x2E,0x0A,0x00
+cepl_dev_str_33: .byte 0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x63,0x75,0x72,0x72,0x65,0x6E,0x74,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x6F,0x72,0x20,0x63,0x68,0x6F,0x6F,0x73,0x65,0x20,0x66,0x72,0x6F,0x6D,0x20,0x61,0x72,0x63,0x68,0x69,0x76,0x65,0x0A,0x00
+cepl_dev_str_34: .byte 0x41,0x20,0x4C,0x6F,0x61,0x64,0x20,0x61,0x72,0x63,0x68,0x69,0x76,0x65,0x64,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x28,0x43,0x50,0x4D,0x35,0x2F,0x36,0x29,0x0A,0x00
+cepl_dev_str_35: .byte 0x51,0x20,0x51,0x75,0x69,0x74,0x0A,0x00
+cepl_dev_str_36: .byte 0x43,0x68,0x6F,0x69,0x63,0x65,0x3A,0x0A,0x00
+cepl_dev_str_37: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x74,0x65,0x78,0x74,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x2E,0x20,0x55,0x73,0x65,0x20,0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x4E,0x45,0x57,0x2E,0x00
+cepl_dev_str_38: .byte 0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x74,0x65,0x78,0x74,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x22,0x00
+cepl_dev_str_39: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x2E,0x20,0x55,0x73,0x65,0x20,0x4E,0x20,0x74,0x6F,0x20,0x63,0x72,0x65,0x61,0x74,0x65,0x20,0x6F,0x6E,0x65,0x2E,0x00
+cepl_dev_str_40: .byte 0x45,0x20,0x45,0x64,0x69,0x74,0x20,0x20,0x20,0x20,0x42,0x20,0x42,0x75,0x69,0x6C,0x64,0x00
+cepl_dev_str_41: .byte 0x44,0x45,0x56,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x6F,0x72,0x20,0x65,0x72,0x72,0x6F,0x72,0x00
+cepl_dev_str_42: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x69,0x6F,0x6E,0x20,0x63,0x61,0x6E,0x63,0x65,0x6C,0x6C,0x65,0x64,0x00
+cepl_dev_str_43: .byte 0x74,0x65,0x78,0x74,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x00
+cepl_dev_str_44: .byte 0x44,0x45,0x56,0x3A,0x20,0x65,0x64,0x69,0x74,0x6F,0x72,0x20,0x65,0x72,0x72,0x6F,0x72,0x00
+cepl_dev_str_45: .byte 0x44,0x45,0x56,0x3A,0x20,0x65,0x64,0x69,0x74,0x6F,0x72,0x20,0x65,0x72,0x72,0x6F,0x72,0x0A,0x00
+cepl_dev_str_46: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x6E,0x65,0x77,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x00
+cepl_dev_str_47: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x6E,0x65,0x77,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x0A,0x00
+cepl_dev_str_48: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x3B,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x20,0x66,0x69,0x72,0x73,0x74,0x00
+cepl_dev_str_49: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x3B,0x20,0x70,0x72,0x65,0x73,0x73,0x20,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x20,0x66,0x69,0x72,0x73,0x74,0x0A,0x00
+cepl_dev_str_50: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x00
+cepl_dev_str_51: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x73,0x61,0x76,0x65,0x64,0x0A,0x00
+cepl_dev_str_52: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x75,0x6E,0x63,0x68,0x61,0x6E,0x67,0x65,0x64,0x00
+cepl_dev_str_53: .byte 0x44,0x45,0x56,0x3A,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x20,0x75,0x6E,0x63,0x68,0x61,0x6E,0x67,0x65,0x64,0x0A,0x00
+cepl_dev_str_54: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x6E,0x73,0x61,0x76,0x65,0x64,0x20,0x63,0x68,0x61,0x6E,0x67,0x65,0x73,0x20,0x64,0x69,0x73,0x63,0x61,0x72,0x64,0x65,0x64,0x3B,0x20,0x6C,0x61,0x73,0x74,0x20,0x70,0x75,0x62,0x6C,0x69,0x73,0x68,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x00
+cepl_dev_str_55: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x6E,0x73,0x61,0x76,0x65,0x64,0x20,0x63,0x68,0x61,0x6E,0x67,0x65,0x73,0x20,0x64,0x69,0x73,0x63,0x61,0x72,0x64,0x65,0x64,0x3B,0x20,0x6C,0x61,0x73,0x74,0x20,0x70,0x75,0x62,0x6C,0x69,0x73,0x68,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x0A,0x00
+cepl_dev_str_56: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x20,0x61,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x66,0x69,0x72,0x73,0x74,0x20,0x28,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x29,0x00
+cepl_dev_str_57: .byte 0x44,0x45,0x56,0x3A,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x20,0x61,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x66,0x69,0x72,0x73,0x74,0x20,0x28,0x4E,0x2C,0x20,0x53,0x20,0x6F,0x72,0x20,0x43,0x29,0x0A,0x00
+cepl_dev_str_58: .byte 0x44,0x45,0x56,0x3A,0x20,0x63,0x6F,0x6D,0x70,0x69,0x6C,0x69,0x6E,0x67,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x74,0x68,0x72,0x6F,0x75,0x67,0x68,0x20,0x4C,0x49,0x4E,0x4B,0x2E,0x2E,0x2E,0x0A,0x00
+cepl_dev_str_59: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x4F,0x4B,0x0A,0x00
+cepl_dev_str_60: .byte 0x44,0x45,0x56,0x3A,0x20,0x6E,0x6F,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x64,0x69,0x61,0x67,0x6E,0x6F,0x73,0x74,0x69,0x63,0x0A,0x00
+cepl_dev_str_61: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x46,0x41,0x49,0x4C,0x45,0x44,0x20,0x66,0x6F,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x23,0x00
+cepl_dev_str_62: .byte 0x20,0x20,0x73,0x74,0x61,0x74,0x75,0x73,0x20,0x00
+cepl_dev_str_63: .byte 0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x61,0x70,0x70,0x6C,0x69,0x63,0x61,0x74,0x69,0x6F,0x6E,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x2D,0x63,0x70,0x6D,0x35,0x22,0x20,0x4F,0x52,0x20,0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x61,0x70,0x70,0x6C,0x69,0x63,0x61,0x74,0x69,0x6F,0x6E,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x2D,0x63,0x70,0x6D,0x36,0x22,0x00
+cepl_dev_str_64: .byte 0x44,0x45,0x56,0x3A,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x6F,0x72,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x00
+cepl_dev_str_65: .byte 0x44,0x45,0x56,0x3A,0x20,0x6C,0x6F,0x61,0x64,0x20,0x63,0x61,0x6E,0x63,0x65,0x6C,0x6C,0x65,0x64,0x00
+cepl_dev_str_66: .byte 0x4E,0x6F,0x20,0x43,0x50,0x4D,0x35,0x2F,0x36,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x73,0x2E,0x20,0x42,0x75,0x69,0x6C,0x64,0x20,0x61,0x20,0x70,0x72,0x6F,0x67,0x72,0x61,0x6D,0x20,0x77,0x69,0x74,0x68,0x20,0x42,0x20,0x61,0x6E,0x64,0x20,0x41,0x75,0x74,0x6F,0x2E,0x00
 cepl_dev_str_67: .byte 0x44,0x45,0x56,0x3A,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x69,0x6E,0x67,0x20,0x53,0x68,0x65,0x6C,0x6C,0x20,0x4C,0x4F,0x41,0x44,0x2E,0x2E,0x2E,0x0A,0x00
-cepl_dev_str_68: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x71,0x75,0x65,0x75,0x65,0x64,0x3B,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x69,0x6E,0x67,0x20,0x74,0x6F,0x20,0x53,0x68,0x65,0x6C,0x6C,0x20,0x66,0x6F,0x72,0x20,0x44,0x41,0x54,0x41,0x20,0x74,0x72,0x61,0x6E,0x73,0x66,0x65,0x72,0x00
-cepl_dev_str_69: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x71,0x75,0x65,0x75,0x65,0x64,0x3B,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x69,0x6E,0x67,0x20,0x74,0x6F,0x20,0x53,0x68,0x65,0x6C,0x6C,0x20,0x66,0x6F,0x72,0x20,0x44,0x41,0x54,0x41,0x20,0x74,0x72,0x61,0x6E,0x73,0x66,0x65,0x72,0x0A,0x00
-cepl_dev_str_70: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x4C,0x4F,0x41,0x44,0x20,0x75,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x3B,0x20,0x72,0x65,0x73,0x74,0x61,0x72,0x74,0x20,0x75,0x70,0x64,0x61,0x74,0x65,0x64,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x2C,0x20,0x43,0x74,0x72,0x6C,0x2B,0x46,0x35,0x00
-cepl_dev_str_71: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x4C,0x4F,0x41,0x44,0x20,0x75,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x3B,0x20,0x72,0x65,0x73,0x74,0x61,0x72,0x74,0x20,0x75,0x70,0x64,0x61,0x74,0x65,0x64,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x2C,0x20,0x43,0x74,0x72,0x6C,0x2B,0x46,0x35,0x0A,0x00
-cepl_dev_str_72: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x20,0x74,0x69,0x6D,0x65,0x64,0x20,0x6F,0x75,0x74,0x3B,0x20,0x63,0x68,0x65,0x63,0x6B,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x6C,0x6F,0x67,0x00
-cepl_dev_str_73: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x20,0x74,0x69,0x6D,0x65,0x64,0x20,0x6F,0x75,0x74,0x3B,0x20,0x63,0x68,0x65,0x63,0x6B,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x6C,0x6F,0x67,0x0A,0x00
-cepl_dev_str_74: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x00
-cepl_dev_str_75: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x20,0x28,0x73,0x74,0x61,0x74,0x75,0x73,0x20,0x00
-cepl_dev_str_76: .byte 0x29,0x0A,0x00
-cepl_dev_str_77: .byte 0x44,0x45,0x56,0x3A,0x20,0x69,0x6E,0x70,0x75,0x74,0x20,0x65,0x72,0x72,0x6F,0x72,0x00
-cepl_dev_str_78: .byte 0x44,0x45,0x56,0x3A,0x20,0x69,0x6E,0x70,0x75,0x74,0x20,0x65,0x72,0x72,0x6F,0x72,0x0A,0x00
-cepl_dev_str_79: .byte 0x50,0x20,0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x20,0x52,0x20,0x52,0x65,0x6D,0x6F,0x76,0x65,0x20,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x20,0x41,0x20,0x41,0x64,0x64,0x20,0x43,0x50,0x4C,0x20,0x20,0x55,0x20,0x55,0x6E,0x64,0x6F,0x20,0x43,0x50,0x4C,0x0A,0x00
-cepl_dev_str_80: .byte 0x4D,0x20,0x4D,0x6F,0x64,0x65,0x20,0x20,0x4F,0x20,0x4F,0x75,0x74,0x70,0x75,0x74,0x20,0x20,0x54,0x20,0x53,0x75,0x69,0x74,0x65,0x20,0x20,0x58,0x20,0x52,0x65,0x73,0x65,0x74,0x20,0x20,0x51,0x20,0x42,0x61,0x63,0x6B,0x0A,0x00
-cepl_dev_str_81: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x73,0x65,0x20,0x4E,0x2C,0x20,0x53,0x2C,0x20,0x43,0x2C,0x20,0x45,0x2C,0x20,0x42,0x2C,0x20,0x44,0x2C,0x20,0x4C,0x20,0x6F,0x72,0x20,0x51,0x00
-cepl_dev_str_82: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x73,0x65,0x20,0x4E,0x2C,0x20,0x53,0x2C,0x20,0x43,0x2C,0x20,0x45,0x2C,0x20,0x42,0x2C,0x20,0x44,0x2C,0x20,0x4C,0x20,0x6F,0x72,0x20,0x51,0x0A,0x00
-cepl_dev_str_83: .byte 0x44,0x45,0x56,0x3A,0x20,0x63,0x6C,0x6F,0x73,0x65,0x64,0x00
-cepl_dev_str_84: .byte 0x44,0x45,0x56,0x3A,0x20,0x63,0x6C,0x6F,0x73,0x65,0x64,0x0A,0x00
-cepl_dev_str_85: .byte 0x50,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x28,0x2E,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x2F,0x20,0x2E,0x73,0x64,0x6B,0x2D,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x29,0x00
-cepl_dev_str_86: .byte 0x52,0x20,0x52,0x65,0x6D,0x6F,0x76,0x65,0x20,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x00
-cepl_dev_str_87: .byte 0x41,0x20,0x41,0x64,0x64,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x20,0x28,0x2E,0x63,0x70,0x6C,0x2E,0x6A,0x73,0x6F,0x6E,0x29,0x00
-cepl_dev_str_88: .byte 0x55,0x20,0x55,0x6E,0x64,0x6F,0x20,0x6C,0x61,0x73,0x74,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x00
-cepl_dev_str_89: .byte 0x54,0x20,0x54,0x6F,0x67,0x67,0x6C,0x65,0x20,0x73,0x75,0x69,0x74,0x65,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x69,0x65,0x73,0x00
-cepl_dev_str_90: .byte 0x4D,0x20,0x4D,0x6F,0x64,0x65,0x3A,0x20,0x43,0x65,0x50,0x72,0x20,0x2F,0x20,0x53,0x44,0x4B,0x20,0x2F,0x20,0x41,0x53,0x4D,0x20,0x2F,0x20,0x4F,0x53,0x20,0x2F,0x20,0x52,0x4F,0x4D,0x20,0x2F,0x20,0x53,0x75,0x69,0x74,0x65,0x00
-cepl_dev_str_91: .byte 0x4F,0x20,0x4F,0x75,0x74,0x70,0x75,0x74,0x3A,0x20,0x41,0x75,0x74,0x6F,0x20,0x2F,0x20,0x41,0x53,0x4D,0x20,0x2F,0x20,0x53,0x44,0x4B,0x20,0x2F,0x20,0x50,0x61,0x73,0x74,0x65,0x20,0x2F,0x20,0x53,0x79,0x6D,0x62,0x6F,0x6C,0x73,0x00
-cepl_dev_str_92: .byte 0x58,0x20,0x52,0x65,0x73,0x65,0x74,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x6F,0x70,0x74,0x69,0x6F,0x6E,0x73,0x00
-cepl_dev_str_93: .byte 0x51,0x20,0x42,0x61,0x63,0x6B,0x20,0x74,0x6F,0x20,0x44,0x45,0x56,0x00
-cepl_dev_str_94: .byte 0x4E,0x20,0x4E,0x65,0x77,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
-cepl_dev_str_95: .byte 0x53,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x74,0x65,0x78,0x74,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
-cepl_dev_str_96: .byte 0x43,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
-cepl_dev_str_97: .byte 0x45,0x20,0x45,0x64,0x69,0x74,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
-cepl_dev_str_98: .byte 0x42,0x20,0x42,0x75,0x69,0x6C,0x64,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
-cepl_dev_str_99: .byte 0x44,0x20,0x53,0x68,0x6F,0x77,0x20,0x6C,0x61,0x73,0x74,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x64,0x69,0x61,0x67,0x6E,0x6F,0x73,0x74,0x69,0x63,0x00
-cepl_dev_str_100: .byte 0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x6C,0x61,0x73,0x74,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x61,0x6E,0x64,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x20,0x74,0x6F,0x20,0x53,0x68,0x65,0x6C,0x6C,0x00
-cepl_dev_str_101: .byte 0x50,0x20,0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x2C,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x69,0x65,0x73,0x20,0x61,0x6E,0x64,0x20,0x6F,0x75,0x74,0x70,0x75,0x74,0x00
-cepl_dev_str_102: .byte 0x51,0x20,0x51,0x75,0x69,0x74,0x00
-cepl_dev_str_103: .byte 0x43,0x65,0x50,0x72,0x55,0x67,0x6E,0x61,0x20,0x20,0x2F,0x20,0x20,0x44,0x45,0x56,0x20,0x30,0x2E,0x38,0x2E,0x30,0x20,0x52,0x43,0x31,0x00
-cepl_dev_str_104: .byte 0x43,0x68,0x6F,0x69,0x63,0x65,0x3A,0x20,0x75,0x73,0x65,0x20,0x61,0x72,0x72,0x6F,0x77,0x73,0x20,0x6F,0x72,0x20,0x6C,0x65,0x74,0x74,0x65,0x72,0x2C,0x20,0x74,0x68,0x65,0x6E,0x20,0x45,0x6E,0x74,0x65,0x72,0x00
-cepl_dev_str_105: .byte 0x4C,0x61,0x73,0x74,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x20,0x49,0x44,0x20,0x00
-cepl_dev_str_106: .byte 0x20,0x20,0x20,0x28,0x30,0x20,0x3D,0x20,0x6E,0x6F,0x6E,0x65,0x29,0x0A,0x00
-cepl_dev_str_107: .byte 0x44,0x45,0x56,0x3A,0x20,0x42,0x55,0x49,0x4C,0x44,0x20,0x46,0x41,0x49,0x4C,0x45,0x44,0x2E,0x20,0x44,0x20,0x44,0x69,0x61,0x67,0x6E,0x6F,0x73,0x74,0x69,0x63,0x20,0x2F,0x20,0x45,0x20,0x45,0x64,0x69,0x74,0x0A,0x00
-cepl_dev_str_108: .byte 0x00
-cepl_dev_str_109: .byte 0x44,0x45,0x56,0x3A,0x20,0x74,0x65,0x72,0x6D,0x69,0x6E,0x61,0x6C,0x20,0x71,0x75,0x65,0x72,0x79,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
-cepl_dev_str_110: .byte 0x44,0x45,0x56,0x3A,0x20,0x6D,0x65,0x6E,0x75,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x0A,0x00
+cepl_dev_str_68: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x71,0x75,0x65,0x75,0x65,0x64,0x3B,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x69,0x6E,0x67,0x20,0x74,0x6F,0x20,0x53,0x68,0x65,0x6C,0x6C,0x20,0x66,0x6F,0x72,0x20,0x44,0x41,0x54,0x41,0x20,0x74,0x72,0x61,0x6E,0x73,0x66,0x65,0x72,0x0A,0x00
+cepl_dev_str_69: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x2E,0x20,0x43,0x68,0x65,0x63,0x6B,0x20,0x4C,0x49,0x4E,0x4B,0x20,0x61,0x6E,0x64,0x20,0x74,0x68,0x65,0x20,0x63,0x6C,0x69,0x65,0x6E,0x74,0x20,0x6C,0x6F,0x67,0x2E,0x00
+cepl_dev_str_70: .byte 0x49,0x6E,0x76,0x61,0x6C,0x69,0x64,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x2E,0x20,0x43,0x68,0x6F,0x6F,0x73,0x65,0x20,0x61,0x6E,0x6F,0x74,0x68,0x65,0x72,0x20,0x43,0x50,0x4D,0x35,0x2F,0x36,0x20,0x77,0x69,0x74,0x68,0x20,0x41,0x2E,0x00
+cepl_dev_str_71: .byte 0x4D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x6D,0x69,0x73,0x73,0x69,0x6E,0x67,0x2E,0x20,0x43,0x68,0x6F,0x6F,0x73,0x65,0x20,0x61,0x6E,0x6F,0x74,0x68,0x65,0x72,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x77,0x69,0x74,0x68,0x20,0x41,0x2E,0x00
+cepl_dev_str_72: .byte 0x45,0x78,0x70,0x65,0x63,0x74,0x65,0x64,0x20,0x61,0x20,0x43,0x50,0x4D,0x35,0x2F,0x36,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x2E,0x20,0x43,0x68,0x6F,0x6F,0x73,0x65,0x20,0x61,0x6E,0x6F,0x74,0x68,0x65,0x72,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x77,0x69,0x74,0x68,0x20,0x41,0x2E,0x00
+cepl_dev_str_73: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x75,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x2E,0x20,0x55,0x70,0x64,0x61,0x74,0x65,0x20,0x74,0x68,0x65,0x20,0x62,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x63,0x6C,0x69,0x65,0x6E,0x74,0x2E,0x00
+cepl_dev_str_74: .byte 0x44,0x45,0x56,0x3A,0x20,0x4C,0x4F,0x41,0x44,0x20,0x62,0x75,0x73,0x79,0x2E,0x20,0x57,0x61,0x69,0x74,0x20,0x66,0x6F,0x72,0x20,0x74,0x68,0x65,0x20,0x63,0x75,0x72,0x72,0x65,0x6E,0x74,0x20,0x74,0x72,0x61,0x6E,0x73,0x66,0x65,0x72,0x2E,0x00
+cepl_dev_str_75: .byte 0x44,0x45,0x56,0x3A,0x20,0x69,0x6E,0x70,0x75,0x74,0x20,0x65,0x72,0x72,0x6F,0x72,0x00
+cepl_dev_str_76: .byte 0x44,0x45,0x56,0x3A,0x20,0x69,0x6E,0x70,0x75,0x74,0x20,0x65,0x72,0x72,0x6F,0x72,0x0A,0x00
+cepl_dev_str_77: .byte 0x50,0x20,0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x20,0x52,0x20,0x52,0x65,0x6D,0x6F,0x76,0x65,0x20,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x20,0x41,0x20,0x41,0x64,0x64,0x20,0x43,0x50,0x4C,0x20,0x20,0x55,0x20,0x55,0x6E,0x64,0x6F,0x20,0x43,0x50,0x4C,0x0A,0x00
+cepl_dev_str_78: .byte 0x4D,0x20,0x4D,0x6F,0x64,0x65,0x20,0x20,0x4F,0x20,0x4F,0x75,0x74,0x70,0x75,0x74,0x20,0x20,0x54,0x20,0x53,0x75,0x69,0x74,0x65,0x20,0x20,0x58,0x20,0x52,0x65,0x73,0x65,0x74,0x20,0x20,0x51,0x20,0x42,0x61,0x63,0x6B,0x0A,0x00
+cepl_dev_str_79: .byte 0x44,0x45,0x56,0x3A,0x20,0x63,0x6C,0x6F,0x73,0x65,0x64,0x0A,0x00
+cepl_dev_str_80: .byte 0x44,0x45,0x56,0x3A,0x20,0x75,0x73,0x65,0x20,0x4E,0x2C,0x20,0x53,0x2C,0x20,0x43,0x2C,0x20,0x45,0x2C,0x20,0x42,0x2C,0x20,0x44,0x2C,0x20,0x4C,0x2C,0x20,0x41,0x2C,0x20,0x50,0x20,0x6F,0x72,0x20,0x51,0x0A,0x00
+cepl_dev_str_81: .byte 0x50,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x28,0x2E,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x20,0x2F,0x20,0x2E,0x73,0x64,0x6B,0x2D,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x29,0x00
+cepl_dev_str_82: .byte 0x52,0x20,0x52,0x65,0x6D,0x6F,0x76,0x65,0x20,0x70,0x72,0x6F,0x6A,0x65,0x63,0x74,0x00
+cepl_dev_str_83: .byte 0x41,0x20,0x41,0x64,0x64,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x20,0x28,0x2E,0x63,0x70,0x6C,0x2E,0x6A,0x73,0x6F,0x6E,0x29,0x00
+cepl_dev_str_84: .byte 0x55,0x20,0x55,0x6E,0x64,0x6F,0x20,0x6C,0x61,0x73,0x74,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x00
+cepl_dev_str_85: .byte 0x54,0x20,0x54,0x6F,0x67,0x67,0x6C,0x65,0x20,0x73,0x75,0x69,0x74,0x65,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x69,0x65,0x73,0x00
+cepl_dev_str_86: .byte 0x4D,0x20,0x4D,0x6F,0x64,0x65,0x3A,0x20,0x43,0x65,0x50,0x72,0x20,0x2F,0x20,0x53,0x44,0x4B,0x20,0x2F,0x20,0x41,0x53,0x4D,0x20,0x2F,0x20,0x4F,0x53,0x20,0x2F,0x20,0x52,0x4F,0x4D,0x20,0x2F,0x20,0x53,0x75,0x69,0x74,0x65,0x00
+cepl_dev_str_87: .byte 0x4F,0x20,0x4F,0x75,0x74,0x70,0x75,0x74,0x3A,0x20,0x41,0x75,0x74,0x6F,0x20,0x2F,0x20,0x41,0x53,0x4D,0x20,0x2F,0x20,0x53,0x44,0x4B,0x20,0x2F,0x20,0x50,0x61,0x73,0x74,0x65,0x20,0x2F,0x20,0x53,0x79,0x6D,0x62,0x6F,0x6C,0x73,0x00
+cepl_dev_str_88: .byte 0x58,0x20,0x52,0x65,0x73,0x65,0x74,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x6F,0x70,0x74,0x69,0x6F,0x6E,0x73,0x00
+cepl_dev_str_89: .byte 0x51,0x20,0x42,0x61,0x63,0x6B,0x20,0x74,0x6F,0x20,0x44,0x45,0x56,0x00
+cepl_dev_str_90: .byte 0x4E,0x20,0x4E,0x65,0x77,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
+cepl_dev_str_91: .byte 0x53,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x74,0x65,0x78,0x74,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
+cepl_dev_str_92: .byte 0x43,0x20,0x53,0x65,0x6C,0x65,0x63,0x74,0x20,0x43,0x65,0x50,0x72,0x20,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
+cepl_dev_str_93: .byte 0x45,0x20,0x45,0x64,0x69,0x74,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
+cepl_dev_str_94: .byte 0x42,0x20,0x42,0x75,0x69,0x6C,0x64,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x65,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x00
+cepl_dev_str_95: .byte 0x44,0x20,0x53,0x68,0x6F,0x77,0x20,0x6C,0x61,0x73,0x74,0x20,0x62,0x75,0x69,0x6C,0x64,0x20,0x64,0x69,0x61,0x67,0x6E,0x6F,0x73,0x74,0x69,0x63,0x00
+cepl_dev_str_96: .byte 0x4C,0x20,0x4C,0x6F,0x61,0x64,0x20,0x63,0x75,0x72,0x72,0x65,0x6E,0x74,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x61,0x6E,0x64,0x20,0x72,0x65,0x74,0x75,0x72,0x6E,0x20,0x74,0x6F,0x20,0x53,0x68,0x65,0x6C,0x6C,0x00
+cepl_dev_str_97: .byte 0x4C,0x20,0x43,0x68,0x6F,0x6F,0x73,0x65,0x20,0x61,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x66,0x72,0x6F,0x6D,0x20,0x61,0x72,0x63,0x68,0x69,0x76,0x65,0x00
+cepl_dev_str_98: .byte 0x41,0x20,0x4C,0x6F,0x61,0x64,0x20,0x61,0x72,0x63,0x68,0x69,0x76,0x65,0x64,0x20,0x6D,0x6F,0x64,0x75,0x6C,0x65,0x20,0x28,0x43,0x50,0x4D,0x35,0x2F,0x36,0x29,0x00
+cepl_dev_str_99: .byte 0x50,0x20,0x50,0x72,0x6F,0x6A,0x65,0x63,0x74,0x2C,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x69,0x65,0x73,0x20,0x61,0x6E,0x64,0x20,0x6F,0x75,0x74,0x70,0x75,0x74,0x00
+cepl_dev_str_100: .byte 0x51,0x20,0x51,0x75,0x69,0x74,0x00
+cepl_dev_str_101: .byte 0x43,0x65,0x50,0x72,0x55,0x67,0x6E,0x61,0x20,0x20,0x2F,0x20,0x20,0x44,0x45,0x56,0x20,0x30,0x2E,0x39,0x2E,0x30,0x20,0x52,0x43,0x31,0x00
+cepl_dev_str_102: .byte 0x43,0x68,0x6F,0x69,0x63,0x65,0x3A,0x20,0x75,0x73,0x65,0x20,0x61,0x72,0x72,0x6F,0x77,0x73,0x20,0x6F,0x72,0x20,0x6C,0x65,0x74,0x74,0x65,0x72,0x2C,0x20,0x74,0x68,0x65,0x6E,0x20,0x45,0x6E,0x74,0x65,0x72,0x00
+cepl_dev_str_103: .byte 0x4C,0x61,0x73,0x74,0x20,0x6C,0x69,0x62,0x72,0x61,0x72,0x79,0x20,0x49,0x44,0x20,0x00
+cepl_dev_str_104: .byte 0x20,0x20,0x20,0x28,0x30,0x20,0x3D,0x20,0x6E,0x6F,0x6E,0x65,0x29,0x0A,0x00
+cepl_dev_str_105: .byte 0x00
+cepl_dev_str_106: .byte 0x44,0x45,0x56,0x3A,0x20,0x74,0x65,0x72,0x6D,0x69,0x6E,0x61,0x6C,0x20,0x71,0x75,0x65,0x72,0x79,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
+cepl_dev_str_107: .byte 0x44,0x45,0x56,0x3A,0x20,0x6D,0x65,0x6E,0x75,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x0A,0x00
 ; ---- language scalar data ----
 cepl_dev_data_menu_status: .word 0
 cepl_dev_data_choice: .word 0
@@ -4147,7 +4679,8 @@ cepl_dev_data_candidate: .word 0,0
 cepl_dev_data_pick_result: .word 0
 cepl_dev_data_edit_result: .word 0
 cepl_dev_data_last_build_status: .word 0
-cepl_dev_data_autoload_queued: .word 0
+cepl_dev_data_build_source: .word 0,0
+cepl_dev_data_options_changed: .word 0
 cepl_dev_data_ep: .word 0
 cepl_dev_data_op: .word 0
 cepl_dev_data_io: .word 0
@@ -4171,6 +4704,7 @@ cepl_dev_data_mode_name: .word 0,0
 cepl_dev_data_out_name: .word 0,0
 ; ---- language arrays ----
 cepl_dev_array_menu_line: .byte 0,0,0,0,0,0,0,0,0,0,0,0
+cepl_dev_array_source_name: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cepl_dev_array_events: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
 ; [ACTIONMENU 0.1.0]

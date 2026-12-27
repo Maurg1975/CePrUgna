@@ -35,6 +35,8 @@ get('devExamples').onclick=async function(){
 get('devLibs').textContent=DevCatalog.packages.map(p=>p.name+' '+p.version).sort().join('  ·  ')+'  ·  SDK only: MATHX 1.1.0, TEXT 1.1.0';
 buildService.onProducts=(p,row)=>{
   out.replaceChildren();
+  const last=document.getElementById('loadLastBuild');
+  last.textContent=p&&buildService.lastBuildId?'LOAD #'+row.id+' '+p.main.name:'LOAD LAST BUILD';
   if(!p)return;
   const msg=document.createElement('p');
   msg.textContent='#'+row.id+'   '+p.main.name+'   ·   '+row.size+' B\n'+p.warnings.join('\n');

@@ -1,4 +1,4 @@
-# CePrUgna 3.5.0 STABLE
+# CePrUgna 3.5.0 with DEV 0.9.0 RC1
 
 **Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
 
@@ -9,6 +9,7 @@ To run your first program, choose **Guide → Try HELLO**. You should see “Hel
 | Explore shell commands | Start terminal, then type `HELP` |
 | Write a document | Editor. Press F2 to save |
 | Write and build CePr programs | Development |
+| Load a saved CPM5 or CPM6 module | Development → A → Enter, then select a module |
 | Open and organize resources | Files |
 | Find games and demos | All modules |
 

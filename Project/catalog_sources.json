@@ -4,8 +4,8 @@
       "name": "DEV",
       "label": "Developer tools",
       "category": "System",
-      "provenance": "DEV080 / BUILD040 STABLE VIRTUAL VERIFIED",
-      "version": "0.8.0",
+      "provenance": "DEV090 RC1 / BUILD040",
+      "version": "0.9.0 RC1",
       "previously_virtual_verified": true,
       "source": "08_APPLICATIONS/DEV/DEV.bin"
     },

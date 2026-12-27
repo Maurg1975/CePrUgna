@@ -63,7 +63,7 @@ La compilazione non dimostra da sola il funzionamento fisico del programma.</p>
 <p><strong>R</strong> apre i criteri di ricerca. Per eliminare il filtro scegli il nome e conferma il campo vuoto. Il tipo richiesto dall’applicazione resta valido. <strong>O</strong> inverte l’ordine, <strong>T</strong> mostra o nasconde le versioni precedenti e <strong>D</strong> sceglie un ID della pagina. Usa R e il criterio ID per cercare altrove.</p>
 <p><code>EDITOR OPEN</code> chiede un intero da 1 a 4294967295 senza zeri iniziali. <code>EDITOR OPEN 42</code> lo riceve direttamente. Entrambi tornano alla Shell. In BROWSE il documento chiuso senza scritture restituisce la pagina in memoria. Dopo F2 o F3 l’elenco viene riletto e seleziona il nuovo ID se corrisponde al filtro. Se il documento contiene modifiche non salvate, il primo Esc avvisa e il secondo le scarta.</p>
 <p>Nel menu <strong>DEV</strong> conferma la lettera con Invio. C elenca i sorgenti CePr, S i testi semplici. E apre la selezione, B compila e D mostra la diagnostica. Per una prova scegli il sorgente <em>Appunti</em> con tipo <code>text/x-cepr</code> e compila con B e Invio. Controlla il messaggio BUILD OK.</p>
-<h3 id="dev340">Compilare con DEV 0.8.0</h3>
+<h3 id="dev340">Compilare con DEV 0.9.0 RC1</h3>
 <p>Scegli <strong>Development</strong> nella schermata iniziale. Per un sorgente autonomo scegli C e poi B. Per importare copie di file locali usa il pannello <strong>DEV · Importa ed esporta</strong>. L’importazione crea nuovi ID. La lettera evidenzia un comando e Invio conferma.</p>
 <table><tr><th>Comando</th><th>Funzione</th></tr>
 <tr><td>N, C, S, E</td><td>Crea un sorgente, seleziona un sorgente CePr, seleziona un testo o modifica la selezione.</td></tr>
@@ -71,7 +71,10 @@ La compilazione non dimostra da sola il funzionamento fisico del programma.</p>
 <tr><td>P → A, U, T</td><td>A aggiunge una libreria CPL, U stacca l’ultima e T attiva o disattiva il catalogo di 60 pacchetti.</td></tr>
 <tr><td>P → M, O</td><td>M cambia modalità. O sceglie quale prodotto pubblicare. Auto salva il modulo, la libreria o l’immagine. I prodotti secondari si possono scaricare dal pannello prima della build successiva.</td></tr>
 <tr><td>P → X, Esc</td><td>X ripristina le opzioni iniziali. Esc torna al menu. Cambiando sorgente le opzioni restano valide fino al ripristino o al successivo DEV RUN.</td></tr>
-<tr><td>B, D, L</td><td>Compila, consulta l’errore o carica l’ultimo prodotto se è un modulo CPM5 o CPM6. Attendi LOADED e il prompt prima di eseguire il comando.</td></tr></table>
+<tr><td>B, D</td><td>B mostra subito il risultato con l’ID del sorgente oppure il dettaglio dell’errore. D richiama la diagnostica.</td></tr>
+<tr><td>L</td><td>Carica il modulo indicato se il sorgente e le opzioni sono ancora quelli della build. Altrimenti apre la scelta in archivio.</td></tr>
+<tr><td>A nel menu principale</td><td>Scegli un modulo CPM5 o CPM6 salvato. Controlla l’ID e conferma con Invio. Esc annulla. Puoi usare A anche dopo un riavvio se l’archivio è persistente.</td></tr></table>
+<p>Attendi <code>LOADED</code> e il prompt, poi digita uno dei comandi indicati dalla Shell. Se compare <code>ERR NAME EXISTS</code>, resta attivo il modulo già residente. Per sostituirlo usa <code>UNLOAD nome</code> prima di ripetere il caricamento.</p>
 <h4>Un progetto con una libreria personale</h4>
 <ol><li>Premi <strong>Aggiungi 5 esempi</strong> una sola volta. Seleziona DOPPIO.cepr con C e compila con B. Annota l’ID di DOPPIO.cpl.json.</li>
 <li>Con C seleziona PROVA.cepr. Apri P e scegli ancora P per associare PROVA.project. Con A seleziona la libreria appena creata. Premi Esc.</li>

@@ -1,10 +1,18 @@
-# DEV 0.8.0 e BUILD 0.4.0 · Unified 3.5.0 STABLE
+# DEV 0.9.0 RC1 e BUILD 0.4.0 · Unified 3.5.0
 
-Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo](../COLLAUDO350.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
+Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo della candidata](../08_APPLICATIONS/DEV/RELEASE_STATUS.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
 
 ## Flusso di lavoro
 
-Con **N** crea un sorgente autonomo. **C** seleziona i sorgenti CePr e i lavori importati, **S** i testi e gli assembly, **E** modifica la selezione tramite EDITOR. Dopo un salvataggio, B usa l'ID della versione restituita dall'editor. Per file grandi che superano la capacità dell'editor usa direttamente l'importazione e B. **D** visualizza l'ultima diagnostica di errore. **L** richiede il caricamento dell'ultimo prodotto eseguibile CPM5 o CPM6. Per eseguire un comando attendi sempre la conferma della Shell.
+Con **N** crea un sorgente autonomo. **C** seleziona i sorgenti CePr e i lavori importati, **S** i testi e gli assembly, **E** modifica la selezione tramite EDITOR. Dopo un salvataggio, B usa l'ID della versione restituita dall'editor. Per file grandi che superano la capacità dell'editor usa direttamente l'importazione e B.
+
+### Compilazione e caricamento
+
+- **B** mostra il nome del prodotto, il formato, l’ID generato e l’ID del sorgente. In caso di errore il messaggio compare subito. **D** richiama il risultato dell’ultimo tentativo, anche se hai cambiato selezione.
+- **L** carica direttamente il modulo indicato da `L Load #` se la revisione selezionata coincide con quella compilata e le opzioni sono rimaste invariate. Dopo una modifica alle opzioni, anche se ripristini i valori precedenti, L apre l’elenco. Lo stesso vale se manca una build eseguibile, se B ha dato errore o se hai riaperto DEV.
+- **A** nel menu principale apre sempre i moduli salvati CPM5 e CPM6. Usa le frecce, controlla il nome e l’ID, poi premi Invio per caricare. Su due build omonime l’ID distingue le versioni. Il client indica anche l’ID sorgente quando disponibile. **I** apre i dettagli. **Esc** annulla e conserva la selezione del sorgente e le opzioni. Nel menu **P**, la lettera **A** continua ad aggiungere una libreria.
+- Il caricamento restituisce il controllo alla Shell. Attendi **LOADED**, i comandi e il prompt prima di eseguire il programma. Per esempio, dopo aver caricato SALUTO, digita `SALUTO RUN`. Puoi ripetere il comando finché il modulo è residente. Se ricevi `ERR NAME EXISTS`, il modulo precedente resta in memoria. Per sostituirlo, usa `UNLOAD SALUTO` e poi ricarica la versione desiderata.
+- Dopo il riavvio, apri **Development → A** nello stesso archivio persistente. La scelta non genera nuove build. Con **Memory only** esporta il backup prima di chiudere. Se DEV è già residente, il comando Shell `DEV LOAD` segue la stessa regola di L.
 
 La compilazione avviene nel client locale. Il modulo sulla CPU passa a BUILD soltanto gli ID e le opzioni. Per i sorgenti autonomi basta **B**. Per un progetto con più file importa insieme il sorgente, il progetto e le eventuali librerie esterne. DEV mantiene le opzioni quando cambi sorgente durante la stessa sessione. **P, X, Esc** ripristina le impostazioni iniziali. Rientrando con DEV RUN si parte dalle opzioni iniziali.
 
@@ -39,7 +47,7 @@ Ogni build riuscita salva un nuovo ID e una relazione built_from verso il sorgen
 
 ## Limiti della versione
 
-- Fino a 60 ID di libreria per richiesta. Un file .cpl.json può anche contenere un elenco di pacchetti. Il tipo per A è application/x-cepr-cpl, assegnato dall'importatore DEV e dalla compilazione di una libreria.
+- Fino a 60 ID di libreria per richiesta. Un file .cpl.json può anche contenere un elenco di pacchetti. Il tipo per P → A è application/x-cepr-cpl, assegnato dall'importatore DEV e dalla compilazione di una libreria.
 - File di ingresso UTF-8 senza NUL, fino a 32 MiB ciascuno. Immagini fino a 8 MiB e ulteriori vincoli del formato e della memoria di destinazione. Una build riuscita non garantisce spazio sufficiente per LOAD.
 - Il compilatore usa la memoria del browser. Un programma grande può impegnare l'interfaccia durante la compilazione. La diagnostica LINK conserva fino a 160 byte.
 - L'obiettivo è la toolchain CePr e R4A32 della 3.3.0. La modalità Suite riproduce le tre personalizzazioni indicate. Restano esterni la sintesi Verilog, i generatori di dati, gli script arbitrari e le vecchie versioni dei compilatori. Le modalità OS e ROM sono state confrontate sui due sorgenti della suite. Non è dimostrata l'equivalenza con ogni espressione Python dell'assemblatore di riferimento.

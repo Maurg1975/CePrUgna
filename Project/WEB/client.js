@@ -522,7 +522,7 @@ const buildService=new BuildCore.Service({contentDates:()=>CePrCatalogMetadata.g
   autoLoadGate.arm(id,bytes);
 },database:fileVolume,compiler:typeof CeprEditorCore!=='undefined'?CeprEditorCore:null,send:(reply,valid)=>sendFrame(C.buildFrame(reply.endpoint,reply.opcode,reply.payload),valid),trace:message=>{log(message);updateControls()}});
 window.fileVolume=fileVolume;
-log('BUILD 0.4.0 RC1 ready (DEV 0.8.0)');
+log('BUILD 0.4.0 RC1 ready (DEV 0.9.0 RC1)');
 if(fileVolume)log('FILE CRM protocol 3 ready (isolated archive)');
 const parser=new C.FrameParser(f=>{rxFrames++;perf.rxFrames++;if(traceFrames())log(`RX ${name(f)}  ${frameLog(f.raw)}`);
   if(f.endpoint===0&&f.opcode===2&&f.payload.length===0){

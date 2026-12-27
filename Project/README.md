@@ -1,20 +1,23 @@
-# CePrUgna 3.5.0 STABLE · Project
+# CePrUgna 3.5.0 with DEV 0.9.0 RC1 · Project
 
 The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
 
 ## Build and test
 
+This branch includes the [DEV release candidate](08_APPLICATIONS/DEV/RELEASE_STATUS.md). The release manifest and checksums still describe the original distribution. Use the rebuild and browser tests below for the candidate.
+
 Run these commands from the Project directory with Python 3.10 or later.
 
 | Command | Purpose |
 |---|---|
-| `python VERIFY.py` | Check the release hashes, modules, boot images and licenses |
+| `python VERIFY.py` | Check an unmodified stable distribution |
 | `python build.py` | Regenerate the manual, credits page and main HTML file, replacing the three generated files |
 | `python REBUILD_CRM.py` | Recompile supported components and compare the results with the supplied binaries. Requires Node.js |
 | `node 08_RELEASE_VALIDATION/test_toolchain.js` | Check compiler output, the CLI and the 30 examples |
 | `node 08_RELEASE_VALIDATION/compare.js` | Compare the development tools with the command-line compiler |
 | `python -B 02_TOOLCHAIN/API_CATALOG/test_api_catalog.py` | Test the API catalog |
 | `python 11_BUILD/port/test.py` | Run the offline browser test with Python Playwright and Chromium |
+| `python 11_BUILD/port/test_dev.py` | Check archived modules, source revisions, diagnostics and loading. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test.py --ram` | Repeat without IndexedDB, Web Crypto or Web Workers |
 
 Use Playwright’s Chromium installation or set the CHROMIUM environment variable to the browser executable. The tests use temporary profiles. Rebuilding leaves the original release checksums intact.

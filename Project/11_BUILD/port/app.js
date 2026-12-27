@@ -209,6 +209,34 @@ async function portableStart(){
    app=t.split(' ')[0].toUpperCase();entry=t.toUpperCase();await sendText(t+'\n');shellField.value='';
  });
  shellField.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();id('pvExecute').click()}};
+ // Only describe the highlighted module. RESOURCESELECT and BUILD authorize the ID.
+ async function moduleHint(screen,resource){
+   try{
+     const [type,source]=await Promise.all(['content.type','build.source_id'].map(k=>fileVolume.getMetadata(resource,k)));
+     if(screen!==last||!/^application\/x-cepr-cpm[56]$/.test(type))return;
+     const origin=/^[1-9]\d*$/.test(source)?' from source #'+source:'';
+     text('riTitle','Archived modules');
+     text('pvHint','CPM'+type.slice(-1)+' #'+resource+origin+'. Enter loads this module and returns to the Shell. I shows details. Esc cancels.');
+   }catch{/* The shared selector handles missing resources. */}
+ }
+ function shellResult(lines){
+   const command=lines.findLastIndex(l=>l.startsWith('> ')&&l.trim()!=='>');
+   if(command>=0&&/^> LOAD \d+ /.test(lines[command])){
+     const reply=lines.slice(command+1);
+     const error=reply.find(l=>l.startsWith('ERR '));
+     if(error||reply.includes('NOT LOADED')){
+       const name=error?.match(/^ERR NAME EXISTS: (\w+)$/)?.[1];
+       if(name)return name+' is already loaded. The resident copy is unchanged. To replace it, enter UNLOAD '+name+' and load again.';
+       return error||'Module not loaded.';
+     }
+     const loaded=reply.find(l=>l.startsWith('LOADED '));
+     if(loaded){
+       const commands=reply.filter(l=>l.startsWith('+ ')).map(l=>l.slice(2));
+       return loaded+(commands.length?' · '+commands.join(' / '):'');
+     }
+   }
+   return lines.filter(l=>/^(?:EDITOR: |DEV: |FILES: |EDITOR ERROR)/.test(l)).at(-1)||'Choose an application.';
+ }
  const field=id('pvText');
  function refresh(){
    if(!started||busy||!compact())return;
@@ -245,7 +273,11 @@ async function portableStart(){
    }
    if(list)emptyEditor=entry==='EDITOR BROWSE'&&!hasRows&&scr.includes('Filter    All');
    id('pvSeedAgain').hidden=!prompt||!emptyEditor;
-   if(prompt)text('pvResult',scr.split('\n').filter(l=>/^(?:EDITOR: |DEV: |FILES: |EDITOR ERROR)/.test(l)).at(-1)||'Choose an application.');
+   if(prompt)text('pvResult',shellResult(lines));
+   if(dev&&!setup){
+     const current=scr.match(/^[ ]*L Load #(\d+) from source #/m);
+     text('devLoad',current?'L · Load #'+current[1]:'L · Choose module');
+   }
    id('rsInput').hidden=!input;
    if(input)text('pvLabel',label||'Text');
    const writable=app==='FILES'&&detail&&!props&&foot.includes('A ');
@@ -271,7 +303,11 @@ async function portableStart(){
    id('riActions').hidden=!list;
    id('rsNew').hidden=!browse;
    id('rsID').hidden=!hasRows;
-   text('pvHint',prompt?'':setup?'Press Enter to confirm. Esc returns to the menu. X resets options.':dev?'Press Enter to confirm. C finds source files. S finds text and assembly files. P sets up the project. B builds it.':byId?'Enter a positive numeric ID and press Enter. Esc cancels.':list?(browse?'Enter or I opens details. N creates a document. Esc closes FILES.':!hasRows?'No results. R changes the search. Esc goes back.':app==='DEV'?'Enter selects the resource for DEV. I opens details. Esc cancels.':'Enter opens the document. I shows details. Esc closes the list.'):menu?'Use the arrow keys to choose a search field and press Enter.':query?'Type and press Enter. Leave the field blank to see all names.':card?'Use ↑ and ↓ to choose a section and press Enter. Esc returns to the list.':detail?'Enter shows details. Esc returns to the resource.':edit?(scr.includes('UNSAVED - Press ESC')?'Press Esc again to discard your changes.':'F2 saves. Esc returns '+(app==='FILES'?'to the resource.':entry==='EDITOR BROWSE'?'to the list.':entry==='DEV RUN'?'to the DEV menu.':'to the shell.')):save||form?'Insert adds the text. Enter continues or confirms. Esc cancels.':confirm?'Choose with Tab or ← →. Enter confirms the highlighted option. Esc cancels.':'Press Enter or Esc to go back.');
+   text('pvHint',prompt?'':setup?'Press Enter to confirm. Esc returns to the menu. X resets options.':dev?'Press Enter to confirm. C opens sources, S opens text. B builds, L loads the current build or opens the archive. A lists saved modules.':byId?'Enter a positive numeric ID and press Enter. Esc cancels.':list?(browse?'Enter or I opens details. N creates a document. Esc closes FILES.':!hasRows?'No results. R changes the search. Esc goes back.':app==='DEV'?'Enter selects the resource for DEV. I opens details. Esc cancels.':'Enter opens the document. I shows details. Esc closes the list.'):menu?'Use the arrow keys to choose a search field and press Enter.':query?'Type and press Enter. Leave the field blank to see all names.':card?'Use ↑ and ↓ to choose a section and press Enter. Esc returns to the list.':detail?'Enter shows details. Esc returns to the resource.':edit?(scr.includes('UNSAVED - Press ESC')?'Press Esc again to discard your changes.':'F2 saves. Esc returns '+(app==='FILES'?'to the resource.':entry==='EDITOR BROWSE'?'to the list.':entry==='DEV RUN'?'to the DEV menu.':'to the shell.')):save||form?'Insert adds the text. Enter continues or confirms. Esc cancels.':confirm?'Choose with Tab or ← →. Enter confirms the highlighted option. Esc cancels.':'Press Enter or Esc to go back.');
+   if(list&&app==='DEV'){
+     const selected=scr.match(/^  > +(\d+) +/m);
+     if(selected)moduleHint(scr,Number(selected[1]));
+   }
  }
  async function perform(fn){
    if(typing||busy)return;
