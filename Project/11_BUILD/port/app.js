@@ -155,7 +155,7 @@ async function portableStart(){
  id('pvSeedAgain').onclick=id('pvSearch').onclick=()=>{drawer.close();startDemo('EDITOR BROWSE')};
  async function launch(cmd){
    const mod=cmd.split(' ')[0];
-   if(busy)return;
+   if(busy||typing||devShellGate||autoLoadGate.pending||uploadBusy)return;
    if(started&&!atPrompt())return;
    app=mod;entry=cmd;emptyEditor=false;
    text('pvInfo',cmd?'Opening '+cmd+'…':'Starting terminal…');
@@ -202,12 +202,46 @@ async function portableStart(){
    finally{clearInterval(ticker);setBusy(false);refresh()}
  };
  const shellField=id('pvShell');
- id('pvExecute').onclick=()=>perform(async()=>{
-   if(!atPrompt()||uploadBusy||autoLoadGate.pending)throw Error('Wait for the shell prompt.');
-   const t=shellField.value.trim();
+ async function submitCommand(t){
+   if(!atPrompt()||uploadBusy||autoLoadGate.pending||devShellGate)throw Error('Wait for the shell prompt.');
    if(!t||/[\x00-\x1f\x7f]/.test(t)||new TextEncoder().encode(t).length>79)throw Error('Enter a command between 1 and 79 bytes long.');
    app=t.split(' ')[0].toUpperCase();entry=t.toUpperCase();await sendText(t+'\n');shellField.value='';
- });
+ }
+ id('pvExecute').onclick=()=>perform(()=>submitCommand(shellField.value.trim()));
+ let shownResult=null;
+ function displayResult(lines,job){
+   shownResult=job;
+   const conflict=!!job?.bytes,run=job?.commands?.includes(job.name+' RUN');
+   id('devResident').hidden=!conflict&&!run;
+   id('devKeep').hidden=id('devReplace').hidden=!conflict;
+   id('devRun').hidden=!run;
+   if(run)text('devRun','Run '+job.name);
+   if(!job){text('pvResult',shellResult(lines));return}
+   if(conflict){
+     text('pvResult','#'+job.id+' was not loaded. '+job.name+' is already resident. Keep it to see its commands, or UNLOAD '+job.name+' and retry #'+job.id+'.');
+     text('devReplace','Replace with #'+job.id);
+   }else{
+     text('pvResult',(job.id?'Loaded #'+job.id:'Resident')+' · '+job.name+' · '+(job.commands.join(' / ')||'Use HELP for commands.'));
+   }
+ }
+ function residentAction(action){
+   return perform(async()=>{
+     const job=shownResult;
+     if(!job||job!==devResult||job.epoch!==wireEpoch||!atPrompt()||devShellGate||uploadBusy||autoLoadGate.pending)throw Error('Wait for the current Shell result.');
+     if(action==='run'&&job.commands?.includes(job.name+' RUN'))return submitCommand(job.name+' RUN');
+     if(!job.bytes)return;
+     if(action==='keep')return useResident(job);
+     if(action!=='replace'||!confirm('UNLOAD '+job.name+' and load archive #'+job.id+'? Unsaved module state will be lost. If loading fails, the old module will no longer be resident.'))return;
+     try{await replaceResident(job)}
+     catch(e){
+       if(devResult!==job)modules.delete(job.name);
+       throw e;
+     }
+   });
+ }
+ id('devKeep').onclick=()=>residentAction('keep');
+ id('devReplace').onclick=()=>residentAction('replace');
+ id('devRun').onclick=()=>residentAction('run');
  shellField.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();id('pvExecute').click()}};
  // Only describe the highlighted module. RESOURCESELECT and BUILD authorize the ID.
  async function moduleHint(screen,resource){
@@ -235,7 +269,7 @@ async function portableStart(){
        return loaded+(commands.length?' · '+commands.join(' / '):'');
      }
    }
-   return lines.filter(l=>/^(?:EDITOR: |DEV: |FILES: |EDITOR ERROR)/.test(l)).at(-1)||'Choose an application.';
+   return lines.slice(command+1).filter(l=>/^(?:EDITOR: |DEV: |FILES: |EDITOR ERROR)/.test(l)).at(-1)||'Choose an application.';
  }
  // The native menu supplies the available products and their numeric shortcuts.
  function showDevChoices(lines,mode){
@@ -252,12 +286,25 @@ async function portableStart(){
      if(label)b.textContent=key+' · '+label;
    }
  }
+ function showLinks(lines){
+   const rows=lines.slice(5,14),buttons=id('devLinks').children;
+   for(const button of buttons){
+     const key=button.dataset.action.toUpperCase();
+     const row=rows.find(line=>line[4]===key);
+     button.hidden=!row;
+     if(row&&/^[1-6]$/.test(key)){
+       const ref=row.match(/#([1-9]\d*)\s*$/);
+       button.hidden=!ref;
+       if(ref)button.textContent=key+' · Unlink #'+ref[1];
+     }
+   }
+ }
  const field=id('pvText');
  function refresh(){
    if(!started||busy||!compact())return;
    if(!active()){standby();return}
    const scr=screenText();
-   if(last===scr&&view!=='')return;
+   if(last===scr&&view!==''&&shownResult===devResult)return;
    last=scr;
    const lines=scr.split('\n'),first=(lines[0]||'').trim(),second=(lines[1]||'').trim();
    const isDoc=first.startsWith('CePrUgna EDITOR'),list=!isDoc&&second.startsWith('RESOURCESELECT  /  Page'),menu=!isDoc&&second.endsWith('RESOURCESELECT search setup'),
@@ -274,15 +321,19 @@ async function portableStart(){
    if(!input)field.value='';
    text('pvState',prompt?'SHELL':edit?'EDITOR':app||'SHELL');
    text('pvMode',prompt?'CePrUgna':edit?'EDITOR':app||'SHELL');
-   const setup=dev&&lines[5]?.includes('P Select project');
+   const setup=dev&&/^  [ >] P Select project /.test(lines[5]);
    const mode=dev&&lines[15]?.includes('Choose build mode:');
    const output=dev&&lines[15]?.includes('Save in archive:');
+   const links=dev&&lines[15]?.includes('Linked libraries:');
    const picking=mode||output;
-   id('devOps').hidden=!dev||setup||picking;
+   id('devLinks').hidden=!links;
+   if(links)showLinks(lines);
+   id('devResume').hidden=!dev||!lines[16]?.includes('F4 Resume  Source ');
+   id('devOps').hidden=!dev||setup||picking||links;
    id('devSetup').hidden=!setup;
    id('devPick').hidden=!picking;
    if(picking)showDevChoices(lines,mode);
-   text('riTitle',mode?'Build mode':output?'Save in archive':setup?'Project options':view);
+   text('riTitle',links?'Unlink a library':mode?'Build mode':output?'Save in archive':setup?'Project options':view);
    id('pvKeys').hidden=prompt;
    id('pvCommands').hidden=!prompt;
    controls();devSlot();
@@ -295,8 +346,9 @@ async function portableStart(){
    }
    if(list)emptyEditor=entry==='EDITOR BROWSE'&&!hasRows&&scr.includes('Filter    All');
    id('pvSeedAgain').hidden=!prompt||!emptyEditor;
-   if(prompt)text('pvResult',shellResult(lines));
-   if(dev&&!setup&&!picking){
+   if(prompt)displayResult(lines,devResult?.epoch===wireEpoch?devResult:null);
+   else shownResult=null;
+   if(dev&&!setup&&!picking&&!links){
      const current=scr.match(/^[ ]*L Load #(\d+) from source #/m);
      text('devLoad',current?'L · Load #'+current[1]:'L · Choose module');
    }
@@ -325,7 +377,7 @@ async function portableStart(){
    id('riActions').hidden=!list;
    id('rsNew').hidden=!browse;
    id('rsID').hidden=!hasRows;
-   text('pvHint',prompt?'':picking?'Tap a choice or type its number and press Enter. Esc keeps the current setting.':setup?'P finds project files. F lists all text files. M chooses the mode and O the output. Esc returns to DEV.':dev?'Tap once, or type a letter and press Enter. Tab lists all sources. A opens saved modules.':byId?'Enter a positive numeric ID and press Enter. Esc cancels.':list?(browse?'Enter or I opens details. N creates a document. Esc closes FILES.':!hasRows?'No results. R changes the search. Esc goes back.':app==='DEV'?'Enter confirms the DEV action on this resource. I opens details. Esc cancels.':'Enter opens the document. I shows details. Esc closes the list.'):menu?'Use the arrow keys to choose a search field and press Enter.':query?'Type and press Enter. Leave the field blank to see all names.':card?'Use ↑ and ↓ to choose a section and press Enter. Esc returns to the list.':detail?'Enter shows details. Esc returns to the resource.':edit?(scr.includes('UNSAVED - Press ESC')?'Press Esc again to discard your changes.':'F2 saves. Esc returns '+(app==='FILES'?'to the resource.':entry==='EDITOR BROWSE'?'to the list.':entry==='DEV RUN'?'to the DEV menu.':'to the shell.')):save||form?'Insert adds the text. Enter continues or confirms. Esc cancels.':confirm?'Choose with Tab or ← →. Enter confirms the highlighted option. Esc cancels.':'Press Enter or Esc to go back.');
+   text('pvHint',prompt?'':links?'Unlink one library by ID. The file stays in the archive. Esc cancels.':picking?'Tap a choice or type its number and press Enter. Esc keeps the current setting.':setup?'Tab lists linked libraries. U undoes the last link. X resets options and clears resume. Esc returns to DEV.':dev?'Tap once, or type a letter and press Enter. Tab lists all sources. A opens saved modules.':byId?'Enter a positive numeric ID and press Enter. Esc cancels.':list?(browse?'Enter or I opens details. N creates a document. Esc closes FILES.':!hasRows?'No results. R changes the search. Esc goes back.':app==='DEV'?'Enter confirms the DEV action on this resource. I opens details. Esc cancels.':'Enter opens the document. I shows details. Esc closes the list.'):menu?'Use the arrow keys to choose a search field and press Enter.':query?'Type and press Enter. Leave the field blank to see all names.':card?'Use ↑ and ↓ to choose a section and press Enter. Esc returns to the list.':detail?'Enter shows details. Esc returns to the resource.':edit?(scr.includes('UNSAVED - Press ESC')?'Press Esc again to discard your changes.':'F2 saves. Esc returns '+(app==='FILES'?'to the resource.':entry==='EDITOR BROWSE'?'to the list.':entry==='DEV RUN'?'to the DEV menu.':'to the shell.')):save||form?'Insert adds the text. Enter continues or confirms. Esc cancels.':confirm?'Choose with Tab or ← →. Enter confirms the highlighted option. Esc cancels.':'Press Enter or Esc to go back.');
    if(list&&app==='DEV'){
      const selected=scr.match(/^  > +(\d+) +/m);
      if(selected)moduleHint(scr,Number(selected[1]));
@@ -364,7 +416,7 @@ async function portableStart(){
  for(const b of document.querySelectorAll('[data-action]')){
    // ACTIONMENU accepts the shortcut plus LF as one event. Never send a
    // separate Enter that could reach the next screen or the editor.
-   const shortcut=b.dataset.action+(b.closest('#devOps,#devSetup,#devPick')?'\n':'');
+   const shortcut=b.dataset.action+(b.closest('#devOps,#devSetup,#devPick,#devLinks')?'\n':'');
    b.onclick=()=>perform(()=>sendText(shortcut));
  }
  for(const b of document.querySelectorAll('[data-cmd]'))b.onclick=()=>launch(b.dataset.cmd);

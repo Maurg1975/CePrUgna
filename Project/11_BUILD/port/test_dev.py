@@ -286,10 +286,168 @@ def exercise():
     print('PASS project filters and Shell selectors')
 
 
+def exercise_projects():
+    # Keep identical names and package contents, but assign distinct IDs.
+    ids = p.evaluate("""async () => {
+        const ids=[], blob=await fileVolume.getBlob(8);
+        for(let i=0;i<7;i++){
+            const row=await fileVolume.fileCommitCreate('COPY.cpl.json',blob,
+                {'content.type':'application/x-cepr-cpl','content.charset':'utf-8'});
+            ids.unshift(row.id);
+        }
+        return ids;
+    }""")
+    before = inventory()
+    dev()
+    choose(2, '2  PROVA.cepr')
+    action('p')
+    action('p')
+    see('PROVA.project')
+    key(40)
+    see('Project #3  PROVA.project')
+    tap('#devLinked')
+    see('No linked libraries')
+    for index, resource in enumerate(ids):
+        action('a')
+        see('Navigation ready')
+        for _ in range(index):
+            key(81)
+        key(40)
+        see('Last library #'+str(resource))
+    action('a')
+    see('Navigation ready')
+    key(40)
+    see('Duplicate ID')
+    tap('#devLinked')
+    see('N Next page')
+    action('n')
+    see('P Previous page')
+    see('#'+str(ids[6]))
+    action('p')
+    see('N Next page')
+    action('2')
+    see('Library unlinked')
+    see('Libs 6')
+    tap('#devLinked')
+    see('Linked libraries:')
+    # The native terminal and the touch panel paint independently.
+    p.wait_for_selector('#devLinks button[data-action="6"]:visible')
+    buttons = p.locator('#devLinks button:visible').all_text_contents()
+    assert [int(v.split('#')[-1]) for v in buttons] == ids[:1]+ids[2:], buttons
+    key(41)
+    for count in range(5, 0, -1):
+        action('u')
+        see('Libs '+str(count))
+    action('t')
+    action('o')
+    action('2')
+    key(41)
+    key(41)
+    p.wait_for_selector('#pvShell:visible')
+    dev()
+    see('no document selected')
+    tap('#devResume')
+    see('Resumed exact IDs')
+    see('selected ID 2  PROVA.cepr')
+    see('CePr / ASM  Project 3  Libs 1  Catalog off')
+    assert inventory() == before
+    action('p')
+    action('o')
+    action('1')
+    key(41)
+    action('b')
+    see('CPM6 PROVA.bin')
+    product = inventory()[-1][0]
+    assert p.evaluate("id=>fileVolume.getMetadata(id,'build.lib.01')", product) == str(ids[0])
+    action('l')
+    see('LOADED PROVA')
+    tap('#devRun')
+    see('42')
+    p.wait_for_selector('#pvShell:visible')
+    dev()
+    tap('#devResume')
+    see('Resumed exact IDs')
+    action('p')
+    action('a')
+    see('Navigation ready')
+    key(81)
+    key(40)
+    see('Libs 2')
+    key(41)
+    key(41)
+    p.wait_for_selector('#pvShell:visible')
+    p.evaluate('id=>fileVolume.deleteEntry(id)', ids[1])
+    dev()
+    tap('#devResume')
+    see('Resume stopped. Library missing')
+    see('no document selected')
+    see('CePr / Auto  Project 0  Libs 0  Catalog on')
+    action('p')
+    action('x')
+    key(41)
+    see('Choice:')
+    assert not p.locator('#devResume').is_visible()
+    key(41)
+    p.wait_for_selector('#pvShell:visible')
+    print('PASS library pages, selective unlink, undo, resume, missing ID and reset', flush=True)
+
+
+def exercise_resident():
+    # Different code and the same namespace. The two versions must stay distinguishable.
+    dev()
+    p.set_input_files('#devInput', [
+        dict(name='MOD.cepr', mimeType='text/plain', buffer=(
+            'MODULE TEST\nFORMAT CPM6\nCOMMAND RUN RUN\nDEFINE RUN\n'
+            '    LINE "'+label+'"\n    RETURN\nEND\n').encode())
+        for label in ('OLD VERSION', 'NEW VERSION')])
+    p.wait_for_function('()=>$("devStatus").textContent.split("MOD.cepr").length===3')
+    for pos in (1, 0):
+        action('c')
+        see('Navigation ready')
+        if pos:
+            key(81)
+        key(40)
+        see('MOD.cepr')
+        action('b')
+        see('CPM6 TEST.bin')
+    before = inventory()
+    old = before[-2][0]
+    action('l')
+    see('LOADED TEST')
+    tap('#devRun')
+    see('NEW VERSION')
+    for replace in (False, True):
+        p.wait_for_selector('#pvShell:visible')
+        dev()
+        action('a')
+        see('Navigation ready')
+        key(81)
+        key(40)
+        see('ERR NAME EXISTS: TEST')
+        p.wait_for_selector('#devReplace:visible')
+        assert p.inner_text('#devReplace') == 'Replace with #'+str(old)
+        p.once('dialog', lambda d: d.accept() if replace else d.dismiss())
+        tap('#devReplace')
+        if replace:
+            see('UNLOADED TEST')
+            see('LOADED TEST')
+        else:
+            assert 'UNLOADED TEST' not in p.evaluate('screenText()')
+            tap('#devKeep')
+            see('TEST RUN')
+        tap('#devRun')
+        see('OLD VERSION' if replace else 'NEW VERSION')
+    assert inventory() == before
+    assert not errors, errors
+    print('PASS explicit RUN, keep resident, cancel and retry exact archive ID', flush=True)
+
+
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
     p = open_client()
     try:
         exercise()
+        exercise_projects()
+        exercise_resident()
     except Exception:
         if not p.is_closed():
             print(p.evaluate('[screenText(),$("pvWarning").innerText,$("pvHint").innerText,$("pvResult").innerText]'))

@@ -1,4 +1,4 @@
-# DEV 0.10.0 RC1 e BUILD 0.4.0 · Unified 3.5.0
+# DEV 0.11.0 RC1 e BUILD 0.4.0 · Unified 3.5.0
 
 Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo della candidata](../08_APPLICATIONS/DEV/RELEASE_STATUS.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
 
@@ -16,10 +16,27 @@ Nel menu tocca una volta il pulsante del comando. Da tastiera scegli la voce con
 - **B** mostra il nome del prodotto, il formato, l’ID generato e l’ID del sorgente. In caso di errore il messaggio compare subito. **D** richiama il risultato dell’ultimo tentativo, anche se hai cambiato selezione.
 - **L** carica direttamente il modulo indicato da `L Load #` se la revisione selezionata coincide con quella compilata e le opzioni sono rimaste invariate. Dopo una modifica alle opzioni, anche se ripristini i valori precedenti, L apre l’elenco. Lo stesso vale se manca una build eseguibile, se B ha dato errore o se hai riaperto DEV.
 - **A** nel menu principale apre sempre i moduli salvati CPM5 e CPM6. Usa le frecce, controlla il nome e l’ID, poi premi Invio per caricare. Su due build omonime l’ID distingue le versioni. Il client indica anche l’ID sorgente quando disponibile. **I** apre i dettagli. **Esc** annulla e conserva la selezione del sorgente e le opzioni. Nel menu **P**, la lettera **A** continua ad aggiungere una libreria.
-- Il caricamento restituisce il controllo alla Shell. Attendi **LOADED**, i comandi e il prompt prima di eseguire il programma. Per esempio, dopo aver caricato SALUTO, digita `SALUTO RUN`. Puoi ripetere il comando finché il modulo è residente. Se ricevi `ERR NAME EXISTS`, il modulo precedente resta in memoria. Per sostituirlo, usa `UNLOAD SALUTO` e poi ricarica la versione desiderata.
+- Il caricamento restituisce il controllo alla Shell. Attendi **LOADED**, i comandi e il prompt prima di eseguire il programma. Per esempio, dopo aver caricato SALUTO, digita `SALUTO RUN`. Puoi ripetere il comando finché il modulo è residente. Per un comando RUN senza argomenti il client propone anche **Run**. Negli altri casi consulta le firme mostrate e invia il comando alla Shell.
 - Dopo il riavvio, apri **Development → A** nello stesso archivio persistente. La scelta non genera nuove build. Con **Memory only** esporta il backup prima di chiudere. Se DEV è già residente, il comando Shell `DEV LOAD` segue la stessa regola di L.
 
 La compilazione avviene nel client locale. Il modulo sulla CPU passa a BUILD soltanto gli ID e le opzioni. Per i sorgenti autonomi basta **B**. Per un progetto con più file importa insieme il sorgente, il progetto e le eventuali librerie esterne. DEV mantiene le opzioni quando cambi sorgente durante la stessa sessione. **P, X, Esc** ripristina le impostazioni iniziali. Rientrando con DEV RUN si parte dalle opzioni iniziali.
+
+### Riprendere il lavoro
+
+Quando esci da DEV o carichi un modulo, DEV conserva in memoria l’ultima selezione e le opzioni. Riapri **Development** o invia `DEV RUN`. Prima di scegliere un altro sorgente o impostare le opzioni, premi **F4** o tocca **Resume**. Sul terminale ridotto usa **R**. Il riepilogo indica ID del sorgente, ID del progetto e numero di librerie. Zero indica una selezione assente.
+
+DEV verifica l’esistenza e il tipo di ogni risorsa prima di ripristinare insieme sorgente, progetto, librerie nell’ordine originale, modalità, catalogo e prodotto. Se una risorsa manca o il tipo è incompatibile, la ripresa si ferma e il menu resta alle impostazioni iniziali. Una nuova revisione o un omonimo non sostituisce mai l’ID salvato. Dopo la ripresa **B** compila e **A** o **L** apre i moduli salvati.
+
+La sola consultazione dell’archivio a menu vuoto conserva la possibilità di ripresa. **P → X** azzera le opzioni e scarta quelle memorizzate. Il sorgente attualmente selezionato resta disponibile. La ripresa dura finché DEV è residente nella stessa VM. Chiudendo la sessione o scaricando DEV, perdi questa memoria. I file e le build restano nell’archivio persistente.
+
+### Quando il nome è già in memoria
+
+Con `ERR NAME EXISTS` la Shell ha rifiutato il nuovo caricamento. Il nome da solo non identifica una build.
+
+- **Use resident** mantiene il modulo in memoria. Il client interroga la Shell con `HELP` e mostra i comandi effettivi del modulo residente. Se è disponibile RUN senza argomenti puoi avviarlo con **Run**.
+- **Replace with #ID** chiede conferma. Controlla l’ID. Il client verifica che i byte nell’archivio coincidano con quelli appena richiesti, invia `UNLOAD nome` e attende `UNLOADED nome` e il nuovo prompt prima di ripetere LOAD. Annullando la conferma il modulo rimane attivo. Dopo UNLOAD lo stato in memoria è perso, anche se il secondo caricamento fallisce.
+
+Puoi anche digitare `UNLOAD SALUTO` e scegliere la build da **Development → A**. Nessuna opzione esegue o ricompila automaticamente il programma.
 
 ### Menu P
 
@@ -28,11 +45,14 @@ La compilazione avviene nel client locale. Il modulo sulla CPU passa a BUILD sol
 | P | Cerca tra i testi con `.project` nel nome, oppure `.sdk-project` in modalità SDK. Mostra nome e ID del progetto scelto |
 | F / R | F estende la scelta a tutti i testi semplici. R scollega il progetto |
 | A / U | Aggiunge un pacchetto .cpl.json per ID oppure stacca l'ultimo. U lascia intatta la risorsa |
+| Tab | Mostra le librerie associate per nome e ID. Sul terminale ridotto usa L |
 | T | Attiva o disattiva il catalogo integrato. Disattivalo per riprodurre un insieme chiuso di librerie |
 | M | Scegli direttamente una delle sei modalità numerate qui sotto |
 | O | Scegli il prodotto da salvare in archivio tra quelli previsti dalla modalità |
 | X | Azzera le opzioni senza cancellare i file |
 | Q o Esc | Torna a DEV |
+
+In **P → Tab** vedi sei librerie per pagina. Usa **N** per la pagina successiva e **P** per la precedente. Per scollegare una risorsa scegli la riga con il numero o le frecce e premi Invio, oppure tocca **Unlink #ID**. Le altre librerie conservano l’ordine. **Q** o **Esc** annulla. I file restano nell’archivio. Se un file contiene più pacchetti, l’associazione riguarda l’intero file.
 
 In **M** e **O** tocca un’opzione oppure digita il numero e premi Invio. **Q** o **Esc** torna a **P** senza modifiche. Un cambio di modalità conserva il prodotto se compatibile, altrimenti lo riporta ad **Auto** con un avviso. Il progetto e le librerie restano associati.
 

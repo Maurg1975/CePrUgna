@@ -1,4 +1,4 @@
-# CePrUgna 3.5.0 with DEV 0.10.0 RC1 · Project
+# CePrUgna 3.5.0 with DEV 0.11.0 RC1 · Project
 
 The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
 
@@ -17,7 +17,7 @@ Run these commands from the Project directory with Python 3.10 or later.
 | `node 08_RELEASE_VALIDATION/compare.js` | Compare the development tools with the command-line compiler |
 | `python -B 02_TOOLCHAIN/API_CATALOG/test_api_catalog.py` | Test the API catalog |
 | `python 11_BUILD/port/test.py` | Run the offline browser test with Python Playwright and Chromium |
-| `python 11_BUILD/port/test_dev.py` | Check DEV touch commands, selectors, modes, outputs, source revisions, diagnostics and loading. Add `--ram` for temporary storage |
+| `python 11_BUILD/port/test_dev.py` | Check DEV menus, source revisions, diagnostics, library links, resume, archived builds and resident modules. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test.py --ram` | Repeat without IndexedDB, Web Crypto or Web Workers |
 
 Use Playwright’s Chromium installation or set the CHROMIUM environment variable to the browser executable. The tests use temporary profiles. Rebuilding leaves the original release checksums intact.

@@ -1,4 +1,4 @@
-; DEV 0.10.0 RC1 - linked to EDITOR 0.9.0 RC1.
+; DEV 0.11.0 RC1 - linked to EDITOR 0.9.0 RC1.
 ; Uses RESOURCESELECT 0.14.0 and FILE 0.6.1.
 ; BUILD requests compilation from the Browser Client over LINK.
 ARRAY MENU_LINE BYTE 12 0
@@ -26,7 +26,7 @@ VAR ROW_ID U16 0
 VAR NOTE STR 0
 VAR LAST_ID U32 0
 VAR LAST_BYTES U32 0
-; 0 main, 1 project, 2 mode, 3 archive output.
+; 0 main, 1 project, 2 mode, 3 archive output, 4 attached libraries.
 VAR SETTINGS U16 0
 VAR LEGACY U16 0
 ARRAY PROJECT_NAME BYTE 161 0
@@ -36,13 +36,25 @@ VAR PRODUCT U16 0
 VAR CATALOG_ON U16 1
 VAR LIB_COUNT U16 0
 VAR LIB_LAST U32 0
+; One ordered set of IDs for this menu and one for the resident session.
+ARRAY LIBS U32 60 0
+VAR PAGE_START U16 0
+ARRAY LIB_ROW BYTE 163 0
+VAR SAVED U16 0
+VAR SAVED_SOURCE U32 0
+VAR SAVED_PROJ U32 0
+VAR SAVED_MODE U16 0
+VAR SAVED_PRODUCT U16 0
+VAR SAVED_CATALOG U16 0
+VAR SAVED_COUNT U16 0
+ARRAY SAVED_LIBS U32 60 0
 VAR OUTPUT_KIND U16 0
 VAR MODE_NAME STR 0
 VAR OUT_NAME STR 0
 
 DEFINE OPTIONS_RESET
     SET OPTIONS_CHANGED 1
-    BUILD RESET
+    SET LIB_COUNT 0
     SET PROJ 0
     SET MODE_ID 0
     SET PRODUCT 0
@@ -51,8 +63,12 @@ DEFINE OPTIONS_RESET
 END
 
 DEFINE SUMMARY
-    BUILD COUNT LIB_COUNT
-    BUILD LAST_LIB LIB_LAST
+    VAR LAST U16 0
+    IF NE LIB_COUNT 0
+        SET LAST LIB_COUNT
+        SUB LAST 1
+        LOAD LIB_LAST LIBS LAST
+    END
     SET MODE_NAME "CePr"
     IF EQ MODE_ID 1
         SET MODE_NAME "SDK"
@@ -155,6 +171,10 @@ DEFINE PICK_ITEM KEY U16 LABEL STR
 END
 
 DEFINE PICK_ITEMS
+    IF EQ SETTINGS 4
+        CALL LIB_ITEMS
+        RETURN
+    END
     IF EQ SETTINGS 2
         CALL PICK_ITEM 49 "1 CePr - source or workspace"
         CALL PICK_ITEM 50 "2 SDK - assembly and SDK project"
@@ -177,7 +197,6 @@ DEFINE CHANGE_OUTPUT VALUE U16
     IF NE VALUE PRODUCT
         SET PRODUCT VALUE
         SET OPTIONS_CHANGED 1
-        BUILD OUTPUT PRODUCT
     END
     RETURN
 END
@@ -198,7 +217,6 @@ DEFINE APPLY_PICK K U16
             IF NE MODE_ID VALUE
                 SET MODE_ID VALUE
                 SET OPTIONS_CHANGED 1
-                BUILD MODE MODE_ID
                 CALL OK OUTPUT_ALLOWED PRODUCT
                 IF EQ OK 0
                     CALL CHANGE_OUTPUT 0
@@ -238,7 +256,6 @@ DEFINE PICK_PROJECT ALL_TEXT U16
             SET OPTIONS_CHANGED 1
         END
         SET PROJ CANDIDATE
-        BUILD PROJECT PROJ
         CALL READ_NAME PROJ PROJECT_NAME
     ELSE
         SET NOTE "Project unchanged. F shows all text files."
@@ -246,8 +263,178 @@ DEFINE PICK_PROJECT ALL_TEXT U16
     RETURN
 END
 
+DEFINE ADD_LIB U16 ID U32
+    VAR I U16 0
+    VAR PREV U32 0
+    IF EQ LIB_COUNT 60
+        RETURN 1
+    END
+    WHILE LT I LIB_COUNT
+        LOAD PREV LIBS I
+        IF EQ PREV ID
+            RETURN 1
+        END
+        ADD I 1
+    END
+    STORE LIBS LIB_COUNT ID
+    ADD LIB_COUNT 1
+    RETURN 0
+END
+
+; Publish the current options to BUILD only when compiling. No partial edits
+; to its internal list and no change to the library or the LINK request.
+DEFINE PREPARE_BUILD U16
+    VAR I U16 0
+    VAR ID U32 0
+    VAR ST U16 0
+    BUILD RESET
+    BUILD PROJECT PROJ
+    BUILD MODE MODE_ID
+    BUILD OUTPUT PRODUCT
+    BUILD CATALOG CATALOG_ON
+    WHILE LT I LIB_COUNT
+        LOAD ID LIBS I
+        BUILD ATTACH ST ID
+        IF NE ST 0
+            RETURN ST
+        END
+        ADD I 1
+    END
+    RETURN 0
+END
+
+; Six names at a time. ACTIONMENU copies each label, so one buffer suffices.
+DEFINE LIB_ITEMS
+    VAR I U16 0
+    VAR KEY U16 49
+    VAR ID U32 0
+    VAR NAME U32 0
+    VAR LABEL STR 0
+    SET I PAGE_START
+    SET LABEL LIB_ROW
+    SET NAME LIB_ROW
+    ADD NAME 2
+    STORE LIB_ROW 1 32
+    VAR LIMIT U16 0
+    SET LIMIT I
+    ADD LIMIT 6
+    IF LT LIB_COUNT LIMIT
+        SET LIMIT LIB_COUNT
+    END
+    WHILE LT I LIMIT
+        LOAD ID LIBS I
+        STORE LIB_ROW 0 KEY TRUNCATE
+        CALL READ_NAME ID NAME
+        IF EQ LEGACY 1
+            CONSOLE WRITE LIB_ROW
+            CONSOLE WRITE "  #"
+            CONSOLE PRINT ID 10
+            CONSOLE NL
+        ELSE
+            ACTIONMENU ITEM KEY LABEL
+        END
+        ADD KEY 1
+        ADD I 1
+    END
+    IF NE PAGE_START 0
+        CALL PICK_ITEM 80 "P Previous page"
+    END
+    IF LT I LIB_COUNT
+        CALL PICK_ITEM 78 "N Next page"
+    END
+    CALL PICK_ITEM 81 "Q Back to project"
+    RETURN
+END
+
+; Keep full U32 IDs outside the list's 44-character label column.
+DEFINE LIB_IDS_VIEW
+    VAR I U16 0
+    VAR Y U16 5
+    VAR ID U32 0
+    SET I PAGE_START
+    WHILE LT I LIB_COUNT
+        IF EQ Y 11
+            RETURN
+        END
+        LOAD ID LIBS I
+        TERMINAL CURSOR MENU_STATUS Y 49
+        CONSOLE WRITE "#"
+        CONSOLE PRINT ID 10
+        ADD Y 1
+        ADD I 1
+    END
+    RETURN
+END
+
+DEFINE LIB_ACTION K U16
+    VAR I U16 0
+    VAR NEXT U16 0
+    VAR ID U32 0
+    SET ROW_ID 0
+    IF EQ K 81
+        SET SETTINGS 1
+        SET ROW_ID 3
+        RETURN
+    END
+    IF EQ K 80
+        IF NE PAGE_START 0
+            SUB PAGE_START 6
+        END
+        RETURN
+    END
+    IF EQ K 78
+        SET NEXT PAGE_START
+        ADD NEXT 6
+        IF LT NEXT LIB_COUNT
+            SET PAGE_START NEXT
+        END
+        RETURN
+    END
+    IF LT K 49
+        RETURN
+    END
+    IF LT 54 K
+        RETURN
+    END
+    SET I PAGE_START
+    ADD I K
+    SUB I 49
+    IF LE LIB_COUNT I
+        RETURN
+    END
+    SUB LIB_COUNT 1
+    WHILE LT I LIB_COUNT
+        SET NEXT I
+        ADD NEXT 1
+        LOAD ID LIBS NEXT
+        STORE LIBS I ID
+        ADD I 1
+    END
+    SET OPTIONS_CHANGED 1
+    SET NOTE "Library unlinked. File kept in archive."
+    SET SETTINGS 1
+    SET ROW_ID 3
+    RETURN
+END
+
 DEFINE SETUP_ACTION K U16
     VAR ST U16 0
+    IF EQ SETTINGS 4
+        CALL LIB_ACTION K
+        RETURN
+    END
+    IF EQ SETTINGS 1
+        IF EQ K 76
+            IF EQ LIB_COUNT 0
+                SET NOTE "No linked libraries. Use A to attach a package."
+            ELSE
+                SET PAGE_START 0
+                SET ROW_ID 0
+                SET SETTINGS 4
+            END
+            RETURN
+        END
+    END
     IF LE 2 SETTINGS
         CALL APPLY_PICK K
         RETURN
@@ -263,7 +450,7 @@ DEFINE SETUP_ACTION K U16
         RESOURCESELECT CHOOSE_NAV_HOST CANDIDATE "meta:""content.type""=""application/x-cepr-cpl""" COLS ROWS
         RESOURCESELECT LAST_STATUS ST
         IF EQ ST 1
-            BUILD ATTACH ST CANDIDATE
+            CALL ST ADD_LIB CANDIDATE
             IF NE ST 0
                 SET NOTE "Duplicate ID or 60 packages already attached."
             ELSE
@@ -275,16 +462,15 @@ DEFINE SETUP_ACTION K U16
     END
     IF EQ K 85
         IF NE LIB_COUNT 0
+            SUB LIB_COUNT 1
             SET OPTIONS_CHANGED 1
         END
-        BUILD POP
     END
     IF EQ K 82
         IF NE PROJ 0
             SET OPTIONS_CHANGED 1
         END
         SET PROJ 0
-        BUILD PROJECT PROJ
     END
     IF EQ K 84
         IF EQ CATALOG_ON 1
@@ -293,7 +479,6 @@ DEFINE SETUP_ACTION K U16
             SET CATALOG_ON 1
         END
         SET OPTIONS_CHANGED 1
-        BUILD CATALOG CATALOG_ON
     END
     IF EQ K 77
         SET SETTINGS 2
@@ -308,6 +493,7 @@ DEFINE SETUP_ACTION K U16
     END
     IF EQ K 88
         CALL OPTIONS_RESET
+        SET SAVED 0
     END
     IF EQ K 81
         SET SETTINGS 0
@@ -335,51 +521,208 @@ DEFINE READ_NAME ID U32 BUF U32
     IF NE ST 0
         RETURN
     END
+    CALL ST FILE_REPLY
+    IF NE ST 0
+        RETURN
+    END
+    FILE NAME_DATA N BUF 161
+    IF LT 160 N
+        STORE BUF 0 ZERO
+        RETURN
+    END
+    ; Labels must fit 64 columns and never inject cursor controls.
+    WHILE LT I N
+        LOAD B BUF 0
+        IF LT B 32
+            STORE BUF 0 SAFE
+        END
+        IF EQ B 127
+            STORE BUF 0 SAFE
+        END
+        IF LE 32 I
+            IF LT B 128
+                STORE BUF 0 ZERO
+                RETURN
+            END
+            IF LE 192 B
+                STORE BUF 0 ZERO
+                RETURN
+            END
+        END
+        ADD I 1
+        ADD BUF 1
+    END
+    RETURN
+END
+
+DEFINE FILE_REPLY U16
+    VAR ST U16 0
     WHILE EQ 1 1
         EVENT AWAIT EVENTS 255 EP OP LEN IO
         IF NE IO 0
-            RETURN
+            RETURN 1
         END
         IF EQ EP 0
             IF EQ OP 3
-                RETURN
+                RETURN 1
             END
         END
         FILE ACCEPT ST EVENTS EP OP LEN
         IF EQ ST 2
-            RETURN
+            RETURN 1
         END
         IF EQ ST 1
-            FILE NAME_DATA N BUF 161
-            IF LT 160 N
-                STORE BUF 0 ZERO
-                RETURN
-            END
-            ; Labels must fit 64 columns and never inject cursor controls.
-            WHILE LT I N
-                LOAD B BUF 0
-                IF LT B 32
-                    STORE BUF 0 SAFE
-                END
-                IF EQ B 127
-                    STORE BUF 0 SAFE
-                END
-                IF LE 32 I
-                    IF LT B 128
-                        STORE BUF 0 ZERO
-                        RETURN
-                    END
-                    IF LE 192 B
-                        STORE BUF 0 ZERO
-                        RETURN
-                    END
-                END
-                ADD I 1
-                ADD BUF 1
-            END
+            FILE STATUS ST
+            RETURN ST
+        END
+    END
+    RETURN 1
+END
+
+; Only offer resume on an empty menu. Visiting the archive alone leaves
+; the snapshot intact. Explicit X discards the old options.
+DEFINE EMPTY_MENU U16
+    IF NE SELECTED 0
+        RETURN 0
+    END
+    IF NE PROJ 0
+        RETURN 0
+    END
+    IF NE LIB_COUNT 0
+        RETURN 0
+    END
+    IF NE MODE_ID 0
+        RETURN 0
+    END
+    IF NE PRODUCT 0
+        RETURN 0
+    END
+    RETURN CATALOG_ON
+END
+
+DEFINE REMEMBER
+    VAR EMPTY U16 0
+    VAR I U16 0
+    VAR ID U32 0
+    CALL EMPTY EMPTY_MENU
+    IF EQ EMPTY 1
+        RETURN
+    END
+    SET SAVED_SOURCE SELECTED
+    SET SAVED_PROJ PROJ
+    SET SAVED_COUNT LIB_COUNT
+    SET SAVED_MODE MODE_ID
+    SET SAVED_PRODUCT PRODUCT
+    SET SAVED_CATALOG CATALOG_ON
+    WHILE LT I LIB_COUNT
+        LOAD ID LIBS I
+        STORE SAVED_LIBS I ID
+        ADD I 1
+    END
+    SET SAVED 1
+    RETURN
+END
+
+DEFINE CHECK_REF U16 ID U32 TYPE_NAME STR SOURCE U16
+    VAR ST U16 0
+    VAR MATCH U16 0
+    FILE META_GET ST ID "content.type"
+    IF NE ST 0
+        RETURN 0
+    END
+    CALL ST FILE_REPLY
+    IF NE ST 0
+        RETURN 0
+    END
+    FILE META_EQUALS MATCH TYPE_NAME
+    IF EQ SOURCE 1
+        IF EQ MATCH 0
+            FILE META_EQUALS MATCH "text/plain"
+        END
+    END
+    RETURN MATCH
+END
+
+; Check the whole snapshot before changing the active options. A newer
+; revision with the same name must never be substituted for an old ID.
+DEFINE RESUME
+    VAR OK U16 0
+    VAR I U16 0
+    VAR ID U32 0
+    IF EQ SAVED 0
+        RETURN
+    END
+    CALL OK EMPTY_MENU
+    IF NE OK 1
+        RETURN
+    END
+    IF NE SAVED_SOURCE 0
+        CALL OK CHECK_REF SAVED_SOURCE "text/x-cepr" 1
+        IF EQ OK 0
+            SET NOTE "Resume stopped. Source missing or type changed."
             RETURN
         END
     END
+    IF NE SAVED_PROJ 0
+        CALL OK CHECK_REF SAVED_PROJ "text/plain" 0
+        IF EQ OK 0
+            SET NOTE "Resume stopped. Project missing or type changed."
+            RETURN
+        END
+    END
+    WHILE LT I SAVED_COUNT
+        LOAD ID SAVED_LIBS I
+        CALL OK CHECK_REF ID "application/x-cepr-cpl" 0
+        IF EQ OK 0
+            SET NOTE "Resume stopped. Library missing or type changed."
+            RETURN
+        END
+        ADD I 1
+    END
+    SET SELECTED SAVED_SOURCE
+    IF NE SELECTED 0
+        CALL READ_NAME SELECTED SOURCE_NAME
+    END
+    SET PROJ SAVED_PROJ
+    IF NE PROJ 0
+        CALL READ_NAME PROJ PROJECT_NAME
+    END
+    SET MODE_ID SAVED_MODE
+    SET PRODUCT SAVED_PRODUCT
+    SET CATALOG_ON SAVED_CATALOG
+    SET LIB_COUNT SAVED_COUNT
+    SET I 0
+    WHILE LT I LIB_COUNT
+        LOAD ID SAVED_LIBS I
+        STORE LIBS I ID
+        ADD I 1
+    END
+    SET OPTIONS_CHANGED 1
+    SET NOTE "Resumed exact IDs. B builds. A opens saved modules."
+    RETURN
+END
+
+DEFINE RESUME_HINT
+    VAR EMPTY U16 0
+    IF EQ SAVED 0
+        RETURN
+    END
+    CALL EMPTY EMPTY_MENU
+    IF NE EMPTY 1
+        RETURN
+    END
+    IF EQ LEGACY 1
+        CONSOLE WRITE "R Resume"
+    ELSE
+        CONSOLE WRITE "F4 Resume"
+    END
+    CONSOLE WRITE "  Source "
+    CONSOLE PRINT SAVED_SOURCE 10
+    CONSOLE WRITE "  Project "
+    CONSOLE PRINT SAVED_PROJ 10
+    CONSOLE WRITE "  Libs "
+    CONSOLE PRINT SAVED_COUNT 10
+    CONSOLE NL
     RETURN
 END
 
@@ -443,10 +786,11 @@ END
 DEFINE SHOW
     CALL SUMMARY
     LINE "P Project and build options"
-    LINE "DEV 0.10.0 RC1 - Native source workspace"
+    LINE "DEV 0.11.0 RC1 - Native source workspace"
     CALL SOURCE_LINE
     CALL RESULT_LINE
     LINE "N New CePr source"
+    CALL RESUME_HINT
     LINE "O All sources (CePr, text, ASM)"
     LINE "S Select text resource"
     LINE "C Select CePr source"
@@ -580,6 +924,13 @@ DEFINE BUILD_SELECTED
     LINE "DEV: compiling source through LINK..."
     SET BUILD_SOURCE SELECTED
     SET LAST_ID 0
+    CALL BUILD_STATUS PREPARE_BUILD
+    IF NE BUILD_STATUS 0
+        SET NOTE "Cannot attach libraries. Check P > Tab."
+        SET LAST_BUILD_STATUS 0
+        LINE "DEV: cannot attach libraries"
+        RETURN
+    END
     BUILD COMPILE BUILD_STATUS SELECTED
     SET LAST_BUILD_STATUS BUILD_STATUS
     IF EQ BUILD_STATUS 0
@@ -698,6 +1049,7 @@ DEFINE RUN_LEGACY
                     IF EQ SETTINGS 1
                         LINE "P Project  F All text  R Remove  A Add CPL  U Undo CPL"
                         LINE "M Mode  O Archive output  T Catalog  X Reset  Q Back"
+                        LINE "L Linked libraries: number unlinks, Q returns"
                         CALL SETUP_HINT
                     ELSE
                         CALL PICK_ITEMS
@@ -722,6 +1074,7 @@ DEFINE RUN_LEGACY
             END
         END
     END
+    CALL REMEMBER
     LINE "DEV: closed"
     RETURN
 END
@@ -730,6 +1083,14 @@ END
 DEFINE MAIN_ACTION K U16
     IF EQ K 81
         SET DEV_ACTIVE 0
+        RETURN
+    END
+    IF EQ K 82
+        CALL RESUME
+        IF EQ LEGACY 1
+            CONSOLE WRITE NOTE
+            CONSOLE NL
+        END
         RETURN
     END
     IF EQ K 78
@@ -881,17 +1242,25 @@ DEFINE MENU_VIEW
         RETURN
     END
     TERMINAL CURSOR MENU_STATUS 1 2
-    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.10.0 RC1"
+    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.11.0 RC1"
     TERMINAL CURSOR MENU_STATUS 2 2
     CALL SOURCE_LINE
     TERMINAL CURSOR MENU_STATUS 3 2
     CALL SUMMARY
+    IF EQ SETTINGS 4
+        CALL LIB_IDS_VIEW
+        TERMINAL CURSOR MENU_STATUS 15 2
+        TERMINAL TEXT MENU_STATUS "Linked libraries: number + Enter unlinks. Esc cancels."
+        TERMINAL CURSOR MENU_STATUS 16 2
+        TERMINAL TEXT MENU_STATUS "Only the link is removed. Archive files are kept."
+        RETURN
+    END
     TERMINAL CURSOR MENU_STATUS 15 2
     IF EQ SETTINGS 0
         TERMINAL TEXT MENU_STATUS "Choice: letter + Enter    Tab: all sources"
     ELSE
         IF EQ SETTINGS 1
-            TERMINAL TEXT MENU_STATUS "Choice: letter + Enter    Esc: back to DEV"
+            TERMINAL TEXT MENU_STATUS "Choice: letter + Enter    Tab: libraries    Esc: back"
         ELSE
             IF EQ SETTINGS 2
                 TERMINAL TEXT MENU_STATUS "Choose build mode: number + Enter    Esc: cancel"
@@ -906,6 +1275,7 @@ DEFINE MENU_VIEW
         CALL SETUP_HINT
         RETURN
     END
+    CALL RESUME_HINT
     IF EQ CMD 68
         CALL SHOW_DIAGNOSTIC
         RETURN
@@ -916,7 +1286,9 @@ DEFINE MENU_VIEW
                 CALL SHOW_DIAGNOSTIC
                 RETURN
             END
-            LINE "DEV: BUILD OK"
+            IF NE LAST_ID 0
+                LINE "DEV: BUILD OK"
+            END
         END
     END
     CALL RESULT_LINE
@@ -924,17 +1296,25 @@ DEFINE MENU_VIEW
     RETURN
 END
 
-; Tab is local to the main menu. Form navigation keeps its normal keys.
+; Only menu events reach this handler. Forms keep their usual keys.
 DEFINE MENU_STEP U16
     VAR KIND U16 0
     VAR KEY U16 0
     VAR ACTION U16 0
-    IF EQ SETTINGS 0
-        INPUT KIND KIND
-        IF EQ KIND 1
-            INPUT KEY KEY
+    INPUT KIND KIND
+    IF EQ KIND 1
+        INPUT KEY KEY
+        IF EQ SETTINGS 0
             IF EQ KEY 43
                 RETURN 79
+            END
+            IF EQ KEY 61
+                RETURN 82
+            END
+        END
+        IF EQ SETTINGS 1
+            IF EQ KEY 43
+                RETURN 76
             END
         END
     END
@@ -1037,6 +1417,8 @@ DEFINE RUN
     TERMINAL CURSOR IO 0 0
     IF EQ CMD 257
         LINE "DEV: menu unavailable"
+    ELSE
+        CALL REMEMBER
     END
     LINE "DEV: closed"
     RETURN

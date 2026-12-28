@@ -1,3 +1,5 @@
 Choose Development on the home screen. Tap a command once or type its letter and press Enter.
 All sources (Tab) opens the combined list. Press Enter to select a resource or Esc to cancel.
+Project > Linked libraries (Tab) lists packages by ID. Enter unlinks the selected package.
+Resume (F4) restores the previous selection and options while DEV remains resident.
 See Project/90_DOCUMENTATION/DEV.md.

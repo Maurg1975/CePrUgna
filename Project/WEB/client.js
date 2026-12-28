@@ -18,6 +18,7 @@ window.oecDevice=oecDevice;
 let selectedView='raw';
 let model=oecDevice.terminal,serial=null,mode='console',rxFrames=0,txFrames=0,renderQueue=Promise.resolve(),wireQueue=Promise.resolve(),blink=true,composing=false;
 let bundledFetching=false,connecting=false,disconnecting=false,guidedBusy=false,bootGate=null,shellGate=null,bundledGate=null;
+let devShellGate=null,devResult=null;
 let uploadBusy=false,transferSeq=1,activeData=null,loadHandshake=null,wireEpoch=0,linkTermPending=false,closePending=false,closeTimer=null;
 let terminalQueue=[],terminalQueueHead=0,terminalDrainScheduled=false,terminalIdleResolve=null,terminalPaintWaiters=[],logScrollPending=false;
 // RC2: inexpensive counters; no telemetry packets are sent to the Tang.
@@ -390,6 +391,8 @@ function sendConsoleBytes(b){if(mode!=='console'||breakBusy)return Promise.rejec
 function sendFrame(b,valid=()=>true){
   if(mode!=='link')return Promise.reject(new Error('LINK mode is not active'));
   if(breakBusy)return Promise.reject(new Error('hardware BREAK in progress'));
+  // A new keystroke or command invalidates any previous LOAD decision.
+  if((b[3]===1||b[3]===2)&&b[4]===1)devResult=null;
   const control=b[3]===0&&(b[4]===1||b[4]===2||b[4]===3),epoch=wireEpoch;
   if(!control&&!linkInputReady())return Promise.reject(new Error('LINK is closing; input is locked'));
   return enqueueWire(async()=>{
@@ -459,6 +462,7 @@ function transitionConsole(reason,{handoff=false,keepReturn=false}={}){
   flushOutputQueue();
   if(closeTimer!==null){clearTimeout(closeTimer);closeTimer=null}
   if(!keepReturn)forgetReturn();else returnBoundary.reset();
+  devShellGate?.cancel();devResult=null;
   cancelEntry();closePending=false;peerClosing=false;pendingHandoff=false;wireEpoch++;mode='console';
   terminalPreviewActive=false; // The logical cursor persists, but RAW does not display it.
   uploadBusy=false;sessionOwner=null;
@@ -504,12 +508,60 @@ const fileService=fileVolume?
   {reset(){},renewRequestContext(){},handle(f){if(f.endpoint!==FileCore.EP)return false;
     const rid=f.payload.length>=2?FileCore.u16(f.payload,0):0;
     sendFrame(C.buildFrame(FileCore.EP,FileCore.OP.RESULT,[...FileCore.le16(rid),f.opcode,FileCore.STATUS.UNSUPPORTED])).catch(e=>log('FILE UNAVAILABLE '+e.message));return true;}};
+// Only fresh Shell replies authorize actions. Screen text is for display only.
+async function devShellReply(send){
+  if(devShellGate||!linkInputReady()||sessionOwner!=='shell'||uploadBusy)throw Error('Shell unavailable.');
+  const epoch=wireEpoch,lines=[];
+  const gate=new CePrGuided.Gate('shell',{timeout:120000,onLine:line=>{
+    if(lines.length<4096)lines.push(line);
+    else gate.finish(Error('Shell reply too long.'));
+  }});
+  devShellGate=gate;
+  try{
+    await send();
+    await gate.promise;
+    if(epoch!==wireEpoch||!linkInputReady()||sessionOwner!=='shell')throw Error('Shell session changed.');
+    return lines;
+  }finally{gate.cancel();devShellGate=null}
+}
+async function loadDevModule(id,bytes){
+  const lines=await devShellReply(()=>sendModuleBytes(bytes));
+  const error=lines.find(l=>l.startsWith('ERR '));
+  const conflict=error?.match(/^ERR NAME EXISTS: ([A-Z_][A-Z_0-9]{0,30})$/);
+  if(conflict&&lines.includes('NOT LOADED')){
+    devResult={id,name:conflict[1],bytes,epoch:wireEpoch};
+    return;
+  }
+  const name=lines.find(l=>l.startsWith('LOADED '))?.match(/^LOADED ([A-Z_][A-Z_0-9]{0,30})$/)?.[1];
+  if(name&&!error&&!lines.includes('NOT LOADED')){
+    const commands=lines.filter(l=>l.startsWith('+ '+name+' ')).map(l=>l.slice(2));
+    devResult={id,name,commands,epoch:wireEpoch};
+  }
+}
+async function useResident(job){
+  // The resident module can have a completely different command table.
+  const lines=await devShellReply(()=>sendText('HELP\n'));
+  const commands=lines.filter(l=>l.startsWith(job.name+' '));
+  devResult={name:job.name,commands,epoch:wireEpoch};
+}
+async function replaceResident(job){
+  // Verify the exact archive entry before touching the resident module.
+  const [snapshot,type]=await Promise.all([fileVolume.fileSnapshot(job.id),fileVolume.getMetadata(job.id,'content.type')]);
+  const bytes=new Uint8Array(await snapshot.blob.arrayBuffer());
+  if(type!=='application/x-cepr-'+M.fromBinary(job.bytes).format.toLowerCase()||
+     bytes.length!==job.bytes.length||!bytes.every((b,i)=>b===job.bytes[i]))throw Error('Archive entry changed. Select the module again.');
+  if(job!==devResult||job.epoch!==wireEpoch)throw Error('Shell changed. Select the module again.');
+  const reply=await devShellReply(()=>sendText('UNLOAD '+job.name+'\n'));
+  if(!reply.includes('UNLOADED '+job.name)||reply.some(l=>l.startsWith('ERR ')))throw Error('UNLOAD was not confirmed. No new LOAD sent.');
+  if(job.epoch!==wireEpoch)throw Error('Session changed after UNLOAD.');
+  await loadDevModule(job.id,bytes);
+}
 const autoLoadGate=new AutoLoadCore.Gate({
   start:async(id,bytes)=>{
     if(!linkInputReady()||uploadBusy)throw new Error('Shell or DATA channel unavailable');
     log(`AUTOLOAD starting Shell loader for resource ${id}`);
-    await sendModuleBytes(bytes);
-    log(`AUTOLOAD DATA COMPLETE for resource ${id}; Shell validates and installs the module`);
+    await loadDevModule(id,bytes);
+    log(`AUTOLOAD Shell reply received for resource ${id}`);
   },
   onCancel:reason=>log('AUTOLOAD cancelled: '+reason),
   onError:error=>log('AUTOLOAD ERROR: '+error.message)
@@ -522,7 +574,7 @@ const buildService=new BuildCore.Service({contentDates:()=>CePrCatalogMetadata.g
   autoLoadGate.arm(id,bytes);
 },database:fileVolume,compiler:typeof CeprEditorCore!=='undefined'?CeprEditorCore:null,send:(reply,valid)=>sendFrame(C.buildFrame(reply.endpoint,reply.opcode,reply.payload),valid),trace:message=>{log(message);updateControls()}});
 window.fileVolume=fileVolume;
-log('BUILD 0.4.0 RC1 ready (DEV 0.10.0 RC1)');
+log('BUILD 0.4.0 RC1 ready (DEV 0.11.0 RC1)');
 if(fileVolume)log('FILE CRM protocol 3 ready (isolated archive)');
 const parser=new C.FrameParser(f=>{rxFrames++;perf.rxFrames++;if(traceFrames())log(`RX ${name(f)}  ${frameLog(f.raw)}`);
   if(f.endpoint===0&&f.opcode===2&&f.payload.length===0){
@@ -532,7 +584,7 @@ const parser=new C.FrameParser(f=>{rxFrames++;perf.rxFrames++;if(traceFrames())l
   }
   if(loadHandshake)loadHandshake.observe(f); // RX fence: independent of the display repaint queue.
   autoLoadGate.observe(f);
-  shellGate?.frame(f);bundledGate?.frame(f);
+  shellGate?.frame(f);bundledGate?.frame(f);devShellGate?.frame(f);
   if(f.endpoint===4&&f.opcode===5){handleDataStatus(f);return}
   if(f.endpoint===0&&f.opcode===1){
     if(f.payload.length===0)receiveClose();

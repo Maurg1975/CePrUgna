@@ -58,6 +58,10 @@ body>main,body>header,body>details,#guidedDialog,#guidedDialog::backdrop,[hidden
 #pv .pops,#pv .pkeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
 #pv .pkeys{grid-template-columns:repeat(4,1fr)}
 #pv #rsInput .pkeys{grid-template-columns:1.5fr 1fr 1fr 1fr}
+#pv #devResume,#pv #devLinked,#pv #devRun{grid-column:1/-1}
+#pv #devResume,#pv #devLinked{border-color:var(--green)}
+#pv #devLinks button,#pv #devResident button{overflow-wrap:anywhere}
+#pv #devReplace{color:#ffd291}
 #pv #devPick button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
 #pv .pkeys button,#pv .pops button{padding:8px 3px;font-size:15px}
 #pv label:not(.filebtn){display:block;font-size:16px;margin:9px 0}

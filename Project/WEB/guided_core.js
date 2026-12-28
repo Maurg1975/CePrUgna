@@ -1,7 +1,8 @@
 /* Fresh VM startup and native LOAD confirmation: observe received bytes, never paint state. */
 (function(root){'use strict';
 class Gate {
- constructor(kind,{name='',timeout=15000}={}){
+ constructor(kind,{name='',timeout=15000,onLine=null}={}){
+  this.onLine=onLine;
   this.kind=kind;this.name=name;this.line='';this.overflow=false;this.banner=false;this.loaded=false;this.done=false;
   this.promise=new Promise((resolve,reject)=>{this.resolve=resolve;this.reject=reject});this.promise.catch(()=>{});
   this.timer=setTimeout(()=>this.finish(Error('Timed out waiting for '+kind+' confirmation')),timeout);
@@ -10,7 +11,8 @@ class Gate {
  cancel(){this.finish(Error('Session changed; operation cancelled'));}
  observe(bytes){for(const b of bytes){if(this.done)return;
   if(b===13)continue;
-  if(b===10){if(!this.overflow){if(this.kind==='boot'&&this.line.startsWith('CePrUgna OS 0.16.0'))this.banner=true;
+  if(b===10){if(!this.overflow){this.onLine?.(this.line);
+   if(this.kind==='boot'&&this.line.startsWith('CePrUgna OS 0.16.0'))this.banner=true;
    if(this.kind==='load'&&this.line==='LOADED '+this.name)this.loaded=true;
    if(this.kind==='load'&&(/^(ERR(?:\s|$)|NOT LOADED)/.test(this.line)))return this.finish(Error('OS refused module: '+this.line));}
    this.line='';this.overflow=false;continue;}
