@@ -1,8 +1,8 @@
-# CePrUgna 3.6.0 RC1
+# CePrUgna 3.6.0 STABLE
 
 **Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
 
-This Virtual release candidate includes DEV 0.11.0 and BUILD 0.4.0. See the [release checks](Project/COLLAUDO360_RC1.md).
+This Virtual release includes DEV 0.11.0 and BUILD 0.4.0. See the [release checks](Project/COLLAUDO360.md).
 
 To run your first program, choose **Guide → Try HELLO**. You should see “Hello from CePr!” followed by Step 0, Step 1 and Step 2. When the shell prompt returns, choose **Home**.
 

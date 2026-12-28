@@ -1,4 +1,4 @@
-# DEV 0.11.0 · Unified 3.6.0 RC1
+# DEV 0.11.0 · Unified 3.6.0 STABLE
 
 Con **A** carichi un modulo salvato. Con **B** compili il sorgente e con **L** carichi la build corrente. Vedi la [guida DEV](../../90_DOCUMENTATION/DEV.md).
 

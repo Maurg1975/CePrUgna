@@ -1,6 +1,6 @@
 # DEV 0.11.0 STABLE · CePrUgna Virtual
 
-Maurizio ha confermato nel browser le tre fasi di DEV, inclusi **Use resident** e **Run** della 0.11.0 RC1 (`2326cdf`). La versione consolidata è inclusa in [Unified 3.6.0 RC1](../../COLLAUDO360_RC1.md). La suite attende la prova finale. Vedi la [guida DEV](../../90_DOCUMENTATION/DEV.md).
+Maurizio ha confermato nel browser le tre fasi di DEV, inclusi **Use resident** e **Run** della 0.11.0 RC1 (`2326cdf`). La versione consolidata è inclusa in [Unified 3.6.0 STABLE](../../COLLAUDO360.md). Il 28 dicembre 2026 Maurizio ha confermato il funzionamento della suite 3.6.0 RC1 nel browser e ne ha approvato la promozione. Vedi la [guida DEV](../../90_DOCUMENTATION/DEV.md).
 
 ## Flusso consolidato
 
@@ -22,4 +22,4 @@ Il client controlla la dimensione prima della lettura e confronta il tipo dichia
 
 Il modulo è stato caricato dalla Shell nella VM prima dell’integrazione. La prova ha coperto lo scollegamento centrale, U, la ripresa dopo Q e dopo LOAD, il progetto con libreria e `PROVA RUN` con risultato 42.
 
-Da Project usa i [comandi di verifica](../../README.md). Il test `11_BUILD/port/test_dev.py` esercita i menu, gli omonimi, le revisioni, gli errori di compilazione, i riferimenti mancanti, le due versioni di un modulo e la sostituzione. Usa profili temporanei con e senza `--ram`. Il [verbale di collaudo](../../COLLAUDO360_RC1.md) distingue i controlli sulla VM dalle prove su tablet e Tang Nano 20K.
+Da Project usa i [comandi di verifica](../../README.md). Il test `11_BUILD/port/test_dev.py` esercita i menu, gli omonimi, le revisioni, gli errori di compilazione, i riferimenti mancanti, le due versioni di un modulo e la sostituzione. Usa profili temporanei con e senza `--ram`. Il [verbale di collaudo](../../COLLAUDO360.md) distingue i controlli sulla VM dalle prove su tablet e Tang Nano 20K.

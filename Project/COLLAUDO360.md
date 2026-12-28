@@ -1,6 +1,6 @@
-# CePrUgna Virtual 3.6.0 RC1
+# CePrUgna Virtual 3.6.0 STABLE
 
-This candidate on `develop` includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) and the existing BUILD 0.4.0 library. Maurizio confirmed the three DEV phases in the browser, including Use resident and Run in DEV 0.11.0 RC1 (`2326cdf`). Final approval of the integrated suite is pending. The [3.5.0 report](COLLAUDO350.md) records the previous release.
+Maurizio tested CePrUgna Virtual 3.6.0 RC1 (`c85f851`) in the browser and approved its promotion on 28 December 2026. The stable HTML changes only four version labels. All 35 embedded modules and both boot images match the approved client byte for byte. The release includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) and BUILD 0.4.0. The [3.5.0 report](COLLAUDO350.md) records the previous release.
 
 ## Quick check in a browser
 
@@ -10,7 +10,7 @@ This candidate on `develop` includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_ST
 4. Reopen **Development** in the same session and try **F4** to resume. Choose **A** and load the same ID. When the name conflicts, choose **Use resident**, then **Run SALUTO**. For a replacement test, repeat with a disposable module. Confirm the ID before replacing it. UNLOAD discards the resident state.
 5. With persistent storage, restart the client at the same path in the same browser profile. Choose **Development → A** and run the saved SALUTO build again. Its ID should be unchanged. In memory-only mode, export a backup before closing.
 
-## Results on 28 December 2026
+## RC1 results on 28 December 2026
 
 | Check | Result |
 |---|---|
@@ -27,6 +27,6 @@ This candidate on `develop` includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_ST
 
 Follow the [build and test instructions](README.md) from Project. Run both browser tests with and without `--ram` in disposable profiles. For the archive upgrade check, use a temporary copy of the old client. Record each resource ID, name, size, content type and SHA-256. Replace only the HTML at the same location and compare the inventory before loading the old build.
 
-The [manifest](RELEASE_MANIFEST.json) and SHA256SUMS.txt identify this candidate. The original 3.5.0 Git snapshot (`fa2d708`) already differed from its checksum list for the root README.md. All other listed files matched. Compared with 3.5.0, DEV is the only changed embedded binary. The other 34 modules, both boot images, database names, schema 4 and backup format 3 are unchanged.
+The [manifest](RELEASE_MANIFEST.json) and SHA256SUMS.txt identify the stable release. The original 3.5.0 Git snapshot (`fa2d708`) already differed from its checksum list for the root README.md. All other listed files matched. Compared with 3.5.0, DEV is the only changed embedded binary. The other 34 modules, both boot images, database names, schema 4 and backup format 3 are unchanged.
 
 The browser checks cover Chromium with simulated touch and keyboard input. Physical tablet and Tang Nano 20K qualification remain separate.

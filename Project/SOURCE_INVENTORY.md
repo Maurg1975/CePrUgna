@@ -1,4 +1,4 @@
-# CePrUgna 3.6.0 RC1 · Source inventory
+# CePrUgna 3.6.0 STABLE · Source inventory
 
 | Component | Location relative to Project |
 |---|---|

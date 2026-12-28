@@ -1,16 +1,16 @@
-# CePrUgna 3.6.0 RC1 · Project
+# CePrUgna 3.6.0 STABLE · Project
 
 The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
 
 ## Build and test
 
-This Virtual release candidate includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) and BUILD 0.4.0. The manifest and checksums identify this candidate. Final acceptance of the suite is pending.
+This Virtual release includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) and BUILD 0.4.0. The manifest and checksums identify the stable release approved for the browser.
 
 Run these commands from the Project directory with Python 3.10 or later.
 
 | Command | Purpose |
 |---|---|
-| `python VERIFY.py` | Check the extracted 3.6.0 RC1 distribution |
+| `python VERIFY.py` | Check the extracted 3.6.0 STABLE distribution |
 | `python build.py` | Regenerate the manual, credits page and main HTML file, replacing the three generated files |
 | `python REBUILD_CRM.py` | Recompile supported components and compare the results with the supplied binaries. Requires Node.js |
 | `node 08_RELEASE_VALIDATION/test_toolchain.js` | Check compiler output, the CLI and the 30 examples |
@@ -24,7 +24,7 @@ Use Playwright’s Chromium installation or set the CHROMIUM environment variabl
 
 - [Interface template](11_BUILD/port/ui.html), [styles](11_BUILD/port/ui.css), [actions](11_BUILD/port/app.js) and [generator](11_BUILD/port/make.py).
 - [Runtime and services](WEB/), [source map](catalog_sources.json), [inventory](SOURCE_INVENTORY.md) and [component versions](COMPONENT_VERSIONS.txt).
-- [Test notes](COLLAUDO360_RC1.md), [CePr manual](11_GUIDE/MANUALE_CEPR.html), [technical documentation](90_DOCUMENTATION/INDEX.md) and [component licensing](LICENZE.md). The manual and parts of the technical documentation are in Italian.
+- [Test notes](COLLAUDO360.md), [CePr manual](11_GUIDE/MANUALE_CEPR.html), [technical documentation](90_DOCUMENTATION/INDEX.md) and [component licensing](LICENZE.md). The manual and parts of the technical documentation are in Italian.
 
 ## Optional HTTP access
 
