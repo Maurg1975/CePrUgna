@@ -1,4 +1,4 @@
-; DEV 0.11.0 - linked to EDITOR 0.9.0 RC1.
+; DEV 0.11.0 - linked to EDITOR 0.10.0 RC1.
 ; Uses RESOURCESELECT 0.14.0 and FILE 0.6.1.
 ; BUILD requests compilation from the Browser Client over LINK.
 ARRAY MENU_LINE BYTE 12 0

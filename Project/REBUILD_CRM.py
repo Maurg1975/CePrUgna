@@ -55,7 +55,7 @@ def run(work,only):
   build(e,'EDITOR',common)
   el=build(e,'EDITOR_LIB',common,'EDITOR')
   for n in ('EDITOR.cepr','EDITOR_LIB.project','EDITOR_LIB.asm','EDITOR_LIB.sdk-project','EDITOR_LIB.cpl.json'):
-   check(e/n,root/'09_LIBRARIES/EDITOR_v0.9.0'/n)
+   check(e/n,root/'09_LIBRARIES/EDITOR_v0.10.0'/n)
    check(e/n,root/'08_APPLICATIONS/EDITOR'/n)
   if only!='EDITOR':
    b=libbuild('BUILD_v0.4.0',[])

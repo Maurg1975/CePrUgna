@@ -1,4 +1,4 @@
-"""Offline editor drafts and multiline paste. Use a disposable Chromium profile."""
+"""Offline editor drafts, paste, resource identity and saves in a disposable profile."""
 import os
 import sys
 import tempfile
@@ -36,9 +36,14 @@ def paste(text):
     assert page.input_value('#pvText') == text.replace('\r\n', '\n').replace('\r', '\n')
 
 
-def saved(resource, text, mime):
+def header(label):
+    page.wait_for_function('t => screenText().split("\\n")[0].trim()==="CePrUgna EDITOR  "+t', arg=label)
+
+
+def saved(resource, text, mime, name='PROVA.cepr'):
     page.wait_for_function('async n => (await fileVolume.list()).length >= n', arg=resource)
     see('SAVED |')
+    header(f'ID {resource}  {name}')
     assert page.evaluate('id => fileVolume.getMetadata(id,"content.type")', resource) == mime
     data = page.evaluate('async id => [...new Uint8Array(await (await fileVolume.getBlob(id)).arrayBuffer())]', resource)
     assert bytes(data) == text.encode()
@@ -58,6 +63,7 @@ def first_save(name):
 def exercise():
     tap('[data-cmd="EDITOR NEW"]:visible:enabled')
     see('F2 Save')
+    header('New document')
     page.fill('textarea#pvText', 'unsent')
     key(41)
     assert 'Esc again' in page.inner_text('#draftStatus')
@@ -90,6 +96,10 @@ def exercise():
     tap('#fSave')
     first_save('PROVA.cepr')
     saved(1, expected, 'text/x-cepr')
+    tap('#fSave')
+    see('UNCHANGED |')
+    header('ID 1  PROVA.cepr')
+    assert len(page.evaluate('fileVolume.list()')) == 1
     print('PASS DEV multiline clipboard, UTF-8 frame boundary, blank and final lines, first F2')
 
     paste('dopo\nil salvataggio')
@@ -113,9 +123,14 @@ def exercise():
     see('R Rename')
     tap('#fEdit')
     see('F2 Save')
+    header('ID 2  PROVA.cepr')
+    page.focus('#pvText')
+    press('Control+s')
+    see('UNCHANGED |')
+    assert len(page.evaluate('fileVolume.list()')) == 2
     paste('uno\n\ndue')
     tap('#rsSend')
-    see('*MODIFIED*')
+    header('*MODIFIED*  ID 2  PROVA.cepr')
     assert not page.input_value('#pvText')
     paste('tre\nquattro')
     press('Enter')
@@ -142,6 +157,38 @@ def exercise():
     assert len(page.evaluate('fileVolume.list()')) == 3
     assert not errors, errors
     print('PASS oversize paste retained, native double Esc and return to FILES')
+
+    key(41)
+    see('Navigation ready')
+    key(41)
+    page.wait_for_selector('#pvShell:visible')
+    tap('[data-cmd="EDITOR NEW"]:visible:enabled')
+    see('F2 Save')
+    header('New document')
+    tap('#fSave')
+    first_save('Città')
+    saved(4, '', 'text/plain', 'Città')
+    tap('#fAs')
+    see('SAVE AS NEW RESOURCE')
+    key(41)
+    see('F2 Save')
+    header('ID 4  Città')
+    assert len(page.evaluate('fileVolume.list()')) == 4
+    tap('#fAs')
+    see('SAVE AS NEW RESOURCE')
+    tap('#fSave')
+    saved(5, '', 'text/plain', 'Città')
+    tap('#fAs')
+    see('SAVE AS NEW RESOURCE')
+    key(40)
+    key(40)
+    page.fill('#pvText', '.txt')
+    tap('#fSave')
+    saved(6, '', 'text/plain', 'Città.txt')
+    assert page.evaluate('async () => (await fileVolume.list()).slice(3).map(r=>r.name)') == [
+        'Città', 'Città', 'Città.txt']
+    assert not errors, errors
+    print('PASS empty document, F3 cancel, homonym and new name')
 
 
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:

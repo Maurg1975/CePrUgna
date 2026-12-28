@@ -132,8 +132,8 @@ class IntegrationTests(unittest.TestCase):
         cls.data=build_data(SUITE)
     def test_real_counts(self):
         self.assertEqual(self.data['summary']['namespaces'],26)
-        self.assertEqual(self.data['summary']['library_versions'],36)
-        self.assertEqual(self.data['summary']['public_operations_versions'],693)
+        self.assertEqual(self.data['summary']['library_versions'],37)
+        self.assertEqual(self.data['summary']['public_operations_versions'],697)
     def test_file_selects_latest(self):
         lib=find_library(self.data,'FILE')
         self.assertEqual(lib['version'],'0.6.1')
@@ -144,7 +144,7 @@ class IntegrationTests(unittest.TestCase):
         for name,version,entries in [
             ('BUILD','0.4.0',{'ATTACH','PROJECT','MODE','OUTPUT','COMPILE','LAST_KIND','QUEUE_LOAD'}),
             ('RESOURCESAVE','0.2.0',{'BEGIN_SAVE','APPEND','FINISH','ABORT_SAVE','SAVE','SAVE_AS'}),
-            ('EDITOR','0.9.0',{'OPEN_RESOURCE','NEW_TYPED','LAST_ID','LAST_STATUS'}),
+            ('EDITOR','0.10.0',{'OPEN_RESOURCE','NEW_TYPED','LAST_ID','LAST_STATUS'}),
             ('RESOURCESELECT','0.14.0',{'CHOOSE_NAV','PICK_HOST','ID_HOST','RESUME','REFRESH'}),
             ('RESOURCEINFO','0.1.1',{'SHOW','RESUME','RELOAD','SECTION'}),
             ('FORM','0.2.0',{'LIST','FIELD','BEGIN_UI','STEP','PAINT','CLOSE'}),
@@ -156,6 +156,7 @@ class IntegrationTests(unittest.TestCase):
             lib=find_library(self.data,name)
             self.assertEqual(lib['version'],version)
             self.assertLessEqual(entries,{x['operation'] for x in lib['exports']})
+        self.assertEqual(find_library(self.data,'EDITOR@0.9.0')['version'],'0.9.0')
         self.assertEqual(find_library(self.data,'RESOURCESELECT@0.13.1')['version'],'0.13.1')
     def test_real_export_rename(self):
         lib=find_library(self.data,'FILE')

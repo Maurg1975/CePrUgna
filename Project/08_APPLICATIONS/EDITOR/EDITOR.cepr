@@ -1,4 +1,4 @@
-; CePrUgna EDITOR v0.9.0 RC1 - unified Editor backed by TEXTINPUT 0.4.0 STABLE.
+; CePrUgna EDITOR v0.10.0 RC1 - unified Editor backed by TEXTINPUT 0.4.0 STABLE.
 ; All document mutations and logical cursor navigation use TEXTINPUT 0.4.0.
 ; Editor and RESOURCESELECT own events in sequence only. FILE publishes immutable revisions with new IDs.
 ; LF is internal newline; imported CRLF normalized. SDRAM pages, U32 offsets.
@@ -73,7 +73,7 @@ VAR DRAW_SKIP U32 0
 VAR PAGE_GOAL_COL U32 0
 VAR PAGE_GOAL_VALID U16 0
 ; Resource selection is delegated to RESOURCESELECT (source-level library linkage).
-; No local META_FIND, NAME_GET or browse buffers live in EDITOR anymore.
+; NAMEBUF retains the full resource name for the header and Save As.
 VAR OPEN_BY_ID U16 0
 VAR PICKED_ID U32 0
 VAR PICK_STATUS U16 0
@@ -773,14 +773,69 @@ DEFINE SNAPSHOT
     RETURN
 END
 
+; Clip only the display copy, at a UTF-8 scalar boundary. Reuse the row buffer.
+DEFINE PAINT_NAME ROOM U16
+    VAR I U16 0
+    VAR N U16 0
+    VAR CUT U16 0
+    VAR C BYTE 0
+    VAR CONT U16 0
+    TEXT LENGTH N NAMEBUF
+    WHILE LT I N
+        LOAD C NAMEBUF I
+        CALL CONT IS_CONT C
+        IF EQ CONT 0
+            IF EQ ROOM 0
+                TERMINAL UTF8 STATUSV OUTBUF CUT
+                TERMINAL TEXT STATUSV "..."
+                RETURN
+            END
+            IF EQ ROOM 3
+                SET CUT I
+            END
+            SUB ROOM 1
+            IF LT C 32
+                SET C 63
+            END
+            IF EQ C 127
+                SET C 63
+            END
+        END
+        STORE OUTBUF I C
+        ADD I 1
+    END
+    IF NE N 0
+        TERMINAL UTF8 STATUSV OUTBUF N
+    END
+    RETURN
+END
+
 ; Header/footer are painted ONLY when their state changes.
 DEFINE PAINT_HEADER
+    VAR ROOM U16 0
     TERMINAL CURSOR STATUSV 0 0
     TERMINAL CLEARLINE STATUSV
     TERMINAL CURSOR STATUSV 0 0
-    TERMINAL TEXT STATUSV "CePrUgna EDITOR 0.9.0 RC1"
+    TERMINAL TEXT STATUSV "CePrUgna EDITOR"
+    ; Reserve the label, separators and up to ten decimal digits for a U32 ID.
+    SET ROOM WIDTH
+    SUB ROOM 32
     IF EQ DIRTY 1
-        TERMINAL TEXT STATUSV "  *MODIFIED*"
+        IF LT WCOL 56
+            TERMINAL TEXT STATUSV " *"
+            SUB ROOM 2
+        ELSE
+            TERMINAL TEXT STATUSV "  *MODIFIED*"
+            SUB ROOM 12
+        END
+    END
+    IF EQ RESOURCE_ID 0
+        TERMINAL TEXT STATUSV "  New document"
+    ELSE
+        TERMINAL TEXT STATUSV "  ID "
+        CONSOLE PRINT RESOURCE_ID 10
+        TERMINAL TEXT STATUSV "  "
+        CALL PAINT_NAME ROOM
     END
     RETURN
 END
@@ -800,7 +855,11 @@ DEFINE PAINT_FOOTER
             IF EQ SAVE_NOTICE 2
                 TERMINAL TEXT STATUSV "SAVE FAILED | F2 Save | F3 Save As"
             ELSE
-                TERMINAL TEXT STATUSV "F2 Save | F3 Save As | ESC Exit"
+                IF EQ SAVE_NOTICE 3
+                    TERMINAL TEXT STATUSV "UNCHANGED | F2 Save | F3 Save As | ESC"
+                ELSE
+                    TERMINAL TEXT STATUSV "F2 Save | F3 Save As | ESC Exit"
+                END
             END
         END
     END
@@ -1246,6 +1305,27 @@ DEFINE CHECK_METADATA
     RETURN
 END
 
+; Keep the ID usable even if FILE cannot supply its display name.
+DEFINE READ_NAME U16
+    VAR N U16 0
+    FILE NAME_GET STATUSV RESOURCE_ID
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN 1
+    END
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    FILE NAME_DATA N NAMEBUF 161
+    IF EQ N 0xFFFF
+        RETURN 1
+    END
+    RETURN 0
+END
+
 ; Read current defaults only for Save As. Avoid flattening unrepresentable
 ; subject lists. Ordinary revisions inherit the server-side catalog directly.
 DEFINE DEFAULTS U16
@@ -1256,16 +1336,8 @@ DEFINE DEFAULTS U16
     VAR CURSOR_STR STR 0
     VAR D STR 0
     VAR S STR 0
-    FILE NAME_GET STATUSV RESOURCE_ID
+    CALL STATUSV READ_NAME
     IF NE STATUSV 0
-        RETURN 1
-    END
-    CALL REQUEST_OK
-    IF NE OK 1
-        RETURN 1
-    END
-    FILE NAME_DATA N NAMEBUF 161
-    IF EQ N 0xFFFF
         RETURN 1
     END
     SET FILENAME NAMEBUF
@@ -1352,13 +1424,6 @@ DEFINE SAVE_DOC U16 MODE U16
     IF NE INFLIGHT 0
         RETURN 1
     END
-    IF NE RESOURCE_ID 0
-        IF EQ MODE 0
-            IF EQ DIRTY 0
-                RETURN 0
-            END
-        END
-    END
     SET DOC_TYPE MIMEBUF
     RESOURCESAVE CONFIG STATUSV DOC_TYPE "utf-8"
     IF NE STATUSV 0
@@ -1411,11 +1476,19 @@ END
 DEFINE DO_SAVE MODE U16
     VAR RESULT U16 0
     VAR FULL U16 0
+    SET EXIT_ARMED 0
     SET FULL MODE
     IF EQ RESOURCE_ID 0
         SET FULL 1
     END
-    SET EXIT_ARMED 0
+    ; Only an existing, clean document can skip a normal save.
+    IF EQ FULL 0
+        IF EQ DIRTY 0
+            SET SAVE_NOTICE 3
+            CALL UPDATE_VIEW
+            RETURN
+        END
+    END
     CALL RESULT SAVE_DOC MODE
     SET SAVE_NOTICE 0
     IF NE RESULT 512
@@ -1424,6 +1497,13 @@ DEFINE DO_SAVE MODE U16
         IF EQ RESULT 0
             SET SAVE_NOTICE 1
             SET SESSION_SAVE_ERROR 0
+            ; Revisions inherit the name. A confirmed form can change it.
+            IF EQ FULL 1
+                RESOURCESAVE GET_NAME STATUSV NAMEBUF 161
+                IF NE STATUSV 0
+                    STORE NAMEBUF 0 0
+                END
+            END
         END
     END
     IF EQ FULL 1
@@ -1685,6 +1765,10 @@ DEFINE EDIT
         LINE "EDITOR: unresolved FILE handle"
         CALL DOC_RELEASE
         RETURN
+    END
+    STORE NAMEBUF 0 0
+    IF NE RESOURCE_ID 0
+        CALL STATUSV READ_NAME
     END
     CALL UI_LOOP
     CALL CLEANUP

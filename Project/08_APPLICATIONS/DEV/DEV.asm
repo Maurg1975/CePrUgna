@@ -11435,7 +11435,7 @@ cepl_dialog_data_measured: .word 0
 cepl_dialog_array_work: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 cepl_dialog_array_lines: .byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
-; [EDITOR 0.9.0]
+; [EDITOR 0.10.0]
 cepl_editor_fn_doc_low16:
     ADD A3,#-16
     MOV [A3],A2
@@ -11478,9 +11478,9 @@ cepl_editor_fn_doc_release:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_45
-    JMP cepl_editor_if_end_44
-cepl_editor_eq_true_45:
+    JZ R0,cepl_editor_eq_true_47
+    JMP cepl_editor_if_end_46
+cepl_editor_eq_true_47:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT CLOSE U16 -> U16
     ADD A3,#-8
@@ -11498,28 +11498,28 @@ cepl_editor_eq_true_45:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_46
+    JZ R0,cepl_editor_if_end_48
     LEA A0,cepl_editor_str_0
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_47
+    LEA A2,cepl_editor_abi_after_49
     JMP A1
-cepl_editor_abi_after_47:
+cepl_editor_abi_after_49:
     MOV R0,#501
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
     JMP cepl_editor_fn_doc_release_return_1
-cepl_editor_if_end_46:
+cepl_editor_if_end_48:
     MOV R0,#0
     LEA A1,cepl_editor_data_ti_active
     MOV [A1],R0
-cepl_editor_if_end_44:
+cepl_editor_if_end_46:
     LEA A0,cepl_editor_data_ti_bound
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_49
-    JMP cepl_editor_if_end_48
-cepl_editor_eq_true_49:
+    JZ R0,cepl_editor_eq_true_51
+    JMP cepl_editor_if_end_50
+cepl_editor_eq_true_51:
     MOV R0,#0
     LEA A0,cepl_editor_array_pool_ids
     ; SDK expansion: TEXTINPUT CONFIGURE U32 U16 -> U16
@@ -11544,27 +11544,27 @@ cepl_editor_eq_true_49:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_50
+    JZ R0,cepl_editor_if_end_52
     LEA A0,cepl_editor_str_1
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_51
+    LEA A2,cepl_editor_abi_after_53
     JMP A1
-cepl_editor_abi_after_51:
+cepl_editor_abi_after_53:
     MOV R0,#502
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
     JMP cepl_editor_fn_doc_release_return_1
-cepl_editor_if_end_50:
+cepl_editor_if_end_52:
     MOV R0,#0
     LEA A1,cepl_editor_data_ti_bound
     MOV [A1],R0
-cepl_editor_if_end_48:
-cepl_editor_while_begin_52:
+cepl_editor_if_end_50:
+cepl_editor_while_begin_54:
     MOV R0,#0
     LEA A1,cepl_editor_data_pool_n
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_53
+    JZ R0,cepl_editor_while_end_55
     LEA A0,cepl_editor_data_pool_n
     MOV R0,[A0]
     LEA A1,cepl_editor_data_pool_id
@@ -11599,23 +11599,23 @@ cepl_editor_while_begin_52:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_54
+    JZ R0,cepl_editor_if_end_56
     LEA A0,cepl_editor_str_2
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_55
+    LEA A2,cepl_editor_abi_after_57
     JMP A1
-cepl_editor_abi_after_55:
+cepl_editor_abi_after_57:
     MOV R0,#503
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
     JMP cepl_editor_fn_doc_release_return_1
-cepl_editor_if_end_54:
+cepl_editor_if_end_56:
     LEA A0,cepl_editor_data_pool_n
     MOV R0,[A0]
     ADD R0,#-1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_52
-cepl_editor_while_end_53:
+    JMP cepl_editor_while_begin_54
+cepl_editor_while_end_55:
 cepl_editor_fn_doc_release_return_1:
     MOV A2,[A3]
     ADD A3,#4
@@ -11632,24 +11632,24 @@ cepl_editor_fn_doc_init:
     MOV [A1],R0
     LEA A0,cepl_editor_data_pool_n
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_56
+    JZ R0,cepl_editor_if_end_58
     LEA A0,cepl_editor_str_3
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_57
+    LEA A2,cepl_editor_abi_after_59
     JMP A1
-cepl_editor_abi_after_57:
-    JMP cepl_editor_fn_doc_init_return_2
-cepl_editor_if_end_56:
-    LEA A0,cepl_editor_data_ti_active
-    MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_58
+cepl_editor_abi_after_59:
     JMP cepl_editor_fn_doc_init_return_2
 cepl_editor_if_end_58:
+    LEA A0,cepl_editor_data_ti_active
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_end_60
+    JMP cepl_editor_fn_doc_init_return_2
+cepl_editor_if_end_60:
     LEA A0,cepl_editor_data_ti_bound
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_59
+    JZ R0,cepl_editor_if_end_61
     JMP cepl_editor_fn_doc_init_return_2
-cepl_editor_if_end_59:
+cepl_editor_if_end_61:
     ; SDK expansion: MEMORY INFO  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -11660,26 +11660,26 @@ cepl_editor_if_end_59:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_60
+    JZ R0,cepl_editor_if_end_62
     LEA A0,cepl_editor_str_4
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_61
+    LEA A2,cepl_editor_abi_after_63
     JMP A1
-cepl_editor_abi_after_61:
+cepl_editor_abi_after_63:
     JMP cepl_editor_fn_doc_init_return_2
-cepl_editor_if_end_60:
+cepl_editor_if_end_62:
     MOV R0,#0
     LEA A1,cepl_editor_data_pool_total
     MOV [A1],R0
     MOV R0,#64
     MOV [A3+4],R0
-cepl_editor_while_begin_62:
+cepl_editor_while_begin_64:
     MOV R0,[A3+8]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_64
-    JMP cepl_editor_while_end_63
-cepl_editor_eq_true_64:
+    JZ R0,cepl_editor_eq_true_66
+    JMP cepl_editor_while_end_65
+cepl_editor_eq_true_66:
     MOV R0,#16384
     MOV R1,[A3+4]
     ; SDK expansion: MEMORY POOL_CREATE U16 U16 -> U16
@@ -11706,79 +11706,79 @@ cepl_editor_eq_true_64:
     MOV R0,[A0]
     MOV R1,#65535
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_67
-    JMP cepl_editor_if_else_65
-cepl_editor_eq_true_67:
+    JZ R0,cepl_editor_eq_true_69
+    JMP cepl_editor_if_else_67
+cepl_editor_eq_true_69:
     MOV R0,[A3+4]
     MOV R1,#64
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_70
-    JMP cepl_editor_if_else_68
-cepl_editor_eq_true_70:
+    JZ R0,cepl_editor_eq_true_72
+    JMP cepl_editor_if_else_70
+cepl_editor_eq_true_72:
     MOV R0,#32
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_69
-cepl_editor_if_else_68:
+    JMP cepl_editor_if_end_71
+cepl_editor_if_else_70:
     MOV R0,[A3+4]
     MOV R1,#32
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_73
-    JMP cepl_editor_if_else_71
-cepl_editor_eq_true_73:
+    JZ R0,cepl_editor_eq_true_75
+    JMP cepl_editor_if_else_73
+cepl_editor_eq_true_75:
     MOV R0,#16
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_72
-cepl_editor_if_else_71:
+    JMP cepl_editor_if_end_74
+cepl_editor_if_else_73:
     MOV R0,[A3+4]
     MOV R1,#16
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_76
-    JMP cepl_editor_if_else_74
-cepl_editor_eq_true_76:
+    JZ R0,cepl_editor_eq_true_78
+    JMP cepl_editor_if_else_76
+cepl_editor_eq_true_78:
     MOV R0,#8
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_75
-cepl_editor_if_else_74:
+    JMP cepl_editor_if_end_77
+cepl_editor_if_else_76:
     MOV R0,[A3+4]
     MOV R1,#8
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_79
-    JMP cepl_editor_if_else_77
-cepl_editor_eq_true_79:
+    JZ R0,cepl_editor_eq_true_81
+    JMP cepl_editor_if_else_79
+cepl_editor_eq_true_81:
     MOV R0,#4
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_78
-cepl_editor_if_else_77:
+    JMP cepl_editor_if_end_80
+cepl_editor_if_else_79:
     MOV R0,[A3+4]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_82
-    JMP cepl_editor_if_else_80
-cepl_editor_eq_true_82:
+    JZ R0,cepl_editor_eq_true_84
+    JMP cepl_editor_if_else_82
+cepl_editor_eq_true_84:
     MOV R0,#2
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_81
-cepl_editor_if_else_80:
+    JMP cepl_editor_if_end_83
+cepl_editor_if_else_82:
     MOV R0,[A3+4]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_85
-    JMP cepl_editor_if_else_83
-cepl_editor_eq_true_85:
+    JZ R0,cepl_editor_eq_true_87
+    JMP cepl_editor_if_else_85
+cepl_editor_eq_true_87:
     MOV R0,#1
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_84
-cepl_editor_if_else_83:
+    JMP cepl_editor_if_end_86
+cepl_editor_if_else_85:
     MOV R0,#0
     MOV [A3+4],R0
-cepl_editor_if_end_84:
-cepl_editor_if_end_81:
-cepl_editor_if_end_78:
-cepl_editor_if_end_75:
-cepl_editor_if_end_72:
-cepl_editor_if_end_69:
-    JMP cepl_editor_if_end_66
-cepl_editor_if_else_65:
+cepl_editor_if_end_86:
+cepl_editor_if_end_83:
+cepl_editor_if_end_80:
+cepl_editor_if_end_77:
+cepl_editor_if_end_74:
+cepl_editor_if_end_71:
+    JMP cepl_editor_if_end_68
+cepl_editor_if_else_67:
     LEA A0,cepl_editor_array_pool_ids
     LEA A1,cepl_editor_data_pool_n
     MOV R1,[A1]
@@ -11796,38 +11796,38 @@ cepl_editor_if_else_65:
     MOV R1,[A3+4]
     ADD R0,R1
     MOV [A0],R0
-cepl_editor_if_end_66:
+cepl_editor_if_end_68:
     MOV R0,[A3+4]
-    JZ R0,cepl_editor_eq_zero_true_87
-    JMP cepl_editor_if_end_86
-cepl_editor_eq_zero_true_87:
+    JZ R0,cepl_editor_eq_zero_true_89
+    JMP cepl_editor_if_end_88
+cepl_editor_eq_zero_true_89:
     MOV R0,#0
     MOV [A3+8],R0
-cepl_editor_if_end_86:
+cepl_editor_if_end_88:
     LEA A0,cepl_editor_data_pool_n
     MOV R0,[A0]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_89
-    JMP cepl_editor_if_end_88
-cepl_editor_eq_true_89:
+    JZ R0,cepl_editor_eq_true_91
+    JMP cepl_editor_if_end_90
+cepl_editor_eq_true_91:
     MOV R0,#0
     MOV [A3+8],R0
-cepl_editor_if_end_88:
-    JMP cepl_editor_while_begin_62
-cepl_editor_while_end_63:
+cepl_editor_if_end_90:
+    JMP cepl_editor_while_begin_64
+cepl_editor_while_end_65:
     LEA A0,cepl_editor_data_pool_n
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_91
-    JMP cepl_editor_if_end_90
-cepl_editor_eq_zero_true_91:
+    JZ R0,cepl_editor_eq_zero_true_93
+    JMP cepl_editor_if_end_92
+cepl_editor_eq_zero_true_93:
     LEA A0,cepl_editor_str_5
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_92
+    LEA A2,cepl_editor_abi_after_94
     JMP A1
-cepl_editor_abi_after_92:
+cepl_editor_abi_after_94:
     JMP cepl_editor_fn_doc_init_return_2
-cepl_editor_if_end_90:
+cepl_editor_if_end_92:
     LEA A0,cepl_editor_data_pool_n
     MOV R0,[A0]
     LEA A0,cepl_editor_array_pool_ids
@@ -11853,10 +11853,10 @@ cepl_editor_if_end_90:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_93
+    JZ R0,cepl_editor_if_end_95
     CALL A2,cepl_editor_fn_doc_release
     JMP cepl_editor_fn_doc_init_return_2
-cepl_editor_if_end_93:
+cepl_editor_if_end_95:
     MOV R0,#1
     LEA A1,cepl_editor_data_ti_bound
     MOV [A1],R0
@@ -11898,10 +11898,10 @@ cepl_editor_if_end_93:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_94
+    JZ R0,cepl_editor_if_end_96
     CALL A2,cepl_editor_fn_doc_release
     JMP cepl_editor_fn_doc_init_return_2
-cepl_editor_if_end_94:
+cepl_editor_if_end_96:
     MOV R0,#1
     LEA A1,cepl_editor_data_ti_active
     MOV [A1],R0
@@ -11945,17 +11945,17 @@ cepl_editor_fn_doc_get:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_96
+    JZ R2,cepl_editor_u32_lt_heq_98
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_97
-cepl_editor_u32_lt_heq_96:
+    JMP cepl_editor_u32_lt_done_99
+cepl_editor_u32_lt_heq_98:
     LEA A1,cepl_editor_data_doclen
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_97:
-    JZ R0,cepl_editor_if_end_95
+cepl_editor_u32_lt_done_99:
+    JZ R0,cepl_editor_if_end_97
     MOV R0,[A3+4]
     MOV R1,[A3+6]
     LEA A1,cepl_editor_data_view_base
@@ -11963,21 +11963,21 @@ cepl_editor_u32_lt_done_97:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_99
+    JZ R2,cepl_editor_u32_lt_heq_101
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_100
-cepl_editor_u32_lt_heq_99:
+    JMP cepl_editor_u32_lt_done_102
+cepl_editor_u32_lt_heq_101:
     LEA A1,cepl_editor_data_view_base
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_100:
-    JZ R0,cepl_editor_if_end_98
+cepl_editor_u32_lt_done_102:
+    JZ R0,cepl_editor_if_end_100
     MOV A0,#0
     LEA A1,cepl_editor_data_view_end
     MOV [A1],A0
-cepl_editor_if_end_98:
+cepl_editor_if_end_100:
     MOV R0,[A3+4]
     MOV R1,[A3+6]
     LEA A1,cepl_editor_data_view_end
@@ -11985,19 +11985,19 @@ cepl_editor_if_end_98:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_103
+    JZ R2,cepl_editor_u32_lt_heq_105
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_104
-cepl_editor_u32_lt_heq_103:
+    JMP cepl_editor_u32_lt_done_106
+cepl_editor_u32_lt_heq_105:
     LEA A1,cepl_editor_data_view_end
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_104:
-    JZ R0,cepl_editor_if_else_101
-    JMP cepl_editor_if_end_102
-cepl_editor_if_else_101:
+cepl_editor_u32_lt_done_106:
+    JZ R0,cepl_editor_if_else_103
+    JMP cepl_editor_if_end_104
+cepl_editor_if_else_103:
     MOV A1,A3
     ADD A1,#4
     MOV A0,[A1]
@@ -12068,22 +12068,22 @@ cepl_editor_if_else_101:
     MOV R3,#0
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_106
+    JZ R2,cepl_editor_u32_lt_heq_108
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_107
-cepl_editor_u32_lt_heq_106:
+    JMP cepl_editor_u32_lt_done_109
+cepl_editor_u32_lt_heq_108:
     MOV R2,#512
     MOV R3,#0
     LT R0,R2
-cepl_editor_u32_lt_done_107:
-    JZ R0,cepl_editor_if_end_105
+cepl_editor_u32_lt_done_109:
+    JZ R0,cepl_editor_if_end_107
     MOV A1,A3
     ADD A1,#12
     MOV A0,[A1]
     CALL A2,cepl_editor_fn_doc_low16
     MOV [A3+8],R0
-cepl_editor_if_end_105:
+cepl_editor_if_end_107:
     ADD A3,#-16
     MOV R3,#0
     MOV A2,A3
@@ -12150,7 +12150,7 @@ cepl_editor_if_end_105:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_108
+    JZ R0,cepl_editor_if_end_110
     MOV R0,#504
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
@@ -12159,7 +12159,7 @@ cepl_editor_if_end_105:
     MOV [A1],R0
     MOV R0,#0
     JMP cepl_editor_fn_doc_get_return_3
-cepl_editor_if_end_108:
+cepl_editor_if_end_110:
     LEA A1,cepl_editor_data_view_base
     MOV A0,[A1]
     LEA A1,cepl_editor_data_view_end
@@ -12170,17 +12170,17 @@ cepl_editor_if_end_108:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_109
+    JZ R2,cepl_editor_addr_u16_low_111
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_110
-cepl_editor_addr_u16_low_109:
+    JMP cepl_editor_addr_u16_done_112
+cepl_editor_addr_u16_low_111:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_110:
+cepl_editor_addr_u16_done_112:
     MOV [A1],A0
-cepl_editor_if_end_102:
+cepl_editor_if_end_104:
     MOV A1,A3
     ADD A1,#4
     MOV A0,[A1]
@@ -12219,7 +12219,7 @@ cepl_editor_if_end_102:
     NAND R0,R1
     NAND R0,R0
     MOV [A3+16],R0
-cepl_editor_if_end_95:
+cepl_editor_if_end_97:
     MOV R0,[A3+16]
 cepl_editor_fn_doc_get_return_3:
     MOV A2,[A3]
@@ -12278,24 +12278,24 @@ cepl_editor_fn_edit_changed:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_112
+    JZ R2,cepl_editor_u32_lt_heq_114
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_113
-cepl_editor_u32_lt_heq_112:
+    JMP cepl_editor_u32_lt_done_115
+cepl_editor_u32_lt_heq_114:
     LEA A1,cepl_editor_data_anchor_pos
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_113:
-    JZ R0,cepl_editor_if_end_111
+cepl_editor_u32_lt_done_115:
+    JZ R0,cepl_editor_if_end_113
     MOV A0,#0
     LEA A1,cepl_editor_data_anchor_line
     MOV [A1],A0
     MOV A0,#0
     LEA A1,cepl_editor_data_anchor_pos
     MOV [A1],A0
-cepl_editor_if_end_111:
+cepl_editor_if_end_113:
     CALL A2,cepl_editor_fn_sync_doc
     LEA A0,cepl_editor_data_ti_edit_count
     MOV R0,[A0]
@@ -12363,15 +12363,15 @@ cepl_editor_fn_ti_insert:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_114
+    JZ R0,cepl_editor_if_end_116
     LEA A0,cepl_editor_str_6
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_115
+    LEA A2,cepl_editor_abi_after_117
     JMP A1
-cepl_editor_abi_after_115:
+cepl_editor_abi_after_117:
     MOV R0,#0
     JMP cepl_editor_fn_ti_insert_return_6
-cepl_editor_if_end_114:
+cepl_editor_if_end_116:
     MOV A1,A3
     ADD A1,#12
     MOV A0,[A1]
@@ -12388,9 +12388,9 @@ cepl_editor_fn_ti_erase:
     MOV R0,[A3+4]
     MOV R1,#5
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_118
-    JMP cepl_editor_if_else_116
-cepl_editor_eq_true_118:
+    JZ R0,cepl_editor_eq_true_120
+    JMP cepl_editor_if_else_118
+cepl_editor_eq_true_120:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT BACKSPACE U16 -> U16
     ADD A3,#-8
@@ -12406,8 +12406,8 @@ cepl_editor_eq_true_118:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-    JMP cepl_editor_if_end_117
-cepl_editor_if_else_116:
+    JMP cepl_editor_if_end_119
+cepl_editor_if_else_118:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT DELETE U16 -> U16
     ADD A3,#-8
@@ -12423,13 +12423,13 @@ cepl_editor_if_else_116:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_117:
+cepl_editor_if_end_119:
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_119
+    JZ R0,cepl_editor_if_end_121
     MOV R0,#0
     JMP cepl_editor_fn_ti_erase_return_7
-cepl_editor_if_end_119:
+cepl_editor_if_end_121:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT CURSOR U16 -> U32
     ADD A3,#-8
@@ -12458,11 +12458,11 @@ cepl_editor_fn_import_flush:
     MOV [A3],A2
     LEA A0,cepl_editor_data_import_n
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_121
-    JMP cepl_editor_if_end_120
-cepl_editor_eq_zero_true_121:
+    JZ R0,cepl_editor_eq_zero_true_123
+    JMP cepl_editor_if_end_122
+cepl_editor_eq_zero_true_123:
     JMP cepl_editor_fn_import_flush_return_8
-cepl_editor_if_end_120:
+cepl_editor_if_end_122:
     MOV R0,#0
     LEA A0,cepl_editor_data_import_n
     MOV R1,[A0]
@@ -12495,17 +12495,17 @@ cepl_editor_if_end_120:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_122
+    JZ R0,cepl_editor_if_end_124
     LEA A0,cepl_editor_str_7
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_123
+    LEA A2,cepl_editor_abi_after_125
     JMP A1
-cepl_editor_abi_after_123:
+cepl_editor_abi_after_125:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_import_flush_return_8
-cepl_editor_if_end_122:
+cepl_editor_if_end_124:
     MOV R0,#0
     LEA A1,cepl_editor_data_import_n
     MOV [A1],R0
@@ -12522,33 +12522,33 @@ cepl_editor_fn_import_byte:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_125
-    JMP cepl_editor_if_end_124
-cepl_editor_eq_true_125:
+    JZ R0,cepl_editor_eq_true_127
+    JMP cepl_editor_if_end_126
+cepl_editor_eq_true_127:
     MOV R0,#0
     LEA A1,cepl_editor_data_import_cr
     MOV [A1],R0
     MOV R0,[A3+4]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_127
-    JMP cepl_editor_if_end_126
-cepl_editor_eq_true_127:
-    JMP cepl_editor_fn_import_byte_return_9
-cepl_editor_if_end_126:
-cepl_editor_if_end_124:
-    MOV R0,[A3+4]
-    MOV R1,#13
-    SUB R0,R1
     JZ R0,cepl_editor_eq_true_129
     JMP cepl_editor_if_end_128
 cepl_editor_eq_true_129:
+    JMP cepl_editor_fn_import_byte_return_9
+cepl_editor_if_end_128:
+cepl_editor_if_end_126:
+    MOV R0,[A3+4]
+    MOV R1,#13
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_131
+    JMP cepl_editor_if_end_130
+cepl_editor_eq_true_131:
     MOV R0,#10
     MOV [A3+4],R0
     MOV R0,#1
     LEA A1,cepl_editor_data_import_cr
     MOV [A1],R0
-cepl_editor_if_end_128:
+cepl_editor_if_end_130:
     LEA A0,cepl_editor_array_import_buf
     LEA A1,cepl_editor_data_import_n
     MOV R1,[A1]
@@ -12569,60 +12569,60 @@ cepl_editor_if_end_128:
     MOV [A0],R0
     LEA A0,cepl_editor_data_import_tail
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_130
+    JZ R0,cepl_editor_if_else_132
     LEA A0,cepl_editor_data_import_tail
     MOV R0,[A0]
     ADD R0,#-1
     MOV [A0],R0
-    JMP cepl_editor_if_end_131
-cepl_editor_if_else_130:
+    JMP cepl_editor_if_end_133
+cepl_editor_if_else_132:
     MOV R0,#193
     MOV R1,[A3+4]
     LT R0,R1
-    JZ R0,cepl_editor_if_end_132
+    JZ R0,cepl_editor_if_end_134
     MOV R0,[A3+4]
     MOV R1,#224
     LT R0,R1
-    JZ R0,cepl_editor_if_else_133
-    MOV R0,#1
-    LEA A1,cepl_editor_data_import_tail
-    MOV [A1],R0
-    JMP cepl_editor_if_end_134
-cepl_editor_if_else_133:
-    MOV R0,[A3+4]
-    MOV R1,#240
-    LT R0,R1
     JZ R0,cepl_editor_if_else_135
-    MOV R0,#2
+    MOV R0,#1
     LEA A1,cepl_editor_data_import_tail
     MOV [A1],R0
     JMP cepl_editor_if_end_136
 cepl_editor_if_else_135:
     MOV R0,[A3+4]
+    MOV R1,#240
+    LT R0,R1
+    JZ R0,cepl_editor_if_else_137
+    MOV R0,#2
+    LEA A1,cepl_editor_data_import_tail
+    MOV [A1],R0
+    JMP cepl_editor_if_end_138
+cepl_editor_if_else_137:
+    MOV R0,[A3+4]
     MOV R1,#245
     LT R0,R1
-    JZ R0,cepl_editor_if_end_137
+    JZ R0,cepl_editor_if_end_139
     MOV R0,#3
     LEA A1,cepl_editor_data_import_tail
     MOV [A1],R0
-cepl_editor_if_end_137:
+cepl_editor_if_end_139:
+cepl_editor_if_end_138:
 cepl_editor_if_end_136:
 cepl_editor_if_end_134:
-cepl_editor_if_end_132:
-cepl_editor_if_end_131:
+cepl_editor_if_end_133:
     LEA A0,cepl_editor_data_import_tail
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_139
-    JMP cepl_editor_if_end_138
-cepl_editor_eq_zero_true_139:
+    JZ R0,cepl_editor_eq_zero_true_141
+    JMP cepl_editor_if_end_140
+cepl_editor_eq_zero_true_141:
     MOV R0,#16379
     LEA A1,cepl_editor_data_import_n
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_if_end_140
+    JZ R0,cepl_editor_if_end_142
     CALL A2,cepl_editor_fn_import_flush
+cepl_editor_if_end_142:
 cepl_editor_if_end_140:
-cepl_editor_if_end_138:
 cepl_editor_fn_import_byte_return_9:
     MOV A2,[A3]
     ADD A3,#8
@@ -12636,30 +12636,30 @@ cepl_editor_fn_waitfile:
     MOV R0,#1
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-cepl_editor_while_begin_141:
+cepl_editor_while_begin_143:
     LEA A0,cepl_editor_data_active
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_143
-    JMP cepl_editor_while_end_142
-cepl_editor_eq_true_143:
+    JZ R0,cepl_editor_eq_true_145
+    JMP cepl_editor_while_end_144
+cepl_editor_eq_true_145:
     MOV R2,#255
     MOV R3,#255
     LT R3,R2
-    JZ R3,cepl_editor_event_bounded_144
+    JZ R3,cepl_editor_event_bounded_146
     MOV R0,#0
     MOV R1,#0
     MOV R3,#0
     MOV R2,#1
-    JMP cepl_editor_event_done_145
-cepl_editor_event_bounded_144:
+    JMP cepl_editor_event_done_147
+cepl_editor_event_bounded_146:
     LEA A0,cepl_editor_array_events
     MOV A1,#ABI_EVENT_NEXT
-    LEA A2,cepl_editor_abi_after_146
+    LEA A2,cepl_editor_abi_after_148
     JMP A1
-cepl_editor_abi_after_146:
-cepl_editor_event_done_145:
+cepl_editor_abi_after_148:
+cepl_editor_event_done_147:
     LEA A1,cepl_editor_data_ep
     MOV [A1],R0
     LEA A1,cepl_editor_data_op
@@ -12670,14 +12670,14 @@ cepl_editor_event_done_145:
     MOV [A1],R2
     LEA A0,cepl_editor_data_io
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_147
+    JZ R0,cepl_editor_if_end_149
     LEA A0,cepl_editor_str_8
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_148
+    LEA A2,cepl_editor_abi_after_150
     JMP A1
-cepl_editor_abi_after_148:
+cepl_editor_abi_after_150:
     JMP cepl_editor_fn_waitfile_return_10
-cepl_editor_if_end_147:
+cepl_editor_if_end_149:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
     LEA A0,cepl_editor_data_op
@@ -12721,49 +12721,49 @@ cepl_editor_if_end_147:
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_150
-    JMP cepl_editor_if_end_149
-cepl_editor_eq_true_150:
+    JZ R0,cepl_editor_eq_true_152
+    JMP cepl_editor_if_end_151
+cepl_editor_eq_true_152:
     LEA A0,cepl_editor_str_9
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_151
+    LEA A2,cepl_editor_abi_after_153
     JMP A1
-cepl_editor_abi_after_151:
+cepl_editor_abi_after_153:
     JMP cepl_editor_fn_waitfile_return_10
-cepl_editor_if_end_149:
+cepl_editor_if_end_151:
     LEA A0,cepl_editor_data_accepted
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_153
-    JMP cepl_editor_if_end_152
-cepl_editor_eq_true_153:
+    JZ R0,cepl_editor_eq_true_155
+    JMP cepl_editor_if_end_154
+cepl_editor_eq_true_155:
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-cepl_editor_if_end_152:
+cepl_editor_if_end_154:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_155
-    JMP cepl_editor_if_end_154
-cepl_editor_eq_zero_true_155:
+    JZ R0,cepl_editor_eq_zero_true_157
+    JMP cepl_editor_if_end_156
+cepl_editor_eq_zero_true_157:
     LEA A0,cepl_editor_data_op
     MOV R0,[A0]
     MOV R1,#3
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_157
-    JMP cepl_editor_if_end_156
-cepl_editor_eq_true_157:
+    JZ R0,cepl_editor_eq_true_159
+    JMP cepl_editor_if_end_158
+cepl_editor_eq_true_159:
     LEA A0,cepl_editor_str_10
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_158
+    LEA A2,cepl_editor_abi_after_160
     JMP A1
-cepl_editor_abi_after_158:
+cepl_editor_abi_after_160:
     JMP cepl_editor_fn_waitfile_return_10
+cepl_editor_if_end_158:
 cepl_editor_if_end_156:
-cepl_editor_if_end_154:
-    JMP cepl_editor_while_begin_141
-cepl_editor_while_end_142:
+    JMP cepl_editor_while_begin_143
+cepl_editor_while_end_144:
     ; SDK expansion: FILE STATUS  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -12787,33 +12787,33 @@ cepl_editor_fn_request_ok:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_159
+    JZ R0,cepl_editor_if_end_161
     JMP cepl_editor_fn_request_ok_return_11
-cepl_editor_if_end_159:
+cepl_editor_if_end_161:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_160
+    JZ R0,cepl_editor_if_end_162
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     LEA A0,cepl_editor_str_11
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_161
+    LEA A2,cepl_editor_abi_after_163
     JMP A1
-cepl_editor_abi_after_161:
+cepl_editor_abi_after_163:
     MOV R1,#10
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
     MOV A1,#ABI_PRINT16
-    LEA A2,cepl_editor_abi_after_162
+    LEA A2,cepl_editor_abi_after_164
     JMP A1
-cepl_editor_abi_after_162:
+cepl_editor_abi_after_164:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_163
+    LEA A2,cepl_editor_abi_after_165
     JMP A1
-cepl_editor_abi_after_163:
-cepl_editor_if_end_160:
+cepl_editor_abi_after_165:
+cepl_editor_if_end_162:
 cepl_editor_fn_request_ok_return_11:
     MOV A2,[A3]
     ADD A3,#4
@@ -12823,13 +12823,13 @@ cepl_editor_fn_load_doc:
     MOV [A3],A2
     LEA A0,cepl_editor_data_open_by_id
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_165
-    JMP cepl_editor_if_end_164
-cepl_editor_eq_zero_true_165:
+    JZ R0,cepl_editor_eq_zero_true_167
+    JMP cepl_editor_if_end_166
+cepl_editor_eq_zero_true_167:
     MOV A0,#0
     LEA A1,cepl_editor_data_resource_id
     MOV [A1],A0
-cepl_editor_if_end_164:
+cepl_editor_if_end_166:
     MOV A0,#0
     LEA A1,cepl_editor_data_doclen
     MOV [A1],A0
@@ -12843,9 +12843,9 @@ cepl_editor_if_end_164:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_168
-    JMP cepl_editor_if_else_166
-cepl_editor_eq_true_168:
+    JZ R0,cepl_editor_eq_true_170
+    JMP cepl_editor_if_else_168
+cepl_editor_eq_true_170:
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
     ; SDK expansion: FILE STAT U32 -> U16
@@ -12864,38 +12864,38 @@ cepl_editor_eq_true_168:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_169
+    JZ R0,cepl_editor_if_end_171
     LEA A0,cepl_editor_str_12
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_170
+    LEA A2,cepl_editor_abi_after_172
     JMP A1
-cepl_editor_abi_after_170:
+cepl_editor_abi_after_172:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_169:
+cepl_editor_if_end_171:
     CALL A2,cepl_editor_fn_waitfile
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_171
+    JZ R0,cepl_editor_if_end_173
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_171:
+cepl_editor_if_end_173:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_172
+    JZ R0,cepl_editor_if_end_174
     LEA A0,cepl_editor_str_13
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_173
+    LEA A2,cepl_editor_abi_after_175
     JMP A1
-cepl_editor_abi_after_173:
+cepl_editor_abi_after_175:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_172:
+cepl_editor_if_end_174:
     ; SDK expansion: FILE SIZE  -> U32
     ADD A3,#-4
     MOV [A3],A2
@@ -12904,29 +12904,29 @@ cepl_editor_if_end_172:
     ADD A3,#4
     LEA A1,cepl_editor_data_filesize
     MOV [A1],A0
-    JMP cepl_editor_if_end_167
-cepl_editor_if_else_166:
+    JMP cepl_editor_if_end_169
+cepl_editor_if_else_168:
     MOV A0,#0
     LEA A1,cepl_editor_data_filesize
     MOV [A1],A0
     LEA A0,cepl_editor_str_14
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_174
+    LEA A2,cepl_editor_abi_after_176
     JMP A1
-cepl_editor_abi_after_174:
+cepl_editor_abi_after_176:
     MOV R0,#1
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_167:
+cepl_editor_if_end_169:
     CALL A2,cepl_editor_fn_check_metadata
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_175
+    JZ R0,cepl_editor_if_end_177
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_175:
+cepl_editor_if_end_177:
     MOV R0,#0
     MOV R1,#64
     LEA A1,cepl_editor_data_filesize
@@ -12934,27 +12934,27 @@ cepl_editor_if_end_175:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_177
+    JZ R2,cepl_editor_u32_lt_heq_179
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_178
-cepl_editor_u32_lt_heq_177:
+    JMP cepl_editor_u32_lt_done_180
+cepl_editor_u32_lt_heq_179:
     LEA A1,cepl_editor_data_filesize
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_178:
-    JZ R0,cepl_editor_if_end_176
+cepl_editor_u32_lt_done_180:
+    JZ R0,cepl_editor_if_end_178
     LEA A0,cepl_editor_str_15
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_179
+    LEA A2,cepl_editor_abi_after_181
     JMP A1
-cepl_editor_abi_after_179:
+cepl_editor_abi_after_181:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_176:
+cepl_editor_if_end_178:
     MOV R0,#0
     LEA A1,cepl_editor_data_import_n
     MOV [A1],R0
@@ -12982,20 +12982,20 @@ cepl_editor_if_end_176:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_180
+    JZ R0,cepl_editor_if_end_182
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_180:
+cepl_editor_if_end_182:
     CALL A2,cepl_editor_fn_request_ok
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_181
+    JZ R0,cepl_editor_if_end_183
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_181:
+cepl_editor_if_end_183:
     ; SDK expansion: FILE HANDLE  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -13006,28 +13006,28 @@ cepl_editor_if_end_181:
     MOV [A1],R0
     LEA A0,cepl_editor_data_handlev
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_183
-    JMP cepl_editor_if_end_182
-cepl_editor_eq_zero_true_183:
+    JZ R0,cepl_editor_eq_zero_true_185
+    JMP cepl_editor_if_end_184
+cepl_editor_eq_zero_true_185:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_182:
+cepl_editor_if_end_184:
     MOV A0,#0
     LEA A1,cepl_editor_data_offset32
     MOV [A1],A0
     MOV R0,#1
     LEA A1,cepl_editor_data_more
     MOV [A1],R0
-cepl_editor_while_begin_184:
+cepl_editor_while_begin_186:
     LEA A0,cepl_editor_data_more
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_186
-    JMP cepl_editor_while_end_185
-cepl_editor_eq_true_186:
+    JZ R0,cepl_editor_eq_true_188
+    JMP cepl_editor_while_end_187
+cepl_editor_eq_true_188:
     MOV R0,#192
     LEA A1,cepl_editor_data_temp
     MOV [A1],R0
@@ -13065,20 +13065,20 @@ cepl_editor_eq_true_186:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_187
+    JZ R0,cepl_editor_if_end_189
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_187:
+cepl_editor_if_end_189:
     CALL A2,cepl_editor_fn_request_ok
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_188
+    JZ R0,cepl_editor_if_end_190
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_188:
+cepl_editor_if_end_190:
     MOV R0,#192
     LEA A0,cepl_editor_array_rbuf
     ; SDK expansion: FILE DATA U32 U16 -> U16
@@ -13105,14 +13105,14 @@ cepl_editor_if_end_188:
     MOV R0,[A0]
     MOV R1,#65535
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_190
-    JMP cepl_editor_if_end_189
-cepl_editor_eq_true_190:
+    JZ R0,cepl_editor_eq_true_192
+    JMP cepl_editor_if_end_191
+cepl_editor_eq_true_192:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_189:
+cepl_editor_if_end_191:
     ; SDK expansion: FILE EOF  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -13123,44 +13123,44 @@ cepl_editor_if_end_189:
     MOV [A1],R0
     LEA A0,cepl_editor_data_text_len
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_192
-    JMP cepl_editor_if_end_191
-cepl_editor_eq_zero_true_192:
+    JZ R0,cepl_editor_eq_zero_true_194
+    JMP cepl_editor_if_end_193
+cepl_editor_eq_zero_true_194:
     LEA A0,cepl_editor_data_eofv
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_193
+    JZ R0,cepl_editor_if_end_195
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_193:
+cepl_editor_if_end_195:
     MOV R0,#0
     LEA A1,cepl_editor_data_more
     MOV [A1],R0
-cepl_editor_if_end_191:
+cepl_editor_if_end_193:
     LEA A0,cepl_editor_data_eofv
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_195
-    JMP cepl_editor_if_end_194
-cepl_editor_eq_true_195:
+    JZ R0,cepl_editor_eq_true_197
+    JMP cepl_editor_if_end_196
+cepl_editor_eq_true_197:
     MOV R0,#0
     LEA A1,cepl_editor_data_more
     MOV [A1],R0
-cepl_editor_if_end_194:
+cepl_editor_if_end_196:
     MOV R0,#0
     LEA A1,cepl_editor_data_temp
     MOV [A1],R0
-cepl_editor_while_begin_196:
+cepl_editor_while_begin_198:
     LEA A0,cepl_editor_data_temp
     MOV R0,[A0]
     LEA A1,cepl_editor_data_text_len
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_197
+    JZ R0,cepl_editor_while_end_199
     LEA A0,cepl_editor_array_rbuf
     LEA A1,cepl_editor_data_temp
     MOV R1,[A1]
@@ -13178,15 +13178,15 @@ cepl_editor_while_begin_196:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_198
+    JZ R0,cepl_editor_if_end_200
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_198:
+cepl_editor_if_end_200:
     LEA A0,cepl_editor_data_temp
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_196
-cepl_editor_while_end_197:
+    JMP cepl_editor_while_begin_198
+cepl_editor_while_end_199:
     LEA A0,cepl_editor_data_text_len
     MOV R1,[A0]
     LEA A1,cepl_editor_data_offset32
@@ -13194,18 +13194,18 @@ cepl_editor_while_end_197:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_199
+    JZ R2,cepl_editor_addr_u16_low_201
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_200
-cepl_editor_addr_u16_low_199:
+    JMP cepl_editor_addr_u16_done_202
+cepl_editor_addr_u16_low_201:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_200:
+cepl_editor_addr_u16_done_202:
     MOV [A1],A0
-    JMP cepl_editor_while_begin_184
-cepl_editor_while_end_185:
+    JMP cepl_editor_while_begin_186
+cepl_editor_while_end_187:
     LEA A0,cepl_editor_data_offset32
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -13217,18 +13217,18 @@ cepl_editor_while_end_185:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_202
+    JZ R0,cepl_editor_u32_eq_zero_204
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_203
-cepl_editor_u32_eq_zero_202:
+    JMP cepl_editor_u32_eq_done_205
+cepl_editor_u32_eq_zero_204:
     MOV R0,#0
-cepl_editor_u32_eq_done_203:
-    JZ R0,cepl_editor_if_end_201
+cepl_editor_u32_eq_done_205:
+    JZ R0,cepl_editor_if_end_203
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_201:
+cepl_editor_if_end_203:
     LEA A0,cepl_editor_data_handlev
     MOV R0,[A0]
     ; SDK expansion: FILE CLOSE U16 -> U16
@@ -13247,52 +13247,52 @@ cepl_editor_if_end_201:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_204
+    JZ R0,cepl_editor_if_end_206
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_204:
+cepl_editor_if_end_206:
     CALL A2,cepl_editor_fn_request_ok
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_206
-    JMP cepl_editor_if_end_205
-cepl_editor_eq_true_206:
+    JZ R0,cepl_editor_eq_true_208
+    JMP cepl_editor_if_end_207
+cepl_editor_eq_true_208:
     MOV R0,#0
     LEA A1,cepl_editor_data_handlev
     MOV [A1],R0
-cepl_editor_if_end_205:
+cepl_editor_if_end_207:
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_207
+    JZ R0,cepl_editor_if_end_209
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_207:
+cepl_editor_if_end_209:
     LEA A0,cepl_editor_data_import_tail
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_208
+    JZ R0,cepl_editor_if_end_210
     LEA A0,cepl_editor_str_16
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_209
+    LEA A2,cepl_editor_abi_after_211
     JMP A1
-cepl_editor_abi_after_209:
+cepl_editor_abi_after_211:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_208:
+cepl_editor_if_end_210:
     CALL A2,cepl_editor_fn_import_flush
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_210
+    JZ R0,cepl_editor_if_end_212
     JMP cepl_editor_fn_load_doc_return_12
-cepl_editor_if_end_210:
+cepl_editor_if_end_212:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT HOME U16 -> U16
     ADD A3,#-8
@@ -13322,11 +13322,11 @@ cepl_editor_fn_cleanup:
     MOV [A3+8],R0
     LEA A0,cepl_editor_data_handlev
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_212
-    JMP cepl_editor_if_end_211
-cepl_editor_eq_zero_true_212:
+    JZ R0,cepl_editor_eq_zero_true_214
+    JMP cepl_editor_if_end_213
+cepl_editor_eq_zero_true_214:
     JMP cepl_editor_fn_cleanup_return_13
-cepl_editor_if_end_211:
+cepl_editor_if_end_213:
     ; SDK expansion: FILE INFLIGHT  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -13335,14 +13335,14 @@ cepl_editor_if_end_211:
     ADD A3,#4
     MOV [A3+4],R0
     MOV R0,[A3+4]
-    JZ R0,cepl_editor_if_end_213
+    JZ R0,cepl_editor_if_end_215
     LEA A0,cepl_editor_str_17
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_214
+    LEA A2,cepl_editor_abi_after_216
     JMP A1
-cepl_editor_abi_after_214:
+cepl_editor_abi_after_216:
     JMP cepl_editor_fn_cleanup_return_13
-cepl_editor_if_end_213:
+cepl_editor_if_end_215:
     LEA A0,cepl_editor_data_handlev
     MOV R0,[A0]
     ; SDK expansion: FILE CLOSE U16 -> U16
@@ -13359,26 +13359,26 @@ cepl_editor_if_end_213:
     ADD A3,#8
     MOV [A3+8],R0
     MOV R0,[A3+8]
-    JZ R0,cepl_editor_if_end_215
+    JZ R0,cepl_editor_if_end_217
     LEA A0,cepl_editor_str_18
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_216
+    LEA A2,cepl_editor_abi_after_218
     JMP A1
-cepl_editor_abi_after_216:
+cepl_editor_abi_after_218:
     JMP cepl_editor_fn_cleanup_return_13
-cepl_editor_if_end_215:
+cepl_editor_if_end_217:
     CALL A2,cepl_editor_fn_request_ok
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_218
-    JMP cepl_editor_if_end_217
-cepl_editor_eq_true_218:
+    JZ R0,cepl_editor_eq_true_220
+    JMP cepl_editor_if_end_219
+cepl_editor_eq_true_220:
     MOV R0,#0
     LEA A1,cepl_editor_data_handlev
     MOV [A1],R0
-cepl_editor_if_end_217:
+cepl_editor_if_end_219:
 cepl_editor_fn_cleanup_return_13:
     MOV A2,[A3]
     ADD A3,#12
@@ -13389,17 +13389,17 @@ cepl_editor_fn_is_cont:
     MOV R0,[A3]
     MOV R1,#128
     LT R0,R1
-    JZ R0,cepl_editor_if_end_219
+    JZ R0,cepl_editor_if_end_221
     MOV R0,#0
     JMP cepl_editor_fn_is_cont_return_14
-cepl_editor_if_end_219:
+cepl_editor_if_end_221:
     MOV R0,[A3]
     MOV R1,#192
     LT R0,R1
-    JZ R0,cepl_editor_if_end_220
+    JZ R0,cepl_editor_if_end_222
     MOV R0,#1
     JMP cepl_editor_fn_is_cont_return_14
-cepl_editor_if_end_220:
+cepl_editor_if_end_222:
     MOV R0,#0
 cepl_editor_fn_is_cont_return_14:
     ADD A3,#4
@@ -13437,17 +13437,17 @@ cepl_editor_fn_page_move:
     MOV R0,[A0]
     ADD R0,#-1
     MOV [A0],R0
-cepl_editor_while_begin_221:
+cepl_editor_while_begin_223:
     MOV R0,[A3+8]
     MOV R1,[A3+12]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_222
+    JZ R0,cepl_editor_while_end_224
     MOV R0,[A3+4]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_225
-    JMP cepl_editor_if_else_223
-cepl_editor_eq_true_225:
+    JZ R0,cepl_editor_eq_true_227
+    JMP cepl_editor_if_else_225
+cepl_editor_eq_true_227:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT DOWN U16 -> U16
     ADD A3,#-8
@@ -13463,8 +13463,8 @@ cepl_editor_eq_true_225:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-    JMP cepl_editor_if_end_224
-cepl_editor_if_else_223:
+    JMP cepl_editor_if_end_226
+cepl_editor_if_else_225:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT UP U16 -> U16
     ADD A3,#-8
@@ -13480,14 +13480,14 @@ cepl_editor_if_else_223:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_224:
+cepl_editor_if_end_226:
     MOV A0,A3
     ADD A0,#8
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_221
-cepl_editor_while_end_222:
+    JMP cepl_editor_while_begin_223
+cepl_editor_while_end_224:
     CALL A2,cepl_editor_fn_sync_doc
     MOV R0,#0
     ; SDK expansion: TEXTINPUT GET_LINE U16 -> U32
@@ -13508,9 +13508,9 @@ cepl_editor_while_end_222:
     MOV R0,[A3+4]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_228
-    JMP cepl_editor_if_else_226
-cepl_editor_eq_true_228:
+    JZ R0,cepl_editor_eq_true_230
+    JMP cepl_editor_if_else_228
+cepl_editor_eq_true_230:
     MOV A1,A3
     ADD A1,#20
     MOV A0,[A1]
@@ -13552,8 +13552,8 @@ cepl_editor_eq_true_228:
     MOV [A0],R0
     MOV [A0+2],R2
     ADD A3,#4
-    JMP cepl_editor_if_end_227
-cepl_editor_if_else_226:
+    JMP cepl_editor_if_end_229
+cepl_editor_if_else_228:
     MOV A1,A3
     ADD A1,#16
     MOV A0,[A1]
@@ -13585,21 +13585,21 @@ cepl_editor_if_else_226:
     MOV R3,[A3+26]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_231
+    JZ R2,cepl_editor_u32_lt_heq_233
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_232
-cepl_editor_u32_lt_heq_231:
+    JMP cepl_editor_u32_lt_done_234
+cepl_editor_u32_lt_heq_233:
     MOV R2,[A3+24]
     MOV R3,[A3+26]
     LT R0,R2
-cepl_editor_u32_lt_done_232:
-    JZ R0,cepl_editor_if_else_229
+cepl_editor_u32_lt_done_234:
+    JZ R0,cepl_editor_if_else_231
     MOV A0,#0
     LEA A1,cepl_editor_data_topline
     MOV [A1],A0
-    JMP cepl_editor_if_end_230
-cepl_editor_if_else_229:
+    JMP cepl_editor_if_end_232
+cepl_editor_if_else_231:
     LEA A0,cepl_editor_data_topline
     ADD A3,#-4
     MOV R1,[A3+28]
@@ -13617,8 +13617,8 @@ cepl_editor_if_else_229:
     MOV [A0],R0
     MOV [A0+2],R2
     ADD A3,#4
-cepl_editor_if_end_230:
-cepl_editor_if_end_227:
+cepl_editor_if_end_232:
+cepl_editor_if_end_229:
 cepl_editor_fn_page_move_return_15:
     MOV A2,[A3]
     ADD A3,#28
@@ -13665,22 +13665,22 @@ cepl_editor_fn_recompute:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_234
+    JZ R2,cepl_editor_u32_lt_heq_236
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_235
-cepl_editor_u32_lt_heq_234:
+    JMP cepl_editor_u32_lt_done_237
+cepl_editor_u32_lt_heq_236:
     LEA A1,cepl_editor_data_topline
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_235:
-    JZ R0,cepl_editor_if_end_233
+cepl_editor_u32_lt_done_237:
+    JZ R0,cepl_editor_if_end_235
     LEA A1,cepl_editor_data_cur_line
     MOV A0,[A1]
     LEA A1,cepl_editor_data_topline
     MOV [A1],A0
-cepl_editor_if_end_233:
+cepl_editor_if_end_235:
     LEA A1,cepl_editor_data_topline
     MOV A0,[A1]
     LEA A1,cepl_editor_data_tmp32
@@ -13692,15 +13692,15 @@ cepl_editor_if_end_233:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_236
+    JZ R2,cepl_editor_addr_u16_low_238
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_237
-cepl_editor_addr_u16_low_236:
+    JMP cepl_editor_addr_u16_done_239
+cepl_editor_addr_u16_low_238:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_237:
+cepl_editor_addr_u16_done_239:
     MOV [A1],A0
     LEA A0,cepl_editor_data_cur_line
     MOV R0,[A0]
@@ -13710,19 +13710,19 @@ cepl_editor_addr_u16_done_237:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_240
+    JZ R2,cepl_editor_u32_lt_heq_242
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_241
-cepl_editor_u32_lt_heq_240:
+    JMP cepl_editor_u32_lt_done_243
+cepl_editor_u32_lt_heq_242:
     LEA A1,cepl_editor_data_tmp32
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_241:
-    JZ R0,cepl_editor_if_else_238
-    JMP cepl_editor_if_end_239
-cepl_editor_if_else_238:
+cepl_editor_u32_lt_done_243:
+    JZ R0,cepl_editor_if_else_240
+    JMP cepl_editor_if_end_241
+cepl_editor_if_else_240:
     LEA A1,cepl_editor_data_cur_line
     MOV A0,[A1]
     LEA A1,cepl_editor_data_topline
@@ -13743,7 +13743,7 @@ cepl_editor_if_else_238:
     MOV A0,[A1]
     ADD A0,#1
     MOV [A1],A0
-cepl_editor_if_end_239:
+cepl_editor_if_end_241:
     LEA A0,cepl_editor_data_cur_col
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -13752,22 +13752,22 @@ cepl_editor_if_end_239:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_243
+    JZ R2,cepl_editor_u32_lt_heq_245
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_244
-cepl_editor_u32_lt_heq_243:
+    JMP cepl_editor_u32_lt_done_246
+cepl_editor_u32_lt_heq_245:
     LEA A1,cepl_editor_data_leftcol
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_244:
-    JZ R0,cepl_editor_if_end_242
+cepl_editor_u32_lt_done_246:
+    JZ R0,cepl_editor_if_end_244
     LEA A1,cepl_editor_data_cur_col
     MOV A0,[A1]
     LEA A1,cepl_editor_data_leftcol
     MOV [A1],A0
-cepl_editor_if_end_242:
+cepl_editor_if_end_244:
     LEA A1,cepl_editor_data_leftcol
     MOV A0,[A1]
     LEA A1,cepl_editor_data_tmp32
@@ -13779,15 +13779,15 @@ cepl_editor_if_end_242:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_245
+    JZ R2,cepl_editor_addr_u16_low_247
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_246
-cepl_editor_addr_u16_low_245:
+    JMP cepl_editor_addr_u16_done_248
+cepl_editor_addr_u16_low_247:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_246:
+cepl_editor_addr_u16_done_248:
     MOV [A1],A0
     LEA A0,cepl_editor_data_cur_col
     MOV R0,[A0]
@@ -13797,19 +13797,19 @@ cepl_editor_addr_u16_done_246:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_249
+    JZ R2,cepl_editor_u32_lt_heq_251
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_250
-cepl_editor_u32_lt_heq_249:
+    JMP cepl_editor_u32_lt_done_252
+cepl_editor_u32_lt_heq_251:
     LEA A1,cepl_editor_data_tmp32
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_250:
-    JZ R0,cepl_editor_if_else_247
-    JMP cepl_editor_if_end_248
-cepl_editor_if_else_247:
+cepl_editor_u32_lt_done_252:
+    JZ R0,cepl_editor_if_else_249
+    JMP cepl_editor_if_end_250
+cepl_editor_if_else_249:
     LEA A1,cepl_editor_data_cur_col
     MOV A0,[A1]
     LEA A1,cepl_editor_data_leftcol
@@ -13830,7 +13830,7 @@ cepl_editor_if_else_247:
     MOV A0,[A1]
     ADD A0,#1
     MOV [A1],A0
-cepl_editor_if_end_248:
+cepl_editor_if_end_250:
 cepl_editor_fn_recompute_return_16:
     MOV A2,[A3]
     ADD A3,#4
@@ -13840,11 +13840,11 @@ cepl_editor_fn_flush_out:
     MOV [A3],A2
     LEA A0,cepl_editor_data_out_len
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_252
-    JMP cepl_editor_if_end_251
-cepl_editor_eq_zero_true_252:
+    JZ R0,cepl_editor_eq_zero_true_254
+    JMP cepl_editor_if_end_253
+cepl_editor_eq_zero_true_254:
     JMP cepl_editor_fn_flush_out_return_17
-cepl_editor_if_end_251:
+cepl_editor_if_end_253:
     LEA A0,cepl_editor_data_out_len
     MOV R0,[A0]
     LEA A0,cepl_editor_array_outbuf
@@ -13870,7 +13870,7 @@ cepl_editor_if_end_251:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_253
+    JZ R0,cepl_editor_if_end_255
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
     LEA A1,cepl_editor_data_failed
@@ -13878,7 +13878,7 @@ cepl_editor_if_end_251:
     MOV R0,#1
     LEA A1,cepl_editor_data_stop
     MOV [A1],R0
-cepl_editor_if_end_253:
+cepl_editor_if_end_255:
     MOV R0,#0
     LEA A1,cepl_editor_data_out_len
     MOV [A1],R0
@@ -13905,11 +13905,11 @@ cepl_editor_fn_draw_line:
     MOV [A1],A0
     MOV R0,#0
     MOV [A3+16],R0
-cepl_editor_while_begin_254:
+cepl_editor_while_begin_256:
     MOV R0,[A3+4]
-    JZ R0,cepl_editor_eq_zero_true_256
-    JMP cepl_editor_while_end_255
-cepl_editor_eq_zero_true_256:
+    JZ R0,cepl_editor_eq_zero_true_258
+    JMP cepl_editor_while_end_257
+cepl_editor_eq_zero_true_258:
     LEA A0,cepl_editor_data_lp
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -13921,17 +13921,17 @@ cepl_editor_eq_zero_true_256:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_259
+    JZ R0,cepl_editor_u32_eq_zero_261
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_260
-cepl_editor_u32_eq_zero_259:
+    JMP cepl_editor_u32_eq_done_262
+cepl_editor_u32_eq_zero_261:
     MOV R0,#1
-cepl_editor_u32_eq_done_260:
-    JZ R0,cepl_editor_if_else_257
+cepl_editor_u32_eq_done_262:
+    JZ R0,cepl_editor_if_else_259
     MOV R0,#1
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_258
-cepl_editor_if_else_257:
+    JMP cepl_editor_if_end_260
+cepl_editor_if_else_259:
     LEA A1,cepl_editor_data_lp
     MOV A0,[A1]
     CALL A2,cepl_editor_fn_doc_get
@@ -13943,20 +13943,20 @@ cepl_editor_if_else_257:
     MOV R0,[A3+8]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_263
-    JMP cepl_editor_if_else_261
-cepl_editor_eq_true_263:
+    JZ R0,cepl_editor_eq_true_265
+    JMP cepl_editor_if_else_263
+cepl_editor_eq_true_265:
     MOV R0,#1
     MOV [A3+4],R0
-    JMP cepl_editor_if_end_262
-cepl_editor_if_else_261:
+    JMP cepl_editor_if_end_264
+cepl_editor_if_else_263:
     MOV R0,[A3+8]
     CALL A2,cepl_editor_fn_is_cont
     MOV [A3+12],R0
     MOV R0,[A3+12]
-    JZ R0,cepl_editor_eq_zero_true_265
-    JMP cepl_editor_if_end_264
-cepl_editor_eq_zero_true_265:
+    JZ R0,cepl_editor_eq_zero_true_267
+    JMP cepl_editor_if_end_266
+cepl_editor_eq_zero_true_267:
     MOV R0,#0
     MOV [A3+16],R0
     LEA A0,cepl_editor_data_vc
@@ -13967,19 +13967,19 @@ cepl_editor_eq_zero_true_265:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_268
+    JZ R2,cepl_editor_u32_lt_heq_270
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_269
-cepl_editor_u32_lt_heq_268:
+    JMP cepl_editor_u32_lt_done_271
+cepl_editor_u32_lt_heq_270:
     LEA A1,cepl_editor_data_leftcol
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_269:
-    JZ R0,cepl_editor_if_else_266
-    JMP cepl_editor_if_end_267
-cepl_editor_if_else_266:
+cepl_editor_u32_lt_done_271:
+    JZ R0,cepl_editor_if_else_268
+    JMP cepl_editor_if_end_269
+cepl_editor_if_else_268:
     LEA A0,cepl_editor_data_vc
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -13988,19 +13988,19 @@ cepl_editor_if_else_266:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_272
+    JZ R2,cepl_editor_u32_lt_heq_274
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_273
-cepl_editor_u32_lt_heq_272:
+    JMP cepl_editor_u32_lt_done_275
+cepl_editor_u32_lt_heq_274:
     LEA A1,cepl_editor_data_draw_skip
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_273:
-    JZ R0,cepl_editor_if_else_270
-    JMP cepl_editor_if_end_271
-cepl_editor_if_else_270:
+cepl_editor_u32_lt_done_275:
+    JZ R0,cepl_editor_if_else_272
+    JMP cepl_editor_if_end_273
+cepl_editor_if_else_272:
     LEA A1,cepl_editor_data_leftcol
     MOV A0,[A1]
     LEA A1,cepl_editor_data_tmp32
@@ -14012,15 +14012,15 @@ cepl_editor_if_else_270:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_274
+    JZ R2,cepl_editor_addr_u16_low_276
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_275
-cepl_editor_addr_u16_low_274:
+    JMP cepl_editor_addr_u16_done_277
+cepl_editor_addr_u16_low_276:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_275:
+cepl_editor_addr_u16_done_277:
     MOV [A1],A0
     LEA A0,cepl_editor_data_vc
     MOV R0,[A0]
@@ -14030,22 +14030,22 @@ cepl_editor_addr_u16_done_275:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_277
+    JZ R2,cepl_editor_u32_lt_heq_279
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_278
-cepl_editor_u32_lt_heq_277:
+    JMP cepl_editor_u32_lt_done_280
+cepl_editor_u32_lt_heq_279:
     LEA A1,cepl_editor_data_tmp32
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_278:
-    JZ R0,cepl_editor_if_end_276
+cepl_editor_u32_lt_done_280:
+    JZ R0,cepl_editor_if_end_278
     MOV R0,#1
     MOV [A3+16],R0
-cepl_editor_if_end_276:
-cepl_editor_if_end_271:
-cepl_editor_if_end_267:
+cepl_editor_if_end_278:
+cepl_editor_if_end_273:
+cepl_editor_if_end_269:
     LEA A1,cepl_editor_data_vc
     MOV A0,[A1]
     ADD A0,#1
@@ -14053,31 +14053,31 @@ cepl_editor_if_end_267:
     MOV R0,[A3+8]
     MOV R1,#9
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_280
-    JMP cepl_editor_if_end_279
-cepl_editor_eq_true_280:
-    MOV R0,#32
-    MOV [A3+8],R0
-cepl_editor_if_end_279:
-cepl_editor_if_end_264:
-    MOV R0,[A3+16]
-    MOV R1,#1
-    SUB R0,R1
     JZ R0,cepl_editor_eq_true_282
     JMP cepl_editor_if_end_281
 cepl_editor_eq_true_282:
-    MOV R0,[A3+12]
-    JZ R0,cepl_editor_eq_zero_true_284
+    MOV R0,#32
+    MOV [A3+8],R0
+cepl_editor_if_end_281:
+cepl_editor_if_end_266:
+    MOV R0,[A3+16]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_284
     JMP cepl_editor_if_end_283
-cepl_editor_eq_zero_true_284:
+cepl_editor_eq_true_284:
+    MOV R0,[A3+12]
+    JZ R0,cepl_editor_eq_zero_true_286
+    JMP cepl_editor_if_end_285
+cepl_editor_eq_zero_true_286:
     MOV R0,#248
     LEA A1,cepl_editor_data_out_len
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_if_end_285
+    JZ R0,cepl_editor_if_end_287
     CALL A2,cepl_editor_fn_flush_out
+cepl_editor_if_end_287:
 cepl_editor_if_end_285:
-cepl_editor_if_end_283:
     LEA A0,cepl_editor_array_outbuf
     LEA A1,cepl_editor_data_out_len
     MOV R1,[A1]
@@ -14096,11 +14096,11 @@ cepl_editor_if_end_283:
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-cepl_editor_if_end_281:
-cepl_editor_if_end_262:
-cepl_editor_if_end_258:
-    JMP cepl_editor_while_begin_254
-cepl_editor_while_end_255:
+cepl_editor_if_end_283:
+cepl_editor_if_end_264:
+cepl_editor_if_end_260:
+    JMP cepl_editor_while_begin_256
+cepl_editor_while_end_257:
     CALL A2,cepl_editor_fn_flush_out
 cepl_editor_fn_draw_line_return_18:
     MOV A2,[A3]
@@ -14147,9 +14147,196 @@ cepl_editor_fn_snapshot:
     MOV [A1],R0
 cepl_editor_fn_snapshot_return_19:
     RET A2
-cepl_editor_fn_paint_header:
-    ADD A3,#-4
+cepl_editor_fn_paint_name:
+    ADD A3,#-28
     MOV [A3],A2
+    MOV [A3+4],R0
+    MOV R0,#0
+    MOV [A3+8],R0
+    MOV R0,#0
+    MOV [A3+12],R0
+    MOV R0,#0
+    MOV [A3+16],R0
+    MOV R0,#0
+    MOV [A3+20],R0
+    MOV R0,#0
+    MOV [A3+24],R0
+    LEA A0,cepl_editor_array_namebuf
+    MOV R0,#0
+    MOV R3,#80
+cepl_editor_text_len_pair_290:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R2,R1
+    NAND R2,R2
+    JZ R2,cepl_editor_text_len_done_289
+    ADD R0,#1
+    SUB R1,R2
+    JZ R1,cepl_editor_text_len_done_289
+    ADD R0,#1
+    ADD A0,#2
+    ADD R3,#-1
+    JZ R3,cepl_editor_text_len_288
+    JMP cepl_editor_text_len_pair_290
+cepl_editor_text_len_288:
+    MOV R1,[A0]
+    MOV R2,#0x00FF
+    NAND R1,R2
+    NAND R1,R1
+    JZ R1,cepl_editor_text_len_done_289
+    ADD R0,#1
+    ADD A0,#1
+    JMP cepl_editor_text_len_288
+cepl_editor_text_len_done_289:
+    MOV [A3+12],R0
+cepl_editor_while_begin_291:
+    MOV R0,[A3+8]
+    MOV R1,[A3+12]
+    LT R0,R1
+    JZ R0,cepl_editor_while_end_292
+    LEA A0,cepl_editor_array_namebuf
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,[A0]
+    MOV R1,#0x00FF
+    NAND R0,R1
+    NAND R0,R0
+    MOV [A3+20],R0
+    MOV R0,[A3+20]
+    CALL A2,cepl_editor_fn_is_cont
+    MOV [A3+24],R0
+    MOV R0,[A3+24]
+    JZ R0,cepl_editor_eq_zero_true_294
+    JMP cepl_editor_if_end_293
+cepl_editor_eq_zero_true_294:
+    MOV R0,[A3+4]
+    JZ R0,cepl_editor_eq_zero_true_296
+    JMP cepl_editor_if_end_295
+cepl_editor_eq_zero_true_296:
+    MOV R0,[A3+16]
+    LEA A0,cepl_editor_array_outbuf
+    ; SDK expansion: TERMINAL UTF8 U32 U16 -> U16
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    CALL A2,cepl_terminal_fn_utf8
+    MOV A2,[A3]
+    ADD A3,#12
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    LEA A0,cepl_editor_str_19
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    JMP cepl_editor_fn_paint_name_return_20
+cepl_editor_if_end_295:
+    MOV R0,[A3+4]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_298
+    JMP cepl_editor_if_end_297
+cepl_editor_eq_true_298:
+    MOV R0,[A3+8]
+    MOV [A3+16],R0
+cepl_editor_if_end_297:
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-1
+    MOV [A0],R0
+    MOV R0,[A3+20]
+    MOV R1,#32
+    LT R0,R1
+    JZ R0,cepl_editor_if_end_299
+    MOV R0,#63
+    MOV [A3+20],R0
+cepl_editor_if_end_299:
+    MOV R0,[A3+20]
+    MOV R1,#127
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_301
+    JMP cepl_editor_if_end_300
+cepl_editor_eq_true_301:
+    MOV R0,#63
+    MOV [A3+20],R0
+cepl_editor_if_end_300:
+cepl_editor_if_end_293:
+    LEA A0,cepl_editor_array_outbuf
+    MOV R1,[A3+8]
+    ADD A0,R1
+    MOV R0,[A3+20]
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+    MOV A0,A3
+    ADD A0,#8
+    MOV R0,[A0]
+    ADD R0,#1
+    MOV [A0],R0
+    JMP cepl_editor_while_begin_291
+cepl_editor_while_end_292:
+    MOV R0,[A3+12]
+    JZ R0,cepl_editor_if_end_302
+    MOV R0,[A3+12]
+    LEA A0,cepl_editor_array_outbuf
+    ; SDK expansion: TERMINAL UTF8 U32 U16 -> U16
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    CALL A2,cepl_terminal_fn_utf8
+    MOV A2,[A3]
+    ADD A3,#12
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+cepl_editor_if_end_302:
+cepl_editor_fn_paint_name_return_20:
+    MOV A2,[A3]
+    ADD A3,#28
+    RET A2
+cepl_editor_fn_paint_header:
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
     MOV R0,#0
     MOV R1,#0
     ; SDK expansion: TERMINAL CURSOR U16 U16 -> U16
@@ -14202,28 +14389,6 @@ cepl_editor_fn_paint_header:
     ADD A3,#12
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    LEA A0,cepl_editor_str_19
-    ; SDK expansion: TERMINAL TEXT STR -> U16
-    ADD A3,#-8
-    MOV [A3],A2
-    MOV A2,A3
-    ADD A2,#4
-    MOV [A2],A0
-    MOV A2,A3
-    ADD A2,#4
-    MOV A0,[A2]
-    CALL A2,cepl_terminal_fn_write_text
-    MOV A2,[A3]
-    ADD A3,#8
-    LEA A1,cepl_editor_data_statusv
-    MOV [A1],R0
-    LEA A0,cepl_editor_data_dirty
-    MOV R0,[A0]
-    MOV R1,#1
-    SUB R0,R1
-    JZ R0,cepl_editor_eq_true_287
-    JMP cepl_editor_if_end_286
-cepl_editor_eq_true_287:
     LEA A0,cepl_editor_str_20
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
@@ -14239,10 +14404,147 @@ cepl_editor_eq_true_287:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_if_end_286:
-cepl_editor_fn_paint_header_return_20:
+    LEA A0,cepl_editor_data_width
+    MOV R0,[A0]
+    MOV [A3+4],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-32
+    MOV [A0],R0
+    LEA A0,cepl_editor_data_dirty
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_304
+    JMP cepl_editor_if_end_303
+cepl_editor_eq_true_304:
+    LEA A0,cepl_editor_data_wcol
+    MOV R0,[A0]
+    MOV R1,#56
+    LT R0,R1
+    JZ R0,cepl_editor_if_else_305
+    LEA A0,cepl_editor_str_21
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
     MOV A2,[A3]
-    ADD A3,#4
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-2
+    MOV [A0],R0
+    JMP cepl_editor_if_end_306
+cepl_editor_if_else_305:
+    LEA A0,cepl_editor_str_22
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    MOV A0,A3
+    ADD A0,#4
+    MOV R0,[A0]
+    ADD R0,#-12
+    MOV [A0],R0
+cepl_editor_if_end_306:
+cepl_editor_if_end_303:
+    LEA A0,cepl_editor_data_resource_id
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_editor_u32_eq_zero_309
+    MOV R0,#0
+    JMP cepl_editor_u32_eq_done_310
+cepl_editor_u32_eq_zero_309:
+    MOV R0,#1
+cepl_editor_u32_eq_done_310:
+    JZ R0,cepl_editor_if_else_307
+    LEA A0,cepl_editor_str_23
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    JMP cepl_editor_if_end_308
+cepl_editor_if_else_307:
+    LEA A0,cepl_editor_str_24
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    MOV R1,#10
+    LEA A1,cepl_editor_data_resource_id
+    MOV A0,[A1]
+    MOV A1,#ABI_PRINT32
+    LEA A2,cepl_editor_abi_after_311
+    JMP A1
+cepl_editor_abi_after_311:
+    LEA A0,cepl_editor_str_25
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    MOV R0,[A3+4]
+    CALL A2,cepl_editor_fn_paint_name
+cepl_editor_if_end_308:
+cepl_editor_fn_paint_header_return_21:
+    MOV A2,[A3]
+    ADD A3,#8
     RET A2
 cepl_editor_fn_paint_footer:
     ADD A3,#-4
@@ -14313,10 +14615,10 @@ cepl_editor_fn_paint_footer:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_290
-    JMP cepl_editor_if_else_288
-cepl_editor_eq_true_290:
-    LEA A0,cepl_editor_str_21
+    JZ R0,cepl_editor_eq_true_314
+    JMP cepl_editor_if_else_312
+cepl_editor_eq_true_314:
+    LEA A0,cepl_editor_str_26
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -14331,16 +14633,16 @@ cepl_editor_eq_true_290:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    JMP cepl_editor_if_end_289
-cepl_editor_if_else_288:
+    JMP cepl_editor_if_end_313
+cepl_editor_if_else_312:
     LEA A0,cepl_editor_data_save_notice
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_293
-    JMP cepl_editor_if_else_291
-cepl_editor_eq_true_293:
-    LEA A0,cepl_editor_str_22
+    JZ R0,cepl_editor_eq_true_317
+    JMP cepl_editor_if_else_315
+cepl_editor_eq_true_317:
+    LEA A0,cepl_editor_str_27
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -14355,16 +14657,16 @@ cepl_editor_eq_true_293:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    JMP cepl_editor_if_end_292
-cepl_editor_if_else_291:
+    JMP cepl_editor_if_end_316
+cepl_editor_if_else_315:
     LEA A0,cepl_editor_data_save_notice
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_296
-    JMP cepl_editor_if_else_294
-cepl_editor_eq_true_296:
-    LEA A0,cepl_editor_str_23
+    JZ R0,cepl_editor_eq_true_320
+    JMP cepl_editor_if_else_318
+cepl_editor_eq_true_320:
+    LEA A0,cepl_editor_str_28
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -14379,9 +14681,16 @@ cepl_editor_eq_true_296:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    JMP cepl_editor_if_end_295
-cepl_editor_if_else_294:
-    LEA A0,cepl_editor_str_24
+    JMP cepl_editor_if_end_319
+cepl_editor_if_else_318:
+    LEA A0,cepl_editor_data_save_notice
+    MOV R0,[A0]
+    MOV R1,#3
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_323
+    JMP cepl_editor_if_else_321
+cepl_editor_eq_true_323:
+    LEA A0,cepl_editor_str_29
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -14396,10 +14705,28 @@ cepl_editor_if_else_294:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_if_end_295:
-cepl_editor_if_end_292:
-cepl_editor_if_end_289:
-cepl_editor_fn_paint_footer_return_21:
+    JMP cepl_editor_if_end_322
+cepl_editor_if_else_321:
+    LEA A0,cepl_editor_str_30
+    ; SDK expansion: TERMINAL TEXT STR -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_terminal_fn_write_text
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+cepl_editor_if_end_322:
+cepl_editor_if_end_319:
+cepl_editor_if_end_316:
+cepl_editor_if_end_313:
+cepl_editor_fn_paint_footer_return_22:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -14431,23 +14758,23 @@ cepl_editor_fn_line_start:
     MOV A1,A3
     ADD A1,#12
     MOV [A1],A0
-cepl_editor_while_begin_297:
+cepl_editor_while_begin_324:
     MOV R0,[A3+12]
     MOV R1,[A3+14]
     MOV R2,[A3+4]
     MOV R3,[A3+6]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_299
+    JZ R2,cepl_editor_u32_lt_heq_326
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_300
-cepl_editor_u32_lt_heq_299:
+    JMP cepl_editor_u32_lt_done_327
+cepl_editor_u32_lt_heq_326:
     MOV R2,[A3+4]
     MOV R3,[A3+6]
     LT R0,R2
-cepl_editor_u32_lt_done_300:
-    JZ R0,cepl_editor_while_end_298
+cepl_editor_u32_lt_done_327:
+    JZ R0,cepl_editor_while_end_325
     MOV R0,[A3+8]
     MOV R1,[A3+10]
     LEA A1,cepl_editor_data_doclen
@@ -14458,18 +14785,18 @@ cepl_editor_u32_lt_done_300:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_302
+    JZ R0,cepl_editor_u32_eq_zero_329
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_303
-cepl_editor_u32_eq_zero_302:
+    JMP cepl_editor_u32_eq_done_330
+cepl_editor_u32_eq_zero_329:
     MOV R0,#1
-cepl_editor_u32_eq_done_303:
-    JZ R0,cepl_editor_if_end_301
+cepl_editor_u32_eq_done_330:
+    JZ R0,cepl_editor_if_end_328
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
-    JMP cepl_editor_fn_line_start_return_22
-cepl_editor_if_end_301:
+    JMP cepl_editor_fn_line_start_return_23
+cepl_editor_if_end_328:
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
@@ -14483,34 +14810,34 @@ cepl_editor_if_end_301:
     MOV R0,[A3+16]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_305
-    JMP cepl_editor_if_end_304
-cepl_editor_eq_true_305:
+    JZ R0,cepl_editor_eq_true_332
+    JMP cepl_editor_if_end_331
+cepl_editor_eq_true_332:
     MOV A1,A3
     ADD A1,#12
     MOV A0,[A1]
     ADD A0,#1
     MOV [A1],A0
-cepl_editor_if_end_304:
-    JMP cepl_editor_while_begin_297
-cepl_editor_while_end_298:
-cepl_editor_while_begin_306:
+cepl_editor_if_end_331:
+    JMP cepl_editor_while_begin_324
+cepl_editor_while_end_325:
+cepl_editor_while_begin_333:
     MOV R0,[A3+4]
     MOV R1,[A3+6]
     MOV R2,[A3+12]
     MOV R3,[A3+14]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_308
+    JZ R2,cepl_editor_u32_lt_heq_335
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_309
-cepl_editor_u32_lt_heq_308:
+    JMP cepl_editor_u32_lt_done_336
+cepl_editor_u32_lt_heq_335:
     MOV R2,[A3+12]
     MOV R3,[A3+14]
     LT R0,R2
-cepl_editor_u32_lt_done_309:
-    JZ R0,cepl_editor_while_end_307
+cepl_editor_u32_lt_done_336:
+    JZ R0,cepl_editor_while_end_334
     MOV R0,[A3+8]
     MOV R1,[A3+10]
     MOV R2,#0
@@ -14520,16 +14847,16 @@ cepl_editor_u32_lt_done_309:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_311
+    JZ R0,cepl_editor_u32_eq_zero_338
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_312
-cepl_editor_u32_eq_zero_311:
+    JMP cepl_editor_u32_eq_done_339
+cepl_editor_u32_eq_zero_338:
     MOV R0,#1
-cepl_editor_u32_eq_done_312:
-    JZ R0,cepl_editor_if_end_310
+cepl_editor_u32_eq_done_339:
+    JZ R0,cepl_editor_if_end_337
     MOV A0,#0
-    JMP cepl_editor_fn_line_start_return_22
-cepl_editor_if_end_310:
+    JMP cepl_editor_fn_line_start_return_23
+cepl_editor_if_end_337:
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
@@ -14537,13 +14864,13 @@ cepl_editor_if_end_310:
     MOV [A1],A0
     MOV R0,#1
     MOV [A3+20],R0
-cepl_editor_while_begin_313:
+cepl_editor_while_begin_340:
     MOV R0,[A3+20]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_315
-    JMP cepl_editor_while_end_314
-cepl_editor_eq_true_315:
+    JZ R0,cepl_editor_eq_true_342
+    JMP cepl_editor_while_end_341
+cepl_editor_eq_true_342:
     MOV R0,[A3+8]
     MOV R1,[A3+10]
     MOV R2,#0
@@ -14553,17 +14880,17 @@ cepl_editor_eq_true_315:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_318
+    JZ R0,cepl_editor_u32_eq_zero_345
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_319
-cepl_editor_u32_eq_zero_318:
+    JMP cepl_editor_u32_eq_done_346
+cepl_editor_u32_eq_zero_345:
     MOV R0,#1
-cepl_editor_u32_eq_done_319:
-    JZ R0,cepl_editor_if_else_316
+cepl_editor_u32_eq_done_346:
+    JZ R0,cepl_editor_if_else_343
     MOV R0,#0
     MOV [A3+20],R0
-    JMP cepl_editor_if_end_317
-cepl_editor_if_else_316:
+    JMP cepl_editor_if_end_344
+cepl_editor_if_else_343:
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
@@ -14577,9 +14904,9 @@ cepl_editor_if_else_316:
     MOV R0,[A3+16]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_321
-    JMP cepl_editor_if_end_320
-cepl_editor_eq_true_321:
+    JZ R0,cepl_editor_eq_true_348
+    JMP cepl_editor_if_end_347
+cepl_editor_eq_true_348:
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
@@ -14587,21 +14914,21 @@ cepl_editor_eq_true_321:
     MOV [A1],A0
     MOV R0,#0
     MOV [A3+20],R0
-cepl_editor_if_end_320:
-cepl_editor_if_end_317:
-    JMP cepl_editor_while_begin_313
-cepl_editor_while_end_314:
+cepl_editor_if_end_347:
+cepl_editor_if_end_344:
+    JMP cepl_editor_while_begin_340
+cepl_editor_while_end_341:
     MOV A1,A3
     ADD A1,#12
     MOV A0,[A1]
     ADD A0,#-1
     MOV [A1],A0
-    JMP cepl_editor_while_begin_306
-cepl_editor_while_end_307:
+    JMP cepl_editor_while_begin_333
+cepl_editor_while_end_334:
     MOV A1,A3
     ADD A1,#8
     MOV A0,[A1]
-cepl_editor_fn_line_start_return_22:
+cepl_editor_fn_line_start_return_23:
     MOV A2,[A3]
     ADD A3,#24
     RET A2
@@ -14616,22 +14943,22 @@ cepl_editor_fn_paint_rows:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_323
+    JZ R2,cepl_editor_u32_lt_heq_350
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_324
-cepl_editor_u32_lt_heq_323:
+    JMP cepl_editor_u32_lt_done_351
+cepl_editor_u32_lt_heq_350:
     LEA A1,cepl_editor_data_topline
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_324:
-    JZ R0,cepl_editor_if_end_322
+cepl_editor_u32_lt_done_351:
+    JZ R0,cepl_editor_if_end_349
     LEA A1,cepl_editor_data_topline
     MOV A0,[A1]
     LEA A1,cepl_editor_data_paint_start
     MOV [A1],A0
-cepl_editor_if_end_322:
+cepl_editor_if_end_349:
     LEA A1,cepl_editor_data_topline
     MOV A0,[A1]
     CALL A2,cepl_editor_fn_line_start
@@ -14685,13 +15012,13 @@ cepl_editor_if_end_322:
     MOV R0,[A0]
     ADD R0,#-1
     MOV [A0],R0
-cepl_editor_while_begin_325:
+cepl_editor_while_begin_352:
     LEA A0,cepl_editor_data_row
     MOV R0,[A0]
     LEA A1,cepl_editor_data_temp
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_326
+    JZ R0,cepl_editor_while_end_353
     MOV A0,#0
     LEA A1,cepl_editor_data_draw_skip
     MOV [A1],A0
@@ -14699,9 +15026,9 @@ cepl_editor_while_begin_325:
     MOV R0,[A0]
     MOV R1,#3
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_328
-    JMP cepl_editor_if_end_327
-cepl_editor_eq_true_328:
+    JZ R0,cepl_editor_eq_true_355
+    JMP cepl_editor_if_end_354
+cepl_editor_eq_true_355:
     LEA A1,cepl_editor_data_paint_col
     MOV A0,[A1]
     LEA A1,cepl_editor_data_draw_skip
@@ -14714,22 +15041,22 @@ cepl_editor_eq_true_328:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_330
+    JZ R2,cepl_editor_u32_lt_heq_357
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_331
-cepl_editor_u32_lt_heq_330:
+    JMP cepl_editor_u32_lt_done_358
+cepl_editor_u32_lt_heq_357:
     LEA A1,cepl_editor_data_leftcol
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_331:
-    JZ R0,cepl_editor_if_end_329
+cepl_editor_u32_lt_done_358:
+    JZ R0,cepl_editor_if_end_356
     LEA A1,cepl_editor_data_leftcol
     MOV A0,[A1]
     LEA A1,cepl_editor_data_draw_skip
     MOV [A1],A0
-cepl_editor_if_end_329:
+cepl_editor_if_end_356:
     LEA A1,cepl_editor_data_draw_skip
     MOV A0,[A1]
     LEA A1,cepl_editor_data_tmp32
@@ -14786,18 +15113,18 @@ cepl_editor_if_end_329:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_333
-    JMP cepl_editor_if_end_332
-cepl_editor_eq_true_333:
-    JMP cepl_editor_fn_paint_rows_return_23
-cepl_editor_if_end_332:
+    JZ R0,cepl_editor_eq_true_360
+    JMP cepl_editor_if_end_359
+cepl_editor_eq_true_360:
+    JMP cepl_editor_fn_paint_rows_return_24
+cepl_editor_if_end_359:
     LEA A0,cepl_editor_data_paint_erase
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_335
-    JMP cepl_editor_if_end_334
-cepl_editor_eq_true_335:
+    JZ R0,cepl_editor_eq_true_362
+    JMP cepl_editor_if_end_361
+cepl_editor_eq_true_362:
     LEA A1,cepl_editor_data_leftcol
     MOV A0,[A1]
     LEA A1,cepl_editor_data_tmp32
@@ -14809,15 +15136,15 @@ cepl_editor_eq_true_335:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_336
+    JZ R2,cepl_editor_addr_u16_low_363
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_337
-cepl_editor_addr_u16_low_336:
+    JMP cepl_editor_addr_u16_done_364
+cepl_editor_addr_u16_low_363:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_337:
+cepl_editor_addr_u16_done_364:
     MOV [A1],A0
     LEA A0,cepl_editor_data_vc
     MOV R0,[A0]
@@ -14827,18 +15154,18 @@ cepl_editor_addr_u16_done_337:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_339
+    JZ R2,cepl_editor_u32_lt_heq_366
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_340
-cepl_editor_u32_lt_heq_339:
+    JMP cepl_editor_u32_lt_done_367
+cepl_editor_u32_lt_heq_366:
     LEA A1,cepl_editor_data_tmp32
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_340:
-    JZ R0,cepl_editor_if_end_338
-    LEA A0,cepl_editor_str_25
+cepl_editor_u32_lt_done_367:
+    JZ R0,cepl_editor_if_end_365
+    LEA A0,cepl_editor_str_31
     ; SDK expansion: TERMINAL TEXT STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -14853,10 +15180,10 @@ cepl_editor_u32_lt_done_340:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_if_end_338:
-cepl_editor_if_end_334:
-    JMP cepl_editor_fn_paint_rows_return_23
-cepl_editor_if_end_327:
+cepl_editor_if_end_365:
+cepl_editor_if_end_361:
+    JMP cepl_editor_fn_paint_rows_return_24
+cepl_editor_if_end_354:
     LEA A0,cepl_editor_data_row
     MOV R0,[A0]
     MOV R1,#0
@@ -14916,20 +15243,20 @@ cepl_editor_if_end_327:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_342
-    JMP cepl_editor_if_end_341
-cepl_editor_eq_true_342:
-    JMP cepl_editor_fn_paint_rows_return_23
-cepl_editor_if_end_341:
+    JZ R0,cepl_editor_eq_true_369
+    JMP cepl_editor_if_end_368
+cepl_editor_eq_true_369:
+    JMP cepl_editor_fn_paint_rows_return_24
+cepl_editor_if_end_368:
     LEA A0,cepl_editor_data_paint_mode
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_344
-    JMP cepl_editor_if_end_343
-cepl_editor_eq_true_344:
-    JMP cepl_editor_fn_paint_rows_return_23
-cepl_editor_if_end_343:
+    JZ R0,cepl_editor_eq_true_371
+    JMP cepl_editor_if_end_370
+cepl_editor_eq_true_371:
+    JMP cepl_editor_fn_paint_rows_return_24
+cepl_editor_if_end_370:
     LEA A0,cepl_editor_data_row
     MOV R0,[A0]
     ADD R0,#1
@@ -14942,9 +15269,9 @@ cepl_editor_if_end_343:
     MOV R0,[A0]
     ADD R0,#-1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_325
-cepl_editor_while_end_326:
-cepl_editor_fn_paint_rows_return_23:
+    JMP cepl_editor_while_begin_352
+cepl_editor_while_end_353:
+cepl_editor_fn_paint_rows_return_24:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -15033,7 +15360,7 @@ cepl_editor_fn_place_cursor:
     ADD A3,#12
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_fn_place_cursor_return_24:
+cepl_editor_fn_place_cursor_return_25:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -15044,11 +15371,11 @@ cepl_editor_fn_update_view:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_346
-    JMP cepl_editor_if_end_345
-cepl_editor_eq_true_346:
-    JMP cepl_editor_fn_update_view_return_25
-cepl_editor_if_end_345:
+    JZ R0,cepl_editor_eq_true_373
+    JMP cepl_editor_if_end_372
+cepl_editor_eq_true_373:
+    JMP cepl_editor_fn_update_view_return_26
+cepl_editor_if_end_372:
     CALL A2,cepl_editor_fn_recompute
     LEA A0,cepl_editor_data_old_top
     MOV R0,[A0]
@@ -15061,13 +15388,13 @@ cepl_editor_if_end_345:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_348
+    JZ R0,cepl_editor_u32_eq_zero_375
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_349
-cepl_editor_u32_eq_zero_348:
+    JMP cepl_editor_u32_eq_done_376
+cepl_editor_u32_eq_zero_375:
     MOV R0,#0
-cepl_editor_u32_eq_done_349:
-    JZ R0,cepl_editor_if_end_347
+cepl_editor_u32_eq_done_376:
+    JZ R0,cepl_editor_if_end_374
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
@@ -15075,7 +15402,7 @@ cepl_editor_u32_eq_done_349:
     MOV A0,[A1]
     LEA A1,cepl_editor_data_paint_start
     MOV [A1],A0
-cepl_editor_if_end_347:
+cepl_editor_if_end_374:
     LEA A0,cepl_editor_data_old_left
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -15087,13 +15414,13 @@ cepl_editor_if_end_347:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_351
+    JZ R0,cepl_editor_u32_eq_zero_378
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_352
-cepl_editor_u32_eq_zero_351:
+    JMP cepl_editor_u32_eq_done_379
+cepl_editor_u32_eq_zero_378:
     MOV R0,#0
-cepl_editor_u32_eq_done_352:
-    JZ R0,cepl_editor_if_end_350
+cepl_editor_u32_eq_done_379:
+    JZ R0,cepl_editor_if_end_377
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
@@ -15101,14 +15428,14 @@ cepl_editor_u32_eq_done_352:
     MOV A0,[A1]
     LEA A1,cepl_editor_data_paint_start
     MOV [A1],A0
-cepl_editor_if_end_350:
+cepl_editor_if_end_377:
     LEA A0,cepl_editor_data_paint_mode
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_354
-    JMP cepl_editor_if_end_353
-cepl_editor_eq_true_354:
+    JZ R0,cepl_editor_eq_true_381
+    JMP cepl_editor_if_end_380
+cepl_editor_eq_true_381:
     LEA A0,cepl_editor_data_old_line
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -15120,13 +15447,13 @@ cepl_editor_eq_true_354:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_356
+    JZ R0,cepl_editor_u32_eq_zero_383
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_357
-cepl_editor_u32_eq_zero_356:
+    JMP cepl_editor_u32_eq_done_384
+cepl_editor_u32_eq_zero_383:
     MOV R0,#0
-cepl_editor_u32_eq_done_357:
-    JZ R0,cepl_editor_if_end_355
+cepl_editor_u32_eq_done_384:
+    JZ R0,cepl_editor_if_end_382
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
@@ -15142,27 +15469,27 @@ cepl_editor_u32_eq_done_357:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_359
+    JZ R2,cepl_editor_u32_lt_heq_386
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_360
-cepl_editor_u32_lt_heq_359:
+    JMP cepl_editor_u32_lt_done_387
+cepl_editor_u32_lt_heq_386:
     LEA A1,cepl_editor_data_cur_line
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_360:
-    JZ R0,cepl_editor_if_end_358
+cepl_editor_u32_lt_done_387:
+    JZ R0,cepl_editor_if_end_385
     LEA A1,cepl_editor_data_old_line
     MOV A0,[A1]
     LEA A1,cepl_editor_data_paint_start
     MOV [A1],A0
-cepl_editor_if_end_358:
-cepl_editor_if_end_355:
-cepl_editor_if_end_353:
+cepl_editor_if_end_385:
+cepl_editor_if_end_382:
+cepl_editor_if_end_380:
     LEA A0,cepl_editor_data_paint_mode
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_361
+    JZ R0,cepl_editor_if_else_388
     MOV R0,#0
     ; SDK expansion: TERMINAL VISIBLE U16 -> U16
     ADD A3,#-8
@@ -15178,14 +15505,14 @@ cepl_editor_if_end_353:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    JMP cepl_editor_if_end_362
-cepl_editor_if_else_361:
+    JMP cepl_editor_if_end_389
+cepl_editor_if_else_388:
     LEA A0,cepl_editor_data_old_dirty
     MOV R0,[A0]
     LEA A1,cepl_editor_data_dirty
     MOV R1,[A1]
     SUB R0,R1
-    JZ R0,cepl_editor_if_else_363
+    JZ R0,cepl_editor_if_else_390
     MOV R0,#0
     ; SDK expansion: TERMINAL VISIBLE U16 -> U16
     ADD A3,#-8
@@ -15201,14 +15528,14 @@ cepl_editor_if_else_361:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    JMP cepl_editor_if_end_364
-cepl_editor_if_else_363:
+    JMP cepl_editor_if_end_391
+cepl_editor_if_else_390:
     LEA A0,cepl_editor_data_old_notice
     MOV R0,[A0]
     LEA A1,cepl_editor_data_save_notice
     MOV R1,[A1]
     SUB R0,R1
-    JZ R0,cepl_editor_if_else_365
+    JZ R0,cepl_editor_if_else_392
     MOV R0,#0
     ; SDK expansion: TERMINAL VISIBLE U16 -> U16
     ADD A3,#-8
@@ -15224,14 +15551,14 @@ cepl_editor_if_else_363:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-    JMP cepl_editor_if_end_366
-cepl_editor_if_else_365:
+    JMP cepl_editor_if_end_393
+cepl_editor_if_else_392:
     LEA A0,cepl_editor_data_old_exit
     MOV R0,[A0]
     LEA A1,cepl_editor_data_exit_armed
     MOV R1,[A1]
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_367
+    JZ R0,cepl_editor_if_end_394
     MOV R0,#0
     ; SDK expansion: TERMINAL VISIBLE U16 -> U16
     ADD A3,#-8
@@ -15247,50 +15574,50 @@ cepl_editor_if_else_365:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_if_end_367:
-cepl_editor_if_end_366:
-cepl_editor_if_end_364:
-cepl_editor_if_end_362:
+cepl_editor_if_end_394:
+cepl_editor_if_end_393:
+cepl_editor_if_end_391:
+cepl_editor_if_end_389:
     LEA A0,cepl_editor_data_old_dirty
     MOV R0,[A0]
     LEA A1,cepl_editor_data_dirty
     MOV R1,[A1]
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_368
+    JZ R0,cepl_editor_if_end_395
     CALL A2,cepl_editor_fn_paint_header
-cepl_editor_if_end_368:
+cepl_editor_if_end_395:
     LEA A0,cepl_editor_data_paint_mode
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_369
+    JZ R0,cepl_editor_if_end_396
     CALL A2,cepl_editor_fn_paint_rows
     LEA A0,cepl_editor_data_stop
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_371
-    JMP cepl_editor_if_end_370
-cepl_editor_eq_true_371:
-    JMP cepl_editor_fn_update_view_return_25
-cepl_editor_if_end_370:
-cepl_editor_if_end_369:
+    JZ R0,cepl_editor_eq_true_398
+    JMP cepl_editor_if_end_397
+cepl_editor_eq_true_398:
+    JMP cepl_editor_fn_update_view_return_26
+cepl_editor_if_end_397:
+cepl_editor_if_end_396:
     LEA A0,cepl_editor_data_old_notice
     MOV R0,[A0]
     LEA A1,cepl_editor_data_save_notice
     MOV R1,[A1]
     SUB R0,R1
-    JZ R0,cepl_editor_if_else_372
+    JZ R0,cepl_editor_if_else_399
     CALL A2,cepl_editor_fn_paint_footer
-    JMP cepl_editor_if_end_373
-cepl_editor_if_else_372:
+    JMP cepl_editor_if_end_400
+cepl_editor_if_else_399:
     LEA A0,cepl_editor_data_old_exit
     MOV R0,[A0]
     LEA A1,cepl_editor_data_exit_armed
     MOV R1,[A1]
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_374
+    JZ R0,cepl_editor_if_end_401
     CALL A2,cepl_editor_fn_paint_footer
-cepl_editor_if_end_374:
-cepl_editor_if_end_373:
+cepl_editor_if_end_401:
+cepl_editor_if_end_400:
     CALL A2,cepl_editor_fn_place_cursor
     MOV R0,#1
     ; SDK expansion: TERMINAL VISIBLE U16 -> U16
@@ -15307,7 +15634,7 @@ cepl_editor_if_end_373:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_fn_update_view_return_25:
+cepl_editor_fn_update_view_return_26:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -15340,12 +15667,12 @@ cepl_editor_fn_first_draw:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_375
+    JZ R0,cepl_editor_if_end_402
     MOV R0,#1
     LEA A1,cepl_editor_data_stop
     MOV [A1],R0
-    JMP cepl_editor_fn_first_draw_return_26
-cepl_editor_if_end_375:
+    JMP cepl_editor_fn_first_draw_return_27
+cepl_editor_if_end_402:
     CALL A2,cepl_editor_fn_paint_header
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
@@ -15359,11 +15686,11 @@ cepl_editor_if_end_375:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_377
-    JMP cepl_editor_if_end_376
-cepl_editor_eq_true_377:
-    JMP cepl_editor_fn_first_draw_return_26
-cepl_editor_if_end_376:
+    JZ R0,cepl_editor_eq_true_404
+    JMP cepl_editor_if_end_403
+cepl_editor_eq_true_404:
+    JMP cepl_editor_fn_first_draw_return_27
+cepl_editor_if_end_403:
     CALL A2,cepl_editor_fn_paint_footer
     CALL A2,cepl_editor_fn_place_cursor
     MOV R0,#1
@@ -15381,7 +15708,7 @@ cepl_editor_if_end_376:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_fn_first_draw_return_26:
+cepl_editor_fn_first_draw_return_27:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -15411,9 +15738,9 @@ cepl_editor_fn_insert_text:
     ADD A3,#8
     MOV [A3+16],R0
     MOV R0,[A3+16]
-    JZ R0,cepl_editor_eq_zero_true_380
-    JMP cepl_editor_if_else_378
-cepl_editor_eq_zero_true_380:
+    JZ R0,cepl_editor_eq_zero_true_407
+    JMP cepl_editor_if_else_405
+cepl_editor_eq_zero_true_407:
     MOV R0,#228
     ; SDK expansion: INPUT DOWN U16 -> U16
     ADD A3,#-8
@@ -15428,10 +15755,10 @@ cepl_editor_eq_zero_true_380:
     MOV A2,[A3]
     ADD A3,#8
     MOV [A3+16],R0
-    JMP cepl_editor_if_pair_end_379
-cepl_editor_if_else_378:
-    JMP cepl_editor_fn_insert_text_return_27
-cepl_editor_if_pair_end_379:
+    JMP cepl_editor_if_pair_end_406
+cepl_editor_if_else_405:
+    JMP cepl_editor_fn_insert_text_return_28
+cepl_editor_if_pair_end_406:
     ; SDK expansion: INPUT TEXTLEN  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -15442,11 +15769,11 @@ cepl_editor_if_pair_end_379:
     MOV [A1],R0
     LEA A0,cepl_editor_data_text_len
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_382
-    JMP cepl_editor_if_end_381
-cepl_editor_eq_zero_true_382:
-    JMP cepl_editor_fn_insert_text_return_27
-cepl_editor_if_end_381:
+    JZ R0,cepl_editor_eq_zero_true_409
+    JMP cepl_editor_if_end_408
+cepl_editor_eq_zero_true_409:
+    JMP cepl_editor_fn_insert_text_return_28
+cepl_editor_if_end_408:
     MOV R0,#255
     LEA A0,cepl_editor_array_textbuf
     ; SDK expansion: INPUT TEXTCOPY U32 U16 -> U16
@@ -15471,17 +15798,17 @@ cepl_editor_if_end_381:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_383
-    JMP cepl_editor_fn_insert_text_return_27
-cepl_editor_if_end_383:
+    JZ R0,cepl_editor_if_end_410
+    JMP cepl_editor_fn_insert_text_return_28
+cepl_editor_if_end_410:
     MOV R0,#0
     MOV [A3+4],R0
-cepl_editor_while_begin_384:
+cepl_editor_while_begin_411:
     MOV R0,[A3+4]
     LEA A1,cepl_editor_data_text_len
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_385
+    JZ R0,cepl_editor_while_end_412
     LEA A0,cepl_editor_array_textbuf
     MOV R1,[A3+4]
     ADD A0,R1
@@ -15493,9 +15820,9 @@ cepl_editor_while_begin_384:
     MOV R0,[A3+8]
     MOV R1,#194
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_387
-    JMP cepl_editor_if_end_386
-cepl_editor_eq_true_387:
+    JZ R0,cepl_editor_eq_true_414
+    JMP cepl_editor_if_end_413
+cepl_editor_eq_true_414:
     MOV R0,[A3+4]
     LEA A1,cepl_editor_data_temp
     MOV [A1],R0
@@ -15508,7 +15835,7 @@ cepl_editor_eq_true_387:
     LEA A1,cepl_editor_data_text_len
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_if_end_388
+    JZ R0,cepl_editor_if_end_415
     LEA A0,cepl_editor_array_textbuf
     LEA A1,cepl_editor_data_temp
     MOV R1,[A1]
@@ -15523,37 +15850,37 @@ cepl_editor_eq_true_387:
     MOV R0,[A0]
     MOV R1,#160
     LT R0,R1
-    JZ R0,cepl_editor_if_end_389
+    JZ R0,cepl_editor_if_end_416
     LEA A0,cepl_editor_data_b
     MOV R0,[A0]
     MOV R1,#128
     LT R0,R1
-    JZ R0,cepl_editor_if_else_390
-    JMP cepl_editor_if_end_391
-cepl_editor_if_else_390:
-    JMP cepl_editor_fn_insert_text_return_27
-cepl_editor_if_end_391:
-cepl_editor_if_end_389:
-cepl_editor_if_end_388:
-cepl_editor_if_end_386:
+    JZ R0,cepl_editor_if_else_417
+    JMP cepl_editor_if_end_418
+cepl_editor_if_else_417:
+    JMP cepl_editor_fn_insert_text_return_28
+cepl_editor_if_end_418:
+cepl_editor_if_end_416:
+cepl_editor_if_end_415:
+cepl_editor_if_end_413:
     MOV A0,A3
     ADD A0,#4
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_384
-cepl_editor_while_end_385:
+    JMP cepl_editor_while_begin_411
+cepl_editor_while_end_412:
     MOV R0,#0
     LEA A1,cepl_editor_data_required
     MOV [A1],R0
     MOV R0,#0
     MOV [A3+4],R0
-cepl_editor_while_begin_392:
+cepl_editor_while_begin_419:
     MOV R0,[A3+4]
     LEA A1,cepl_editor_data_text_len
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_393
+    JZ R0,cepl_editor_while_end_420
     LEA A0,cepl_editor_array_textbuf
     MOV R1,[A3+4]
     ADD A0,R1
@@ -15565,63 +15892,63 @@ cepl_editor_while_begin_392:
     MOV R0,[A3+8]
     MOV R1,#13
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_396
-    JMP cepl_editor_if_else_394
-cepl_editor_eq_true_396:
+    JZ R0,cepl_editor_eq_true_423
+    JMP cepl_editor_if_else_421
+cepl_editor_eq_true_423:
     LEA A0,cepl_editor_data_required
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_if_end_395
-cepl_editor_if_else_394:
+    JMP cepl_editor_if_end_422
+cepl_editor_if_else_421:
     MOV R0,[A3+8]
     MOV R1,#9
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_399
-    JMP cepl_editor_if_else_397
-cepl_editor_eq_true_399:
+    JZ R0,cepl_editor_eq_true_426
+    JMP cepl_editor_if_else_424
+cepl_editor_eq_true_426:
     LEA A0,cepl_editor_data_required
     MOV R0,[A0]
     ADD R0,#4
     MOV [A0],R0
-    JMP cepl_editor_if_end_398
-cepl_editor_if_else_397:
+    JMP cepl_editor_if_end_425
+cepl_editor_if_else_424:
     MOV R0,[A3+8]
     MOV R1,#32
     LT R0,R1
-    JZ R0,cepl_editor_if_else_400
+    JZ R0,cepl_editor_if_else_427
     MOV R0,[A3+8]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_403
-    JMP cepl_editor_if_end_402
-cepl_editor_eq_true_403:
+    JZ R0,cepl_editor_eq_true_430
+    JMP cepl_editor_if_end_429
+cepl_editor_eq_true_430:
     LEA A0,cepl_editor_data_required
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-cepl_editor_if_end_402:
-    JMP cepl_editor_if_end_401
-cepl_editor_if_else_400:
+cepl_editor_if_end_429:
+    JMP cepl_editor_if_end_428
+cepl_editor_if_else_427:
     MOV R0,[A3+8]
     MOV R1,#127
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_404
+    JZ R0,cepl_editor_if_end_431
     LEA A0,cepl_editor_data_required
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-cepl_editor_if_end_404:
-cepl_editor_if_end_401:
-cepl_editor_if_end_398:
-cepl_editor_if_end_395:
+cepl_editor_if_end_431:
+cepl_editor_if_end_428:
+cepl_editor_if_end_425:
+cepl_editor_if_end_422:
     MOV A0,A3
     ADD A0,#4
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_392
-cepl_editor_while_end_393:
+    JMP cepl_editor_while_begin_419
+cepl_editor_while_end_420:
     CALL A2,cepl_editor_fn_snapshot
     MOV R0,#0
     LEA A1,cepl_editor_data_page_goal_valid
@@ -15634,12 +15961,12 @@ cepl_editor_while_end_393:
     MOV [A1],R0
     MOV R0,#0
     MOV [A3+4],R0
-cepl_editor_while_begin_405:
+cepl_editor_while_begin_432:
     MOV R0,[A3+4]
     LEA A1,cepl_editor_data_text_len
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_406
+    JZ R0,cepl_editor_while_end_433
     LEA A0,cepl_editor_array_textbuf
     MOV R1,[A3+4]
     ADD A0,R1
@@ -15651,9 +15978,9 @@ cepl_editor_while_begin_405:
     MOV R0,[A3+8]
     MOV R1,#13
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_409
-    JMP cepl_editor_if_else_407
-cepl_editor_eq_true_409:
+    JZ R0,cepl_editor_eq_true_436
+    JMP cepl_editor_if_else_434
+cepl_editor_eq_true_436:
     LEA A0,cepl_editor_array_ti_normal
     LEA A1,cepl_editor_data_ti_nlen
     MOV R1,[A1]
@@ -15675,20 +16002,20 @@ cepl_editor_eq_true_409:
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
-    JMP cepl_editor_if_end_408
-cepl_editor_if_else_407:
+    JMP cepl_editor_if_end_435
+cepl_editor_if_else_434:
     MOV R0,[A3+8]
     MOV R1,#9
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_412
-    JMP cepl_editor_if_else_410
-cepl_editor_eq_true_412:
+    JZ R0,cepl_editor_eq_true_439
+    JMP cepl_editor_if_else_437
+cepl_editor_eq_true_439:
     MOV R2,#0
-cepl_editor_count_begin_413:
+cepl_editor_count_begin_440:
     MOV R0,R2
     MOV R1,#4
     LT R0,R1
-    JZ R0,cepl_editor_count_end_414
+    JZ R0,cepl_editor_count_end_441
     MOV [A3+12],R2
     LEA A0,cepl_editor_array_ti_normal
     LEA A1,cepl_editor_data_ti_nlen
@@ -15710,21 +16037,21 @@ cepl_editor_count_begin_413:
     MOV [A0],R0
     MOV R2,[A3+12]
     ADD R2,#1
-    JMP cepl_editor_count_begin_413
-cepl_editor_count_end_414:
+    JMP cepl_editor_count_begin_440
+cepl_editor_count_end_441:
     MOV [A3+12],R2
-    JMP cepl_editor_if_end_411
-cepl_editor_if_else_410:
+    JMP cepl_editor_if_end_438
+cepl_editor_if_else_437:
     MOV R0,[A3+8]
     MOV R1,#32
     LT R0,R1
-    JZ R0,cepl_editor_if_else_415
+    JZ R0,cepl_editor_if_else_442
     MOV R0,[A3+8]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_418
-    JMP cepl_editor_if_end_417
-cepl_editor_eq_true_418:
+    JZ R0,cepl_editor_eq_true_445
+    JMP cepl_editor_if_end_444
+cepl_editor_eq_true_445:
     LEA A0,cepl_editor_array_ti_normal
     LEA A1,cepl_editor_data_ti_nlen
     MOV R1,[A1]
@@ -15746,13 +16073,13 @@ cepl_editor_eq_true_418:
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
-cepl_editor_if_end_417:
-    JMP cepl_editor_if_end_416
-cepl_editor_if_else_415:
+cepl_editor_if_end_444:
+    JMP cepl_editor_if_end_443
+cepl_editor_if_else_442:
     MOV R0,[A3+8]
     MOV R1,#127
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_419
+    JZ R0,cepl_editor_if_end_446
     LEA A0,cepl_editor_array_ti_normal
     LEA A1,cepl_editor_data_ti_nlen
     MOV R1,[A1]
@@ -15771,24 +16098,24 @@ cepl_editor_if_else_415:
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-cepl_editor_if_end_419:
-cepl_editor_if_end_416:
-cepl_editor_if_end_411:
-cepl_editor_if_end_408:
+cepl_editor_if_end_446:
+cepl_editor_if_end_443:
+cepl_editor_if_end_438:
+cepl_editor_if_end_435:
     MOV A0,A3
     ADD A0,#4
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_405
-cepl_editor_while_end_406:
+    JMP cepl_editor_while_begin_432
+cepl_editor_while_end_433:
     LEA A0,cepl_editor_data_ti_nlen
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_421
-    JMP cepl_editor_if_end_420
-cepl_editor_eq_zero_true_421:
-    JMP cepl_editor_fn_insert_text_return_27
-cepl_editor_if_end_420:
+    JZ R0,cepl_editor_eq_zero_true_448
+    JMP cepl_editor_if_end_447
+cepl_editor_eq_zero_true_448:
+    JMP cepl_editor_fn_insert_text_return_28
+cepl_editor_if_end_447:
     LEA A0,cepl_editor_data_ti_nlen
     MOV R0,[A0]
     LEA A0,cepl_editor_array_ti_normal
@@ -15799,12 +16126,12 @@ cepl_editor_if_end_420:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_423
-    JMP cepl_editor_if_end_422
-cepl_editor_eq_true_423:
+    JZ R0,cepl_editor_eq_true_450
+    JMP cepl_editor_if_end_449
+cepl_editor_eq_true_450:
     CALL A2,cepl_editor_fn_update_view
-cepl_editor_if_end_422:
-cepl_editor_fn_insert_text_return_27:
+cepl_editor_if_end_449:
+cepl_editor_fn_insert_text_return_28:
     MOV A2,[A3]
     ADD A3,#20
     RET A2
@@ -15821,38 +16148,38 @@ cepl_editor_fn_valid_type:
     LEA A0,cepl_editor_array_mimebuf
     MOV R0,#0
     MOV R3,#64
-cepl_editor_text_len_pair_426:
+cepl_editor_text_len_pair_453:
     MOV R1,[A0]
     MOV R2,#0x00FF
     NAND R2,R1
     NAND R2,R2
-    JZ R2,cepl_editor_text_len_done_425
+    JZ R2,cepl_editor_text_len_done_452
     ADD R0,#1
     SUB R1,R2
-    JZ R1,cepl_editor_text_len_done_425
+    JZ R1,cepl_editor_text_len_done_452
     ADD R0,#1
     ADD A0,#2
     ADD R3,#-1
-    JZ R3,cepl_editor_text_len_424
-    JMP cepl_editor_text_len_pair_426
-cepl_editor_text_len_424:
+    JZ R3,cepl_editor_text_len_451
+    JMP cepl_editor_text_len_pair_453
+cepl_editor_text_len_451:
     MOV R1,[A0]
     MOV R2,#0x00FF
     NAND R1,R2
     NAND R1,R1
-    JZ R1,cepl_editor_text_len_done_425
+    JZ R1,cepl_editor_text_len_done_452
     ADD R0,#1
     ADD A0,#1
-    JMP cepl_editor_text_len_424
-cepl_editor_text_len_done_425:
+    JMP cepl_editor_text_len_451
+cepl_editor_text_len_done_452:
     MOV [A3],R0
     MOV R0,[A3]
     MOV R1,#6
     LT R0,R1
-    JZ R0,cepl_editor_if_end_427
+    JZ R0,cepl_editor_if_end_454
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_427:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_454:
     LEA A0,cepl_editor_array_mimebuf
     MOV R0,[A0]
     MOV R1,#0x00FF
@@ -15862,10 +16189,10 @@ cepl_editor_if_end_427:
     MOV R0,[A3+8]
     MOV R1,#116
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_428
+    JZ R0,cepl_editor_if_end_455
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_428:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_455:
     LEA A0,cepl_editor_array_mimebuf
     ADD A0,#1
     MOV R0,[A0]
@@ -15876,10 +16203,10 @@ cepl_editor_if_end_428:
     MOV R0,[A3+8]
     MOV R1,#101
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_429
+    JZ R0,cepl_editor_if_end_456
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_429:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_456:
     LEA A0,cepl_editor_array_mimebuf
     ADD A0,#2
     MOV R0,[A0]
@@ -15890,10 +16217,10 @@ cepl_editor_if_end_429:
     MOV R0,[A3+8]
     MOV R1,#120
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_430
+    JZ R0,cepl_editor_if_end_457
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_430:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_457:
     LEA A0,cepl_editor_array_mimebuf
     ADD A0,#3
     MOV R0,[A0]
@@ -15904,10 +16231,10 @@ cepl_editor_if_end_430:
     MOV R0,[A3+8]
     MOV R1,#116
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_431
+    JZ R0,cepl_editor_if_end_458
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_431:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_458:
     LEA A0,cepl_editor_array_mimebuf
     ADD A0,#4
     MOV R0,[A0]
@@ -15918,15 +16245,15 @@ cepl_editor_if_end_431:
     MOV R0,[A3+8]
     MOV R1,#47
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_432
+    JZ R0,cepl_editor_if_end_459
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_432:
-cepl_editor_while_begin_433:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_459:
+cepl_editor_while_begin_460:
     MOV R0,[A3+4]
     MOV R1,[A3]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_434
+    JZ R0,cepl_editor_while_end_461
     LEA A0,cepl_editor_array_mimebuf
     MOV R1,[A3+4]
     ADD A0,R1
@@ -15943,102 +16270,102 @@ cepl_editor_while_begin_433:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_435
+    JZ R0,cepl_editor_if_end_462
     MOV R0,#122
     MOV R1,[A3+8]
     LT R0,R1
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_436
+    JZ R0,cepl_editor_if_end_463
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_436:
-cepl_editor_if_end_435:
+cepl_editor_if_end_463:
+cepl_editor_if_end_462:
     MOV R0,[A3+8]
     MOV R1,#48
     LT R0,R1
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_437
+    JZ R0,cepl_editor_if_end_464
     MOV R0,#57
     MOV R1,[A3+8]
     LT R0,R1
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_438
+    JZ R0,cepl_editor_if_end_465
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_438:
-cepl_editor_if_end_437:
+cepl_editor_if_end_465:
+cepl_editor_if_end_464:
     MOV R0,[A3+4]
     MOV R1,#5
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_440
-    JMP cepl_editor_if_end_439
-cepl_editor_eq_true_440:
+    JZ R0,cepl_editor_eq_true_467
+    JMP cepl_editor_if_end_466
+cepl_editor_eq_true_467:
     MOV R0,[A3+12]
-    JZ R0,cepl_editor_eq_zero_true_442
-    JMP cepl_editor_if_end_441
-cepl_editor_eq_zero_true_442:
+    JZ R0,cepl_editor_eq_zero_true_469
+    JMP cepl_editor_if_end_468
+cepl_editor_eq_zero_true_469:
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_441:
-cepl_editor_if_end_439:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_468:
+cepl_editor_if_end_466:
     MOV R0,[A3+8]
     MOV R1,#46
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_444
-    JMP cepl_editor_if_end_443
-cepl_editor_eq_true_444:
+    JZ R0,cepl_editor_eq_true_471
+    JMP cepl_editor_if_end_470
+cepl_editor_eq_true_471:
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_443:
+cepl_editor_if_end_470:
     MOV R0,[A3+8]
     MOV R1,#45
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_446
-    JMP cepl_editor_if_end_445
-cepl_editor_eq_true_446:
+    JZ R0,cepl_editor_eq_true_473
+    JMP cepl_editor_if_end_472
+cepl_editor_eq_true_473:
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_445:
+cepl_editor_if_end_472:
     MOV R0,[A3+8]
     MOV R1,#43
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_448
-    JMP cepl_editor_if_end_447
-cepl_editor_eq_true_448:
+    JZ R0,cepl_editor_eq_true_475
+    JMP cepl_editor_if_end_474
+cepl_editor_eq_true_475:
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_447:
+cepl_editor_if_end_474:
     MOV R0,[A3+8]
     MOV R1,#95
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_450
-    JMP cepl_editor_if_end_449
-cepl_editor_eq_true_450:
+    JZ R0,cepl_editor_eq_true_477
+    JMP cepl_editor_if_end_476
+cepl_editor_eq_true_477:
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_449:
+cepl_editor_if_end_476:
     MOV R0,[A3+12]
-    JZ R0,cepl_editor_eq_zero_true_452
-    JMP cepl_editor_if_end_451
-cepl_editor_eq_zero_true_452:
+    JZ R0,cepl_editor_eq_zero_true_479
+    JMP cepl_editor_if_end_478
+cepl_editor_eq_zero_true_479:
     MOV R0,#0
-    JMP cepl_editor_fn_valid_type_return_28
-cepl_editor_if_end_451:
+    JMP cepl_editor_fn_valid_type_return_29
+cepl_editor_if_end_478:
     MOV A0,A3
     ADD A0,#4
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_433
-cepl_editor_while_end_434:
+    JMP cepl_editor_while_begin_460
+cepl_editor_while_end_461:
     MOV R0,#1
-cepl_editor_fn_valid_type_return_28:
+cepl_editor_fn_valid_type_return_29:
     ADD A3,#16
     RET A2
 cepl_editor_fn_check_metadata:
@@ -16059,28 +16386,28 @@ cepl_editor_fn_check_metadata:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_454
+    JZ R0,cepl_editor_u32_eq_zero_481
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_455
-cepl_editor_u32_eq_zero_454:
+    JMP cepl_editor_u32_eq_done_482
+cepl_editor_u32_eq_zero_481:
     MOV R0,#1
-cepl_editor_u32_eq_done_455:
-    JZ R0,cepl_editor_if_end_453
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_453:
+cepl_editor_u32_eq_done_482:
+    JZ R0,cepl_editor_if_end_480
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_480:
     LEA A0,cepl_editor_array_mimebuf
-    LEA A1,cepl_editor_str_26
+    LEA A1,cepl_editor_str_32
     MOV R3,#129
-    JZ R3,cepl_editor_text_copy_trunc_459
-cepl_editor_text_copy_456:
+    JZ R3,cepl_editor_text_copy_trunc_486
+cepl_editor_text_copy_483:
     MOV R2,R3
     ADD R2,#-1
-    JZ R2,cepl_editor_text_copy_last_457
+    JZ R2,cepl_editor_text_copy_last_484
     MOV R0,[A1]
     MOV R2,#0x00FF
     NAND R0,R2
     NAND R0,R0
-    JZ R0,cepl_editor_text_copy_fit_458
+    JZ R0,cepl_editor_text_copy_fit_485
     MOV R1,[A0]
     MOV R2,#0xFF00
     NAND R1,R2
@@ -16093,15 +16420,15 @@ cepl_editor_text_copy_456:
     ADD A0,#1
     ADD A1,#1
     ADD R3,#-1
-    JMP cepl_editor_text_copy_456
-cepl_editor_text_copy_last_457:
+    JMP cepl_editor_text_copy_483
+cepl_editor_text_copy_last_484:
     MOV R0,[A1]
     MOV R2,#0x00FF
     NAND R0,R2
     NAND R0,R0
-    JZ R0,cepl_editor_text_copy_fit_458
-    JMP cepl_editor_text_copy_trunc_459
-cepl_editor_text_copy_fit_458:
+    JZ R0,cepl_editor_text_copy_fit_485
+    JMP cepl_editor_text_copy_trunc_486
+cepl_editor_text_copy_fit_485:
     MOV R0,#0
     MOV R1,[A0]
     MOV R2,#0xFF00
@@ -16113,8 +16440,8 @@ cepl_editor_text_copy_fit_458:
     MOV [A0],R1
     NAND R0,R0
     MOV R0,#0
-    JMP cepl_editor_text_copy_done_460
-cepl_editor_text_copy_trunc_459:
+    JMP cepl_editor_text_copy_done_487
+cepl_editor_text_copy_trunc_486:
     MOV R0,#0
     MOV R1,[A0]
     MOV R2,#0xFF00
@@ -16126,7 +16453,7 @@ cepl_editor_text_copy_trunc_459:
     MOV [A0],R1
     NAND R0,R0
     MOV R0,#1
-cepl_editor_text_copy_done_460:
+cepl_editor_text_copy_done_487:
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
     ADD A3,#-8
@@ -16134,7 +16461,7 @@ cepl_editor_text_copy_done_460:
     MOV A0,[A1]
     MOV A2,A3
     MOV [A2],A0
-    LEA A0,cepl_editor_str_27
+    LEA A0,cepl_editor_str_33
     MOV A2,A3
     ADD A2,#4
     MOV [A2],A0
@@ -16167,30 +16494,30 @@ cepl_editor_text_copy_done_460:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_461
-    LEA A0,cepl_editor_str_28
+    JZ R0,cepl_editor_if_end_488
+    LEA A0,cepl_editor_str_34
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_462
+    LEA A2,cepl_editor_abi_after_489
     JMP A1
-cepl_editor_abi_after_462:
+cepl_editor_abi_after_489:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_461:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_488:
     CALL A2,cepl_editor_fn_waitfile
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_463
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_463:
+    JZ R0,cepl_editor_if_end_490
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_490:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_466
-    JMP cepl_editor_if_else_464
-cepl_editor_eq_zero_true_466:
+    JZ R0,cepl_editor_eq_zero_true_493
+    JMP cepl_editor_if_else_491
+cepl_editor_eq_zero_true_493:
     MOV R0,#129
     LEA A0,cepl_editor_array_mimebuf
     ; SDK expansion: FILE META_TEXT U32 U16 -> U16
@@ -16215,54 +16542,54 @@ cepl_editor_eq_zero_true_466:
     MOV R0,[A3+4]
     MOV R1,#65535
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_468
-    JMP cepl_editor_if_end_467
-cepl_editor_eq_true_468:
+    JZ R0,cepl_editor_eq_true_495
+    JMP cepl_editor_if_end_494
+cepl_editor_eq_true_495:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_467:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_494:
     CALL A2,cepl_editor_fn_valid_type
     MOV [A3+4],R0
     MOV R0,[A3+4]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_469
-    LEA A0,cepl_editor_str_29
+    JZ R0,cepl_editor_if_end_496
+    LEA A0,cepl_editor_str_35
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_470
+    LEA A2,cepl_editor_abi_after_497
     JMP A1
-cepl_editor_abi_after_470:
+cepl_editor_abi_after_497:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_469:
-    JMP cepl_editor_if_end_465
-cepl_editor_if_else_464:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_496:
+    JMP cepl_editor_if_end_492
+cepl_editor_if_else_491:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_471
-    LEA A0,cepl_editor_str_30
+    JZ R0,cepl_editor_if_end_498
+    LEA A0,cepl_editor_str_36
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_472
+    LEA A2,cepl_editor_abi_after_499
     JMP A1
-cepl_editor_abi_after_472:
+cepl_editor_abi_after_499:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_471:
-cepl_editor_if_end_465:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_498:
+cepl_editor_if_end_492:
     ADD A3,#-8
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
     MOV A2,A3
     MOV [A2],A0
-    LEA A0,cepl_editor_str_31
+    LEA A0,cepl_editor_str_37
     MOV A2,A3
     ADD A2,#4
     MOV [A2],A0
@@ -16295,26 +16622,26 @@ cepl_editor_if_end_465:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_473
+    JZ R0,cepl_editor_if_end_500
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_473:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_500:
     CALL A2,cepl_editor_fn_waitfile
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_474
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_474:
+    JZ R0,cepl_editor_if_end_501
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_501:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_477
-    JMP cepl_editor_if_else_475
-cepl_editor_eq_zero_true_477:
-    LEA A0,cepl_editor_str_32
+    JZ R0,cepl_editor_eq_zero_true_504
+    JMP cepl_editor_if_else_502
+cepl_editor_eq_zero_true_504:
+    LEA A0,cepl_editor_str_38
     ; SDK expansion: FILE META_EQUALS STR -> U16
     ADD A3,#-8
     MOV [A3],A2
@@ -16331,39 +16658,116 @@ cepl_editor_eq_zero_true_477:
     MOV R0,[A3+4]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_478
-    LEA A0,cepl_editor_str_33
+    JZ R0,cepl_editor_if_end_505
+    LEA A0,cepl_editor_str_39
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_479
+    LEA A2,cepl_editor_abi_after_506
     JMP A1
-cepl_editor_abi_after_479:
+cepl_editor_abi_after_506:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_478:
-    JMP cepl_editor_if_end_476
-cepl_editor_if_else_475:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_505:
+    JMP cepl_editor_if_end_503
+cepl_editor_if_else_502:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_480
-    LEA A0,cepl_editor_str_30
+    JZ R0,cepl_editor_if_end_507
+    LEA A0,cepl_editor_str_36
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_481
+    LEA A2,cepl_editor_abi_after_508
     JMP A1
-cepl_editor_abi_after_481:
+cepl_editor_abi_after_508:
     MOV R0,#0
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-    JMP cepl_editor_fn_check_metadata_return_29
-cepl_editor_if_end_480:
-cepl_editor_if_end_476:
+    JMP cepl_editor_fn_check_metadata_return_30
+cepl_editor_if_end_507:
+cepl_editor_if_end_503:
     MOV R0,#1
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
-cepl_editor_fn_check_metadata_return_29:
+cepl_editor_fn_check_metadata_return_30:
+    MOV A2,[A3]
+    ADD A3,#8
+    RET A2
+cepl_editor_fn_read_name:
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV R0,#0
+    MOV [A3+4],R0
+    LEA A1,cepl_editor_data_resource_id
+    MOV A0,[A1]
+    ; SDK expansion: FILE NAME_GET U32 -> U16
+    ADD A3,#-8
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    CALL A2,cepl_file_fn_nameget
+    MOV A2,[A3]
+    ADD A3,#8
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    LEA A0,cepl_editor_data_statusv
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_end_509
+    MOV R0,#1
+    JMP cepl_editor_fn_read_name_return_31
+cepl_editor_if_end_509:
+    CALL A2,cepl_editor_fn_waitfile
+    LEA A0,cepl_editor_data_ok
+    MOV R0,[A0]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_editor_if_end_510
+    MOV R0,#1
+    JMP cepl_editor_fn_read_name_return_31
+cepl_editor_if_end_510:
+    LEA A0,cepl_editor_data_statusv
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_end_511
+    MOV R0,#1
+    JMP cepl_editor_fn_read_name_return_31
+cepl_editor_if_end_511:
+    MOV R0,#161
+    LEA A0,cepl_editor_array_namebuf
+    ; SDK expansion: FILE NAME_DATA U32 U16 -> U16
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    CALL A2,cepl_file_fn_namedata
+    MOV A2,[A3]
+    ADD A3,#12
+    MOV [A3+4],R0
+    MOV R0,[A3+4]
+    MOV R1,#65535
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_513
+    JMP cepl_editor_if_end_512
+cepl_editor_eq_true_513:
+    MOV R0,#1
+    JMP cepl_editor_fn_read_name_return_31
+cepl_editor_if_end_512:
+    MOV R0,#0
+cepl_editor_fn_read_name_return_31:
     MOV A2,[A3]
     ADD A3,#8
     RET A2
@@ -16390,67 +16794,15 @@ cepl_editor_fn_defaults:
     MOV A1,A3
     ADD A1,#28
     MOV [A1],A0
-    LEA A1,cepl_editor_data_resource_id
-    MOV A0,[A1]
-    ; SDK expansion: FILE NAME_GET U32 -> U16
-    ADD A3,#-8
-    MOV [A3],A2
-    MOV A2,A3
-    ADD A2,#4
-    MOV [A2],A0
-    MOV A2,A3
-    ADD A2,#4
-    MOV A0,[A2]
-    CALL A2,cepl_file_fn_nameget
-    MOV A2,[A3]
-    ADD A3,#8
+    CALL A2,cepl_editor_fn_read_name
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_482
+    JZ R0,cepl_editor_if_end_514
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_482:
-    CALL A2,cepl_editor_fn_request_ok
-    LEA A0,cepl_editor_data_ok
-    MOV R0,[A0]
-    MOV R1,#1
-    SUB R0,R1
-    JZ R0,cepl_editor_if_end_483
-    MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_483:
-    MOV R0,#161
-    LEA A0,cepl_editor_array_namebuf
-    ; SDK expansion: FILE NAME_DATA U32 U16 -> U16
-    ADD A3,#-12
-    MOV [A3],A2
-    MOV A2,A3
-    ADD A2,#4
-    MOV [A2],A0
-    MOV A2,A3
-    ADD A2,#8
-    MOV [A2],R0
-    MOV A2,A3
-    ADD A2,#4
-    MOV A0,[A2]
-    MOV A2,A3
-    ADD A2,#8
-    MOV R0,[A2]
-    CALL A2,cepl_file_fn_namedata
-    MOV A2,[A3]
-    ADD A3,#12
-    MOV [A3+4],R0
-    MOV R0,[A3+4]
-    MOV R1,#65535
-    SUB R0,R1
-    JZ R0,cepl_editor_eq_true_485
-    JMP cepl_editor_if_end_484
-cepl_editor_eq_true_485:
-    MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_484:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_514:
     LEA A0,cepl_editor_array_namebuf
     LEA A1,cepl_editor_data_filename
     MOV [A1],A0
@@ -16472,10 +16824,10 @@ cepl_editor_if_end_484:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_486
+    JZ R0,cepl_editor_if_end_515
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_486:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_515:
     LEA A0,cepl_editor_array_desc_buf
     MOV R0,#0
     MOV R1,[A0]
@@ -16492,7 +16844,7 @@ cepl_editor_if_end_486:
     MOV A0,[A1]
     MOV A2,A3
     MOV [A2],A0
-    LEA A0,cepl_editor_str_34
+    LEA A0,cepl_editor_str_40
     MOV A2,A3
     ADD A2,#4
     MOV [A2],A0
@@ -16525,24 +16877,24 @@ cepl_editor_if_end_486:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_487
+    JZ R0,cepl_editor_if_end_516
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_487:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_516:
     CALL A2,cepl_editor_fn_waitfile
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_488
+    JZ R0,cepl_editor_if_end_517
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_488:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_517:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_491
-    JMP cepl_editor_if_else_489
-cepl_editor_eq_zero_true_491:
+    JZ R0,cepl_editor_eq_zero_true_520
+    JMP cepl_editor_if_else_518
+cepl_editor_eq_zero_true_520:
     MOV R0,#129
     LEA A0,cepl_editor_array_desc_buf
     ; SDK expansion: FILE META_TEXT U32 U16 -> U16
@@ -16567,23 +16919,23 @@ cepl_editor_eq_zero_true_491:
     MOV R0,[A3+4]
     MOV R1,#65535
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_493
-    JMP cepl_editor_if_end_492
-cepl_editor_eq_true_493:
+    JZ R0,cepl_editor_eq_true_522
+    JMP cepl_editor_if_end_521
+cepl_editor_eq_true_522:
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_492:
-    JMP cepl_editor_if_end_490
-cepl_editor_if_else_489:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_521:
+    JMP cepl_editor_if_end_519
+cepl_editor_if_else_518:
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_494
+    JZ R0,cepl_editor_if_end_523
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_494:
-cepl_editor_if_end_490:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_523:
+cepl_editor_if_end_519:
     LEA A0,cepl_editor_array_rbuf
     MOV R0,#0
     MOV R1,[A0]
@@ -16602,10 +16954,10 @@ cepl_editor_if_end_490:
     MOV R0,#1
     LEA A1,cepl_editor_data_more
     MOV [A1],R0
-cepl_editor_while_begin_495:
+cepl_editor_while_begin_524:
     LEA A0,cepl_editor_data_more
     MOV R0,[A0]
-    JZ R0,cepl_editor_while_end_496
+    JZ R0,cepl_editor_while_end_525
     ADD A3,#-12
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
@@ -16661,19 +17013,19 @@ cepl_editor_while_begin_495:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_497
+    JZ R0,cepl_editor_if_end_526
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_497:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_526:
     CALL A2,cepl_editor_fn_request_ok
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_498
+    JZ R0,cepl_editor_if_end_527
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_498:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_527:
     ; SDK expansion: FILE SUBJECT_COUNT  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -16690,17 +17042,17 @@ cepl_editor_if_end_498:
     LEA A1,cepl_editor_data_more
     MOV [A1],R0
     MOV R0,[A3+4]
-    JZ R0,cepl_editor_eq_zero_true_501
-    JMP cepl_editor_if_else_499
-cepl_editor_eq_zero_true_501:
+    JZ R0,cepl_editor_eq_zero_true_530
+    JMP cepl_editor_if_else_528
+cepl_editor_eq_zero_true_530:
     LEA A0,cepl_editor_data_more
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_502
+    JZ R0,cepl_editor_if_end_531
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_502:
-    JMP cepl_editor_if_end_500
-cepl_editor_if_else_499:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_531:
+    JMP cepl_editor_if_end_529
+cepl_editor_if_else_528:
     MOV R0,#0
     MOV R1,#192
     LEA A0,cepl_editor_array_rbuf
@@ -16732,14 +17084,14 @@ cepl_editor_if_else_499:
     MOV R0,[A3+4]
     MOV R1,#65535
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_504
-    JMP cepl_editor_if_end_503
-cepl_editor_eq_true_504:
+    JZ R0,cepl_editor_eq_true_533
+    JMP cepl_editor_if_end_532
+cepl_editor_eq_true_533:
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_503:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_532:
     MOV R0,[A3+12]
-    JZ R0,cepl_editor_if_end_505
+    JZ R0,cepl_editor_if_end_534
     LEA A0,cepl_editor_array_sub_buf
     MOV R1,[A3+12]
     ADD A0,R1
@@ -16758,14 +17110,14 @@ cepl_editor_if_end_503:
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-cepl_editor_if_end_505:
+cepl_editor_if_end_534:
     MOV R0,#0
     MOV [A3+8],R0
-cepl_editor_while_begin_506:
+cepl_editor_while_begin_535:
     MOV R0,[A3+8]
     MOV R1,[A3+4]
     LT R0,R1
-    JZ R0,cepl_editor_while_end_507
+    JZ R0,cepl_editor_while_end_536
     LEA A0,cepl_editor_array_rbuf
     MOV R1,[A3+8]
     ADD A0,R1
@@ -16777,22 +17129,22 @@ cepl_editor_while_begin_506:
     MOV R0,[A3+16]
     MOV R1,#44
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_509
-    JMP cepl_editor_if_end_508
-cepl_editor_eq_true_509:
+    JZ R0,cepl_editor_eq_true_538
+    JMP cepl_editor_if_end_537
+cepl_editor_eq_true_538:
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_508:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_537:
     MOV R0,[A3+12]
     MOV R1,#248
     LT R0,R1
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_510
+    JZ R0,cepl_editor_if_end_539
     MOV R0,#1
-    JMP cepl_editor_fn_defaults_return_30
-cepl_editor_if_end_510:
+    JMP cepl_editor_fn_defaults_return_32
+cepl_editor_if_end_539:
     LEA A0,cepl_editor_array_sub_buf
     MOV R1,[A3+12]
     ADD A0,R1
@@ -16816,11 +17168,11 @@ cepl_editor_if_end_510:
     MOV R0,[A0]
     ADD R0,#1
     MOV [A0],R0
-    JMP cepl_editor_while_begin_506
-cepl_editor_while_end_507:
-cepl_editor_if_end_500:
-    JMP cepl_editor_while_begin_495
-cepl_editor_while_end_496:
+    JMP cepl_editor_while_begin_535
+cepl_editor_while_end_536:
+cepl_editor_if_end_529:
+    JMP cepl_editor_while_begin_524
+cepl_editor_while_end_525:
     LEA A0,cepl_editor_array_sub_buf
     MOV R1,[A3+12]
     ADD A0,R1
@@ -16885,7 +17237,7 @@ cepl_editor_while_end_496:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-cepl_editor_fn_defaults_return_30:
+cepl_editor_fn_defaults_return_32:
     MOV A2,[A3]
     ADD A3,#32
     RET A2
@@ -16917,41 +17269,10 @@ cepl_editor_fn_save_doc:
     ADD A3,#4
     MOV [A3+24],R0
     MOV R0,[A3+24]
-    JZ R0,cepl_editor_if_end_511
+    JZ R0,cepl_editor_if_end_540
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_511:
-    LEA A0,cepl_editor_data_resource_id
-    MOV R0,[A0]
-    MOV R1,[A0+2]
-    MOV R2,#0
-    MOV R3,#0
-    SUB R0,R2
-    SUB R1,R3
-    NAND R0,R0
-    NAND R1,R1
-    NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_513
-    MOV R0,#1
-    JMP cepl_editor_u32_eq_done_514
-cepl_editor_u32_eq_zero_513:
-    MOV R0,#0
-cepl_editor_u32_eq_done_514:
-    JZ R0,cepl_editor_if_end_512
-    MOV R0,[A3+4]
-    JZ R0,cepl_editor_eq_zero_true_516
-    JMP cepl_editor_if_end_515
-cepl_editor_eq_zero_true_516:
-    LEA A0,cepl_editor_data_dirty
-    MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_518
-    JMP cepl_editor_if_end_517
-cepl_editor_eq_zero_true_518:
-    MOV R0,#0
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_517:
-cepl_editor_if_end_515:
-cepl_editor_if_end_512:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_540:
     LEA A0,cepl_editor_array_mimebuf
     LEA A1,cepl_editor_data_doc_type
     MOV [A1],A0
@@ -16960,7 +17281,7 @@ cepl_editor_if_end_512:
     MOV A0,[A1]
     MOV A2,A3
     MOV [A2],A0
-    LEA A0,cepl_editor_str_32
+    LEA A0,cepl_editor_str_38
     MOV A2,A3
     ADD A2,#4
     MOV [A2],A0
@@ -16995,10 +17316,10 @@ cepl_editor_if_end_512:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_519
+    JZ R0,cepl_editor_if_end_541
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_519:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_541:
     LEA A0,cepl_editor_data_resource_id
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -17009,13 +17330,13 @@ cepl_editor_if_end_519:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_521
+    JZ R0,cepl_editor_u32_eq_zero_543
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_522
-cepl_editor_u32_eq_zero_521:
+    JMP cepl_editor_u32_eq_done_544
+cepl_editor_u32_eq_zero_543:
     MOV R0,#0
-cepl_editor_u32_eq_done_522:
-    JZ R0,cepl_editor_if_end_520
+cepl_editor_u32_eq_done_544:
+    JZ R0,cepl_editor_if_end_542
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
     ; SDK expansion: RESOURCESAVE REVISION U32 -> U16
@@ -17034,27 +17355,27 @@ cepl_editor_u32_eq_done_522:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_523
+    JZ R0,cepl_editor_if_end_545
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_523:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_545:
     MOV R0,[A3+4]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_525
-    JMP cepl_editor_if_end_524
-cepl_editor_eq_true_525:
+    JZ R0,cepl_editor_eq_true_547
+    JMP cepl_editor_if_end_546
+cepl_editor_eq_true_547:
     CALL A2,cepl_editor_fn_defaults
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_526
+    JZ R0,cepl_editor_if_end_548
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_526:
-cepl_editor_if_end_524:
-cepl_editor_if_end_520:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_548:
+cepl_editor_if_end_546:
+cepl_editor_if_end_542:
     MOV R0,[A3+4]
     LEA A1,cepl_editor_data_doclen
     MOV A0,[A1]
@@ -17080,12 +17401,12 @@ cepl_editor_if_end_520:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_527
+    JZ R0,cepl_editor_if_end_549
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_527:
-cepl_editor_while_begin_528:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_549:
+cepl_editor_while_begin_550:
     MOV R0,[A3+8]
     MOV R1,[A3+10]
     LEA A1,cepl_editor_data_doclen
@@ -17093,17 +17414,17 @@ cepl_editor_while_begin_528:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_530
+    JZ R2,cepl_editor_u32_lt_heq_552
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_531
-cepl_editor_u32_lt_heq_530:
+    JMP cepl_editor_u32_lt_done_553
+cepl_editor_u32_lt_heq_552:
     LEA A1,cepl_editor_data_doclen
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_531:
-    JZ R0,cepl_editor_while_end_529
+cepl_editor_u32_lt_done_553:
+    JZ R0,cepl_editor_while_end_551
     LEA A1,cepl_editor_data_doclen
     MOV A0,[A1]
     MOV A1,A3
@@ -17135,22 +17456,22 @@ cepl_editor_u32_lt_done_531:
     MOV R3,#0
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_533
+    JZ R2,cepl_editor_u32_lt_heq_555
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_534
-cepl_editor_u32_lt_heq_533:
+    JMP cepl_editor_u32_lt_done_556
+cepl_editor_u32_lt_heq_555:
     MOV R2,#192
     MOV R3,#0
     LT R0,R2
-cepl_editor_u32_lt_done_534:
-    JZ R0,cepl_editor_if_end_532
+cepl_editor_u32_lt_done_556:
+    JZ R0,cepl_editor_if_end_554
     MOV A1,A3
     ADD A1,#16
     MOV A0,[A1]
     CALL A2,cepl_editor_fn_doc_low16
     MOV [A3+12],R0
-cepl_editor_if_end_532:
+cepl_editor_if_end_554:
     ADD A3,#-16
     MOV R3,#0
     MOV A2,A3
@@ -17218,7 +17539,7 @@ cepl_editor_if_end_532:
     MOV [A1],R0
     LEA A0,cepl_editor_data_ti_status
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_535
+    JZ R0,cepl_editor_if_end_557
     ; SDK expansion: RESOURCESAVE ABORT_SAVE  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -17228,8 +17549,8 @@ cepl_editor_if_end_532:
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_535:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_557:
     MOV R0,[A3+12]
     LEA A0,cepl_editor_array_rbuf
     ; SDK expansion: RESOURCESAVE APPEND U32 U16 -> U16
@@ -17254,10 +17575,10 @@ cepl_editor_if_end_535:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_536
+    JZ R0,cepl_editor_if_end_558
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_536:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_558:
     MOV R1,[A3+12]
     MOV A1,A3
     ADD A1,#8
@@ -17265,18 +17586,18 @@ cepl_editor_if_end_536:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_537
+    JZ R2,cepl_editor_addr_u16_low_559
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_538
-cepl_editor_addr_u16_low_537:
+    JMP cepl_editor_addr_u16_done_560
+cepl_editor_addr_u16_low_559:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_538:
+cepl_editor_addr_u16_done_560:
     MOV [A1],A0
-    JMP cepl_editor_while_begin_528
-cepl_editor_while_end_529:
+    JMP cepl_editor_while_begin_550
+cepl_editor_while_end_551:
     ; SDK expansion: RESOURCESAVE FINISH  -> U32
     ADD A3,#-4
     MOV [A3],A2
@@ -17295,16 +17616,16 @@ cepl_editor_while_end_529:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_540
+    JZ R0,cepl_editor_u32_eq_zero_562
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_541
-cepl_editor_u32_eq_zero_540:
+    JMP cepl_editor_u32_eq_done_563
+cepl_editor_u32_eq_zero_562:
     MOV R0,#1
-cepl_editor_u32_eq_done_541:
-    JZ R0,cepl_editor_if_end_539
+cepl_editor_u32_eq_done_563:
+    JZ R0,cepl_editor_if_end_561
     MOV R0,#1
-    JMP cepl_editor_fn_save_doc_return_31
-cepl_editor_if_end_539:
+    JMP cepl_editor_fn_save_doc_return_33
+cepl_editor_if_end_561:
     MOV A1,A3
     ADD A1,#20
     MOV A0,[A1]
@@ -17317,7 +17638,7 @@ cepl_editor_if_end_539:
     LEA A1,cepl_editor_data_dirty
     MOV [A1],R0
     MOV R0,#0
-cepl_editor_fn_save_doc_return_31:
+cepl_editor_fn_save_doc_return_33:
     MOV A2,[A3]
     ADD A3,#28
     RET A2
@@ -17329,6 +17650,9 @@ cepl_editor_fn_do_save:
     MOV [A3+8],R0
     MOV R0,#0
     MOV [A3+12],R0
+    MOV R0,#0
+    LEA A1,cepl_editor_data_exit_armed
+    MOV [A1],R0
     MOV R0,[A3+4]
     MOV [A3+12],R0
     LEA A0,cepl_editor_data_resource_id
@@ -17341,19 +17665,32 @@ cepl_editor_fn_do_save:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_543
+    JZ R0,cepl_editor_u32_eq_zero_565
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_544
-cepl_editor_u32_eq_zero_543:
+    JMP cepl_editor_u32_eq_done_566
+cepl_editor_u32_eq_zero_565:
     MOV R0,#1
-cepl_editor_u32_eq_done_544:
-    JZ R0,cepl_editor_if_end_542
+cepl_editor_u32_eq_done_566:
+    JZ R0,cepl_editor_if_end_564
     MOV R0,#1
     MOV [A3+12],R0
-cepl_editor_if_end_542:
-    MOV R0,#0
-    LEA A1,cepl_editor_data_exit_armed
+cepl_editor_if_end_564:
+    MOV R0,[A3+12]
+    JZ R0,cepl_editor_eq_zero_true_568
+    JMP cepl_editor_if_end_567
+cepl_editor_eq_zero_true_568:
+    LEA A0,cepl_editor_data_dirty
+    MOV R0,[A0]
+    JZ R0,cepl_editor_eq_zero_true_570
+    JMP cepl_editor_if_end_569
+cepl_editor_eq_zero_true_570:
+    MOV R0,#3
+    LEA A1,cepl_editor_data_save_notice
     MOV [A1],R0
+    CALL A2,cepl_editor_fn_update_view
+    JMP cepl_editor_fn_do_save_return_34
+cepl_editor_if_end_569:
+cepl_editor_if_end_567:
     MOV R0,[A3+4]
     CALL A2,cepl_editor_fn_save_doc
     MOV [A3+8],R0
@@ -17363,7 +17700,7 @@ cepl_editor_if_end_542:
     MOV R0,[A3+8]
     MOV R1,#512
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_545
+    JZ R0,cepl_editor_if_end_571
     MOV R0,#2
     LEA A1,cepl_editor_data_save_notice
     MOV [A1],R0
@@ -17371,29 +17708,73 @@ cepl_editor_if_end_542:
     LEA A1,cepl_editor_data_session_save_error
     MOV [A1],R0
     MOV R0,[A3+8]
-    JZ R0,cepl_editor_eq_zero_true_547
-    JMP cepl_editor_if_end_546
-cepl_editor_eq_zero_true_547:
+    JZ R0,cepl_editor_eq_zero_true_573
+    JMP cepl_editor_if_end_572
+cepl_editor_eq_zero_true_573:
     MOV R0,#1
     LEA A1,cepl_editor_data_save_notice
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_session_save_error
     MOV [A1],R0
-cepl_editor_if_end_546:
-cepl_editor_if_end_545:
     MOV R0,[A3+12]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_550
-    JMP cepl_editor_if_else_548
-cepl_editor_eq_true_550:
+    JZ R0,cepl_editor_eq_true_575
+    JMP cepl_editor_if_end_574
+cepl_editor_eq_true_575:
+    MOV R0,#161
+    LEA A0,cepl_editor_array_namebuf
+    ; SDK expansion: RESOURCESAVE GET_NAME U32 U16 -> U16
+    ADD A3,#-12
+    MOV [A3],A2
+    MOV A2,A3
+    ADD A2,#4
+    MOV [A2],A0
+    MOV A2,A3
+    ADD A2,#8
+    MOV [A2],R0
+    MOV A2,A3
+    ADD A2,#4
+    MOV A0,[A2]
+    MOV A2,A3
+    ADD A2,#8
+    MOV R0,[A2]
+    CALL A2,cepl_resourcesave_fn_getname
+    MOV A2,[A3]
+    ADD A3,#12
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+    LEA A0,cepl_editor_data_statusv
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_end_576
+    LEA A0,cepl_editor_array_namebuf
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
+cepl_editor_if_end_576:
+cepl_editor_if_end_574:
+cepl_editor_if_end_572:
+cepl_editor_if_end_571:
+    MOV R0,[A3+12]
+    MOV R1,#1
+    SUB R0,R1
+    JZ R0,cepl_editor_eq_true_579
+    JMP cepl_editor_if_else_577
+cepl_editor_eq_true_579:
     CALL A2,cepl_editor_fn_first_draw
-    JMP cepl_editor_if_end_549
-cepl_editor_if_else_548:
+    JMP cepl_editor_if_end_578
+cepl_editor_if_else_577:
     CALL A2,cepl_editor_fn_update_view
-cepl_editor_if_end_549:
-cepl_editor_fn_do_save_return_32:
+cepl_editor_if_end_578:
+cepl_editor_fn_do_save_return_34:
     MOV A2,[A3]
     ADD A3,#16
     RET A2
@@ -17413,46 +17794,46 @@ cepl_editor_fn_on_key:
     MOV R0,[A0]
     MOV R1,#75
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_551
+    JZ R0,cepl_editor_if_end_580
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#78
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_552
+    JZ R0,cepl_editor_if_end_581
     MOV R0,#0
     LEA A1,cepl_editor_data_page_goal_valid
     MOV [A1],R0
-cepl_editor_if_end_552:
-cepl_editor_if_end_551:
+cepl_editor_if_end_581:
+cepl_editor_if_end_580:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#59
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_554
-    JMP cepl_editor_if_end_553
-cepl_editor_eq_true_554:
+    JZ R0,cepl_editor_eq_true_583
+    JMP cepl_editor_if_end_582
+cepl_editor_eq_true_583:
     MOV R0,#0
     CALL A2,cepl_editor_fn_do_save
-    JMP cepl_editor_fn_on_key_return_33
-cepl_editor_if_end_553:
+    JMP cepl_editor_fn_on_key_return_35
+cepl_editor_if_end_582:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#60
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_556
-    JMP cepl_editor_if_end_555
-cepl_editor_eq_true_556:
+    JZ R0,cepl_editor_eq_true_585
+    JMP cepl_editor_if_end_584
+cepl_editor_eq_true_585:
     MOV R0,#1
     CALL A2,cepl_editor_fn_do_save
-    JMP cepl_editor_fn_on_key_return_33
-cepl_editor_if_end_555:
+    JMP cepl_editor_fn_on_key_return_35
+cepl_editor_if_end_584:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#22
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_558
-    JMP cepl_editor_if_end_557
-cepl_editor_eq_true_558:
+    JZ R0,cepl_editor_eq_true_587
+    JMP cepl_editor_if_end_586
+cepl_editor_eq_true_587:
     MOV R0,#224
     ; SDK expansion: INPUT DOWN U16 -> U16
     ADD A3,#-8
@@ -17470,9 +17851,9 @@ cepl_editor_eq_true_558:
     MOV [A1],R0
     LEA A0,cepl_editor_data_temp
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_561
-    JMP cepl_editor_if_else_559
-cepl_editor_eq_zero_true_561:
+    JZ R0,cepl_editor_eq_zero_true_590
+    JMP cepl_editor_if_else_588
+cepl_editor_eq_zero_true_590:
     MOV R0,#228
     ; SDK expansion: INPUT DOWN U16 -> U16
     ADD A3,#-8
@@ -17488,50 +17869,50 @@ cepl_editor_eq_zero_true_561:
     ADD A3,#8
     LEA A1,cepl_editor_data_temp
     MOV [A1],R0
-    JMP cepl_editor_if_pair_end_560
-cepl_editor_if_else_559:
+    JMP cepl_editor_if_pair_end_589
+cepl_editor_if_else_588:
     MOV R0,#0
     CALL A2,cepl_editor_fn_do_save
-    JMP cepl_editor_fn_on_key_return_33
-cepl_editor_if_pair_end_560:
-cepl_editor_if_end_557:
+    JMP cepl_editor_fn_on_key_return_35
+cepl_editor_if_pair_end_589:
+cepl_editor_if_end_586:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#41
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_563
-    JMP cepl_editor_if_end_562
-cepl_editor_eq_true_563:
+    JZ R0,cepl_editor_eq_true_592
+    JMP cepl_editor_if_end_591
+cepl_editor_eq_true_592:
     LEA A0,cepl_editor_data_dirty
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_566
-    JMP cepl_editor_if_else_564
-cepl_editor_eq_zero_true_566:
+    JZ R0,cepl_editor_eq_zero_true_595
+    JMP cepl_editor_if_else_593
+cepl_editor_eq_zero_true_595:
     MOV R0,#1
     LEA A1,cepl_editor_data_stop
     MOV [A1],R0
-    JMP cepl_editor_if_end_565
-cepl_editor_if_else_564:
+    JMP cepl_editor_if_end_594
+cepl_editor_if_else_593:
     LEA A0,cepl_editor_data_exit_armed
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_569
-    JMP cepl_editor_if_else_567
-cepl_editor_eq_true_569:
+    JZ R0,cepl_editor_eq_true_598
+    JMP cepl_editor_if_else_596
+cepl_editor_eq_true_598:
     MOV R0,#1
     LEA A1,cepl_editor_data_stop
     MOV [A1],R0
-    JMP cepl_editor_if_end_568
-cepl_editor_if_else_567:
+    JMP cepl_editor_if_end_597
+cepl_editor_if_else_596:
     MOV R0,#1
     LEA A1,cepl_editor_data_exit_armed
     MOV [A1],R0
     CALL A2,cepl_editor_fn_update_view
-cepl_editor_if_end_568:
-cepl_editor_if_end_565:
-    JMP cepl_editor_fn_on_key_return_33
-cepl_editor_if_end_562:
+cepl_editor_if_end_597:
+cepl_editor_if_end_594:
+    JMP cepl_editor_fn_on_key_return_35
+cepl_editor_if_end_591:
     MOV R0,#0
     LEA A1,cepl_editor_data_exit_armed
     MOV [A1],R0
@@ -17539,9 +17920,9 @@ cepl_editor_if_end_562:
     MOV R0,[A0]
     MOV R1,#80
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_571
-    JMP cepl_editor_if_end_570
-cepl_editor_eq_true_571:
+    JZ R0,cepl_editor_eq_true_600
+    JMP cepl_editor_if_end_599
+cepl_editor_eq_true_600:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT LEFT U16 -> U16
     ADD A3,#-8
@@ -17557,14 +17938,14 @@ cepl_editor_eq_true_571:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_570:
+cepl_editor_if_end_599:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#79
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_573
-    JMP cepl_editor_if_end_572
-cepl_editor_eq_true_573:
+    JZ R0,cepl_editor_eq_true_602
+    JMP cepl_editor_if_end_601
+cepl_editor_eq_true_602:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT RIGHT U16 -> U16
     ADD A3,#-8
@@ -17580,14 +17961,14 @@ cepl_editor_eq_true_573:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_572:
+cepl_editor_if_end_601:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#82
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_575
-    JMP cepl_editor_if_end_574
-cepl_editor_eq_true_575:
+    JZ R0,cepl_editor_eq_true_604
+    JMP cepl_editor_if_end_603
+cepl_editor_eq_true_604:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT UP U16 -> U16
     ADD A3,#-8
@@ -17603,14 +17984,14 @@ cepl_editor_eq_true_575:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_574:
+cepl_editor_if_end_603:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#81
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_577
-    JMP cepl_editor_if_end_576
-cepl_editor_eq_true_577:
+    JZ R0,cepl_editor_eq_true_606
+    JMP cepl_editor_if_end_605
+cepl_editor_eq_true_606:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT DOWN U16 -> U16
     ADD A3,#-8
@@ -17626,34 +18007,34 @@ cepl_editor_eq_true_577:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_576:
+cepl_editor_if_end_605:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#75
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_579
-    JMP cepl_editor_if_end_578
-cepl_editor_eq_true_579:
+    JZ R0,cepl_editor_eq_true_608
+    JMP cepl_editor_if_end_607
+cepl_editor_eq_true_608:
     MOV R0,#0
     CALL A2,cepl_editor_fn_page_move
-cepl_editor_if_end_578:
+cepl_editor_if_end_607:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#78
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_581
-    JMP cepl_editor_if_end_580
-cepl_editor_eq_true_581:
+    JZ R0,cepl_editor_eq_true_610
+    JMP cepl_editor_if_end_609
+cepl_editor_eq_true_610:
     MOV R0,#1
     CALL A2,cepl_editor_fn_page_move
-cepl_editor_if_end_580:
+cepl_editor_if_end_609:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#74
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_583
-    JMP cepl_editor_if_end_582
-cepl_editor_eq_true_583:
+    JZ R0,cepl_editor_eq_true_612
+    JMP cepl_editor_if_end_611
+cepl_editor_eq_true_612:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT LINE_HOME U16 -> U16
     ADD A3,#-8
@@ -17669,14 +18050,14 @@ cepl_editor_eq_true_583:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_582:
+cepl_editor_if_end_611:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#77
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_585
-    JMP cepl_editor_if_end_584
-cepl_editor_eq_true_585:
+    JZ R0,cepl_editor_eq_true_614
+    JMP cepl_editor_if_end_613
+cepl_editor_eq_true_614:
     MOV R0,#0
     ; SDK expansion: TEXTINPUT LINE_END U16 -> U16
     ADD A3,#-8
@@ -17692,14 +18073,14 @@ cepl_editor_eq_true_585:
     ADD A3,#8
     LEA A1,cepl_editor_data_ti_status
     MOV [A1],R0
-cepl_editor_if_end_584:
+cepl_editor_if_end_613:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#42
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_587
-    JMP cepl_editor_if_end_586
-cepl_editor_eq_true_587:
+    JZ R0,cepl_editor_eq_true_616
+    JMP cepl_editor_if_end_615
+cepl_editor_eq_true_616:
     LEA A0,cepl_editor_data_pos
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -17710,13 +18091,13 @@ cepl_editor_eq_true_587:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_589
+    JZ R0,cepl_editor_u32_eq_zero_618
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_590
-cepl_editor_u32_eq_zero_589:
+    JMP cepl_editor_u32_eq_done_619
+cepl_editor_u32_eq_zero_618:
     MOV R0,#0
-cepl_editor_u32_eq_done_590:
-    JZ R0,cepl_editor_if_end_588
+cepl_editor_u32_eq_done_619:
+    JZ R0,cepl_editor_if_end_617
     LEA A1,cepl_editor_data_pos
     MOV A0,[A1]
     LEA A1,cepl_editor_data_sourceptr
@@ -17734,9 +18115,9 @@ cepl_editor_u32_eq_done_590:
     MOV R0,[A0]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_593
-    JMP cepl_editor_if_else_591
-cepl_editor_eq_true_593:
+    JZ R0,cepl_editor_eq_true_622
+    JMP cepl_editor_if_else_620
+cepl_editor_eq_true_622:
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
@@ -17748,8 +18129,8 @@ cepl_editor_eq_true_593:
     MOV A0,[A1]
     ADD A0,#-1
     MOV [A1],A0
-    JMP cepl_editor_if_end_592
-cepl_editor_if_else_591:
+    JMP cepl_editor_if_end_621
+cepl_editor_if_else_620:
     MOV R0,#3
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
@@ -17764,7 +18145,7 @@ cepl_editor_if_else_591:
     MOV A0,[A1]
     ADD A0,#-1
     MOV [A1],A0
-cepl_editor_if_end_592:
+cepl_editor_if_end_621:
     MOV R0,#5
     CALL A2,cepl_editor_fn_ti_erase
     LEA A1,cepl_editor_data_ti_attempt
@@ -17773,20 +18154,20 @@ cepl_editor_if_end_592:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_594
+    JZ R0,cepl_editor_if_end_623
     MOV R0,#0
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
-cepl_editor_if_end_594:
-cepl_editor_if_end_588:
-cepl_editor_if_end_586:
+cepl_editor_if_end_623:
+cepl_editor_if_end_617:
+cepl_editor_if_end_615:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#76
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_596
-    JMP cepl_editor_if_end_595
-cepl_editor_eq_true_596:
+    JZ R0,cepl_editor_eq_true_625
+    JMP cepl_editor_if_end_624
+cepl_editor_eq_true_625:
     LEA A0,cepl_editor_data_pos
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -17795,17 +18176,17 @@ cepl_editor_eq_true_596:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_598
+    JZ R2,cepl_editor_u32_lt_heq_627
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_599
-cepl_editor_u32_lt_heq_598:
+    JMP cepl_editor_u32_lt_done_628
+cepl_editor_u32_lt_heq_627:
     LEA A1,cepl_editor_data_doclen
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_599:
-    JZ R0,cepl_editor_if_end_597
+cepl_editor_u32_lt_done_628:
+    JZ R0,cepl_editor_if_end_626
     LEA A1,cepl_editor_data_pos
     MOV A0,[A1]
     CALL A2,cepl_editor_fn_doc_get
@@ -17821,16 +18202,16 @@ cepl_editor_u32_lt_done_599:
     MOV R0,[A0]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_601
-    JMP cepl_editor_if_end_600
-cepl_editor_eq_true_601:
+    JZ R0,cepl_editor_eq_true_630
+    JMP cepl_editor_if_end_629
+cepl_editor_eq_true_630:
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_paint_erase
     MOV [A1],R0
-cepl_editor_if_end_600:
+cepl_editor_if_end_629:
     MOV R0,#6
     CALL A2,cepl_editor_fn_ti_erase
     LEA A1,cepl_editor_data_ti_attempt
@@ -17839,20 +18220,20 @@ cepl_editor_if_end_600:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_602
+    JZ R0,cepl_editor_if_end_631
     MOV R0,#0
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
-cepl_editor_if_end_602:
-cepl_editor_if_end_597:
-cepl_editor_if_end_595:
+cepl_editor_if_end_631:
+cepl_editor_if_end_626:
+cepl_editor_if_end_624:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#40
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_604
-    JMP cepl_editor_if_end_603
-cepl_editor_eq_true_604:
+    JZ R0,cepl_editor_eq_true_633
+    JMP cepl_editor_if_end_632
+cepl_editor_eq_true_633:
     MOV R0,#1
     LEA A0,cepl_editor_array_ti_lf
     CALL A2,cepl_editor_fn_ti_insert
@@ -17862,21 +18243,21 @@ cepl_editor_eq_true_604:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_606
-    JMP cepl_editor_if_end_605
-cepl_editor_eq_true_606:
+    JZ R0,cepl_editor_eq_true_635
+    JMP cepl_editor_if_end_634
+cepl_editor_eq_true_635:
     MOV R0,#2
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
-cepl_editor_if_end_605:
-cepl_editor_if_end_603:
+cepl_editor_if_end_634:
+cepl_editor_if_end_632:
     LEA A0,cepl_editor_data_key
     MOV R0,[A0]
     MOV R1,#43
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_608
-    JMP cepl_editor_if_end_607
-cepl_editor_eq_true_608:
+    JZ R0,cepl_editor_eq_true_637
+    JMP cepl_editor_if_end_636
+cepl_editor_eq_true_637:
     MOV R0,#4
     LEA A0,cepl_editor_array_ti_spaces
     CALL A2,cepl_editor_fn_ti_insert
@@ -17886,17 +18267,17 @@ cepl_editor_eq_true_608:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_610
-    JMP cepl_editor_if_end_609
-cepl_editor_eq_true_610:
+    JZ R0,cepl_editor_eq_true_639
+    JMP cepl_editor_if_end_638
+cepl_editor_eq_true_639:
     MOV R0,#3
     LEA A1,cepl_editor_data_paint_mode
     MOV [A1],R0
-cepl_editor_if_end_609:
-cepl_editor_if_end_607:
+cepl_editor_if_end_638:
+cepl_editor_if_end_636:
     CALL A2,cepl_editor_fn_sync_doc
     CALL A2,cepl_editor_fn_update_view
-cepl_editor_fn_on_key_return_33:
+cepl_editor_fn_on_key_return_35:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -17919,9 +18300,9 @@ cepl_editor_fn_get_profile:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_612
-    JMP cepl_editor_if_end_611
-cepl_editor_eq_zero_true_612:
+    JZ R0,cepl_editor_eq_zero_true_641
+    JMP cepl_editor_if_end_640
+cepl_editor_eq_zero_true_641:
     ; SDK expansion: TERMINAL COLUMNS  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -17938,8 +18319,8 @@ cepl_editor_eq_zero_true_612:
     ADD A3,#4
     LEA A1,cepl_editor_data_wrow
     MOV [A1],R0
-cepl_editor_if_end_611:
-cepl_editor_fn_get_profile_return_34:
+cepl_editor_if_end_640:
+cepl_editor_fn_get_profile_return_36:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -17975,54 +18356,54 @@ cepl_editor_fn_ui_loop:
     MOV [A1],R0
     LEA A0,cepl_editor_data_host_ready
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_614
-    JMP cepl_editor_if_end_613
-cepl_editor_eq_zero_true_614:
+    JZ R0,cepl_editor_eq_zero_true_643
+    JMP cepl_editor_if_end_642
+cepl_editor_eq_zero_true_643:
     CALL A2,cepl_editor_fn_get_profile
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_615
-    LEA A0,cepl_editor_str_35
+    JZ R0,cepl_editor_if_end_644
+    LEA A0,cepl_editor_str_41
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_616
+    LEA A2,cepl_editor_abi_after_645
     JMP A1
-cepl_editor_abi_after_616:
+cepl_editor_abi_after_645:
     MOV R0,#401
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
-    JMP cepl_editor_fn_ui_loop_return_35
-cepl_editor_if_end_615:
-cepl_editor_if_end_613:
+    JMP cepl_editor_fn_ui_loop_return_37
+cepl_editor_if_end_644:
+cepl_editor_if_end_642:
     LEA A0,cepl_editor_data_wcol
     MOV R0,[A0]
     MOV R1,#40
     LT R0,R1
-    JZ R0,cepl_editor_if_end_617
-    LEA A0,cepl_editor_str_36
+    JZ R0,cepl_editor_if_end_646
+    LEA A0,cepl_editor_str_42
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_618
+    LEA A2,cepl_editor_abi_after_647
     JMP A1
-cepl_editor_abi_after_618:
+cepl_editor_abi_after_647:
     MOV R0,#402
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
-    JMP cepl_editor_fn_ui_loop_return_35
-cepl_editor_if_end_617:
+    JMP cepl_editor_fn_ui_loop_return_37
+cepl_editor_if_end_646:
     LEA A0,cepl_editor_data_wrow
     MOV R0,[A0]
     MOV R1,#7
     LT R0,R1
-    JZ R0,cepl_editor_if_end_619
-    LEA A0,cepl_editor_str_37
+    JZ R0,cepl_editor_if_end_648
+    LEA A0,cepl_editor_str_43
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_620
+    LEA A2,cepl_editor_abi_after_649
     JMP A1
-cepl_editor_abi_after_620:
+cepl_editor_abi_after_649:
     MOV R0,#403
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
-    JMP cepl_editor_fn_ui_loop_return_35
-cepl_editor_if_end_619:
+    JMP cepl_editor_fn_ui_loop_return_37
+cepl_editor_if_end_648:
     LEA A0,cepl_editor_data_wcol
     MOV R0,[A0]
     LEA A1,cepl_editor_data_width
@@ -18044,36 +18425,36 @@ cepl_editor_if_end_619:
     MOV R2,#2
     MOV R3,#2
     LT R3,R2
-    JZ R3,cepl_editor_event_bounded_621
+    JZ R3,cepl_editor_event_bounded_650
     MOV R0,#0
     MOV R1,#0
     MOV R3,#0
     MOV R2,#1
-    JMP cepl_editor_event_done_622
-cepl_editor_event_bounded_621:
+    JMP cepl_editor_event_done_651
+cepl_editor_event_bounded_650:
     LEA A0,cepl_editor_array_ti_view
     MOV A1,#ABI_EVENT_SEND
-    LEA A2,cepl_editor_abi_after_623
+    LEA A2,cepl_editor_abi_after_652
     JMP A1
-cepl_editor_abi_after_623:
-cepl_editor_event_done_622:
+cepl_editor_abi_after_652:
+cepl_editor_event_done_651:
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R2
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_624
+    JZ R0,cepl_editor_if_end_653
     MOV R0,#404
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
-    JMP cepl_editor_fn_ui_loop_return_35
-cepl_editor_if_end_624:
+    JMP cepl_editor_fn_ui_loop_return_37
+cepl_editor_if_end_653:
     CALL A2,cepl_editor_fn_first_draw
-cepl_editor_while_begin_625:
+cepl_editor_while_begin_654:
     LEA A0,cepl_editor_data_stop
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_627
-    JMP cepl_editor_while_end_626
-cepl_editor_eq_zero_true_627:
+    JZ R0,cepl_editor_eq_zero_true_656
+    JMP cepl_editor_while_end_655
+cepl_editor_eq_zero_true_656:
     MOV R0,#255
     LEA A0,cepl_editor_array_events
     ; SDK expansion: TERMINAL POLL_UI U32 U16 -> U16
@@ -18100,25 +18481,25 @@ cepl_editor_eq_zero_true_627:
     MOV R0,[A0]
     MOV R1,#256
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_630
-    JMP cepl_editor_if_else_628
-cepl_editor_eq_true_630:
+    JZ R0,cepl_editor_eq_true_659
+    JMP cepl_editor_if_else_657
+cepl_editor_eq_true_659:
     MOV R2,#255
     MOV R3,#255
     LT R3,R2
-    JZ R3,cepl_editor_event_bounded_631
+    JZ R3,cepl_editor_event_bounded_660
     MOV R0,#0
     MOV R1,#0
     MOV R3,#0
     MOV R2,#1
-    JMP cepl_editor_event_done_632
-cepl_editor_event_bounded_631:
+    JMP cepl_editor_event_done_661
+cepl_editor_event_bounded_660:
     LEA A0,cepl_editor_array_events
     MOV A1,#ABI_EVENT_NEXT
-    LEA A2,cepl_editor_abi_after_633
+    LEA A2,cepl_editor_abi_after_662
     JMP A1
-cepl_editor_abi_after_633:
-cepl_editor_event_done_632:
+cepl_editor_abi_after_662:
+cepl_editor_event_done_661:
     LEA A1,cepl_editor_data_ep
     MOV [A1],R0
     LEA A1,cepl_editor_data_op
@@ -18127,8 +18508,8 @@ cepl_editor_event_done_632:
     MOV [A1],R3
     LEA A1,cepl_editor_data_io
     MOV [A1],R2
-    JMP cepl_editor_if_end_629
-cepl_editor_if_else_628:
+    JMP cepl_editor_if_end_658
+cepl_editor_if_else_657:
     MOV R0,#0
     LEA A1,cepl_editor_data_io
     MOV [A1],R0
@@ -18148,10 +18529,10 @@ cepl_editor_if_else_628:
     ADD A3,#4
     LEA A1,cepl_editor_data_op
     MOV [A1],R0
-cepl_editor_if_end_629:
+cepl_editor_if_end_658:
     LEA A0,cepl_editor_data_io
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_634
+    JZ R0,cepl_editor_if_else_663
     LEA A0,cepl_editor_data_io
     MOV R0,[A0]
     LEA A1,cepl_editor_data_failed
@@ -18159,36 +18540,36 @@ cepl_editor_if_end_629:
     MOV R0,#1
     LEA A1,cepl_editor_data_stop
     MOV [A1],R0
-    JMP cepl_editor_if_end_635
-cepl_editor_if_else_634:
+    JMP cepl_editor_if_end_664
+cepl_editor_if_else_663:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_638
-    JMP cepl_editor_if_else_636
-cepl_editor_eq_zero_true_638:
+    JZ R0,cepl_editor_eq_zero_true_667
+    JMP cepl_editor_if_else_665
+cepl_editor_eq_zero_true_667:
     LEA A0,cepl_editor_data_op
     MOV R0,[A0]
     MOV R1,#3
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_640
-    JMP cepl_editor_if_end_639
-cepl_editor_eq_true_640:
+    JZ R0,cepl_editor_eq_true_669
+    JMP cepl_editor_if_end_668
+cepl_editor_eq_true_669:
     MOV R0,#301
     LEA A1,cepl_editor_data_failed
     MOV [A1],R0
     MOV R0,#1
     LEA A1,cepl_editor_data_stop
     MOV [A1],R0
-cepl_editor_if_end_639:
-    JMP cepl_editor_if_end_637
-cepl_editor_if_else_636:
+cepl_editor_if_end_668:
+    JMP cepl_editor_if_end_666
+cepl_editor_if_else_665:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_643
-    JMP cepl_editor_if_else_641
-cepl_editor_eq_true_643:
+    JZ R0,cepl_editor_eq_true_672
+    JMP cepl_editor_if_else_670
+cepl_editor_eq_true_672:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
     LEA A0,cepl_editor_data_op
@@ -18230,9 +18611,9 @@ cepl_editor_eq_true_643:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_645
-    JMP cepl_editor_if_end_644
-cepl_editor_eq_zero_true_645:
+    JZ R0,cepl_editor_eq_zero_true_674
+    JMP cepl_editor_if_end_673
+cepl_editor_eq_zero_true_674:
     ; SDK expansion: INPUT KIND  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -18245,21 +18626,21 @@ cepl_editor_eq_zero_true_645:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_647
-    JMP cepl_editor_if_end_646
-cepl_editor_eq_true_647:
+    JZ R0,cepl_editor_eq_true_676
+    JMP cepl_editor_if_end_675
+cepl_editor_eq_true_676:
     CALL A2,cepl_editor_fn_on_key
-cepl_editor_if_end_646:
-cepl_editor_if_end_644:
-    JMP cepl_editor_if_end_642
-cepl_editor_if_else_641:
+cepl_editor_if_end_675:
+cepl_editor_if_end_673:
+    JMP cepl_editor_if_end_671
+cepl_editor_if_else_670:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
     MOV R1,#2
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_650
-    JMP cepl_editor_if_else_648
-cepl_editor_eq_true_650:
+    JZ R0,cepl_editor_eq_true_679
+    JMP cepl_editor_if_else_677
+cepl_editor_eq_true_679:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
     LEA A0,cepl_editor_data_op
@@ -18301,9 +18682,9 @@ cepl_editor_eq_true_650:
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_652
-    JMP cepl_editor_if_end_651
-cepl_editor_eq_zero_true_652:
+    JZ R0,cepl_editor_eq_zero_true_681
+    JMP cepl_editor_if_end_680
+cepl_editor_eq_zero_true_681:
     ; SDK expansion: INPUT KIND  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -18316,14 +18697,14 @@ cepl_editor_eq_zero_true_652:
     MOV R0,[A0]
     MOV R1,#10
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_654
-    JMP cepl_editor_if_end_653
-cepl_editor_eq_true_654:
+    JZ R0,cepl_editor_eq_true_683
+    JMP cepl_editor_if_end_682
+cepl_editor_eq_true_683:
     CALL A2,cepl_editor_fn_insert_text
-cepl_editor_if_end_653:
-cepl_editor_if_end_651:
-    JMP cepl_editor_if_end_649
-cepl_editor_if_else_648:
+cepl_editor_if_end_682:
+cepl_editor_if_end_680:
+    JMP cepl_editor_if_end_678
+cepl_editor_if_else_677:
     LEA A0,cepl_editor_data_ep
     MOV R0,[A0]
     LEA A0,cepl_editor_data_op
@@ -18363,12 +18744,12 @@ cepl_editor_if_else_648:
     ADD A3,#20
     LEA A1,cepl_editor_data_accepted
     MOV [A1],R0
-cepl_editor_if_end_649:
-cepl_editor_if_end_642:
-cepl_editor_if_end_637:
-cepl_editor_if_end_635:
-    JMP cepl_editor_while_begin_625
-cepl_editor_while_end_626:
+cepl_editor_if_end_678:
+cepl_editor_if_end_671:
+cepl_editor_if_end_666:
+cepl_editor_if_end_664:
+    JMP cepl_editor_while_begin_654
+cepl_editor_while_end_655:
     MOV R0,#65535
     MOV R1,#65535
     ; SDK expansion: TERMINAL COLORS U16 U16 -> U16
@@ -18436,7 +18817,7 @@ cepl_editor_while_end_626:
     ADD A3,#8
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
-cepl_editor_fn_ui_loop_return_35:
+cepl_editor_fn_ui_loop_return_37:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -18458,138 +18839,63 @@ cepl_editor_fn_edit:
     CALL A2,cepl_editor_fn_cleanup
     LEA A0,cepl_editor_data_handlev
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_655
-    LEA A0,cepl_editor_str_38
+    JZ R0,cepl_editor_if_end_684
+    LEA A0,cepl_editor_str_44
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_656
+    LEA A2,cepl_editor_abi_after_685
     JMP A1
-cepl_editor_abi_after_656:
-    JMP cepl_editor_fn_edit_return_36
-cepl_editor_if_end_655:
+cepl_editor_abi_after_685:
+    JMP cepl_editor_fn_edit_return_38
+cepl_editor_if_end_684:
     CALL A2,cepl_editor_fn_doc_init
     LEA A0,cepl_editor_data_doc_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_657
-    JMP cepl_editor_fn_edit_return_36
-cepl_editor_if_end_657:
+    JZ R0,cepl_editor_if_end_686
+    JMP cepl_editor_fn_edit_return_38
+cepl_editor_if_end_686:
     CALL A2,cepl_editor_fn_load_doc
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_658
+    JZ R0,cepl_editor_if_end_687
     CALL A2,cepl_editor_fn_cleanup
     CALL A2,cepl_editor_fn_doc_release
-    JMP cepl_editor_fn_edit_return_36
-cepl_editor_if_end_658:
+    JMP cepl_editor_fn_edit_return_38
+cepl_editor_if_end_687:
     CALL A2,cepl_editor_fn_cleanup
     LEA A0,cepl_editor_data_ok
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_659
+    JZ R0,cepl_editor_if_end_688
     CALL A2,cepl_editor_fn_doc_release
-    JMP cepl_editor_fn_edit_return_36
-cepl_editor_if_end_659:
+    JMP cepl_editor_fn_edit_return_38
+cepl_editor_if_end_688:
     LEA A0,cepl_editor_data_handlev
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_660
-    LEA A0,cepl_editor_str_38
+    JZ R0,cepl_editor_if_end_689
+    LEA A0,cepl_editor_str_44
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_661
+    LEA A2,cepl_editor_abi_after_690
     JMP A1
-cepl_editor_abi_after_661:
+cepl_editor_abi_after_690:
     CALL A2,cepl_editor_fn_doc_release
-    JMP cepl_editor_fn_edit_return_36
-cepl_editor_if_end_660:
-    CALL A2,cepl_editor_fn_ui_loop
-    CALL A2,cepl_editor_fn_cleanup
-    CALL A2,cepl_editor_fn_doc_release
-    LEA A0,cepl_editor_data_failed
-    MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_662
-    LEA A0,cepl_editor_str_39
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_664
-    JMP A1
-cepl_editor_abi_after_664:
-    MOV R1,#10
-    LEA A0,cepl_editor_data_failed
-    MOV R0,[A0]
-    MOV A1,#ABI_PRINT16
-    LEA A2,cepl_editor_abi_after_665
-    JMP A1
-cepl_editor_abi_after_665:
-    MOV R0,#0x000A
-    MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_666
-    JMP A1
-cepl_editor_abi_after_666:
-    MOV R0,#4
-    LEA A1,cepl_editor_data_session_result
-    MOV [A1],R0
-    JMP cepl_editor_if_end_663
-cepl_editor_if_else_662:
-    LEA A0,cepl_editor_data_handlev
-    MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_667
-    LEA A0,cepl_editor_str_40
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_669
-    JMP A1
-cepl_editor_abi_after_669:
-    MOV R0,#4
-    LEA A1,cepl_editor_data_session_result
-    MOV [A1],R0
-    JMP cepl_editor_if_end_668
-cepl_editor_if_else_667:
-    LEA A0,cepl_editor_data_session_save_error
-    MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_670
-    MOV R0,#4
-    LEA A1,cepl_editor_data_session_result
-    MOV [A1],R0
-    JMP cepl_editor_if_end_671
-cepl_editor_if_else_670:
-    LEA A0,cepl_editor_data_dirty
-    MOV R0,[A0]
-    JZ R0,cepl_editor_if_else_672
-    MOV R0,#3
-    LEA A1,cepl_editor_data_session_result
-    MOV [A1],R0
-    JMP cepl_editor_if_end_673
-cepl_editor_if_else_672:
-    MOV R0,#2
-    LEA A1,cepl_editor_data_session_result
-    MOV [A1],R0
-    LEA A0,cepl_editor_data_session_saved
-    MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_674
-    MOV R0,#1
-    LEA A1,cepl_editor_data_session_result
-    MOV [A1],R0
-cepl_editor_if_end_674:
-cepl_editor_if_end_673:
-cepl_editor_if_end_671:
-    LEA A0,cepl_editor_str_41
-    MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_675
-    JMP A1
-cepl_editor_abi_after_675:
-    MOV R1,#10
-    LEA A0,cepl_editor_data_ti_edit_count
-    MOV R0,[A0]
-    MOV A1,#ABI_PRINT16
-    LEA A2,cepl_editor_abi_after_676
-    JMP A1
-cepl_editor_abi_after_676:
-    MOV R0,#0x000A
-    MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_677
-    JMP A1
-cepl_editor_abi_after_677:
+    JMP cepl_editor_fn_edit_return_38
+cepl_editor_if_end_689:
+    LEA A0,cepl_editor_array_namebuf
+    MOV R0,#0
+    MOV R1,[A0]
+    MOV R2,#0xFF00
+    NAND R1,R2
+    NAND R1,R1
+    NAND R1,R1
+    NAND R0,R0
+    NAND R1,R0
+    MOV [A0],R1
+    NAND R0,R0
     LEA A0,cepl_editor_data_resource_id
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -18600,39 +18906,146 @@ cepl_editor_abi_after_677:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_679
+    JZ R0,cepl_editor_u32_eq_zero_692
     MOV R0,#1
-    JMP cepl_editor_u32_eq_done_680
-cepl_editor_u32_eq_zero_679:
+    JMP cepl_editor_u32_eq_done_693
+cepl_editor_u32_eq_zero_692:
     MOV R0,#0
-cepl_editor_u32_eq_done_680:
-    JZ R0,cepl_editor_if_end_678
-    LEA A0,cepl_editor_str_42
+cepl_editor_u32_eq_done_693:
+    JZ R0,cepl_editor_if_end_691
+    CALL A2,cepl_editor_fn_read_name
+    LEA A1,cepl_editor_data_statusv
+    MOV [A1],R0
+cepl_editor_if_end_691:
+    CALL A2,cepl_editor_fn_ui_loop
+    CALL A2,cepl_editor_fn_cleanup
+    CALL A2,cepl_editor_fn_doc_release
+    LEA A0,cepl_editor_data_failed
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_else_694
+    LEA A0,cepl_editor_str_45
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_681
+    LEA A2,cepl_editor_abi_after_696
     JMP A1
-cepl_editor_abi_after_681:
+cepl_editor_abi_after_696:
+    MOV R1,#10
+    LEA A0,cepl_editor_data_failed
+    MOV R0,[A0]
+    MOV A1,#ABI_PRINT16
+    LEA A2,cepl_editor_abi_after_697
+    JMP A1
+cepl_editor_abi_after_697:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_editor_abi_after_698
+    JMP A1
+cepl_editor_abi_after_698:
+    MOV R0,#4
+    LEA A1,cepl_editor_data_session_result
+    MOV [A1],R0
+    JMP cepl_editor_if_end_695
+cepl_editor_if_else_694:
+    LEA A0,cepl_editor_data_handlev
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_else_699
+    LEA A0,cepl_editor_str_46
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_editor_abi_after_701
+    JMP A1
+cepl_editor_abi_after_701:
+    MOV R0,#4
+    LEA A1,cepl_editor_data_session_result
+    MOV [A1],R0
+    JMP cepl_editor_if_end_700
+cepl_editor_if_else_699:
+    LEA A0,cepl_editor_data_session_save_error
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_else_702
+    MOV R0,#4
+    LEA A1,cepl_editor_data_session_result
+    MOV [A1],R0
+    JMP cepl_editor_if_end_703
+cepl_editor_if_else_702:
+    LEA A0,cepl_editor_data_dirty
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_else_704
+    MOV R0,#3
+    LEA A1,cepl_editor_data_session_result
+    MOV [A1],R0
+    JMP cepl_editor_if_end_705
+cepl_editor_if_else_704:
+    MOV R0,#2
+    LEA A1,cepl_editor_data_session_result
+    MOV [A1],R0
+    LEA A0,cepl_editor_data_session_saved
+    MOV R0,[A0]
+    JZ R0,cepl_editor_if_end_706
+    MOV R0,#1
+    LEA A1,cepl_editor_data_session_result
+    MOV [A1],R0
+cepl_editor_if_end_706:
+cepl_editor_if_end_705:
+cepl_editor_if_end_703:
+    LEA A0,cepl_editor_str_47
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_editor_abi_after_707
+    JMP A1
+cepl_editor_abi_after_707:
+    MOV R1,#10
+    LEA A0,cepl_editor_data_ti_edit_count
+    MOV R0,[A0]
+    MOV A1,#ABI_PRINT16
+    LEA A2,cepl_editor_abi_after_708
+    JMP A1
+cepl_editor_abi_after_708:
+    MOV R0,#0x000A
+    MOV A1,#ABI_PUTC
+    LEA A2,cepl_editor_abi_after_709
+    JMP A1
+cepl_editor_abi_after_709:
+    LEA A0,cepl_editor_data_resource_id
+    MOV R0,[A0]
+    MOV R1,[A0+2]
+    MOV R2,#0
+    MOV R3,#0
+    SUB R0,R2
+    SUB R1,R3
+    NAND R0,R0
+    NAND R1,R1
+    NAND R0,R1
+    JZ R0,cepl_editor_u32_eq_zero_711
+    MOV R0,#1
+    JMP cepl_editor_u32_eq_done_712
+cepl_editor_u32_eq_zero_711:
+    MOV R0,#0
+cepl_editor_u32_eq_done_712:
+    JZ R0,cepl_editor_if_end_710
+    LEA A0,cepl_editor_str_48
+    MOV A1,#ABI_WRITE
+    LEA A2,cepl_editor_abi_after_713
+    JMP A1
+cepl_editor_abi_after_713:
     MOV R1,#10
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
     MOV A1,#ABI_PRINT32
-    LEA A2,cepl_editor_abi_after_682
+    LEA A2,cepl_editor_abi_after_714
     JMP A1
-cepl_editor_abi_after_682:
+cepl_editor_abi_after_714:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_683
+    LEA A2,cepl_editor_abi_after_715
     JMP A1
-cepl_editor_abi_after_683:
-cepl_editor_if_end_678:
-    LEA A0,cepl_editor_str_43
+cepl_editor_abi_after_715:
+cepl_editor_if_end_710:
+    LEA A0,cepl_editor_str_49
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_684
+    LEA A2,cepl_editor_abi_after_716
     JMP A1
-cepl_editor_abi_after_684:
-cepl_editor_if_end_668:
-cepl_editor_if_end_663:
-cepl_editor_fn_edit_return_36:
+cepl_editor_abi_after_716:
+cepl_editor_if_end_700:
+cepl_editor_if_end_695:
+cepl_editor_fn_edit_return_38:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -18643,7 +19056,7 @@ cepl_editor_fn_browse:
     MOV A1,A3
     ADD A1,#4
     MOV [A1],A0
-    LEA A0,cepl_editor_str_44
+    LEA A0,cepl_editor_str_50
     MOV A1,A3
     ADD A1,#4
     MOV [A1],A0
@@ -18656,14 +19069,14 @@ cepl_editor_fn_browse:
     CALL A2,cepl_editor_fn_get_profile
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_685
-    LEA A0,cepl_editor_str_45
+    JZ R0,cepl_editor_if_end_717
+    LEA A0,cepl_editor_str_51
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_686
+    LEA A2,cepl_editor_abi_after_718
     JMP A1
-cepl_editor_abi_after_686:
-    JMP cepl_editor_fn_browse_return_37
-cepl_editor_if_end_685:
+cepl_editor_abi_after_718:
+    JMP cepl_editor_fn_browse_return_39
+cepl_editor_if_end_717:
     MOV R0,#1
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
@@ -18708,14 +19121,14 @@ cepl_editor_if_end_685:
     ADD A3,#4
     LEA A1,cepl_editor_data_pick_status
     MOV [A1],R0
-cepl_editor_while_begin_687:
+cepl_editor_while_begin_719:
     LEA A0,cepl_editor_data_pick_status
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_689
-    JMP cepl_editor_while_end_688
-cepl_editor_eq_true_689:
+    JZ R0,cepl_editor_eq_true_721
+    JMP cepl_editor_while_end_720
+cepl_editor_eq_true_721:
     LEA A0,cepl_editor_data_picked_id
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -18726,18 +19139,18 @@ cepl_editor_eq_true_689:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_691
+    JZ R0,cepl_editor_u32_eq_zero_723
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_692
-cepl_editor_u32_eq_zero_691:
+    JMP cepl_editor_u32_eq_done_724
+cepl_editor_u32_eq_zero_723:
     MOV R0,#1
-cepl_editor_u32_eq_done_692:
-    JZ R0,cepl_editor_if_end_690
+cepl_editor_u32_eq_done_724:
+    JZ R0,cepl_editor_if_end_722
     MOV R0,#0
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
-    JMP cepl_editor_fn_browse_return_37
-cepl_editor_if_end_690:
+    JMP cepl_editor_fn_browse_return_39
+cepl_editor_if_end_722:
     LEA A1,cepl_editor_data_picked_id
     MOV A0,[A1]
     CALL A2,cepl_editor_fn_open_resource
@@ -18747,41 +19160,41 @@ cepl_editor_if_end_690:
     MOV R0,[A0]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_694
-    JMP cepl_editor_if_end_693
-cepl_editor_eq_true_694:
+    JZ R0,cepl_editor_eq_true_726
+    JMP cepl_editor_if_end_725
+cepl_editor_eq_true_726:
     MOV R0,#0
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
-    JMP cepl_editor_fn_browse_return_37
-cepl_editor_if_end_693:
+    JMP cepl_editor_fn_browse_return_39
+cepl_editor_if_end_725:
     LEA A0,cepl_editor_data_wcol
     MOV R0,[A0]
     MOV R1,#80
     LT R0,R1
-    JZ R0,cepl_editor_if_end_695
+    JZ R0,cepl_editor_if_end_727
     MOV R0,#0
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
-    JMP cepl_editor_fn_browse_return_37
-cepl_editor_if_end_695:
+    JMP cepl_editor_fn_browse_return_39
+cepl_editor_if_end_727:
     LEA A0,cepl_editor_data_wrow
     MOV R0,[A0]
     MOV R1,#30
     LT R0,R1
-    JZ R0,cepl_editor_if_end_696
+    JZ R0,cepl_editor_if_end_728
     MOV R0,#0
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
-    JMP cepl_editor_fn_browse_return_37
-cepl_editor_if_end_696:
+    JMP cepl_editor_fn_browse_return_39
+cepl_editor_if_end_728:
     LEA A0,cepl_editor_data_session_saved
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_699
-    JMP cepl_editor_if_else_697
-cepl_editor_eq_true_699:
+    JZ R0,cepl_editor_eq_true_731
+    JMP cepl_editor_if_else_729
+cepl_editor_eq_true_731:
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
     ; SDK expansion: RESOURCESELECT REFRESH U32 -> U32
@@ -18798,8 +19211,8 @@ cepl_editor_eq_true_699:
     ADD A3,#8
     LEA A1,cepl_editor_data_picked_id
     MOV [A1],A0
-    JMP cepl_editor_if_end_698
-cepl_editor_if_else_697:
+    JMP cepl_editor_if_end_730
+cepl_editor_if_else_729:
     ; SDK expansion: RESOURCESELECT RESUME  -> U32
     ADD A3,#-4
     MOV [A3],A2
@@ -18808,7 +19221,7 @@ cepl_editor_if_else_697:
     ADD A3,#4
     LEA A1,cepl_editor_data_picked_id
     MOV [A1],A0
-cepl_editor_if_end_698:
+cepl_editor_if_end_730:
     ; SDK expansion: RESOURCESELECT LAST_STATUS  -> U16
     ADD A3,#-4
     MOV [A3],A2
@@ -18817,8 +19230,8 @@ cepl_editor_if_end_698:
     ADD A3,#4
     LEA A1,cepl_editor_data_pick_status
     MOV [A1],R0
-    JMP cepl_editor_while_begin_687
-cepl_editor_while_end_688:
+    JMP cepl_editor_while_begin_719
+cepl_editor_while_end_720:
     MOV R0,#0
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
@@ -18826,29 +19239,29 @@ cepl_editor_while_end_688:
     MOV R0,[A0]
     MOV R1,#4
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_701
-    JMP cepl_editor_if_end_700
-cepl_editor_eq_true_701:
-    LEA A0,cepl_editor_str_46
+    JZ R0,cepl_editor_eq_true_733
+    JMP cepl_editor_if_end_732
+cepl_editor_eq_true_733:
+    LEA A0,cepl_editor_str_52
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_702
+    LEA A2,cepl_editor_abi_after_734
     JMP A1
-cepl_editor_abi_after_702:
-cepl_editor_if_end_700:
+cepl_editor_abi_after_734:
+cepl_editor_if_end_732:
     LEA A0,cepl_editor_data_pick_status
     MOV R0,[A0]
     MOV R1,#3
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_704
-    JMP cepl_editor_if_end_703
-cepl_editor_eq_true_704:
-    LEA A0,cepl_editor_str_47
+    JZ R0,cepl_editor_eq_true_736
+    JMP cepl_editor_if_end_735
+cepl_editor_eq_true_736:
+    LEA A0,cepl_editor_str_53
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_705
+    LEA A2,cepl_editor_abi_after_737
     JMP A1
-cepl_editor_abi_after_705:
-cepl_editor_if_end_703:
-cepl_editor_fn_browse_return_37:
+cepl_editor_abi_after_737:
+cepl_editor_if_end_735:
+cepl_editor_fn_browse_return_39:
     MOV A2,[A3]
     ADD A3,#8
     RET A2
@@ -18872,16 +19285,16 @@ cepl_editor_fn_new_typed:
     ADD A1,#4
     MOV A1,[A1]
     MOV R3,#129
-    JZ R3,cepl_editor_text_copy_trunc_709
-cepl_editor_text_copy_706:
+    JZ R3,cepl_editor_text_copy_trunc_741
+cepl_editor_text_copy_738:
     MOV R2,R3
     ADD R2,#-1
-    JZ R2,cepl_editor_text_copy_last_707
+    JZ R2,cepl_editor_text_copy_last_739
     MOV R0,[A1]
     MOV R2,#0x00FF
     NAND R0,R2
     NAND R0,R0
-    JZ R0,cepl_editor_text_copy_fit_708
+    JZ R0,cepl_editor_text_copy_fit_740
     MOV R1,[A0]
     MOV R2,#0xFF00
     NAND R1,R2
@@ -18894,15 +19307,15 @@ cepl_editor_text_copy_706:
     ADD A0,#1
     ADD A1,#1
     ADD R3,#-1
-    JMP cepl_editor_text_copy_706
-cepl_editor_text_copy_last_707:
+    JMP cepl_editor_text_copy_738
+cepl_editor_text_copy_last_739:
     MOV R0,[A1]
     MOV R2,#0x00FF
     NAND R0,R2
     NAND R0,R0
-    JZ R0,cepl_editor_text_copy_fit_708
-    JMP cepl_editor_text_copy_trunc_709
-cepl_editor_text_copy_fit_708:
+    JZ R0,cepl_editor_text_copy_fit_740
+    JMP cepl_editor_text_copy_trunc_741
+cepl_editor_text_copy_fit_740:
     MOV R0,#0
     MOV R1,[A0]
     MOV R2,#0xFF00
@@ -18914,8 +19327,8 @@ cepl_editor_text_copy_fit_708:
     MOV [A0],R1
     NAND R0,R0
     MOV R0,#0
-    JMP cepl_editor_text_copy_done_710
-cepl_editor_text_copy_trunc_709:
+    JMP cepl_editor_text_copy_done_742
+cepl_editor_text_copy_trunc_741:
     MOV R0,#0
     MOV R1,[A0]
     MOV R2,#0xFF00
@@ -18927,16 +19340,16 @@ cepl_editor_text_copy_trunc_709:
     MOV [A0],R1
     NAND R0,R0
     MOV R0,#1
-cepl_editor_text_copy_done_710:
+cepl_editor_text_copy_done_742:
     LEA A1,cepl_editor_data_statusv
     MOV [A1],R0
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_711
+    JZ R0,cepl_editor_if_end_743
     LEA A0,cepl_editor_data_session_result
     MOV R0,[A0]
-    JMP cepl_editor_fn_new_typed_return_38
-cepl_editor_if_end_711:
+    JMP cepl_editor_fn_new_typed_return_40
+cepl_editor_if_end_743:
     CALL A2,cepl_editor_fn_valid_type
     LEA A1,cepl_editor_data_ok
     MOV [A1],R0
@@ -18944,31 +19357,31 @@ cepl_editor_if_end_711:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_if_end_712
-    LEA A0,cepl_editor_str_29
+    JZ R0,cepl_editor_if_end_744
+    LEA A0,cepl_editor_str_35
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_713
+    LEA A2,cepl_editor_abi_after_745
     JMP A1
-cepl_editor_abi_after_713:
+cepl_editor_abi_after_745:
     LEA A0,cepl_editor_data_session_result
     MOV R0,[A0]
-    JMP cepl_editor_fn_new_typed_return_38
-cepl_editor_if_end_712:
+    JMP cepl_editor_fn_new_typed_return_40
+cepl_editor_if_end_744:
     CALL A2,cepl_editor_fn_edit
     LEA A0,cepl_editor_data_session_result
     MOV R0,[A0]
-cepl_editor_fn_new_typed_return_38:
+cepl_editor_fn_new_typed_return_40:
     MOV A2,[A3]
     ADD A3,#8
     RET A2
 cepl_editor_fn_new_resource:
     ADD A3,#-4
     MOV [A3],A2
-    LEA A0,cepl_editor_str_26
+    LEA A0,cepl_editor_str_32
     CALL A2,cepl_editor_fn_new_typed
     LEA A1,cepl_editor_data_pick_status
     MOV [A1],R0
-cepl_editor_fn_new_resource_return_39:
+cepl_editor_fn_new_resource_return_41:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -18981,14 +19394,14 @@ cepl_editor_fn_open_id:
     CALL A2,cepl_editor_fn_get_profile
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_714
-    LEA A0,cepl_editor_str_45
+    JZ R0,cepl_editor_if_end_746
+    LEA A0,cepl_editor_str_51
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_715
+    LEA A2,cepl_editor_abi_after_747
     JMP A1
-cepl_editor_abi_after_715:
-    JMP cepl_editor_fn_open_id_return_40
-cepl_editor_if_end_714:
+cepl_editor_abi_after_747:
+    JMP cepl_editor_fn_open_id_return_42
+cepl_editor_if_end_746:
     LEA A0,cepl_editor_data_wcol
     MOV R0,[A0]
     MOV R1,#80
@@ -18996,7 +19409,7 @@ cepl_editor_if_end_714:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_716
+    JZ R0,cepl_editor_if_end_748
     LEA A0,cepl_editor_data_wrow
     MOV R0,[A0]
     MOV R1,#30
@@ -19004,7 +19417,7 @@ cepl_editor_if_end_714:
     MOV R1,#1
     SUB R1,R0
     MOV R0,R1
-    JZ R0,cepl_editor_if_end_717
+    JZ R0,cepl_editor_if_end_749
     LEA A0,cepl_editor_data_wcol
     MOV R0,[A0]
     LEA A0,cepl_editor_data_wrow
@@ -19041,9 +19454,9 @@ cepl_editor_if_end_714:
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_719
-    JMP cepl_editor_if_end_718
-cepl_editor_eq_true_719:
+    JZ R0,cepl_editor_eq_true_751
+    JMP cepl_editor_if_end_750
+cepl_editor_eq_true_751:
     MOV R0,#1
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
@@ -19055,42 +19468,42 @@ cepl_editor_eq_true_719:
     MOV R0,#0
     LEA A1,cepl_editor_data_host_ready
     MOV [A1],R0
-cepl_editor_if_end_718:
-    JMP cepl_editor_fn_open_id_return_40
-cepl_editor_if_end_717:
-cepl_editor_if_end_716:
-    LEA A0,cepl_editor_str_48
+cepl_editor_if_end_750:
+    JMP cepl_editor_fn_open_id_return_42
+cepl_editor_if_end_749:
+cepl_editor_if_end_748:
+    LEA A0,cepl_editor_str_54
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_720
+    LEA A2,cepl_editor_abi_after_752
     JMP A1
-cepl_editor_abi_after_720:
+cepl_editor_abi_after_752:
     ADD A3,#-8
     MOV R0,#0
     MOV [A3],R0
     MOV [A3+4],R0
-cepl_editor_read_loop_721:
+cepl_editor_read_loop_753:
     MOV A1,#ABI_GETC
-    LEA A2,cepl_editor_abi_after_727
+    LEA A2,cepl_editor_abi_after_759
     JMP A1
-cepl_editor_abi_after_727:
-    JZ R2,cepl_editor_read_loop_721_iook
-    JMP cepl_editor_read_ioerr_722
-cepl_editor_read_loop_721_iook:
+cepl_editor_abi_after_759:
+    JZ R2,cepl_editor_read_loop_753_iook
+    JMP cepl_editor_read_ioerr_754
+cepl_editor_read_loop_753_iook:
     MOV R1,#0x00FF
     NAND R0,R1
     NAND R0,R0
     MOV R1,R0
     ADD R1,#-10
-    JZ R1,cepl_editor_read_lineend_723
+    JZ R1,cepl_editor_read_lineend_755
     MOV R1,R0
     ADD R1,#-8
-    JZ R1,cepl_editor_read_backspace_724
+    JZ R1,cepl_editor_read_backspace_756
     MOV R1,R0
     ADD R1,#-127
-    JZ R1,cepl_editor_read_backspace_724
+    JZ R1,cepl_editor_read_backspace_756
     MOV R1,[A3]
     ADD R1,#-11
-    JZ R1,cepl_editor_read_full_725
+    JZ R1,cepl_editor_read_full_757
     LEA A0,cepl_editor_array_idbuf
     MOV R1,[A3]
     ADD A0,R1
@@ -19107,46 +19520,46 @@ cepl_editor_read_loop_721_iook:
     ADD R1,#1
     MOV [A3],R1
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_728
+    LEA A2,cepl_editor_abi_after_760
     JMP A1
-cepl_editor_abi_after_728:
-    JMP cepl_editor_read_loop_721
-cepl_editor_read_backspace_724:
+cepl_editor_abi_after_760:
+    JMP cepl_editor_read_loop_753
+cepl_editor_read_backspace_756:
     MOV R1,[A3]
-    JZ R1,cepl_editor_read_loop_721
+    JZ R1,cepl_editor_read_loop_753
     ADD R1,#-1
     MOV [A3],R1
     MOV R0,#0x0008
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_729
+    LEA A2,cepl_editor_abi_after_761
     JMP A1
-cepl_editor_abi_after_729:
+cepl_editor_abi_after_761:
     MOV R0,#0x0020
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_730
+    LEA A2,cepl_editor_abi_after_762
     JMP A1
-cepl_editor_abi_after_730:
+cepl_editor_abi_after_762:
     MOV R0,#0x0008
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_731
+    LEA A2,cepl_editor_abi_after_763
     JMP A1
-cepl_editor_abi_after_731:
-    JMP cepl_editor_read_loop_721
-cepl_editor_read_full_725:
+cepl_editor_abi_after_763:
+    JMP cepl_editor_read_loop_753
+cepl_editor_read_full_757:
     MOV R1,#1
     MOV [A3+4],R1
-    JMP cepl_editor_read_loop_721
-cepl_editor_read_ioerr_722:
+    JMP cepl_editor_read_loop_753
+cepl_editor_read_ioerr_754:
     MOV R1,#2
     MOV [A3+4],R1
-    JMP cepl_editor_read_finish_726
-cepl_editor_read_lineend_723:
+    JMP cepl_editor_read_finish_758
+cepl_editor_read_lineend_755:
     MOV R0,#0x000A
     MOV A1,#ABI_PUTC
-    LEA A2,cepl_editor_abi_after_732
+    LEA A2,cepl_editor_abi_after_764
     JMP A1
-cepl_editor_abi_after_732:
-cepl_editor_read_finish_726:
+cepl_editor_abi_after_764:
+cepl_editor_read_finish_758:
     LEA A0,cepl_editor_array_idbuf
     MOV R1,[A3]
     ADD A0,R1
@@ -19166,14 +19579,14 @@ cepl_editor_read_finish_726:
     ADD A3,#8
     LEA A0,cepl_editor_data_statusv
     MOV R0,[A0]
-    JZ R0,cepl_editor_if_end_733
-    LEA A0,cepl_editor_str_49
+    JZ R0,cepl_editor_if_end_765
+    LEA A0,cepl_editor_str_55
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_734
+    LEA A2,cepl_editor_abi_after_766
     JMP A1
-cepl_editor_abi_after_734:
-    JMP cepl_editor_fn_open_id_return_40
-cepl_editor_if_end_733:
+cepl_editor_abi_after_766:
+    JMP cepl_editor_fn_open_id_return_42
+cepl_editor_if_end_765:
     MOV A0,#0
     LEA A1,cepl_editor_data_id_acc
     MOV [A1],A0
@@ -19186,14 +19599,14 @@ cepl_editor_if_end_733:
     MOV R0,#1
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-cepl_editor_while_begin_735:
+cepl_editor_while_begin_767:
     LEA A0,cepl_editor_data_active
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_737
-    JMP cepl_editor_while_end_736
-cepl_editor_eq_true_737:
+    JZ R0,cepl_editor_eq_true_769
+    JMP cepl_editor_while_end_768
+cepl_editor_eq_true_769:
     LEA A0,cepl_editor_array_idbuf
     LEA A1,cepl_editor_data_id_index
     MOV R1,[A1]
@@ -19206,40 +19619,40 @@ cepl_editor_eq_true_737:
     MOV [A1],R0
     LEA A0,cepl_editor_data_id_char
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_740
-    JMP cepl_editor_if_else_738
-cepl_editor_eq_zero_true_740:
+    JZ R0,cepl_editor_eq_zero_true_772
+    JMP cepl_editor_if_else_770
+cepl_editor_eq_zero_true_772:
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-    JMP cepl_editor_if_end_739
-cepl_editor_if_else_738:
+    JMP cepl_editor_if_end_771
+cepl_editor_if_else_770:
     LEA A0,cepl_editor_data_id_char
     MOV R0,[A0]
     MOV R1,#48
     LT R0,R1
-    JZ R0,cepl_editor_if_else_741
+    JZ R0,cepl_editor_if_else_773
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-    JMP cepl_editor_if_end_742
-cepl_editor_if_else_741:
+    JMP cepl_editor_if_end_774
+cepl_editor_if_else_773:
     MOV R0,#57
     LEA A1,cepl_editor_data_id_char
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_if_else_743
+    JZ R0,cepl_editor_if_else_775
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-    JMP cepl_editor_if_end_744
-cepl_editor_if_else_743:
+    JMP cepl_editor_if_end_776
+cepl_editor_if_else_775:
     LEA A0,cepl_editor_data_id_char
     MOV R0,[A0]
     LEA A1,cepl_editor_data_id_digit
@@ -19255,25 +19668,25 @@ cepl_editor_if_else_743:
     MOV R3,[A1+2]
     MOV R2,R1
     SUB R2,R3
-    JZ R2,cepl_editor_u32_lt_heq_747
+    JZ R2,cepl_editor_u32_lt_heq_779
     LT R1,R3
     MOV R0,R1
-    JMP cepl_editor_u32_lt_done_748
-cepl_editor_u32_lt_heq_747:
+    JMP cepl_editor_u32_lt_done_780
+cepl_editor_u32_lt_heq_779:
     LEA A1,cepl_editor_data_id_acc
     MOV R2,[A1]
     MOV R3,[A1+2]
     LT R0,R2
-cepl_editor_u32_lt_done_748:
-    JZ R0,cepl_editor_if_else_745
+cepl_editor_u32_lt_done_780:
+    JZ R0,cepl_editor_if_else_777
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-    JMP cepl_editor_if_end_746
-cepl_editor_if_else_745:
+    JMP cepl_editor_if_end_778
+cepl_editor_if_else_777:
     LEA A0,cepl_editor_data_id_acc
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -19284,33 +19697,33 @@ cepl_editor_if_else_745:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_750
+    JZ R0,cepl_editor_u32_eq_zero_782
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_751
-cepl_editor_u32_eq_zero_750:
+    JMP cepl_editor_u32_eq_done_783
+cepl_editor_u32_eq_zero_782:
     MOV R0,#1
-cepl_editor_u32_eq_done_751:
-    JZ R0,cepl_editor_if_end_749
+cepl_editor_u32_eq_done_783:
+    JZ R0,cepl_editor_if_end_781
     MOV R0,#5
     LEA A1,cepl_editor_data_id_digit
     MOV R1,[A1]
     LT R0,R1
-    JZ R0,cepl_editor_if_end_752
+    JZ R0,cepl_editor_if_end_784
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-cepl_editor_if_end_752:
-cepl_editor_if_end_749:
+cepl_editor_if_end_784:
+cepl_editor_if_end_781:
     LEA A0,cepl_editor_data_id_ready
     MOV R0,[A0]
     MOV R1,#1
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_754
-    JMP cepl_editor_if_end_753
-cepl_editor_eq_true_754:
+    JZ R0,cepl_editor_eq_true_786
+    JMP cepl_editor_if_end_785
+cepl_editor_eq_true_786:
     LEA A1,cepl_editor_data_id_acc
     MOV A0,[A1]
     LEA A1,cepl_editor_data_id_copy
@@ -19394,15 +19807,15 @@ cepl_editor_eq_true_754:
     MOV R2,R1
     MOV R3,#0x8000
     LT R2,R3
-    JZ R2,cepl_editor_addr_u16_low_755
+    JZ R2,cepl_editor_addr_u16_low_787
     ADD A0,R1
-    JMP cepl_editor_addr_u16_done_756
-cepl_editor_addr_u16_low_755:
+    JMP cepl_editor_addr_u16_done_788
+cepl_editor_addr_u16_low_787:
     ADD R1,#-32768
     ADD A0,#16384
     ADD A0,#16384
     ADD A0,R1
-cepl_editor_addr_u16_done_756:
+cepl_editor_addr_u16_done_788:
     MOV [A1],A0
     LEA A0,cepl_editor_data_id_index
     MOV R0,[A0]
@@ -19412,32 +19825,32 @@ cepl_editor_addr_u16_done_756:
     MOV R0,[A0]
     MOV R1,#11
     SUB R0,R1
-    JZ R0,cepl_editor_eq_true_758
-    JMP cepl_editor_if_end_757
-cepl_editor_eq_true_758:
+    JZ R0,cepl_editor_eq_true_790
+    JMP cepl_editor_if_end_789
+cepl_editor_eq_true_790:
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
     MOV R0,#0
     LEA A1,cepl_editor_data_active
     MOV [A1],R0
-cepl_editor_if_end_757:
-cepl_editor_if_end_753:
-cepl_editor_if_end_746:
-cepl_editor_if_end_744:
-cepl_editor_if_end_742:
-cepl_editor_if_end_739:
-    JMP cepl_editor_while_begin_735
-cepl_editor_while_end_736:
+cepl_editor_if_end_789:
+cepl_editor_if_end_785:
+cepl_editor_if_end_778:
+cepl_editor_if_end_776:
+cepl_editor_if_end_774:
+cepl_editor_if_end_771:
+    JMP cepl_editor_while_begin_767
+cepl_editor_while_end_768:
     LEA A0,cepl_editor_data_id_index
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_760
-    JMP cepl_editor_if_end_759
-cepl_editor_eq_zero_true_760:
+    JZ R0,cepl_editor_eq_zero_true_792
+    JMP cepl_editor_if_end_791
+cepl_editor_eq_zero_true_792:
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
-cepl_editor_if_end_759:
+cepl_editor_if_end_791:
     LEA A0,cepl_editor_data_id_acc
     MOV R0,[A0]
     MOV R1,[A0+2]
@@ -19448,29 +19861,29 @@ cepl_editor_if_end_759:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_762
+    JZ R0,cepl_editor_u32_eq_zero_794
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_763
-cepl_editor_u32_eq_zero_762:
+    JMP cepl_editor_u32_eq_done_795
+cepl_editor_u32_eq_zero_794:
     MOV R0,#1
-cepl_editor_u32_eq_done_763:
-    JZ R0,cepl_editor_if_end_761
+cepl_editor_u32_eq_done_795:
+    JZ R0,cepl_editor_if_end_793
     MOV R0,#0
     LEA A1,cepl_editor_data_id_ready
     MOV [A1],R0
-cepl_editor_if_end_761:
+cepl_editor_if_end_793:
     LEA A0,cepl_editor_data_id_ready
     MOV R0,[A0]
-    JZ R0,cepl_editor_eq_zero_true_765
-    JMP cepl_editor_if_end_764
-cepl_editor_eq_zero_true_765:
-    LEA A0,cepl_editor_str_49
+    JZ R0,cepl_editor_eq_zero_true_797
+    JMP cepl_editor_if_end_796
+cepl_editor_eq_zero_true_797:
+    LEA A0,cepl_editor_str_55
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_766
+    LEA A2,cepl_editor_abi_after_798
     JMP A1
-cepl_editor_abi_after_766:
-    JMP cepl_editor_fn_open_id_return_40
-cepl_editor_if_end_764:
+cepl_editor_abi_after_798:
+    JMP cepl_editor_fn_open_id_return_42
+cepl_editor_if_end_796:
     LEA A1,cepl_editor_data_id_acc
     MOV A0,[A1]
     LEA A1,cepl_editor_data_resource_id
@@ -19482,7 +19895,7 @@ cepl_editor_if_end_764:
     MOV R0,#0
     LEA A1,cepl_editor_data_open_by_id
     MOV [A1],R0
-cepl_editor_fn_open_id_return_40:
+cepl_editor_fn_open_id_return_42:
     MOV A2,[A3]
     ADD A3,#4
     RET A2
@@ -19501,28 +19914,28 @@ cepl_editor_fn_open_resource:
     NAND R0,R0
     NAND R1,R1
     NAND R0,R1
-    JZ R0,cepl_editor_u32_eq_zero_768
+    JZ R0,cepl_editor_u32_eq_zero_800
     MOV R0,#0
-    JMP cepl_editor_u32_eq_done_769
-cepl_editor_u32_eq_zero_768:
+    JMP cepl_editor_u32_eq_done_801
+cepl_editor_u32_eq_zero_800:
     MOV R0,#1
-cepl_editor_u32_eq_done_769:
-    JZ R0,cepl_editor_if_end_767
+cepl_editor_u32_eq_done_801:
+    JZ R0,cepl_editor_if_end_799
     MOV A0,#0
     LEA A1,cepl_editor_data_resource_id
     MOV [A1],A0
     MOV R0,#4
     LEA A1,cepl_editor_data_session_result
     MOV [A1],R0
-    LEA A0,cepl_editor_str_49
+    LEA A0,cepl_editor_str_55
     MOV A1,#ABI_WRITE
-    LEA A2,cepl_editor_abi_after_770
+    LEA A2,cepl_editor_abi_after_802
     JMP A1
-cepl_editor_abi_after_770:
+cepl_editor_abi_after_802:
     LEA A0,cepl_editor_data_session_result
     MOV R0,[A0]
-    JMP cepl_editor_fn_open_resource_return_41
-cepl_editor_if_end_767:
+    JMP cepl_editor_fn_open_resource_return_43
+cepl_editor_if_end_799:
     MOV A1,A3
     ADD A1,#4
     MOV A0,[A1]
@@ -19537,19 +19950,19 @@ cepl_editor_if_end_767:
     MOV [A1],R0
     LEA A0,cepl_editor_data_session_result
     MOV R0,[A0]
-cepl_editor_fn_open_resource_return_41:
+cepl_editor_fn_open_resource_return_43:
     MOV A2,[A3]
     ADD A3,#8
     RET A2
 cepl_editor_fn_last_status:
     LEA A0,cepl_editor_data_session_result
     MOV R0,[A0]
-cepl_editor_fn_last_status_return_42:
+cepl_editor_fn_last_status_return_44:
     RET A2
 cepl_editor_fn_last_id:
     LEA A1,cepl_editor_data_resource_id
     MOV A0,[A1]
-cepl_editor_fn_last_id_return_43:
+cepl_editor_fn_last_id_return_45:
     RET A2
 ; ---- language string literals ----
 cepl_editor_str_0: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x54,0x45,0x58,0x54,0x49,0x4E,0x50,0x55,0x54,0x20,0x43,0x4C,0x4F,0x53,0x45,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x3B,0x20,0x72,0x65,0x62,0x6F,0x6F,0x74,0x20,0x62,0x65,0x66,0x6F,0x72,0x65,0x20,0x72,0x65,0x75,0x73,0x65,0x0A,0x00
@@ -19571,37 +19984,43 @@ cepl_editor_str_15: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x53,0x6F,0x75
 cepl_editor_str_16: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x69,0x6E,0x63,0x6F,0x6D,0x70,0x6C,0x65,0x74,0x65,0x20,0x55,0x54,0x46,0x2D,0x38,0x20,0x61,0x74,0x20,0x45,0x4F,0x46,0x0A,0x00
 cepl_editor_str_17: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x46,0x49,0x4C,0x45,0x20,0x48,0x41,0x4E,0x44,0x4C,0x45,0x20,0x50,0x45,0x4E,0x44,0x49,0x4E,0x47,0x20,0x28,0x72,0x65,0x63,0x6F,0x6E,0x6E,0x65,0x63,0x74,0x20,0x69,0x66,0x20,0x4C,0x49,0x4E,0x4B,0x20,0x6C,0x6F,0x73,0x74,0x29,0x0A,0x00
 cepl_editor_str_18: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x63,0x6C,0x6F,0x73,0x65,0x20,0x73,0x65,0x6E,0x64,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
-cepl_editor_str_19: .byte 0x43,0x65,0x50,0x72,0x55,0x67,0x6E,0x61,0x20,0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x30,0x2E,0x39,0x2E,0x30,0x20,0x52,0x43,0x31,0x00
-cepl_editor_str_20: .byte 0x20,0x20,0x2A,0x4D,0x4F,0x44,0x49,0x46,0x49,0x45,0x44,0x2A,0x00
-cepl_editor_str_21: .byte 0x55,0x4E,0x53,0x41,0x56,0x45,0x44,0x20,0x2D,0x20,0x50,0x72,0x65,0x73,0x73,0x20,0x45,0x53,0x43,0x20,0x61,0x67,0x61,0x69,0x6E,0x20,0x74,0x6F,0x20,0x65,0x78,0x69,0x74,0x00
-cepl_editor_str_22: .byte 0x53,0x41,0x56,0x45,0x44,0x20,0x7C,0x20,0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x20,0x7C,0x20,0x45,0x53,0x43,0x20,0x45,0x78,0x69,0x74,0x00
-cepl_editor_str_23: .byte 0x53,0x41,0x56,0x45,0x20,0x46,0x41,0x49,0x4C,0x45,0x44,0x20,0x7C,0x20,0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x00
-cepl_editor_str_24: .byte 0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x20,0x7C,0x20,0x45,0x53,0x43,0x20,0x45,0x78,0x69,0x74,0x00
-cepl_editor_str_25: .byte 0x20,0x00
-cepl_editor_str_26: .byte 0x74,0x65,0x78,0x74,0x2F,0x70,0x6C,0x61,0x69,0x6E,0x00
-cepl_editor_str_27: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x00
-cepl_editor_str_28: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x20,0x28,0x75,0x70,0x64,0x61,0x74,0x65,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x46,0x49,0x4C,0x45,0x29,0x0A,0x00
-cepl_editor_str_29: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x55,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x20,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x20,0x74,0x79,0x70,0x65,0x0A,0x00
-cepl_editor_str_30: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x3B,0x20,0x75,0x70,0x64,0x61,0x74,0x65,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x46,0x49,0x4C,0x45,0x0A,0x00
-cepl_editor_str_31: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x63,0x68,0x61,0x72,0x73,0x65,0x74,0x00
-cepl_editor_str_32: .byte 0x75,0x74,0x66,0x2D,0x38,0x00
-cepl_editor_str_33: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x55,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x20,0x63,0x68,0x61,0x72,0x73,0x65,0x74,0x3B,0x20,0x55,0x54,0x46,0x2D,0x38,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x64,0x0A,0x00
-cepl_editor_str_34: .byte 0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x2E,0x64,0x65,0x73,0x63,0x72,0x69,0x70,0x74,0x69,0x6F,0x6E,0x00
-cepl_editor_str_35: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x54,0x45,0x52,0x4D,0x49,0x4E,0x41,0x4C,0x20,0x51,0x55,0x45,0x52,0x59,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
-cepl_editor_str_36: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x73,0x20,0x34,0x30,0x20,0x63,0x6F,0x6C,0x75,0x6D,0x6E,0x73,0x0A,0x00
-cepl_editor_str_37: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x73,0x20,0x37,0x20,0x72,0x6F,0x77,0x73,0x0A,0x00
-cepl_editor_str_38: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x75,0x6E,0x72,0x65,0x73,0x6F,0x6C,0x76,0x65,0x64,0x20,0x46,0x49,0x4C,0x45,0x20,0x68,0x61,0x6E,0x64,0x6C,0x65,0x0A,0x00
-cepl_editor_str_39: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x45,0x52,0x52,0x4F,0x52,0x20,0x00
-cepl_editor_str_40: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x75,0x6E,0x72,0x65,0x73,0x6F,0x6C,0x76,0x65,0x64,0x20,0x46,0x49,0x4C,0x45,0x20,0x68,0x61,0x6E,0x64,0x6C,0x65,0x20,0x61,0x66,0x74,0x65,0x72,0x20,0x65,0x64,0x69,0x74,0x0A,0x00
-cepl_editor_str_41: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x54,0x45,0x58,0x54,0x49,0x4E,0x50,0x55,0x54,0x20,0x65,0x64,0x69,0x74,0x73,0x3D,0x00
-cepl_editor_str_42: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x20,0x00
-cepl_editor_str_43: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x43,0x6C,0x6F,0x73,0x65,0x64,0x0A,0x00
-cepl_editor_str_44: .byte 0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x74,0x65,0x78,0x74,0x2F,0x70,0x6C,0x61,0x69,0x6E,0x22,0x20,0x4F,0x52,0x20,0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x74,0x65,0x78,0x74,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x22,0x00
-cepl_editor_str_45: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x74,0x65,0x72,0x6D,0x69,0x6E,0x61,0x6C,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x0A,0x00
-cepl_editor_str_46: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x4E,0x6F,0x20,0x6D,0x61,0x74,0x63,0x68,0x69,0x6E,0x67,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x2E,0x20,0x55,0x73,0x65,0x20,0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x4E,0x45,0x57,0x0A,0x00
-cepl_editor_str_47: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x69,0x6F,0x6E,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
-cepl_editor_str_48: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x20,0x28,0x64,0x65,0x63,0x69,0x6D,0x61,0x6C,0x20,0x31,0x2E,0x2E,0x34,0x32,0x39,0x34,0x39,0x36,0x37,0x32,0x39,0x35,0x29,0x3A,0x0A,0x00
-cepl_editor_str_49: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x49,0x6E,0x76,0x61,0x6C,0x69,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x0A,0x00
+cepl_editor_str_19: .byte 0x2E,0x2E,0x2E,0x00
+cepl_editor_str_20: .byte 0x43,0x65,0x50,0x72,0x55,0x67,0x6E,0x61,0x20,0x45,0x44,0x49,0x54,0x4F,0x52,0x00
+cepl_editor_str_21: .byte 0x20,0x2A,0x00
+cepl_editor_str_22: .byte 0x20,0x20,0x2A,0x4D,0x4F,0x44,0x49,0x46,0x49,0x45,0x44,0x2A,0x00
+cepl_editor_str_23: .byte 0x20,0x20,0x4E,0x65,0x77,0x20,0x64,0x6F,0x63,0x75,0x6D,0x65,0x6E,0x74,0x00
+cepl_editor_str_24: .byte 0x20,0x20,0x49,0x44,0x20,0x00
+cepl_editor_str_25: .byte 0x20,0x20,0x00
+cepl_editor_str_26: .byte 0x55,0x4E,0x53,0x41,0x56,0x45,0x44,0x20,0x2D,0x20,0x50,0x72,0x65,0x73,0x73,0x20,0x45,0x53,0x43,0x20,0x61,0x67,0x61,0x69,0x6E,0x20,0x74,0x6F,0x20,0x65,0x78,0x69,0x74,0x00
+cepl_editor_str_27: .byte 0x53,0x41,0x56,0x45,0x44,0x20,0x7C,0x20,0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x20,0x7C,0x20,0x45,0x53,0x43,0x20,0x45,0x78,0x69,0x74,0x00
+cepl_editor_str_28: .byte 0x53,0x41,0x56,0x45,0x20,0x46,0x41,0x49,0x4C,0x45,0x44,0x20,0x7C,0x20,0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x00
+cepl_editor_str_29: .byte 0x55,0x4E,0x43,0x48,0x41,0x4E,0x47,0x45,0x44,0x20,0x7C,0x20,0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x20,0x7C,0x20,0x45,0x53,0x43,0x00
+cepl_editor_str_30: .byte 0x46,0x32,0x20,0x53,0x61,0x76,0x65,0x20,0x7C,0x20,0x46,0x33,0x20,0x53,0x61,0x76,0x65,0x20,0x41,0x73,0x20,0x7C,0x20,0x45,0x53,0x43,0x20,0x45,0x78,0x69,0x74,0x00
+cepl_editor_str_31: .byte 0x20,0x00
+cepl_editor_str_32: .byte 0x74,0x65,0x78,0x74,0x2F,0x70,0x6C,0x61,0x69,0x6E,0x00
+cepl_editor_str_33: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x00
+cepl_editor_str_34: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x72,0x65,0x71,0x75,0x65,0x73,0x74,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x20,0x28,0x75,0x70,0x64,0x61,0x74,0x65,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x46,0x49,0x4C,0x45,0x29,0x0A,0x00
+cepl_editor_str_35: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x55,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x20,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x20,0x74,0x79,0x70,0x65,0x0A,0x00
+cepl_editor_str_36: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x4D,0x65,0x74,0x61,0x64,0x61,0x74,0x61,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x3B,0x20,0x75,0x70,0x64,0x61,0x74,0x65,0x20,0x42,0x72,0x6F,0x77,0x73,0x65,0x72,0x20,0x46,0x49,0x4C,0x45,0x0A,0x00
+cepl_editor_str_37: .byte 0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x63,0x68,0x61,0x72,0x73,0x65,0x74,0x00
+cepl_editor_str_38: .byte 0x75,0x74,0x66,0x2D,0x38,0x00
+cepl_editor_str_39: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x55,0x6E,0x73,0x75,0x70,0x70,0x6F,0x72,0x74,0x65,0x64,0x20,0x63,0x68,0x61,0x72,0x73,0x65,0x74,0x3B,0x20,0x55,0x54,0x46,0x2D,0x38,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x64,0x0A,0x00
+cepl_editor_str_40: .byte 0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x2E,0x64,0x65,0x73,0x63,0x72,0x69,0x70,0x74,0x69,0x6F,0x6E,0x00
+cepl_editor_str_41: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x54,0x45,0x52,0x4D,0x49,0x4E,0x41,0x4C,0x20,0x51,0x55,0x45,0x52,0x59,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
+cepl_editor_str_42: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x73,0x20,0x34,0x30,0x20,0x63,0x6F,0x6C,0x75,0x6D,0x6E,0x73,0x0A,0x00
+cepl_editor_str_43: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x72,0x65,0x71,0x75,0x69,0x72,0x65,0x73,0x20,0x37,0x20,0x72,0x6F,0x77,0x73,0x0A,0x00
+cepl_editor_str_44: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x75,0x6E,0x72,0x65,0x73,0x6F,0x6C,0x76,0x65,0x64,0x20,0x46,0x49,0x4C,0x45,0x20,0x68,0x61,0x6E,0x64,0x6C,0x65,0x0A,0x00
+cepl_editor_str_45: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x45,0x52,0x52,0x4F,0x52,0x20,0x00
+cepl_editor_str_46: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x75,0x6E,0x72,0x65,0x73,0x6F,0x6C,0x76,0x65,0x64,0x20,0x46,0x49,0x4C,0x45,0x20,0x68,0x61,0x6E,0x64,0x6C,0x65,0x20,0x61,0x66,0x74,0x65,0x72,0x20,0x65,0x64,0x69,0x74,0x0A,0x00
+cepl_editor_str_47: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x54,0x45,0x58,0x54,0x49,0x4E,0x50,0x55,0x54,0x20,0x65,0x64,0x69,0x74,0x73,0x3D,0x00
+cepl_editor_str_48: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x20,0x00
+cepl_editor_str_49: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x43,0x6C,0x6F,0x73,0x65,0x64,0x0A,0x00
+cepl_editor_str_50: .byte 0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x74,0x65,0x78,0x74,0x2F,0x70,0x6C,0x61,0x69,0x6E,0x22,0x20,0x4F,0x52,0x20,0x6D,0x65,0x74,0x61,0x3A,0x22,0x63,0x6F,0x6E,0x74,0x65,0x6E,0x74,0x2E,0x74,0x79,0x70,0x65,0x22,0x3D,0x22,0x74,0x65,0x78,0x74,0x2F,0x78,0x2D,0x63,0x65,0x70,0x72,0x22,0x00
+cepl_editor_str_51: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x74,0x65,0x72,0x6D,0x69,0x6E,0x61,0x6C,0x20,0x75,0x6E,0x61,0x76,0x61,0x69,0x6C,0x61,0x62,0x6C,0x65,0x0A,0x00
+cepl_editor_str_52: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x4E,0x6F,0x20,0x6D,0x61,0x74,0x63,0x68,0x69,0x6E,0x67,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x73,0x2E,0x20,0x55,0x73,0x65,0x20,0x45,0x44,0x49,0x54,0x4F,0x52,0x20,0x4E,0x45,0x57,0x0A,0x00
+cepl_editor_str_53: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x73,0x65,0x6C,0x65,0x63,0x74,0x69,0x6F,0x6E,0x20,0x66,0x61,0x69,0x6C,0x65,0x64,0x0A,0x00
+cepl_editor_str_54: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x52,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x20,0x28,0x64,0x65,0x63,0x69,0x6D,0x61,0x6C,0x20,0x31,0x2E,0x2E,0x34,0x32,0x39,0x34,0x39,0x36,0x37,0x32,0x39,0x35,0x29,0x3A,0x0A,0x00
+cepl_editor_str_55: .byte 0x45,0x44,0x49,0x54,0x4F,0x52,0x3A,0x20,0x49,0x6E,0x76,0x61,0x6C,0x69,0x64,0x20,0x72,0x65,0x73,0x6F,0x75,0x72,0x63,0x65,0x20,0x49,0x44,0x0A,0x00
 ; ---- language scalar data ----
 cepl_editor_data_filename: .word 0,0
 cepl_editor_data_ep: .word 0

@@ -1,4 +1,8 @@
-# DEV 0.11.0 STABLE · CePrUgna Virtual
+# DEV 0.11.0 · CePrUgna Virtual
+
+Su `develop` DEV incorpora [EDITOR 0.10.0 RC1](../EDITOR/RELEASE_STATUS.md). Questa ricompilazione occupa 254.521 byte. SHA-256 `a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d`. Il codice di DEV e BUILD 0.4.0 rimangono invariati.
+
+## Versione STABLE inclusa nella 3.6.0
 
 Maurizio ha confermato nel browser le tre fasi di DEV, inclusi **Use resident** e **Run** della 0.11.0 RC1 (`2326cdf`). La versione consolidata è inclusa in [Unified 3.6.0 STABLE](../../COLLAUDO360.md). Il 28 dicembre 2026 Maurizio ha confermato il funzionamento della suite 3.6.0 RC1 nel browser e ne ha approvato la promozione. Vedi la [guida DEV](../../90_DOCUMENTATION/DEV.md).
 
@@ -10,7 +14,7 @@ Maurizio ha confermato nel browser le tre fasi di DEV, inclusi **Use resident** 
 - **F4** al rientro nel menu vuoto riprende la selezione e le opzioni precedenti. Sul terminale a righe usa **R**. DEV verifica con FILE tutti gli ID e i tipi prima di ripristinare lo stato. Il riavvio della VM o lo scaricamento di DEV termina la possibilità di ripresa. Dopo la conferma di `UNLOAD DEV` dal campo Shell, Development ricarica DEV alla prima apertura.
 - **Use resident** richiede alla Shell i comandi correnti. **Replace with #ID** chiede conferma, verifica tipo, dimensione e contenuto della risorsa e attende la conferma di UNLOAD e il prompt prima di ripetere LOAD. Dopo UNLOAD la copia residente può andare persa anche se il secondo caricamento fallisce. **Run** richiede un comando RUN senza argomenti e una scelta esplicita.
 
-## Modulo e costo
+## Modulo e costo nella 3.6.0 STABLE
 
 Il modulo autonomo, la copia in WEB e quella nel client coincidono. DEV.bin occupa 253.436 byte, 6 in meno della 0.11.0 RC1. SHA-256 `47d9ec70ee0f9f0f25c78bdab54ab666f9bbc8d36ac040272c092456388805a9`.
 

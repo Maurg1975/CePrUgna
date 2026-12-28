@@ -1,0 +1,1996 @@
+; CePrUgna EDITOR v0.10.0 RC1 - unified Editor backed by TEXTINPUT 0.4.0 STABLE.
+; All document mutations and logical cursor navigation use TEXTINPUT 0.4.0.
+; Editor and RESOURCESELECT own events in sequence only. FILE publishes immutable revisions with new IDs.
+; LF is internal newline; imported CRLF normalized. SDRAM pages, U32 offsets.
+ARRAY EVENTS BYTE 255 0
+ARRAY NAMEBUF BYTE 161 0
+ARRAY DOC_LOW U32 1 0
+ARRAY RBUF BYTE 192 0
+ARRAY TEXTBUF BYTE 255 0
+ARRAY OUTBUF BYTE 256 0
+VAR FILENAME STR 0
+
+VAR EP U16 0
+VAR OP U16 0
+VAR LEN U16 0
+VAR IO U16 0
+VAR ACCEPTED U16 0
+VAR OK U16 0
+VAR STATUSV U16 0
+VAR RESP U16 0
+VAR HANDLEV U16 0
+VAR RESOURCE_ID U32 0
+VAR FILESIZE U32 0
+VAR OFFSET32 U32 0
+VAR DOCLEN U32 0
+VAR POS U32 0
+VAR TOPLINE U32 0
+VAR LEFTCOL U32 0
+VAR CUR_LINE U32 0
+VAR CUR_COL U32 0
+VAR WCOL U16 0
+VAR WROW U16 0
+VAR BODY_ROWS U16 0
+VAR KEY U16 0
+VAR KIND U16 0
+VAR CHANGED U16 0
+VAR DIRTY U16 0
+VAR SAVE_NOTICE U16 0
+VAR EXIT_ARMED U16 0
+VAR STOP U16 0
+VAR FAILED U16 0
+VAR MORE U16 0
+VAR EOFV U16 0
+VAR ACTIVE U16 0
+VAR LP U32 0
+VAR ROW U16 0
+VAR TEXT_LEN U16 0
+VAR OUT_LEN U16 0
+VAR SHOW U16 0
+VAR VC U32 0
+VAR WIDTH U16 0
+VAR B BYTE 0
+VAR NEXT_BYTE BYTE 0
+VAR CURRENT U16 0
+VAR TEMP U16 0
+VAR TEMP2 U16 0
+VAR PTR U32 0
+VAR SOURCEPTR U32 0
+VAR REQUIRED U16 0
+; State of the last painted frame. Only redraw what actually changed.
+VAR OLD_LINE U32 0
+VAR OLD_TOP U32 0
+VAR OLD_LEFT U32 0
+VAR OLD_DIRTY U16 0
+VAR OLD_NOTICE U16 0
+VAR OLD_EXIT U16 0
+VAR PAINT_MODE U16 0
+VAR PAINT_START U32 0
+VAR PAINT_COL U32 0
+VAR PAINT_ERASE U16 0
+VAR DRAW_SKIP U32 0
+; Preserve desired column across consecutive Page Up / Page Down presses.
+VAR PAGE_GOAL_COL U32 0
+VAR PAGE_GOAL_VALID U16 0
+; Resource selection is delegated to RESOURCESELECT (source-level library linkage).
+; NAMEBUF retains the full resource name for the header and Save As.
+VAR OPEN_BY_ID U16 0
+VAR PICKED_ID U32 0
+VAR PICK_STATUS U16 0
+ARRAY IDBUF BYTE 12 0
+ARRAY MIMEBUF BYTE 129 0
+ARRAY DESC_BUF BYTE 129 0
+ARRAY SUB_BUF BYTE 249 0
+VAR DOC_TYPE STR 0
+VAR ID_INDEX U16 0
+VAR ID_DIGIT U16 0
+VAR ID_CHAR BYTE 0
+VAR ID_READY U16 0
+VAR ID_ACC U32 0
+VAR ID_COPY U32 0
+
+ ; Caller-owned pool bank; only TEXTINPUT owns document bytes.
+ARRAY POOL_IDS U16 4 0
+VAR POOL_N U16 0
+VAR POOL_ID U16 0
+VAR POOL_BLOCKS U16 0
+VAR POOL_TOTAL U16 0
+VAR TI_BOUND U16 0
+VAR TI_ACTIVE U16 0
+VAR TI_STATUS U16 0
+VAR DOC_OK U16 0
+VAR TI_EDIT_COUNT U16 0
+VAR TI_ATTEMPT U16 0
+ARRAY TI_NORMAL BYTE 1021 0
+ARRAY TI_LF BYTE 1 10
+ARRAY TI_SPACES BYTE 4 32
+ARRAY TI_VIEW BYTE 2 0
+VAR TI_NLEN U16 0
+; Streaming import: retain incomplete UTF-8 scalar and CR state across FILE reads.
+ARRAY IMPORT_BUF BYTE 16384 0
+VAR IMPORT_N U16 0
+VAR IMPORT_TAIL U16 0
+VAR IMPORT_CR U16 0
+; Read-only rendering cache and viewport anchor. No document storage here.
+ARRAY VIEW_BUF BYTE 512 0
+VAR VIEW_BASE U32 0
+VAR VIEW_END U32 0
+VAR ANCHOR_LINE U32 0
+VAR ANCHOR_POS U32 0
+VAR TMP32 U32 0
+VAR TMP32B U32 0
+
+DEFINE DOC_LOW16 U16 VALUE U32
+    VAR P U32 0
+    VAR R U16 0
+    STORE DOC_LOW 0 VALUE
+    SET P DOC_LOW
+    LOAD R P 0
+    RETURN R
+END
+
+DEFINE DOC_RELEASE
+    IF EQ TI_ACTIVE 1
+        TEXTINPUT CLOSE TI_STATUS 0
+        IF NE TI_STATUS 0
+            LINE "EDITOR: TEXTINPUT CLOSE failed; reboot before reuse"
+            SET FAILED 501
+            RETURN
+        END
+        SET TI_ACTIVE 0
+    END
+    IF EQ TI_BOUND 1
+        TEXTINPUT CONFIGURE TI_STATUS POOL_IDS 0
+        IF NE TI_STATUS 0
+            LINE "EDITOR: TEXTINPUT unbind failed"
+            SET FAILED 502
+            RETURN
+        END
+        SET TI_BOUND 0
+    END
+    WHILE LT 0 POOL_N
+        SET POOL_ID POOL_N
+        SUB POOL_ID 1
+        LOAD POOL_ID POOL_IDS POOL_ID
+        MEMORY POOL_DESTROY TI_STATUS POOL_ID
+        IF NE TI_STATUS 0
+            LINE "EDITOR: pool destroy failed; reboot before reuse"
+            SET FAILED 503
+            RETURN
+        END
+        SUB POOL_N 1
+    END
+    RETURN
+END
+
+DEFINE DOC_INIT
+    VAR TRY_N U16 0
+    VAR MORE_POOLS U16 1
+    SET DOC_OK 0
+    IF NE POOL_N 0
+        LINE "EDITOR: unresolved document pools"
+        RETURN
+    END
+    IF NE TI_ACTIVE 0
+        RETURN
+    END
+    IF NE TI_BOUND 0
+        RETURN
+    END
+    MEMORY INFO TI_STATUS
+    IF NE TI_STATUS 0
+        LINE "EDITOR: DMA1 MEMORY unavailable"
+        RETURN
+    END
+    SET POOL_TOTAL 0
+    SET TRY_N 64
+    WHILE EQ MORE_POOLS 1
+        MEMORY POOL_CREATE POOL_ID 16384 TRY_N
+        IF EQ POOL_ID 0xFFFF
+            ; Try smaller reservations, without changing other owners' pools.
+            IF EQ TRY_N 64
+                SET TRY_N 32
+            ELSE
+                IF EQ TRY_N 32
+                    SET TRY_N 16
+                ELSE
+                    IF EQ TRY_N 16
+                        SET TRY_N 8
+                    ELSE
+                        IF EQ TRY_N 8
+                            SET TRY_N 4
+                        ELSE
+                            IF EQ TRY_N 4
+                                SET TRY_N 2
+                            ELSE
+                                IF EQ TRY_N 2
+                                    SET TRY_N 1
+                                ELSE
+                                    SET TRY_N 0
+                                END
+                            END
+                        END
+                    END
+                END
+            END
+        ELSE
+            STORE POOL_IDS POOL_N POOL_ID
+            ADD POOL_N 1
+            ADD POOL_TOTAL TRY_N
+        END
+        IF EQ TRY_N 0
+            SET MORE_POOLS 0
+        END
+        IF EQ POOL_N 4
+            SET MORE_POOLS 0
+        END
+    END
+    IF EQ POOL_N 0
+        LINE "EDITOR: document pool unavailable"
+        RETURN
+    END
+    TEXTINPUT CONFIGURE TI_STATUS POOL_IDS POOL_N
+    IF NE TI_STATUS 0
+        CALL DOC_RELEASE
+        RETURN
+    END
+    SET TI_BOUND 1
+    TEXTINPUT OPEN TI_STATUS 0 4194304 0 1
+    IF NE TI_STATUS 0
+        CALL DOC_RELEASE
+        RETURN
+    END
+    SET TI_ACTIVE 1
+    SET TI_EDIT_COUNT 0
+    SET VIEW_END 0
+    SET ANCHOR_LINE 0
+    SET ANCHOR_POS 0
+    SET DOC_OK 1
+    RETURN
+END
+
+DEFINE DOC_GET BYTE INDEX U32
+    VAR N U16 0
+    VAR O U32 0
+    VAR R BYTE 0
+    IF LT INDEX DOCLEN
+        IF LT INDEX VIEW_BASE
+            SET VIEW_END 0
+        END
+        IF LT INDEX VIEW_END
+        ELSE
+            SET VIEW_BASE INDEX
+            ; Align backwards to 512-byte boundary for bidirectional scans.
+            SET O INDEX
+            AND O 511
+            SUB VIEW_BASE O
+            SET O DOCLEN
+            SUB O VIEW_BASE
+            SET N 512
+            IF LT O 512
+                CALL N DOC_LOW16 O
+            END
+            TEXTINPUT READ TI_STATUS 0 VIEW_BUF VIEW_BASE N
+            IF NE TI_STATUS 0
+                SET FAILED 504
+                SET STOP 1
+                RETURN 0
+            END
+            SET VIEW_END VIEW_BASE
+            ADD VIEW_END N
+        END
+        SET O INDEX
+        SUB O VIEW_BASE
+        CALL N DOC_LOW16 O
+        LOAD R VIEW_BUF N
+    END
+    RETURN R
+END
+
+DEFINE SYNC_DOC
+    TEXTINPUT LENGTH DOCLEN 0
+    TEXTINPUT CURSOR POS 0
+    RETURN
+END
+
+DEFINE EDIT_CHANGED START U32
+    SET VIEW_END 0
+    IF LT START ANCHOR_POS
+        SET ANCHOR_LINE 0
+        SET ANCHOR_POS 0
+    END
+    CALL SYNC_DOC
+    ADD TI_EDIT_COUNT 1
+    SET DIRTY 1
+    SET EXIT_ARMED 0
+    SET SAVE_NOTICE 0
+    RETURN
+END
+
+DEFINE TI_INSERT U16 SRC U32 COUNT U16
+    VAR OLD_POS U32 0
+    SET OLD_POS POS
+    TEXTINPUT INSERT TI_STATUS 0 SRC COUNT
+    IF NE TI_STATUS 0
+        LINE "EDITOR: text insertion rejected"
+        RETURN 0
+    END
+    CALL EDIT_CHANGED OLD_POS
+    RETURN 1
+END
+
+DEFINE TI_ERASE U16 OPID U16
+    IF EQ OPID 5
+        TEXTINPUT BACKSPACE TI_STATUS 0
+    ELSE
+        TEXTINPUT DELETE TI_STATUS 0
+    END
+    IF NE TI_STATUS 0
+        RETURN 0
+    END
+    TEXTINPUT CURSOR POS 0
+    CALL EDIT_CHANGED POS
+    RETURN 1
+END
+
+DEFINE IMPORT_FLUSH
+    IF EQ IMPORT_N 0
+        RETURN
+    END
+    TEXTINPUT INSERT TI_STATUS 0 IMPORT_BUF IMPORT_N
+    IF NE TI_STATUS 0
+        LINE "EDITOR: invalid UTF-8 or document memory exhausted"
+        SET OK 0
+        RETURN
+    END
+    SET IMPORT_N 0
+    CALL SYNC_DOC
+    RETURN
+END
+
+DEFINE IMPORT_BYTE C BYTE
+    ; Suppress LF immediately after CR; CR becomes LF even at EOF.
+    IF EQ IMPORT_CR 1
+        SET IMPORT_CR 0
+        IF EQ C 10
+            RETURN
+        END
+    END
+    IF EQ C 13
+        SET C 10
+        SET IMPORT_CR 1
+    END
+    STORE IMPORT_BUF IMPORT_N C
+    ADD IMPORT_N 1
+    IF NE IMPORT_TAIL 0
+        ; Library validates continuation range and scalar restrictions.
+        SUB IMPORT_TAIL 1
+    ELSE
+        IF LT 193 C
+            IF LT C 224
+                SET IMPORT_TAIL 1
+            ELSE
+                IF LT C 240
+                    SET IMPORT_TAIL 2
+                ELSE
+                    IF LT C 245
+                        SET IMPORT_TAIL 3
+                    END
+                END
+            END
+        END
+    END
+    IF EQ IMPORT_TAIL 0
+        IF LT 16379 IMPORT_N
+            CALL IMPORT_FLUSH
+        END
+    END
+    RETURN
+END
+
+
+VAR SESSION_RESULT U16 4
+VAR SESSION_SAVED U16 0
+VAR SESSION_SAVE_ERROR U16 0
+
+; EDITOR owns FILE events until RESOURCESAVE takes over.
+; OK means a properly delivered response (regardless of remote STATUS).
+DEFINE WAITFILE
+    SET OK 0
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        EVENT AWAIT EVENTS 255 EP OP LEN IO
+        IF NE IO 0
+            LINE "EDITOR: LINK ERROR"
+            RETURN
+        END
+        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+        IF EQ ACCEPTED 2
+            LINE "EDITOR: FILE RESPONSE MALFORMED"
+            RETURN
+        END
+        IF EQ ACCEPTED 1
+            SET ACTIVE 0
+        END
+        IF EQ EP 0
+            IF EQ OP 3
+                LINE "EDITOR: SYSTEM ERROR"
+                RETURN
+            END
+        END
+        ; Input arriving during a FILE operation is intentionally ignored.
+    END
+    FILE STATUS STATUSV
+    SET OK 1
+    RETURN
+END
+
+DEFINE REQUEST_OK
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    IF NE STATUSV 0
+        SET OK 0
+        CONSOLE WRITE "EDITOR: FILE STATUS "
+        CONSOLE PRINT STATUSV 10
+        CONSOLE NL
+    END
+    RETURN
+END
+
+; Resource ID is stable; names never become resource IDs.
+DEFINE LOAD_DOC
+    IF EQ OPEN_BY_ID 0
+        SET RESOURCE_ID 0
+    END
+    SET DOCLEN 0
+    SET POS 0
+    SET HANDLEV 0
+    IF EQ OPEN_BY_ID 1
+        ; Browse passes an existing stable resource ID. STAT validates it.
+        FILE STAT STATUSV RESOURCE_ID
+        IF NE STATUSV 0
+            LINE "EDITOR: STAT SEND ERROR"
+            SET OK 0
+            RETURN
+        END
+        CALL WAITFILE
+        IF NE OK 1
+            RETURN
+        END
+        IF NE STATUSV 0
+            LINE "EDITOR: Resource unavailable"
+            SET OK 0
+            RETURN
+        END
+        FILE SIZE FILESIZE
+    ELSE
+        ; NEW always starts an empty resource, even for an existing name.
+        SET FILESIZE 0
+        LINE "EDITOR: New document"
+        SET OK 1
+        RETURN
+    END
+    ; Check the existing resource before decoding any of its bytes.
+    CALL CHECK_METADATA
+    IF NE OK 1
+        RETURN
+    END
+    IF LT 4194304 FILESIZE
+        LINE "EDITOR: Source too large"
+        SET OK 0
+        RETURN
+    END
+    SET IMPORT_N 0
+    SET IMPORT_TAIL 0
+    SET IMPORT_CR 0
+    FILE OPENREAD STATUSV RESOURCE_ID
+    IF NE STATUSV 0
+        SET OK 0
+        RETURN
+    END
+    CALL REQUEST_OK
+    IF NE OK 1
+        RETURN
+    END
+    FILE HANDLE HANDLEV
+    IF EQ HANDLEV 0
+        SET OK 0
+        RETURN
+    END
+    SET OFFSET32 0
+    SET MORE 1
+    WHILE EQ MORE 1
+        SET TEMP 192
+        FILE READ STATUSV HANDLEV OFFSET32 TEMP
+        IF NE STATUSV 0
+            SET OK 0
+            RETURN
+        END
+        CALL REQUEST_OK
+        IF NE OK 1
+            RETURN
+        END
+        FILE DATA TEXT_LEN RBUF 192
+        IF EQ TEXT_LEN 0xFFFF
+            SET OK 0
+            RETURN
+        END
+        FILE EOF EOFV
+        IF EQ TEXT_LEN 0
+            IF NE EOFV 1
+                SET OK 0
+                RETURN
+            END
+            SET MORE 0
+        END
+        IF EQ EOFV 1
+            SET MORE 0
+        END
+        SET TEMP 0
+        WHILE LT TEMP TEXT_LEN
+            LOAD B RBUF TEMP
+            CALL IMPORT_BYTE B
+            IF NE OK 1
+                RETURN
+            END
+            ADD TEMP 1
+        END
+        ADD OFFSET32 TEXT_LEN
+    END
+    IF NE OFFSET32 FILESIZE
+        SET OK 0
+        RETURN
+    END
+    FILE CLOSE STATUSV HANDLEV
+    IF NE STATUSV 0
+        SET OK 0
+        RETURN
+    END
+    CALL REQUEST_OK
+    IF EQ OK 1
+        SET HANDLEV 0
+    END
+    IF NE OK 1
+        RETURN
+    END
+    IF NE IMPORT_TAIL 0
+        LINE "EDITOR: incomplete UTF-8 at EOF"
+        SET OK 0
+        RETURN
+    END
+    CALL IMPORT_FLUSH
+    IF NE OK 1
+        RETURN
+    END
+    TEXTINPUT HOME TI_STATUS 0
+    CALL SYNC_DOC
+    RETURN
+END
+
+
+
+
+; A FILE handle is per LINK session, NOT per module. Close explicitly.
+DEFINE CLEANUP
+    VAR INFLIGHT U16 0
+    VAR ST U16 0
+    IF EQ HANDLEV 0
+        RETURN
+    END
+    FILE INFLIGHT INFLIGHT
+    IF NE INFLIGHT 0
+        LINE "EDITOR: FILE HANDLE PENDING (reconnect if LINK lost)"
+        RETURN
+    END
+    FILE CLOSE ST HANDLEV
+    IF NE ST 0
+        LINE "EDITOR: close send failed"
+        RETURN
+    END
+    CALL REQUEST_OK
+    IF EQ OK 1
+        SET HANDLEV 0
+    END
+    RETURN
+END
+
+
+
+
+
+; Continuation bytes have high bits 10xxxxxx.
+DEFINE IS_CONT U16 VALUE U16
+    IF LT VALUE 128
+        RETURN 0
+    END
+    IF LT VALUE 192
+        RETURN 1
+    END
+    RETURN 0
+END
+
+
+
+
+
+
+
+
+
+; Page Up / Page Down: advance by one viewport minus one overlap line.
+; Retain the logical column through short lines and scroll only if the
+; visible portion actually needs to move (UPDATE_VIEW decides the repaint).
+; Page movement never modifies document bytes or DIRTY.
+DEFINE PAGE_MOVE FORWARD U16
+    VAR I U16 0
+    VAR STEP U16 0
+    VAR BEFORE U32 0
+    VAR AFTER U32 0
+    VAR DELTA U32 0
+    SET BEFORE CUR_LINE
+    SET STEP BODY_ROWS
+    SUB STEP 1
+    WHILE LT I STEP
+        IF EQ FORWARD 1
+            TEXTINPUT DOWN TI_STATUS 0
+        ELSE
+            TEXTINPUT UP TI_STATUS 0
+        END
+        ADD I 1
+    END
+    CALL SYNC_DOC
+    TEXTINPUT GET_LINE AFTER 0
+    IF EQ FORWARD 1
+        SET DELTA AFTER
+        SUB DELTA BEFORE
+        ADD TOPLINE DELTA
+    ELSE
+        SET DELTA BEFORE
+        SUB DELTA AFTER
+        IF LT TOPLINE DELTA
+            SET TOPLINE 0
+        ELSE
+            SUB TOPLINE DELTA
+        END
+    END
+    RETURN
+END
+
+DEFINE RECOMPUTE
+    CALL SYNC_DOC
+    TEXTINPUT GET_LINE CUR_LINE 0
+    TEXTINPUT GET_COLUMN CUR_COL 0
+    IF LT CUR_LINE TOPLINE
+        SET TOPLINE CUR_LINE
+    END
+    SET TMP32 TOPLINE
+    ADD TMP32 BODY_ROWS
+    IF LT CUR_LINE TMP32
+    ELSE
+        SET TOPLINE CUR_LINE
+        SUB TOPLINE BODY_ROWS
+        ADD TOPLINE 1
+    END
+    IF LT CUR_COL LEFTCOL
+        SET LEFTCOL CUR_COL
+    END
+    SET TMP32 LEFTCOL
+    ADD TMP32 WIDTH
+    IF LT CUR_COL TMP32
+    ELSE
+        SET LEFTCOL CUR_COL
+        SUB LEFTCOL WIDTH
+        ADD LEFTCOL 1
+    END
+    RETURN
+END
+
+; Drawing is bounded: never write the final physical terminal column,
+; because writing it triggers implicit newline/scroll in the current client.
+DEFINE FLUSH_OUT
+    IF EQ OUT_LEN 0
+        RETURN
+    END
+    TERMINAL UTF8 STATUSV OUTBUF OUT_LEN
+    IF NE STATUSV 0
+        SET FAILED STATUSV
+        SET STOP 1
+    END
+    SET OUT_LEN 0
+    RETURN
+END
+
+; LP is the input position of the current line; on return LP is the next line.
+DEFINE DRAW_LINE
+    VAR DONE U16 0
+    VAR C BYTE 0
+    VAR CONT U16 0
+    VAR CH_VISIBLE U16 0
+    SET OUT_LEN 0
+    SET VC 0
+    SET CH_VISIBLE 0
+    WHILE EQ DONE 0
+        IF EQ LP DOCLEN
+            SET DONE 1
+        ELSE
+            CALL C DOC_GET LP
+            ADD LP 1
+            IF EQ C 10
+                SET DONE 1
+            ELSE
+                CALL CONT IS_CONT C
+                IF EQ CONT 0
+                    SET CH_VISIBLE 0
+                    IF LT VC LEFTCOL
+                    ELSE
+                        IF LT VC DRAW_SKIP
+                        ELSE
+                            SET TMP32 LEFTCOL
+                            ADD TMP32 WIDTH
+                            IF LT VC TMP32
+                                SET CH_VISIBLE 1
+                            END
+                        END
+                    END
+                    ADD VC 1
+                    IF EQ C 9
+                        SET C 32
+                    END
+                END
+                IF EQ CH_VISIBLE 1
+                    ; Do not split a valid multibyte codepoint at 255 bytes.
+                    IF EQ CONT 0
+                        IF LT 248 OUT_LEN
+                            CALL FLUSH_OUT
+                        END
+                    END
+                    STORE OUTBUF OUT_LEN C
+                    ADD OUT_LEN 1
+                END
+            END
+        END
+    END
+    CALL FLUSH_OUT
+    RETURN
+END
+
+; No screen-wide erase in editing. Mode: 0 = cursor/status,
+; 1 = full current line, 2 = from PAINT_START to bottom,
+; 3 = only changed suffix from PAINT_COL; PAINT_ERASE erases one old glyph.
+DEFINE SNAPSHOT
+    SET OLD_LINE CUR_LINE
+    SET OLD_TOP TOPLINE
+    SET OLD_LEFT LEFTCOL
+    SET OLD_DIRTY DIRTY
+    SET OLD_NOTICE SAVE_NOTICE
+    SET OLD_EXIT EXIT_ARMED
+    SET PAINT_MODE 0
+    SET PAINT_START CUR_LINE
+    SET PAINT_COL CUR_COL
+    SET PAINT_ERASE 0
+    RETURN
+END
+
+; Clip only the display copy, at a UTF-8 scalar boundary. Reuse the row buffer.
+DEFINE PAINT_NAME ROOM U16
+    VAR I U16 0
+    VAR N U16 0
+    VAR CUT U16 0
+    VAR C BYTE 0
+    VAR CONT U16 0
+    TEXT LENGTH N NAMEBUF
+    WHILE LT I N
+        LOAD C NAMEBUF I
+        CALL CONT IS_CONT C
+        IF EQ CONT 0
+            IF EQ ROOM 0
+                TERMINAL UTF8 STATUSV OUTBUF CUT
+                TERMINAL TEXT STATUSV "..."
+                RETURN
+            END
+            IF EQ ROOM 3
+                SET CUT I
+            END
+            SUB ROOM 1
+            IF LT C 32
+                SET C 63
+            END
+            IF EQ C 127
+                SET C 63
+            END
+        END
+        STORE OUTBUF I C
+        ADD I 1
+    END
+    IF NE N 0
+        TERMINAL UTF8 STATUSV OUTBUF N
+    END
+    RETURN
+END
+
+; Header/footer are painted ONLY when their state changes.
+DEFINE PAINT_HEADER
+    VAR ROOM U16 0
+    TERMINAL CURSOR STATUSV 0 0
+    TERMINAL CLEARLINE STATUSV
+    TERMINAL CURSOR STATUSV 0 0
+    TERMINAL TEXT STATUSV "CePrUgna EDITOR"
+    ; Reserve the label, separators and up to ten decimal digits for a U32 ID.
+    SET ROOM WIDTH
+    SUB ROOM 32
+    IF EQ DIRTY 1
+        IF LT WCOL 56
+            TERMINAL TEXT STATUSV " *"
+            SUB ROOM 2
+        ELSE
+            TERMINAL TEXT STATUSV "  *MODIFIED*"
+            SUB ROOM 12
+        END
+    END
+    IF EQ RESOURCE_ID 0
+        TERMINAL TEXT STATUSV "  New document"
+    ELSE
+        TERMINAL TEXT STATUSV "  ID "
+        CONSOLE PRINT RESOURCE_ID 10
+        TERMINAL TEXT STATUSV "  "
+        CALL PAINT_NAME ROOM
+    END
+    RETURN
+END
+
+DEFINE PAINT_FOOTER
+    SET TEMP WROW
+    SUB TEMP 1
+    TERMINAL CURSOR STATUSV TEMP 0
+    TERMINAL CLEARLINE STATUSV
+    TERMINAL CURSOR STATUSV TEMP 0
+    IF EQ EXIT_ARMED 1
+        TERMINAL TEXT STATUSV "UNSAVED - Press ESC again to exit"
+    ELSE
+        IF EQ SAVE_NOTICE 1
+            TERMINAL TEXT STATUSV "SAVED | F2 Save | F3 Save As | ESC Exit"
+        ELSE
+            IF EQ SAVE_NOTICE 2
+                TERMINAL TEXT STATUSV "SAVE FAILED | F2 Save | F3 Save As"
+            ELSE
+                IF EQ SAVE_NOTICE 3
+                    TERMINAL TEXT STATUSV "UNCHANGED | F2 Save | F3 Save As | ESC"
+                ELSE
+                    TERMINAL TEXT STATUSV "F2 Save | F3 Save As | ESC Exit"
+                END
+            END
+        END
+    END
+    RETURN
+END
+
+; Resolve document line N to a byte offset, bounded by DOCLEN.
+DEFINE LINE_START U32 INDEX U32
+    VAR I U32 0
+    VAR L U32 0
+    VAR C BYTE 0
+    VAR SCAN U16 0
+    SET I ANCHOR_POS
+    SET L ANCHOR_LINE
+    WHILE LT L INDEX
+        IF EQ I DOCLEN
+            RETURN I
+        END
+        CALL C DOC_GET I
+        ADD I 1
+        IF EQ C 10
+            ADD L 1
+        END
+    END
+    WHILE LT INDEX L
+        IF EQ I 0
+            RETURN 0
+        END
+        SUB I 1
+        SET SCAN 1
+        WHILE EQ SCAN 1
+            IF EQ I 0
+                SET SCAN 0
+            ELSE
+                SUB I 1
+                CALL C DOC_GET I
+                IF EQ C 10
+                    ADD I 1
+                    SET SCAN 0
+                END
+            END
+        END
+        SUB L 1
+    END
+    RETURN I
+END
+
+; PAINT_START is a document line number, never a screen coordinate.
+; Mode 3 never emits CLEARLINE: print only the suffix beginning at PAINT_COL.
+; On deleting one codepoint, erase the orphaned final cell with one space
+; only when the new logical end is actually visible on screen.
+DEFINE PAINT_ROWS
+    IF LT PAINT_START TOPLINE
+        SET PAINT_START TOPLINE
+    END
+    CALL ANCHOR_POS LINE_START TOPLINE
+    SET ANCHOR_LINE TOPLINE
+    CALL LP LINE_START PAINT_START
+    SET TMP32 PAINT_START
+    SUB TMP32 TOPLINE
+    CALL ROW DOC_LOW16 TMP32
+    ADD ROW 1
+    SET TEMP WROW
+    SUB TEMP 1
+    WHILE LT ROW TEMP
+        SET DRAW_SKIP 0
+        IF EQ PAINT_MODE 3
+            SET DRAW_SKIP PAINT_COL
+            IF LT DRAW_SKIP LEFTCOL
+                SET DRAW_SKIP LEFTCOL
+            END
+            SET TMP32 DRAW_SKIP
+            SUB TMP32 LEFTCOL
+            CALL TEMP2 DOC_LOW16 TMP32
+            TERMINAL CURSOR STATUSV ROW TEMP2
+            CALL DRAW_LINE
+            IF EQ STOP 1
+                RETURN
+            END
+            IF EQ PAINT_ERASE 1
+                SET TMP32 LEFTCOL
+                ADD TMP32 WIDTH
+                IF LT VC TMP32
+                    TERMINAL TEXT STATUSV " "
+                END
+            END
+            RETURN
+        END
+        TERMINAL CURSOR STATUSV ROW 0
+        TERMINAL CLEARLINE STATUSV
+        TERMINAL CURSOR STATUSV ROW 0
+        CALL DRAW_LINE
+        IF EQ STOP 1
+            RETURN
+        END
+        IF EQ PAINT_MODE 1
+            RETURN
+        END
+        ADD ROW 1
+        SET TEMP WROW
+        SUB TEMP 1
+    END
+    RETURN
+END
+
+DEFINE PLACE_CURSOR
+    SET TMP32 CUR_LINE
+    SUB TMP32 TOPLINE
+    ADD TMP32 1
+    CALL TEMP DOC_LOW16 TMP32
+    SET TMP32 CUR_COL
+    SUB TMP32 LEFTCOL
+    CALL TEMP2 DOC_LOW16 TMP32
+    TERMINAL CURSOR STATUSV TEMP TEMP2
+    RETURN
+END
+
+DEFINE UPDATE_VIEW
+    IF EQ STOP 1
+        RETURN
+    END
+    CALL RECOMPUTE
+    ; A viewport shift invalidates all visible rows, but not the header or
+    ; footer. It must never trigger a terminal-wide CLEAR SCREEN.
+    IF NE OLD_TOP TOPLINE
+        SET PAINT_MODE 2
+        SET PAINT_START TOPLINE
+    END
+    IF NE OLD_LEFT LEFTCOL
+        SET PAINT_MODE 2
+        SET PAINT_START TOPLINE
+    END
+    ; Crossing the LF boundary on Backspace/Delete changes the line layout.
+    IF EQ PAINT_MODE 1
+        IF NE OLD_LINE CUR_LINE
+            SET PAINT_MODE 2
+            SET PAINT_START CUR_LINE
+            IF LT OLD_LINE CUR_LINE
+                SET PAINT_START OLD_LINE
+            END
+        END
+    END
+    ; Do not show a travelling cursor while painting other rows.
+    IF NE PAINT_MODE 0
+        TERMINAL VISIBLE STATUSV 0
+    ELSE
+        IF NE OLD_DIRTY DIRTY
+            TERMINAL VISIBLE STATUSV 0
+        ELSE
+            IF NE OLD_NOTICE SAVE_NOTICE
+                TERMINAL VISIBLE STATUSV 0
+            ELSE
+                IF NE OLD_EXIT EXIT_ARMED
+                    TERMINAL VISIBLE STATUSV 0
+                END
+            END
+        END
+    END
+    IF NE OLD_DIRTY DIRTY
+        CALL PAINT_HEADER
+    END
+    IF NE PAINT_MODE 0
+        CALL PAINT_ROWS
+        IF EQ STOP 1
+            RETURN
+        END
+    END
+    IF NE OLD_NOTICE SAVE_NOTICE
+        CALL PAINT_FOOTER
+    ELSE
+        IF NE OLD_EXIT EXIT_ARMED
+            CALL PAINT_FOOTER
+        END
+    END
+    CALL PLACE_CURSOR
+    TERMINAL VISIBLE STATUSV 1
+    RETURN
+END
+
+; Repaint on entry and after the shared RSAVE screen.
+DEFINE FIRST_DRAW
+    CALL RECOMPUTE
+    TERMINAL VISIBLE STATUSV 0
+    TERMINAL CLEAR STATUSV
+    IF NE STATUSV 0
+        SET STOP 1
+        RETURN
+    END
+    CALL PAINT_HEADER
+    SET PAINT_MODE 2
+    SET PAINT_START TOPLINE
+    CALL PAINT_ROWS
+    IF EQ STOP 1
+        RETURN
+    END
+    CALL PAINT_FOOTER
+    CALL PLACE_CURSOR
+    TERMINAL VISIBLE STATUSV 1
+    RETURN
+END
+
+DEFINE INSERT_TEXT
+    VAR I U16 0
+    VAR C BYTE 0
+    VAR N U16 0
+    VAR CTRL U16 0
+    INPUT DOWN CTRL 224
+    IF EQ CTRL 0
+        INPUT DOWN CTRL 228
+    END
+    IF NE CTRL 0
+        RETURN
+    END
+    INPUT TEXTLEN TEXT_LEN
+    IF EQ TEXT_LEN 0
+        RETURN
+    END
+    INPUT TEXTCOPY STATUSV TEXTBUF 255
+    IF NE STATUSV 0
+        RETURN
+    END
+    ; INPUT accepts all Unicode scalars, but TERMINAL rejects C1 controls.
+    ; Reject the whole fragment up front so an unsupported codepoint cannot
+    ; corrupt an otherwise editable document.
+    SET I 0
+    WHILE LT I TEXT_LEN
+        LOAD C TEXTBUF I
+        IF EQ C 194
+            SET TEMP I
+            ADD TEMP 1
+            IF LT TEMP TEXT_LEN
+                LOAD B TEXTBUF TEMP
+                IF LT B 160
+                    IF LT B 128
+                    ELSE
+                        RETURN
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    SET REQUIRED 0
+    SET I 0
+    WHILE LT I TEXT_LEN
+        LOAD C TEXTBUF I
+        IF EQ C 13
+            ADD REQUIRED 1
+        ELSE
+            IF EQ C 9
+                ADD REQUIRED 4
+            ELSE
+                IF LT C 32
+                    IF EQ C 10
+                        ADD REQUIRED 1
+                    END
+                ELSE
+                    IF NE C 127
+                        ADD REQUIRED 1
+                    END
+                END
+            END
+        END
+        ADD I 1
+    END
+    CALL SNAPSHOT
+    SET PAGE_GOAL_VALID 0
+    SET PAINT_MODE 3
+        ; Same normalization as stable INSERT_TEXT, but build one atomic
+        ; insertion packet (up to 255*4=1020 bytes) for TEXTINPUT.
+        SET TI_NLEN 0
+        SET I 0
+        WHILE LT I TEXT_LEN
+            LOAD C TEXTBUF I
+            IF EQ C 13
+                STORE TI_NORMAL TI_NLEN 10
+                ADD TI_NLEN 1
+                SET PAINT_MODE 2
+            ELSE
+                IF EQ C 9
+                    SET N 0
+                    WHILE LT N 4
+                        STORE TI_NORMAL TI_NLEN 32
+                        ADD TI_NLEN 1
+                        ADD N 1
+                    END
+                ELSE
+                    IF LT C 32
+                        IF EQ C 10
+                            STORE TI_NORMAL TI_NLEN 10
+                            ADD TI_NLEN 1
+                            SET PAINT_MODE 2
+                        END
+                    ELSE
+                        IF NE C 127
+                            STORE TI_NORMAL TI_NLEN C
+                            ADD TI_NLEN 1
+                        END
+                    END
+                END
+            END
+            ADD I 1
+        END
+        IF EQ TI_NLEN 0
+            RETURN
+        END
+        CALL TI_ATTEMPT TI_INSERT TI_NORMAL TI_NLEN
+        IF EQ TI_ATTEMPT 1
+            CALL UPDATE_VIEW
+        END
+        RETURN
+END
+
+; A simple text/* media type with no parameters. Charset is separate.
+DEFINE VALID_TYPE U16
+    VAR N U16 0
+    VAR I U16 5
+    VAR C BYTE 0
+    VAR VALID U16 0
+    TEXT LENGTH N MIMEBUF
+    IF LT N 6
+        RETURN 0
+    END
+    LOAD C MIMEBUF 0
+    IF NE C 116
+        RETURN 0
+    END
+    LOAD C MIMEBUF 1
+    IF NE C 101
+        RETURN 0
+    END
+    LOAD C MIMEBUF 2
+    IF NE C 120
+        RETURN 0
+    END
+    LOAD C MIMEBUF 3
+    IF NE C 116
+        RETURN 0
+    END
+    LOAD C MIMEBUF 4
+    IF NE C 47
+        RETURN 0
+    END
+    WHILE LT I N
+        LOAD C MIMEBUF I
+        SET VALID 0
+        IF LE 97 C
+            IF LE C 122
+                SET VALID 1
+            END
+        END
+        IF LE 48 C
+            IF LE C 57
+                SET VALID 1
+            END
+        END
+        IF EQ I 5
+            IF EQ VALID 0
+                RETURN 0
+            END
+        END
+        IF EQ C 46
+            SET VALID 1
+        END
+        IF EQ C 45
+            SET VALID 1
+        END
+        IF EQ C 43
+            SET VALID 1
+        END
+        IF EQ C 95
+            SET VALID 1
+        END
+        IF EQ VALID 0
+            RETURN 0
+        END
+        ADD I 1
+    END
+    RETURN 1
+END
+
+; Existing resources retain their type. Untyped legacy text defaults to plain.
+DEFINE CHECK_METADATA
+    VAR MATCH U16 0
+    SET OK 1
+    IF EQ RESOURCE_ID 0
+        RETURN
+    END
+    TEXT TEXTCOPY MIMEBUF "text/plain" STATUSV
+    FILE META_GET STATUSV RESOURCE_ID "content.type"
+    IF NE STATUSV 0
+        LINE "EDITOR: Metadata request failed (update Browser FILE)"
+        SET OK 0
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    IF EQ STATUSV 0
+        FILE META_TEXT MATCH MIMEBUF 129
+        IF EQ MATCH 0xFFFF
+            SET OK 0
+            RETURN
+        END
+        CALL MATCH VALID_TYPE
+        IF NE MATCH 1
+            LINE "EDITOR: Unsupported content type"
+            SET OK 0
+            RETURN
+        END
+    ELSE
+        IF NE STATUSV 2
+            LINE "EDITOR: Metadata unavailable; update Browser FILE"
+            SET OK 0
+            RETURN
+        END
+    END
+    FILE META_GET STATUSV RESOURCE_ID "content.charset"
+    IF NE STATUSV 0
+        SET OK 0
+        RETURN
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN
+    END
+    IF EQ STATUSV 0
+        FILE META_EQUALS MATCH "utf-8"
+        IF NE MATCH 1
+            LINE "EDITOR: Unsupported charset; UTF-8 required"
+            SET OK 0
+            RETURN
+        END
+    ELSE
+        IF NE STATUSV 2
+            LINE "EDITOR: Metadata unavailable; update Browser FILE"
+            SET OK 0
+            RETURN
+        END
+    END
+    SET OK 1
+    RETURN
+END
+
+; Keep the ID usable even if FILE cannot supply its display name.
+DEFINE READ_NAME U16
+    VAR N U16 0
+    FILE NAME_GET STATUSV RESOURCE_ID
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN 1
+    END
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    FILE NAME_DATA N NAMEBUF 161
+    IF EQ N 0xFFFF
+        RETURN 1
+    END
+    RETURN 0
+END
+
+; Read current defaults only for Save As. Avoid flattening unrepresentable
+; subject lists. Ordinary revisions inherit the server-side catalog directly.
+DEFINE DEFAULTS U16
+    VAR N U16 0
+    VAR I U16 0
+    VAR J U16 0
+    VAR C BYTE 0
+    VAR CURSOR_STR STR 0
+    VAR D STR 0
+    VAR S STR 0
+    CALL STATUSV READ_NAME
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    SET FILENAME NAMEBUF
+    RESOURCESAVE NAME STATUSV FILENAME
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    STORE DESC_BUF 0 0
+    FILE META_GET STATUSV RESOURCE_ID "resource.description"
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    CALL WAITFILE
+    IF NE OK 1
+        RETURN 1
+    END
+    IF EQ STATUSV 0
+        FILE META_TEXT N DESC_BUF 129
+        IF EQ N 0xFFFF
+            RETURN 1
+        END
+    ELSE
+        IF NE STATUSV 2
+            RETURN 1
+        END
+    END
+    STORE RBUF 0 0
+    SET CURSOR_STR RBUF
+    SET MORE 1
+    WHILE NE MORE 0
+        FILE SUBJECT_LIST STATUSV RESOURCE_ID 1 CURSOR_STR
+        IF NE STATUSV 0
+            RETURN 1
+        END
+        CALL REQUEST_OK
+        IF NE OK 1
+            RETURN 1
+        END
+        FILE SUBJECT_COUNT N
+        FILE SUBJECT_MORE MORE
+        IF EQ N 0
+            IF NE MORE 0
+                RETURN 1
+            END
+        ELSE
+            FILE SUBJECT_DATA N 0 RBUF 192
+            IF EQ N 0xFFFF
+                RETURN 1
+            END
+            IF NE J 0
+                STORE SUB_BUF J 44
+                ADD J 1
+            END
+            SET I 0
+            WHILE LT I N
+                LOAD C RBUF I
+                IF EQ C 44
+                    RETURN 1
+                END
+                IF LE 248 J
+                    RETURN 1
+                END
+                STORE SUB_BUF J C
+                ADD J 1
+                ADD I 1
+            END
+        END
+    END
+    STORE SUB_BUF J 0
+    SET D DESC_BUF
+    SET S SUB_BUF
+    RESOURCESAVE SUGGEST STATUSV D S
+    RETURN STATUSV
+END
+
+; No duplicate document buffer. TEXTINPUT supplies one FILE block at a time.
+DEFINE SAVE_DOC U16 MODE U16
+    VAR OFFSETV U32 0
+    VAR CHUNK U16 0
+    VAR ROOM U32 0
+    VAR NEW_ID U32 0
+    VAR INFLIGHT U16 0
+    FILE INFLIGHT INFLIGHT
+    IF NE INFLIGHT 0
+        RETURN 1
+    END
+    SET DOC_TYPE MIMEBUF
+    RESOURCESAVE CONFIG STATUSV DOC_TYPE "utf-8"
+    IF NE STATUSV 0
+        RETURN 1
+    END
+    IF NE RESOURCE_ID 0
+        RESOURCESAVE REVISION STATUSV RESOURCE_ID
+        IF NE STATUSV 0
+            RETURN 1
+        END
+        IF EQ MODE 1
+            CALL STATUSV DEFAULTS
+            IF NE STATUSV 0
+                RETURN 1
+            END
+        END
+    END
+    RESOURCESAVE BEGIN_SAVE STATUSV DOCLEN MODE
+    IF NE STATUSV 0
+        RETURN STATUSV
+    END
+    WHILE LT OFFSETV DOCLEN
+        SET ROOM DOCLEN
+        SUB ROOM OFFSETV
+        SET CHUNK 192
+        IF LT ROOM 192
+            CALL CHUNK DOC_LOW16 ROOM
+        END
+        TEXTINPUT READ TI_STATUS 0 RBUF OFFSETV CHUNK
+        IF NE TI_STATUS 0
+            RESOURCESAVE ABORT_SAVE STATUSV
+            RETURN 1
+        END
+        RESOURCESAVE APPEND STATUSV RBUF CHUNK
+        IF NE STATUSV 0
+            RETURN 1
+        END
+        ADD OFFSETV CHUNK
+    END
+    RESOURCESAVE FINISH NEW_ID
+    IF EQ NEW_ID 0
+        RETURN 1
+    END
+    SET RESOURCE_ID NEW_ID
+    SET SESSION_SAVED 1
+    SET DIRTY 0
+    RETURN 0
+END
+
+DEFINE DO_SAVE MODE U16
+    VAR RESULT U16 0
+    VAR FULL U16 0
+    SET EXIT_ARMED 0
+    SET FULL MODE
+    IF EQ RESOURCE_ID 0
+        SET FULL 1
+    END
+    ; Only an existing, clean document can skip a normal save.
+    IF EQ FULL 0
+        IF EQ DIRTY 0
+            SET SAVE_NOTICE 3
+            CALL UPDATE_VIEW
+            RETURN
+        END
+    END
+    CALL RESULT SAVE_DOC MODE
+    SET SAVE_NOTICE 0
+    IF NE RESULT 512
+        SET SAVE_NOTICE 2
+        SET SESSION_SAVE_ERROR 1
+        IF EQ RESULT 0
+            SET SAVE_NOTICE 1
+            SET SESSION_SAVE_ERROR 0
+            ; Revisions inherit the name. A confirmed form can change it.
+            IF EQ FULL 1
+                RESOURCESAVE GET_NAME STATUSV NAMEBUF 161
+                IF NE STATUSV 0
+                    STORE NAMEBUF 0 0
+                END
+            END
+        END
+    END
+    IF EQ FULL 1
+        CALL FIRST_DRAW
+    ELSE
+        CALL UPDATE_VIEW
+    END
+    RETURN
+END
+
+DEFINE ON_KEY
+    INPUT KEY KEY
+    ; UI_LOOP already dispatches KEYDOWN only. WAITFILE can consume a KEYUP.
+    CALL SNAPSHOT
+    ; Only consecutive page commands retain the preferred logical column.
+    IF NE KEY 75
+        IF NE KEY 78
+            SET PAGE_GOAL_VALID 0
+        END
+    END
+    IF EQ KEY 59
+        CALL DO_SAVE 0
+        RETURN
+    END
+    IF EQ KEY 60
+        CALL DO_SAVE 1
+        RETURN
+    END
+    IF EQ KEY 22
+        INPUT DOWN TEMP 224
+        IF EQ TEMP 0
+            INPUT DOWN TEMP 228
+        END
+        IF NE TEMP 0
+            CALL DO_SAVE 0
+            RETURN
+        END
+    END
+    IF EQ KEY 41
+        IF EQ DIRTY 0
+            SET STOP 1
+        ELSE
+            IF EQ EXIT_ARMED 1
+                SET STOP 1
+            ELSE
+                SET EXIT_ARMED 1
+                CALL UPDATE_VIEW
+            END
+        END
+        RETURN
+    END
+    SET EXIT_ARMED 0
+    IF EQ KEY 80
+        TEXTINPUT LEFT TI_STATUS 0
+    END
+    IF EQ KEY 79
+        TEXTINPUT RIGHT TI_STATUS 0
+    END
+    IF EQ KEY 82
+        TEXTINPUT UP TI_STATUS 0
+    END
+    IF EQ KEY 81
+        TEXTINPUT DOWN TI_STATUS 0
+    END
+    IF EQ KEY 75
+        CALL PAGE_MOVE 0
+    END
+    IF EQ KEY 78
+        CALL PAGE_MOVE 1
+    END
+    IF EQ KEY 74
+        TEXTINPUT LINE_HOME TI_STATUS 0
+    END
+    IF EQ KEY 77
+        TEXTINPUT LINE_END TI_STATUS 0
+    END
+    IF EQ KEY 42
+        IF NE POS 0
+            SET SOURCEPTR POS
+            SUB SOURCEPTR 1
+            CALL B DOC_GET SOURCEPTR
+            IF EQ B 10
+                SET PAINT_MODE 2
+                SET PAINT_START CUR_LINE
+                SUB PAINT_START 1
+            ELSE
+                SET PAINT_MODE 3
+                SET PAINT_ERASE 1
+                SET PAINT_COL CUR_COL
+                SUB PAINT_COL 1
+            END
+            CALL TI_ATTEMPT TI_ERASE 5
+            IF NE TI_ATTEMPT 1
+                SET PAINT_MODE 0
+            END
+        END
+    END
+    IF EQ KEY 76
+        IF LT POS DOCLEN
+            CALL B DOC_GET POS
+            SET PAINT_MODE 3
+            SET PAINT_ERASE 1
+            IF EQ B 10
+                SET PAINT_MODE 2
+                SET PAINT_ERASE 0
+            END
+            CALL TI_ATTEMPT TI_ERASE 6
+            IF NE TI_ATTEMPT 1
+                SET PAINT_MODE 0
+            END
+        END
+    END
+    IF EQ KEY 40
+        CALL TI_ATTEMPT TI_INSERT TI_LF 1
+        IF EQ TI_ATTEMPT 1
+            SET PAINT_MODE 2
+        END
+    END
+    IF EQ KEY 43
+        CALL TI_ATTEMPT TI_INSERT TI_SPACES 4
+        IF EQ TI_ATTEMPT 1
+            SET PAINT_MODE 3
+        END
+    END
+    CALL SYNC_DOC
+    CALL UPDATE_VIEW
+    RETURN
+END
+
+; A document opened from BROWSE or the interactive ID form shares
+; its caller's terminal session. Direct OPEN / NEW still query once.
+VAR HOST_READY U16 0
+DEFINE GET_PROFILE
+    TERMINAL FORGET
+    TERMINAL QUERY_UI STATUSV
+    IF EQ STATUSV 0
+        TERMINAL COLUMNS WCOL
+        TERMINAL ROWS WROW
+    END
+    RETURN
+END
+
+DEFINE UI_LOOP
+    INPUT RESET
+    SET STOP 0
+    SET EXIT_ARMED 0
+    SET DIRTY 0
+    SET SAVE_NOTICE 0
+    SET TOPLINE 0
+    SET LEFTCOL 0
+    SET PAGE_GOAL_VALID 0
+    IF EQ HOST_READY 0
+        CALL GET_PROFILE
+        IF NE STATUSV 0
+            LINE "EDITOR: TERMINAL QUERY failed"
+            SET FAILED 401
+            RETURN
+        END
+    END
+    IF LT WCOL 40
+        LINE "EDITOR: requires 40 columns"
+        SET FAILED 402
+        RETURN
+    END
+    IF LT WROW 7
+        LINE "EDITOR: requires 7 rows"
+        SET FAILED 403
+        RETURN
+    END
+    SET WIDTH WCOL
+    SUB WIDTH 1
+    SET BODY_ROWS WROW
+    SUB BODY_ROWS 2
+    ; Make display selection explicit instead of inheriting VECTOR mode.
+    EVENT PUBLISH 9 1 TI_VIEW 2 STATUSV
+    IF NE STATUSV 0
+        SET FAILED 404
+        RETURN
+    END
+    CALL FIRST_DRAW
+    WHILE EQ STOP 0
+        TERMINAL POLL_UI LEN EVENTS 255
+        IF EQ LEN 256
+            EVENT AWAIT EVENTS 255 EP OP LEN IO
+        ELSE
+            SET IO 0
+            TERMINAL UI_ENDPOINT EP
+            TERMINAL UI_OPCODE OP
+        END
+        IF NE IO 0
+            SET FAILED IO
+            SET STOP 1
+        ELSE
+            IF EQ EP 0
+                IF EQ OP 3
+                    SET FAILED 301
+                    SET STOP 1
+                END
+            ELSE
+                IF EQ EP 1
+                    INPUT DECODE STATUSV EP OP EVENTS LEN
+                    IF EQ STATUSV 0
+                        INPUT KIND KIND
+                        IF EQ KIND 1
+                            CALL ON_KEY
+                        END
+                    END
+                ELSE
+                    IF EQ EP 2
+                        INPUT DECODE STATUSV EP OP EVENTS LEN
+                        IF EQ STATUSV 0
+                            INPUT KIND KIND
+                            IF EQ KIND 10
+                                CALL INSERT_TEXT
+                            END
+                        END
+                    ELSE
+                        ; Any other endpoint is deliberately not swallowed
+                        ; by a second reader; FILE receives them in WAITFILE.
+                        FILE ACCEPT ACCEPTED EVENTS EP OP LEN
+                    END
+                END
+            END
+        END
+    END
+    TERMINAL COLORS STATUSV 0xFFFF 0xFFFF
+    TERMINAL CLEAR STATUSV
+    TERMINAL CURSOR STATUSV 0 0
+    TERMINAL VISIBLE STATUSV 1
+    RETURN
+END
+
+DEFINE EDIT
+    SET SESSION_RESULT 4
+    SET SESSION_SAVED 0
+    SET SESSION_SAVE_ERROR 0
+    SET FAILED 0
+    CALL CLEANUP
+    IF NE HANDLEV 0
+        LINE "EDITOR: unresolved FILE handle"
+        RETURN
+    END
+    CALL DOC_INIT
+    IF NE DOC_OK 1
+        RETURN
+    END
+    CALL LOAD_DOC
+    IF NE OK 1
+        CALL CLEANUP
+        CALL DOC_RELEASE
+        RETURN
+    END
+    CALL CLEANUP
+    IF NE OK 1
+        CALL DOC_RELEASE
+        RETURN
+    END
+    IF NE HANDLEV 0
+        LINE "EDITOR: unresolved FILE handle"
+        CALL DOC_RELEASE
+        RETURN
+    END
+    STORE NAMEBUF 0 0
+    IF NE RESOURCE_ID 0
+        CALL STATUSV READ_NAME
+    END
+    CALL UI_LOOP
+    CALL CLEANUP
+    CALL DOC_RELEASE
+    IF NE FAILED 0
+        CONSOLE WRITE "EDITOR ERROR "
+        CONSOLE PRINT FAILED 10
+        CONSOLE NL
+        SET SESSION_RESULT 4
+    ELSE
+        IF NE HANDLEV 0
+            LINE "EDITOR: unresolved FILE handle after edit"
+            SET SESSION_RESULT 4
+        ELSE
+            IF NE SESSION_SAVE_ERROR 0
+                SET SESSION_RESULT 4
+            ELSE
+                IF NE DIRTY 0
+                    SET SESSION_RESULT 3
+                ELSE
+                    SET SESSION_RESULT 2
+                    IF NE SESSION_SAVED 0
+                        SET SESSION_RESULT 1
+                    END
+                END
+            END
+            CONSOLE WRITE "EDITOR TEXTINPUT edits="
+            CONSOLE PRINT TI_EDIT_COUNT 10
+            CONSOLE NL
+            IF NE RESOURCE_ID 0
+                CONSOLE WRITE "EDITOR: Resource ID "
+                CONSOLE PRINT RESOURCE_ID 10
+                CONSOLE NL
+            END
+            LINE "EDITOR: Closed"
+        END
+    END
+    RETURN
+END
+
+DEFINE BROWSE
+    VAR FILTER STR 0
+    SET FILTER "meta:""content.type""=""text/plain"" OR meta:""content.type""=""text/x-cepr"""
+    SET HOST_READY 0
+    SET OPEN_BY_ID 0
+    CALL GET_PROFILE
+    IF NE STATUSV 0
+        LINE "EDITOR: terminal unavailable"
+        RETURN
+    END
+    SET HOST_READY 1
+    RESOURCESELECT PICK_HOST PICKED_ID FILTER WCOL WROW
+    RESOURCESELECT LAST_STATUS PICK_STATUS
+    WHILE EQ PICK_STATUS 1
+        IF EQ PICKED_ID 0
+            SET HOST_READY 0
+            RETURN
+        END
+        CALL PICK_STATUS OPEN_RESOURCE PICKED_ID
+        IF EQ PICK_STATUS 4
+            SET HOST_READY 0
+            RETURN
+        END
+        IF LT WCOL 80
+            SET HOST_READY 0
+            RETURN
+        END
+        IF LT WROW 30
+            SET HOST_READY 0
+            RETURN
+        END
+        IF EQ SESSION_SAVED 1
+            RESOURCESELECT REFRESH PICKED_ID RESOURCE_ID
+        ELSE
+            RESOURCESELECT RESUME PICKED_ID
+        END
+        RESOURCESELECT LAST_STATUS PICK_STATUS
+    END
+    SET HOST_READY 0
+    IF EQ PICK_STATUS 4
+        LINE "EDITOR: No matching resources. Use EDITOR NEW"
+    END
+    IF EQ PICK_STATUS 3
+        LINE "EDITOR: Resource selection failed"
+    END
+    RETURN
+END
+
+; The caller supplies the type for a new document. Never infer it from a name.
+DEFINE NEW_TYPED U16 MEDIA STR
+    SET OPEN_BY_ID 0
+    SET RESOURCE_ID 0
+    SET SESSION_RESULT 4
+    TEXT TEXTCOPY MIMEBUF MEDIA STATUSV
+    IF NE STATUSV 0
+        RETURN SESSION_RESULT
+    END
+    CALL OK VALID_TYPE
+    IF NE OK 1
+        LINE "EDITOR: Unsupported content type"
+        RETURN SESSION_RESULT
+    END
+    CALL EDIT
+    RETURN SESSION_RESULT
+END
+
+DEFINE NEW_RESOURCE
+    CALL PICK_STATUS NEW_TYPED "text/plain"
+    RETURN
+END
+
+DEFINE OPEN_ID
+    SET HOST_READY 0
+    CALL GET_PROFILE
+    IF NE STATUSV 0
+        LINE "EDITOR: terminal unavailable"
+        RETURN
+    END
+    IF LE 80 WCOL
+        IF LE 30 WROW
+            RESOURCESELECT ID_HOST PICKED_ID WCOL WROW
+            RESOURCESELECT LAST_STATUS PICK_STATUS
+            IF EQ PICK_STATUS 1
+                SET HOST_READY 1
+                CALL PICK_STATUS OPEN_RESOURCE PICKED_ID
+                SET HOST_READY 0
+            END
+            RETURN
+        END
+    END
+    ; Compatibility for compact consoles.
+    LINE "EDITOR: Resource ID (decimal 1..4294967295):"
+    CONSOLE READ IDBUF STATUSV
+    IF NE STATUSV 0
+        LINE "EDITOR: Invalid resource ID"
+        RETURN
+    END
+    SET ID_ACC 0
+    SET ID_INDEX 0
+    SET ID_READY 1
+    SET ACTIVE 1
+    WHILE EQ ACTIVE 1
+        LOAD ID_CHAR IDBUF ID_INDEX
+        IF EQ ID_CHAR 0
+            SET ACTIVE 0
+        ELSE
+            IF LT ID_CHAR 48
+                SET ID_READY 0
+                SET ACTIVE 0
+            ELSE
+                IF LT 57 ID_CHAR
+                    SET ID_READY 0
+                    SET ACTIVE 0
+                ELSE
+                    SET ID_DIGIT ID_CHAR
+                    SUB ID_DIGIT 48
+                    IF LT 429496729 ID_ACC
+                        SET ID_READY 0
+                        SET ACTIVE 0
+                    ELSE
+                        IF EQ ID_ACC 429496729
+                            IF LT 5 ID_DIGIT
+                                SET ID_READY 0
+                                SET ACTIVE 0
+                            END
+                        END
+                        IF EQ ID_READY 1
+                            SET ID_COPY ID_ACC
+                            ADD ID_ACC ID_ACC
+                            ADD ID_ACC ID_ACC
+                            ADD ID_ACC ID_COPY
+                            ADD ID_ACC ID_ACC
+                            ADD ID_ACC ID_DIGIT
+                            ADD ID_INDEX 1
+                            IF EQ ID_INDEX 11
+                                SET ID_READY 0
+                                SET ACTIVE 0
+                            END
+                        END
+                    END
+                END
+            END
+        END
+    END
+    IF EQ ID_INDEX 0
+        SET ID_READY 0
+    END
+    IF EQ ID_ACC 0
+        SET ID_READY 0
+    END
+    IF EQ ID_READY 0
+        LINE "EDITOR: Invalid resource ID"
+        RETURN
+    END
+    SET RESOURCE_ID ID_ACC
+    SET OPEN_BY_ID 1
+    CALL EDIT
+    SET OPEN_BY_ID 0
+    RETURN
+END
+
+; Shared programmatic entry point: stable resource ID, no selector/filename prompt.
+; Serial/synchronous: caller must not own concurrent FILE/event requests.
+DEFINE OPEN_RESOURCE U16 ID U32
+    IF EQ ID 0
+        SET RESOURCE_ID 0
+        SET SESSION_RESULT 4
+        LINE "EDITOR: Invalid resource ID"
+        RETURN SESSION_RESULT
+    END
+    SET RESOURCE_ID ID
+    SET OPEN_BY_ID 1
+    CALL EDIT
+    SET OPEN_BY_ID 0
+    RETURN SESSION_RESULT
+END
+
+DEFINE LAST_STATUS U16
+    RETURN SESSION_RESULT
+END
+
+; Final resource ID of the last session (zero if no new resource published).
+DEFINE LAST_ID U32
+    RETURN RESOURCE_ID
+END

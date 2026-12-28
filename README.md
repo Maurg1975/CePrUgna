@@ -1,8 +1,10 @@
-# CePrUgna 3.6.0 + Editor web RC1
+# CePrUgna 3.6.0 + EDITOR 0.10.0 RC1
 
 **Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
 
-This browser candidate builds on [3.6.0 STABLE](Project/COLLAUDO360.md). In the editor, paste multiple lines into **Text** and use **Insert** or **F2** to keep line breaks. The first Esc protects text that is still in the field.
+This candidate builds on [3.6.0 STABLE](Project/COLLAUDO360.md). The editor header shows the current resource ID and name. **F2** shows **SAVED** after a save. If you press F2 again without editing, **UNCHANGED** confirms that the ID stayed the same. **F3** saves a separate copy, even with the same name.
+
+Paste multiple lines into **Text** and use **Insert** or **F2** to keep line breaks. The first Esc protects text that is still in the field.
 
 To run your first program, choose **Guide → Try HELLO**. You should see “Hello from CePr!” followed by Step 0, Step 1 and Step 2. When the shell prompt returns, choose **Home**.
 

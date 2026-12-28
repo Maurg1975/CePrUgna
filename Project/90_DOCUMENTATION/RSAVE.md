@@ -1,8 +1,10 @@
-# Unified 3.4.0 STABLE VIRTUAL VERIFIED · API per i programmi CePr
+# API per i programmi CePr
 
-# EDITOR 0.9.0 STABLE VIRTUAL VERIFIED
+## EDITOR 0.10.0 RC1
 
-Il modulo espone i tre comandi Shell NEW, BROWSE e OPEN con ID opzionale. La libreria offre alle applicazioni una nuova funzione sincrona. Esempio di chiamata da un modulo CePr con `USE EDITOR 0.9.0` e le librerie CPL elencate in REBUILD_CRM.py per DEV.
+L’intestazione mostra `New document` fino alla prima pubblicazione. Poi indica l’ID corrente e il nome della risorsa. Con F2 o Ctrl+S, `SAVED` conferma una pubblicazione e `UNCHANGED` indica che la risorsa era già salvata. F3 crea una risorsa indipendente anche se il testo è invariato. L’annullamento mantiene l’ID corrente.
+
+Il modulo espone i tre comandi Shell NEW, BROWSE e OPEN con ID opzionale. Le quattro operazioni pubbliche restano compatibili con la versione 0.9.0. Esempio di chiamata da un modulo CePr con `USE EDITOR 0.10.0` e le librerie CPL elencate in REBUILD_CRM.py per DEV.
 
 ```text
 VAR ESITO U16 0

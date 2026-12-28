@@ -1,6 +1,6 @@
-# Catalogo API · Unified 3.6.0 STABLE
+# Catalogo API · Unified 3.6.0 + EDITOR 0.10.0 RC1
 
-26 spazi dei nomi, 36 versioni di libreria e 693 operazioni pubbliche conteggiate per versione. Il catalogo legge le dichiarazioni. Per il comportamento e le dipendenze consulta [le interfacce](../../90_DOCUMENTATION/UI.md) e la [matrice di compatibilità](../../09_LIBRARIES/COMPATIBILITY.md).
+26 spazi dei nomi, 37 versioni di libreria e 697 operazioni pubbliche conteggiate per versione. Il catalogo legge le dichiarazioni. Per il comportamento e le dipendenze consulta [le interfacce](../../90_DOCUMENTATION/UI.md) e la [matrice di compatibilità](../../09_LIBRARIES/COMPATIBILITY.md).
 
 Dalla cartella Project puoi verificare il catalogo, eseguire i test ed esportare il risultato fuori dalla distribuzione.
 
