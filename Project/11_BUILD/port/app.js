@@ -112,7 +112,7 @@ async function portableStart(){
    id('pvProgress').hidden=!v;controls();
  };
  function standby(){
-   started=false;attach(false);
+   started=false;attach(false);selectField(false);
    id('pvWelcome').hidden=false;id('pvRunning').hidden=true;id('pvSplash').hidden=false;
    text('pvState','READY');text('pvInfo','');
    id('runningBar').hidden=id('fullView').hidden=true;
@@ -307,7 +307,24 @@ async function portableStart(){
      }
    }
  }
- const field=id('pvText');
+ // Only documents accept line breaks. Keep the existing single-line input for forms.
+ const lineField=id('pvText'),draft=id('editorField').content.firstElementChild;
+ let field=lineField,discardPending=false;
+ function draftStatus(warn=false){
+   discardPending=warn;
+   text('draftStatus',!draft.value?'':warn?
+     'Press Esc again to discard the pending text. Insert keeps it. F2 saves it.':
+     'Pending text. Insert adds it to the document. F2 inserts and saves.');
+ }
+ draft.addEventListener('input',()=>draftStatus());
+ function selectField(edit){
+   const next=edit?draft:lineField;
+   if(field===next)return;
+   field.replaceWith(next);
+   field=next;
+   lineField.value=draft.value='';
+   draftStatus();
+ }
  function refresh(){
    if(!started||busy||!compact())return;
    if(!active()){standby();return}
@@ -326,6 +343,7 @@ async function portableStart(){
      input=query||form||edit||save,foot=scr.trimEnd().split('\n').at(-1)||'';
    const label=save?(lines[13]?.startsWith('  >')?'Name':lines[9]?.startsWith('  >')?'Subjects':'Description'):form?(lines[8]?.trim().startsWith('>')?lines[7]?.trim():lines[4]?.trim()):query?(lines[11]?.trim().startsWith('>')?'Metadata value':lines[4]?.trim()):'Text';
    view=prompt?'Shell':dev?'Development':byId?'Open by ID':list?'Resources':menu?'Search criteria':query?'Search':card?'Resource details':props?'Properties':relations?'Relations':edit?'Editor':save?'Save resource':form?({'Rename':'Rename','New text resource':'New resource','Add subject':'New subject','Set metadata':'Metadata','Add outgoing relation':'Outgoing relation','Add incoming relation':'Incoming relation'}[second.split('  /  ').at(-1)]||'Edit'):confirm?'Confirm':first.endsWith('METADATA')?'Metadata':first.endsWith('SUBJECTS')?'Subjects':'Details';
+   selectField(edit);
    if(!input)field.value='';
    text('pvState',prompt?'SHELL':edit?'EDITOR':app||'SHELL');
    text('pvMode',prompt?'CePrUgna':edit?'EDITOR':app||'SHELL');
@@ -404,22 +422,53 @@ async function portableStart(){
  }
  async function transfer(k){
    if(!id('rsInput').hidden){
-     const t=field.value;
-     if(k===41){field.value='';await sendKeyTap(k);return}
-     if(k===42&&t){field.value=Array.from(t).slice(0,-1).join('');return}
+     const input=field,t=input.value,edit=input===draft;
+     if(k===41){
+       if(edit&&t&&!discardPending){draftStatus(true);return}
+       input.value='';
+       draftStatus();
+       await sendKeyTap(k);
+       return;
+     }
+     if(k===42&&t){
+       input.value=Array.from(t).slice(0,-1).join('');
+       if(edit)draftStatus();
+       return;
+     }
      if(t){
-       if(/[\u0000-\u001F\u007F]/.test(t)||new TextEncoder().encode(t).length>160)throw Error('Enter a single line of up to 160 bytes.');
-       await sendText(t);
-       if(t===field.value)field.value='';
+       const size=encoder.encode(t).length;
+       if(edit){
+         draftStatus();
+         if(/[\u0000-\u0008\u000B-\u001F\u007F-\u009F]/.test(t))throw Error('Remove unsupported control characters before inserting.');
+         // Bound each paste before queuing any of its UTF-8 frames.
+         if(size>64*1024)throw Error('Insert up to 64 KiB at a time. Your text is still in the field.');
+       }else if(/[\u0000-\u001F\u007F]/.test(t)||size>160)throw Error('Enter a single line of up to 160 bytes.');
+       // Textarea values use LF. sendText splits UTF-8 only between complete characters.
+       input.readOnly=true;
+       try{await sendText(t)}finally{input.readOnly=false}
+       if(t===input.value)input.value='';
+       if(edit)draftStatus();
      }
    }
    if(k)await sendKeyTap(k);
  }
  id('rsSend').onclick=()=>perform(()=>transfer(0));
- field.addEventListener('keydown',e=>{
-   if(e.isComposing)return;
-   if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();perform(()=>transfer(e.key==='Enter'?40:41))}
- });
+ // With a pending draft, the terminal and the touch controls must use the same exit/save path.
+ window.addEventListener('keydown',e=>{
+   if(e.isComposing||drawer.open||!started||!compact())return;
+   const pending=field===draft&&draft.value.length>0;
+   if(e.target!==field&&!(pending&&(e.target===keySink||id('pvKeys').contains(e.target))))return;
+   let k=0;
+   if(e.key==='Escape'||(pending&&e.key==='F9'))k=41;
+   else if(e.key==='Enter'&&e.target===field)k=40;
+   else if(field===draft&&(e.key==='F2'||(e.ctrlKey&&e.code==='KeyS')))k=59;
+   else if(field===draft&&e.key==='F3')k=60;
+   if(!k)return;
+   e.preventDefault();e.stopPropagation();
+   if(e.repeat)return;
+   if(e.target===keySink)releaseKeyboard();
+   perform(()=>transfer(k));
+ },true);
  for(const b of document.querySelectorAll('[data-k]'))b.onclick=()=>perform(()=>transfer(Number(b.dataset.k)));
  for(const b of document.querySelectorAll('[data-action]')){
    // ACTIONMENU accepts the shortcut plus LF as one event. Never send a

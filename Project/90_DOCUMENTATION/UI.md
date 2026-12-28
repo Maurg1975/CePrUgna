@@ -52,4 +52,10 @@ Le frecce verticali spostano la selezione nella pagina. PagSu e PagGiù cambiano
 
 Nel menu DEV una lettera o un numero evidenzia una voce e Invio la conferma. Sul pannello touch basta un tocco sul pulsante della voce. La scelta di una risorsa nell’elenco richiede ancora Invio. Nel menu principale **Tab** apre tutti i sorgenti. Alla riapertura di DEV nella stessa sessione **F4** ripristina gli ID e le opzioni previa verifica. Nei sottomenu **M** e **O**, **Esc** conserva l’opzione e torna a **P**.
 
-Sul tablet **Scrivi** trasferisce il testo del campo al terminale. **Invio** lo trasferisce e conferma o va a capo. **F2** salva, **F3** crea una copia indipendente. Se la copia ha un nome escluso dal filtro, resta salvata ma non compare nel risultato corrente.
+## Campo Text di EDITOR nel browser
+
+Durante la modifica di un documento, anche da DEV o FILES, puoi incollare più righe nel campo **Text**. **Insert** le inserisce conservando le righe vuote e l’eventuale accapo finale. EDITOR usa LF e converte le tabulazioni in quattro spazi. **Invio** aggiunge un altro accapo. Il limite per singolo inserimento è 64 KiB in UTF-8. Se lo superi, il testo resta nel campo e puoi suddividerlo. Per sorgenti grandi puoi anche usare l’importazione di DEV.
+
+Finché il campo contiene testo, **Esc** avvisa e lo lascia intatto. Modificarlo annulla l’avviso. Un secondo **Esc** scarta il testo in attesa e passa la richiesta di uscita a EDITOR. Se il documento contiene anche modifiche già inserite e non salvate, resta attiva la normale conferma di EDITOR.
+
+**F2** inserisce il testo in attesa e salva. Al primo salvataggio resta l’ordine descrizione, soggetti e nome. **F3** inserisce il testo e apre il salvataggio di una copia indipendente. Se la copia ha un nome escluso dal filtro, resta salvata ma non compare nel risultato corrente.

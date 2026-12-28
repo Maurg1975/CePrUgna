@@ -1,10 +1,10 @@
-# CePrUgna 3.6.0 STABLE · Project
+# CePrUgna 3.6.0 + Editor web RC1 · Project
 
 The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
 
 ## Build and test
 
-This Virtual release includes [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) and BUILD 0.4.0. The manifest and checksums identify the stable release approved for the browser.
+This browser candidate protects pending editor text and preserves pasted line breaks. It uses the unchanged EDITOR 0.9.0, [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) and BUILD 0.4.0. The manifest and checksums still identify the 3.6.0 STABLE release at tag v3.6.0.
 
 Run these commands from the Project directory with Python 3.10 or later.
 
@@ -17,6 +17,7 @@ Run these commands from the Project directory with Python 3.10 or later.
 | `node 08_RELEASE_VALIDATION/compare.js` | Compare the development tools with the command-line compiler |
 | `python -B 02_TOOLCHAIN/API_CATALOG/test_api_catalog.py` | Test the API catalog |
 | `python 11_BUILD/port/test.py` | Run the offline browser test with Python Playwright and Chromium |
+| `python 11_BUILD/port/test_editor.py` | Check pending text, multiline paste, first save and revisions through DEV and FILES. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test_dev.py` | Check DEV menus, source revisions, diagnostics, library links, resume, archived builds and resident modules. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test.py --ram` | Repeat without IndexedDB, Web Crypto or Web Workers |
 
