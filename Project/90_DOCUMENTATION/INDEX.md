@@ -1,6 +1,6 @@
-# CePrUgna 3.5.0 STABLE
+# CePrUgna 3.6.0 RC1
 
-- [Avvio e dati](../../README.md) · [Collaudo](../COLLAUDO350.md) · [Licenze](../LICENZE.md)
+- [Avvio e dati](../../README.md) · [Collaudo](../COLLAUDO360_RC1.md) · [Licenze](../LICENZE.md)
 - [DEV e progetti](DEV.md) · [API BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md)
 - [Manuale operativo](../11_GUIDE/MANUALE_CEPR.html)
 - [Interfacce, eventi e ACTIONMENU](UI.md) · [FORM](FORM.md) · [LISTVIEW](LISTVIEW.md) · [DIALOG](DIALOG.md)

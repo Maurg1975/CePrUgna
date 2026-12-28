@@ -524,12 +524,12 @@ async function devShellReply(send){
     return lines;
   }finally{gate.cancel();devShellGate=null}
 }
-async function loadDevModule(id,bytes){
-  const lines=await devShellReply(()=>sendModuleBytes(bytes));
+async function loadDevModule(id,parsed){
+  const lines=await devShellReply(()=>sendModuleParsed(parsed));
   const error=lines.find(l=>l.startsWith('ERR '));
   const conflict=error?.match(/^ERR NAME EXISTS: ([A-Z_][A-Z_0-9]{0,30})$/);
   if(conflict&&lines.includes('NOT LOADED')){
-    devResult={id,name:conflict[1],bytes,epoch:wireEpoch};
+    devResult={id,name:conflict[1],parsed,epoch:wireEpoch};
     return;
   }
   const name=lines.find(l=>l.startsWith('LOADED '))?.match(/^LOADED ([A-Z_][A-Z_0-9]{0,30})$/)?.[1];
@@ -544,37 +544,49 @@ async function useResident(job){
   const commands=lines.filter(l=>l.startsWith(job.name+' '));
   devResult={name:job.name,commands,epoch:wireEpoch};
 }
+async function sameModuleBytes(blob,bytes){
+  if(blob.size!==bytes.length)return false;
+  // Compare the entire immutable snapshot without allocating another module-sized buffer.
+  const chunkSize=64*1024;
+  for(let offset=0;offset<bytes.length;offset+=chunkSize){
+    const chunk=new Uint8Array(await blob.slice(offset,offset+chunkSize).arrayBuffer());
+    for(let i=0;i<chunk.length;i++)if(chunk[i]!==bytes[offset+i])return false;
+  }
+  return true;
+}
 async function replaceResident(job){
   // Verify the exact archive entry before touching the resident module.
   const [snapshot,type]=await Promise.all([fileVolume.fileSnapshot(job.id),fileVolume.getMetadata(job.id,'content.type')]);
-  const bytes=new Uint8Array(await snapshot.blob.arrayBuffer());
-  if(type!=='application/x-cepr-'+M.fromBinary(job.bytes).format.toLowerCase()||
-     bytes.length!==job.bytes.length||!bytes.every((b,i)=>b===job.bytes[i]))throw Error('Archive entry changed. Select the module again.');
+  if(type!=='application/x-cepr-'+job.parsed.format.toLowerCase()||
+     !await sameModuleBytes(snapshot.blob,job.parsed.bytes))throw Error('Archive entry changed. Select the module again.');
   if(job!==devResult||job.epoch!==wireEpoch)throw Error('Shell changed. Select the module again.');
   const reply=await devShellReply(()=>sendText('UNLOAD '+job.name+'\n'));
   if(!reply.includes('UNLOADED '+job.name)||reply.some(l=>l.startsWith('ERR ')))throw Error('UNLOAD was not confirmed. No new LOAD sent.');
   if(job.epoch!==wireEpoch)throw Error('Session changed after UNLOAD.');
-  await loadDevModule(job.id,bytes);
+  await loadDevModule(job.id,job.parsed);
 }
 const autoLoadGate=new AutoLoadCore.Gate({
-  start:async(id,bytes)=>{
+  start:async(id,parsed)=>{
     if(!linkInputReady()||uploadBusy)throw new Error('Shell or DATA channel unavailable');
     log(`AUTOLOAD starting Shell loader for resource ${id}`);
-    await loadDevModule(id,bytes);
+    await loadDevModule(id,parsed);
     log(`AUTOLOAD Shell reply received for resource ${id}`);
   },
   onCancel:reason=>log('AUTOLOAD cancelled: '+reason),
   onError:error=>log('AUTOLOAD ERROR: '+error.message)
 });
-const buildService=new BuildCore.Service({contentDates:()=>CePrCatalogMetadata.generatedDates(catalogClockTrusted()),queueLoad:(id,bytes)=>{
+const buildService=new BuildCore.Service({contentDates:()=>CePrCatalogMetadata.generatedDates(catalogClockTrusted()),queueLoad:(id,bytes,mime)=>{
   if(!linkInputReady()||uploadBusy)throw new Error('LINK Shell/DATA channel unavailable');
-  // Validate CPM5/6 module using the exact same parser as the manual load button.
-  try{ModulePasteCore.fromBinary(bytes);}
-  catch(e){e.code='INVALID_BINARY';throw e;}
-  autoLoadGate.arm(id,bytes);
+  // Parse once, then retain these exact bytes through the Shell reply and any retry.
+  let parsed;
+  try{
+    parsed=M.fromBinary(bytes);
+    if(mime!=='application/x-cepr-'+parsed.format.toLowerCase())throw Error('Module type does not match the binary.');
+  }catch(e){e.code='INVALID_BINARY';throw e;}
+  autoLoadGate.arm(id,parsed);
 },database:fileVolume,compiler:typeof CeprEditorCore!=='undefined'?CeprEditorCore:null,send:(reply,valid)=>sendFrame(C.buildFrame(reply.endpoint,reply.opcode,reply.payload),valid),trace:message=>{log(message);updateControls()}});
 window.fileVolume=fileVolume;
-log('BUILD 0.4.0 RC1 ready (DEV 0.11.0 RC1)');
+log('BUILD 0.4.0 ready (DEV 0.11.0)');
 if(fileVolume)log('FILE CRM protocol 3 ready (isolated archive)');
 const parser=new C.FrameParser(f=>{rxFrames++;perf.rxFrames++;if(traceFrames())log(`RX ${name(f)}  ${frameLog(f.raw)}`);
   if(f.endpoint===0&&f.opcode===2&&f.payload.length===0){
@@ -740,7 +752,7 @@ function keyFrame(op,usage){return C.buildFrame(1,op,[usage&255,(usage>>8)&255])
 function sendKeyTap(usage){return Promise.all([sendFrame(keyFrame(1,usage)),sendFrame(keyFrame(2,usage))]);}
 function nextTransferId(){transferSeq=(transferSeq%0xffff)+1;return transferSeq}
 function validResumeOffset(off,total){if(!Number.isInteger(off)||off<0||off>total)throw new Error('invalid DATA RESUME offset');return off}
-async function sendDataObject(bytes,transferId){
+async function sendDataObject({bytes,crc32},transferId){
   activeData={id:transferId,queue:[],waiters:[]};
   const terminalCodes=[D.ST.REJECTED,D.ST.BUSY,D.ST.CRC_MISMATCH,D.ST.UNKNOWN_TRANSFER,D.ST.FAILED];
   await sendFrame(M.beginFrame(transferId,bytes.length));
@@ -755,7 +767,7 @@ async function sendDataObject(bytes,transferId){
     }
     const late=takeDataStatus([D.ST.RESUME,...terminalCodes]);
     if(late){if(late.code!==D.ST.RESUME)throw new Error(`DATA ${DATA_STATUS_NAME[late.code]||late.code}`);off=validResumeOffset(late.next,bytes.length);if(++restarts>16)throw new Error('too many DATA RESUME requests');continue}
-    await sendFrame(M.commitFrame(transferId,D.crc32(bytes)));
+    await sendFrame(M.commitFrame(transferId,crc32));
     st=await waitDataStatus([D.ST.COMPLETE,D.ST.RESUME,...terminalCodes],60000);
     if(st.code===D.ST.COMPLETE){if(st.next!==bytes.length)throw new Error(`DATA COMPLETE next=${st.next}, expected=${bytes.length}`);return st}
     if(st.code===D.ST.RESUME){off=validResumeOffset(st.next,bytes.length);if(++restarts>16)throw new Error('too many DATA RESUME requests');continue}
@@ -783,7 +795,7 @@ async function sendModuleParsed(p){
     loadHandshake=null;
     log(`LOAD HANDSHAKE SEND DATA confirmed id=${id}; beginning DATA transfer`);
     setTransfer(`DATA 0/${p.declared} B`);
-    await sendDataObject(p.bytes,id);
+    await sendDataObject(p,id);
     // No FILE cache exists: request IDs are local to each module; all existing
     // FILE handles remain valid across module loads. LINK reset closes them.
     setTransfer('complete');

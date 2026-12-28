@@ -1,6 +1,6 @@
-# DEV 0.11.0 RC1 e BUILD 0.4.0 · Unified 3.5.0
+# DEV 0.11.0 e BUILD 0.4.0 · Unified 3.6.0 RC1
 
-Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo della candidata](../08_APPLICATIONS/DEV/RELEASE_STATUS.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
+Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo di DEV](../08_APPLICATIONS/DEV/RELEASE_STATUS.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
 
 ## Flusso di lavoro
 
@@ -14,7 +14,7 @@ Nel menu tocca una volta il pulsante del comando. Da tastiera scegli la voce con
 ### Compilazione e caricamento
 
 - **B** mostra il nome del prodotto, il formato, l’ID generato e l’ID del sorgente. In caso di errore il messaggio compare subito. **D** richiama il risultato dell’ultimo tentativo, anche se hai cambiato selezione.
-- **L** carica direttamente il modulo indicato da `L Load #` se la revisione selezionata coincide con quella compilata e le opzioni sono rimaste invariate. Dopo una modifica alle opzioni, anche se ripristini i valori precedenti, L apre l’elenco. Lo stesso vale se manca una build eseguibile, se B ha dato errore o se hai riaperto DEV.
+- **L** carica direttamente il modulo indicato da `L Load #` se la revisione selezionata coincide con quella compilata e le opzioni sono rimaste invariate. Dopo una modifica alle opzioni, anche se ripristini i valori precedenti, L apre l’elenco. Lo stesso vale se manca una build eseguibile, se B ha dato errore o se hai riaperto DEV. Se la build indicata è stata eliminata, ha un tipo errato o risulta danneggiata, L segnala il problema. Premi di nuovo L per scegliere un altro modulo. D conserva i dati della compilazione.
 - **A** nel menu principale apre sempre i moduli salvati CPM5 e CPM6. Usa le frecce, controlla il nome e l’ID, poi premi Invio per caricare. Su due build omonime l’ID distingue le versioni. Il client indica anche l’ID sorgente quando disponibile. **I** apre i dettagli. **Esc** annulla e conserva la selezione del sorgente e le opzioni. Nel menu **P**, la lettera **A** continua ad aggiungere una libreria.
 - Il caricamento restituisce il controllo alla Shell. Attendi **LOADED**, i comandi e il prompt prima di eseguire il programma. Per esempio, dopo aver caricato SALUTO, digita `SALUTO RUN`. Puoi ripetere il comando finché il modulo è residente. Per un comando RUN senza argomenti il client propone anche **Run**. Negli altri casi consulta le firme mostrate e invia il comando alla Shell.
 - Dopo il riavvio, apri **Development → A** nello stesso archivio persistente. La scelta non genera nuove build. Con **Memory only** esporta il backup prima di chiudere. Se DEV è già residente, il comando Shell `DEV LOAD` segue la stessa regola di L.

@@ -1,6 +1,8 @@
-# CePrUgna 3.5.0 with DEV 0.11.0 RC1
+# CePrUgna 3.6.0 RC1
 
 **Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
+
+This Virtual release candidate includes DEV 0.11.0 and BUILD 0.4.0. See the [release checks](Project/COLLAUDO360_RC1.md).
 
 To run your first program, choose **Guide → Try HELLO**. You should see “Hello from CePr!” followed by Step 0, Step 1 and Step 2. When the shell prompt returns, choose **Home**.
 
@@ -15,7 +17,7 @@ To run your first program, choose **Guide → Try HELLO**. You should see “Hel
 
 In **Development**, tap a command once or type its letter and press Enter. **All sources** (Tab) lists CePr, workspaces, text and assembly together. **Edit** and **Build** ask for a source if needed. Under **Project**, choose **Mode** or **Save output** to see the available options.
 
-In **Project**, open **Linked libraries** (Tab) to unlink one package by ID. When you return to Development in the same session, **Resume** (F4) restores the previous source, project and options after checking the IDs. For a module already in memory, choose **Use resident** or confirm replacement with the selected archive ID.
+In **Project**, open **Linked libraries** (Tab) to unlink one package by ID. When you return to Development in the same session, **Resume** (F4) restores the previous source, project and options after checking the IDs. For a module already in memory, choose **Use resident** or confirm replacement with the selected archive ID. **Run** appears when the module provides a RUN command without arguments.
 
 **Back up your work before switching versions.** Choose **Archive → Export backup** in your current client. The browser may use different storage for another profile, location or website. Restoring a backup replaces the entire archive. If you see “Memory only”, export your work before closing the page.
 

@@ -85,11 +85,11 @@ class Service{
           const id=u32(p,2);
           const [snapshot,mime]=await Promise.all([this.database.fileSnapshot(id),this.database.getMetadata(id,'content.type')]);
           if(!['application/x-cepr-cpm6','application/x-cepr-cpm5'].includes(mime))throw new BuildError(STATUS.NOT_TEXT,'Expected CPM5 or CPM6');
+          if(!snapshot.blob.size||snapshot.blob.size>MAX_BINARY)throw new BuildError(STATUS.BAD_REQUEST,'Invalid module size');
           bytes=new Uint8Array(await snapshot.blob.arrayBuffer());
-          if(!bytes.length||bytes.length>MAX_BINARY)throw new BuildError(STATUS.BAD_REQUEST,'Invalid module size');
           if(epoch!==this.generation)return;
-          // queueLoad must validate CPM6 and reserve the only pending gate synchronously.
-          this.queueLoad(id,bytes);
+          // Validate CPM5/6 and reserve the pending gate synchronously.
+          this.queueLoad(id,bytes,mime);
           this.trace(`AUTOLOAD queued id=${id} bytes=${bytes.length}`);
         }catch(error){
           status=error instanceof BuildError?error.code:(error?.code==='NOT_FOUND'||error?.code==='NO_BLOB'?STATUS.NOT_FOUND:STATUS.STORAGE_ERROR);

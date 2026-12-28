@@ -1,15 +1,15 @@
-/* Unified 3.5.0 + DEV 0.11.0 RC1. Sources in catalog_sources.json */
+/* Unified 3.6.0 RC1. Sources in catalog_sources.json */
 (function(root){"use strict";const modules=[
   {
     "name": "DEV",
     "label": "Developer tools",
     "category": "System",
-    "provenance": "DEV0110 RC1 / BUILD040",
-    "version": "0.11.0 RC1",
+    "provenance": "DEV0110 / BUILD040",
+    "version": "0.11.0",
     "previously_virtual_verified": true,
     "path": "bundled/DEV.bin",
-    "size": 253442,
-    "sha256": "e72f34435d9eeed25c2bd1067dd5170434d44c5917fece8e99cf75f78e5de178"
+    "size": 253436,
+    "sha256": "47d9ec70ee0f9f0f25c78bdab54ab666f9bbc8d36ac040272c092456388805a9"
   },
   {
     "name": "EDITOR",

@@ -84,7 +84,7 @@ async function portableStart(){
    if(!list.childElementCount)list.textContent='No modules found.';
  }
  id('findModule').oninput=filter;
- id('quickSend').onclick=()=>perform(async()=>{await sendText(id('quickText').value+'\n');id('quickText').value=''});
+ id('quickSend').onclick=()=>perform(async()=>{await sendCommandLine(id('quickText').value);id('quickText').value=''});
  id('quickText').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();id('quickSend').click()}};
  if(/^https?:$/.test(location.protocol)&&/\/(index\.html)?$/.test(location.pathname)){
    const link=document.createElement('link');link.rel='manifest';link.href='./manifest.webmanifest';document.head.append(link);
@@ -202,16 +202,24 @@ async function portableStart(){
    finally{clearInterval(ticker);setBusy(false);refresh()}
  };
  const shellField=id('pvShell');
+ async function sendCommandLine(t){
+   const send=()=>sendText(t+'\n');
+   const name=/^UNLOAD +([A-Z_][A-Z_0-9]{0,30})$/.exec(t.trim().toUpperCase())?.[1];
+   if(!name||!modules.has(name)||!atPrompt())return send();
+   // Only a confirmed manual UNLOAD invalidates the launcher's resident module list.
+   const reply=await devShellReply(send);
+   if(reply.includes('UNLOADED '+name))modules.delete(name);
+ }
  async function submitCommand(t){
    if(!atPrompt()||uploadBusy||autoLoadGate.pending||devShellGate)throw Error('Wait for the shell prompt.');
    if(!t||/[\x00-\x1f\x7f]/.test(t)||new TextEncoder().encode(t).length>79)throw Error('Enter a command between 1 and 79 bytes long.');
-   app=t.split(' ')[0].toUpperCase();entry=t.toUpperCase();await sendText(t+'\n');shellField.value='';
+   app=t.split(' ')[0].toUpperCase();entry=t.toUpperCase();await sendCommandLine(t);shellField.value='';
  }
  id('pvExecute').onclick=()=>perform(()=>submitCommand(shellField.value.trim()));
  let shownResult=null;
  function displayResult(lines,job){
    shownResult=job;
-   const conflict=!!job?.bytes,run=job?.commands?.includes(job.name+' RUN');
+   const conflict=!!job?.parsed,run=job?.commands?.includes(job.name+' RUN');
    id('devResident').hidden=!conflict&&!run;
    id('devKeep').hidden=id('devReplace').hidden=!conflict;
    id('devRun').hidden=!run;
@@ -229,7 +237,7 @@ async function portableStart(){
      const job=shownResult;
      if(!job||job!==devResult||job.epoch!==wireEpoch||!atPrompt()||devShellGate||uploadBusy||autoLoadGate.pending)throw Error('Wait for the current Shell result.');
      if(action==='run'&&job.commands?.includes(job.name+' RUN'))return submitCommand(job.name+' RUN');
-     if(!job.bytes)return;
+     if(!job.parsed)return;
      if(action==='keep')return useResident(job);
      if(action!=='replace'||!confirm('UNLOAD '+job.name+' and load archive #'+job.id+'? Unsaved module state will be lost. If loading fails, the old module will no longer be resident.'))return;
      try{await replaceResident(job)}

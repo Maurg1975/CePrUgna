@@ -16,7 +16,7 @@ def notices():
         ("Name, logo and mascot · Specific permissions (Italian original)","LICENSES/LicenseRef-CePrUgna-Brand.txt")]
     rows=''.join('<details><summary>'+escape(title)+'</summary><pre tabindex="0">'+escape(text(file))+'</pre></details>\n' for title,file in items)
     return '''<div class="cpRights" lang="en">
-<p class="cpEdition">CEPRUGNA &nbsp; / &nbsp; UNIFIED 3.5.0 STABLE</p>
+<p class="cpEdition">CEPRUGNA &nbsp; / &nbsp; UNIFIED 3.6.0 RC1</p>
 <h2>Use and distribution</h2>
 <p>The original CePrUgna software is available under <b>Apache 2.0</b>. You may use, modify and redistribute it, including for commercial purposes. Keep the license and applicable notices, and mark any files you change.</p>
 <dl>
@@ -29,7 +29,7 @@ def notices():
 def page():
     return '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Licenses and credits · CePrUgna 3.5.0 STABLE</title>
+<title>Licenses and credits · CePrUgna 3.6.0 RC1</title>
 <link rel="icon" href="icons/mascot.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:dark}body{margin:0 auto;max-width:760px;padding:24px clamp(16px,5vw,56px) 64px;background:#0b1015;color:#e3edf3;font:16px/1.55 system-ui,sans-serif}

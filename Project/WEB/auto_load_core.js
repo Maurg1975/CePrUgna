@@ -13,11 +13,11 @@ class Gate {
     this.start=start;this.onError=onError;this.onCancel=onCancel;this.timeoutMs=timeoutMs;
     this.pending=null;this.tail='';this.timer=null;
   }
-  arm(id,bytes){
+  arm(id,parsed){
     if(this.pending){const e=new Error('another automatic LOAD is pending');e.code='BUSY';throw e;}
-    if(!Number.isInteger(id)||id<=0||!(bytes instanceof Uint8Array)||!bytes.length)
+    if(!Number.isInteger(id)||id<=0||!(parsed?.bytes instanceof Uint8Array)||!parsed.bytes.length)
       throw new Error('invalid auto-LOAD');
-    this.pending={id,bytes};this.tail='';
+    this.pending={id,parsed};this.tail='';
     this.timer=setTimeout(()=>{if(this.pending){this.cancel('Shell prompt timeout');this.onError(new Error('Automatic LOAD timed out waiting for Shell prompt'));}},this.timeoutMs);
   }
   cancel(reason='session changed'){
@@ -36,7 +36,7 @@ class Gate {
       if(this.tail.endsWith('\n> ')){
         const job=this.pending;this.pending=null;this.tail='';
         if(this.timer!==null){clearTimeout(this.timer);this.timer=null;}
-        Promise.resolve().then(()=>this.start(job.id,job.bytes)).catch(this.onError);
+        Promise.resolve().then(()=>this.start(job.id,job.parsed)).catch(this.onError);
         return true;
       }
     }

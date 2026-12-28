@@ -1,0 +1,5 @@
+# Keep the release checksums valid on Windows checkouts.
+/.gitattributes -text
+/CePrUgna.html -text
+/LICENSE -text
+/README.md -text

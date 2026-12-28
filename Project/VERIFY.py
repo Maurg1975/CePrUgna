@@ -25,12 +25,18 @@ def verify():
     embedded=json.loads(re.search(r'const binaries=(.*?);\n',ui)[1])
     catalog=json.loads(read('catalog_sources.json'))
     modules=json.loads(read('WEB/bundled_modules.js').split('const modules=',1)[1].split(';root.CePrBundledModules',1)[0])
-    sources={m['name']:m['source'] for m in catalog['modules']}
-    check(len(modules)==len(sources)==35 and len(catalog['images'])==2,'catalog')
+    sources={m['name']:m for m in catalog['modules']}
+    check(len(modules)==len(sources)==rel['runtime']['modules']==35 and
+          len(catalog['images'])==rel['runtime']['images']==2,'catalog')
     paths=dict(catalog['images'])
     for item in modules:
-        paths[item['path']]=sources[item['name']]
+        source=sources[item['name']]
+        paths[item['path']]=source['source']
+        check(all(item.get(k)==v for k,v in source.items() if k!='source'),item['name']+' metadata')
+        check((here/source['source']).stat().st_size==item['size'],item['name']+' size')
         check(rel['runtime_sha256'][item['path']]==item['sha256'],item['name'])
+    for name,value in rel['standalone_modules'].items():
+        check(rel['runtime_sha256'].get('bundled/'+name)==value,name+' standalone')
     check(embedded.keys()==paths.keys()==rel['runtime_sha256'].keys(),'embedded binaries')
     for name,src in paths.items():
         b=base64.b64decode(embedded[name],validate=True)

@@ -1,4 +1,4 @@
-# Librerie CePr · Unified 3.5.0 STABLE
+# Librerie CePr · Unified 3.6.0 RC1
 
 Per una schermata parti da [FORM](../90_DOCUMENTATION/FORM.md) e dal [ciclo degli eventi](../90_DOCUMENTATION/UI.md). Se devi scegliere, descrivere o salvare una risorsa, usa le funzioni dedicate descritte nell’[indice](../90_DOCUMENTATION/INDEX.md).
 

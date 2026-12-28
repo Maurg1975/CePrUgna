@@ -1,4 +1,4 @@
-; DEV 0.11.0 RC1 - linked to EDITOR 0.9.0 RC1.
+; DEV 0.11.0 - linked to EDITOR 0.9.0 RC1.
 ; Uses RESOURCESELECT 0.14.0 and FILE 0.6.1.
 ; BUILD requests compilation from the Browser Client over LINK.
 ARRAY MENU_LINE BYTE 12 0
@@ -11,7 +11,6 @@ VAR PICK_RESULT U16 0
 VAR EDIT_RESULT U16 0
 VAR LAST_BUILD_STATUS U16 0
 VAR BUILD_SOURCE U32 0
-VAR OPTIONS_CHANGED U16 0
 ARRAY SOURCE_NAME BYTE 161 0
 
 ARRAY EVENTS BYTE 255 0
@@ -35,7 +34,6 @@ VAR MODE_ID U16 0
 VAR PRODUCT U16 0
 VAR CATALOG_ON U16 1
 VAR LIB_COUNT U16 0
-VAR LIB_LAST U32 0
 ; One ordered set of IDs for this menu and one for the resident session.
 ARRAY LIBS U32 60 0
 VAR PAGE_START U16 0
@@ -48,12 +46,13 @@ VAR SAVED_PRODUCT U16 0
 VAR SAVED_CATALOG U16 0
 VAR SAVED_COUNT U16 0
 ARRAY SAVED_LIBS U32 60 0
-VAR OUTPUT_KIND U16 0
+; Only a current build may supply a quick LOAD. Keep LAST_ID for diagnostics.
+VAR QUICK_KIND U16 0
 VAR MODE_NAME STR 0
 VAR OUT_NAME STR 0
 
 DEFINE OPTIONS_RESET
-    SET OPTIONS_CHANGED 1
+    SET QUICK_KIND 0
     SET LIB_COUNT 0
     SET PROJ 0
     SET MODE_ID 0
@@ -63,12 +62,6 @@ DEFINE OPTIONS_RESET
 END
 
 DEFINE SUMMARY
-    VAR LAST U16 0
-    IF NE LIB_COUNT 0
-        SET LAST LIB_COUNT
-        SUB LAST 1
-        LOAD LIB_LAST LIBS LAST
-    END
     SET MODE_NAME "CePr"
     IF EQ MODE_ID 1
         SET MODE_NAME "SDK"
@@ -196,7 +189,7 @@ END
 DEFINE CHANGE_OUTPUT VALUE U16
     IF NE VALUE PRODUCT
         SET PRODUCT VALUE
-        SET OPTIONS_CHANGED 1
+        SET QUICK_KIND 0
     END
     RETURN
 END
@@ -216,7 +209,7 @@ DEFINE APPLY_PICK K U16
         IF EQ SETTINGS 2
             IF NE MODE_ID VALUE
                 SET MODE_ID VALUE
-                SET OPTIONS_CHANGED 1
+                SET QUICK_KIND 0
                 CALL OK OUTPUT_ALLOWED PRODUCT
                 IF EQ OK 0
                     CALL CHANGE_OUTPUT 0
@@ -253,7 +246,7 @@ DEFINE PICK_PROJECT ALL_TEXT U16
     RESOURCESELECT LAST_STATUS ST
     IF EQ ST 1
         IF NE PROJ CANDIDATE
-            SET OPTIONS_CHANGED 1
+            SET QUICK_KIND 0
         END
         SET PROJ CANDIDATE
         CALL READ_NAME PROJ PROJECT_NAME
@@ -410,7 +403,7 @@ DEFINE LIB_ACTION K U16
         STORE LIBS I ID
         ADD I 1
     END
-    SET OPTIONS_CHANGED 1
+    SET QUICK_KIND 0
     SET NOTE "Library unlinked. File kept in archive."
     SET SETTINGS 1
     SET ROW_ID 3
@@ -454,7 +447,7 @@ DEFINE SETUP_ACTION K U16
             IF NE ST 0
                 SET NOTE "Duplicate ID or 60 packages already attached."
             ELSE
-                SET OPTIONS_CHANGED 1
+                SET QUICK_KIND 0
             END
         ELSE
             SET NOTE "No library added. Build a LIBRARY or import .cpl.json."
@@ -463,12 +456,12 @@ DEFINE SETUP_ACTION K U16
     IF EQ K 85
         IF NE LIB_COUNT 0
             SUB LIB_COUNT 1
-            SET OPTIONS_CHANGED 1
+            SET QUICK_KIND 0
         END
     END
     IF EQ K 82
         IF NE PROJ 0
-            SET OPTIONS_CHANGED 1
+            SET QUICK_KIND 0
         END
         SET PROJ 0
     END
@@ -478,7 +471,7 @@ DEFINE SETUP_ACTION K U16
         ELSE
             SET CATALOG_ON 1
         END
-        SET OPTIONS_CHANGED 1
+        SET QUICK_KIND 0
     END
     IF EQ K 77
         SET SETTINGS 2
@@ -697,7 +690,7 @@ DEFINE RESUME
         STORE LIBS I ID
         ADD I 1
     END
-    SET OPTIONS_CHANGED 1
+    SET QUICK_KIND 0
     SET NOTE "Resumed exact IDs. B builds. A opens saved modules."
     RETURN
 END
@@ -750,13 +743,10 @@ DEFINE CURRENT_MODULE U16
     IF NE SELECTED BUILD_SOURCE
         RETURN 0
     END
-    IF NE OPTIONS_CHANGED 0
-        RETURN 0
-    END
-    IF EQ OUTPUT_KIND 5
+    IF EQ QUICK_KIND 5
         RETURN 1
     END
-    IF EQ OUTPUT_KIND 6
+    IF EQ QUICK_KIND 6
         RETURN 1
     END
     RETURN 0
@@ -786,7 +776,7 @@ END
 DEFINE SHOW
     CALL SUMMARY
     LINE "P Project and build options"
-    LINE "DEV 0.11.0 RC1 - Native source workspace"
+    LINE "DEV 0.11.0 - Native source workspace"
     CALL SOURCE_LINE
     CALL RESULT_LINE
     LINE "N New CePr source"
@@ -936,8 +926,7 @@ DEFINE BUILD_SELECTED
     IF EQ BUILD_STATUS 0
         BUILD LAST_ID LAST_ID
         BUILD LAST_SIZE LAST_BYTES
-        BUILD LAST_KIND OUTPUT_KIND
-        SET OPTIONS_CHANGED 0
+        BUILD LAST_KIND QUICK_KIND
         LINE "DEV: BUILD OK"
         CALL RESULT_LINE
     ELSE
@@ -1002,6 +991,12 @@ DEFINE LOAD_MODULE ARCHIVE U16
         LINE "DEV: LOAD queued; returning to Shell for DATA transfer"
         SET DEV_ACTIVE 0
     ELSE
+        ; A permanent failure on quick LOAD sends the next L to the archive.
+        IF EQ READY 1
+            IF LE LOAD_STATUS 3
+                SET QUICK_KIND 0
+            END
+        END
         SET NOTE "DEV: LOAD failed. Check LINK and the client log."
         IF EQ LOAD_STATUS 1
             SET NOTE "Invalid module. Choose another CPM5/6 with A."
@@ -1024,24 +1019,32 @@ DEFINE LOAD_MODULE ARCHIVE U16
     RETURN
 END
 
+DEFINE READ_CHOICE
+    CONSOLE READ MENU_LINE MENU_STATUS
+    IF NE MENU_STATUS 0
+        SET CHOICE 0
+        SET SETTINGS 0
+        SET DEV_ACTIVE 0
+        LINE "DEV: input error"
+        RETURN
+    END
+    LOAD CHOICE MENU_LINE 0
+    IF LE 97 CHOICE
+        IF LE CHOICE 122
+            SUB CHOICE 32
+        END
+    END
+    RETURN
+END
+
 DEFINE RUN_LEGACY
     SET LEGACY 1
     SET SELECTED 0
     SET DEV_ACTIVE 1
     WHILE EQ DEV_ACTIVE 1
         CALL SHOW
-        CONSOLE READ MENU_LINE MENU_STATUS
-        IF NE MENU_STATUS 0
-            SET NOTE "DEV: input error"
-            LINE "DEV: input error"
-            SET DEV_ACTIVE 0
-        ELSE
-            LOAD CHOICE MENU_LINE 0
-            IF LE 97 CHOICE
-                IF LE CHOICE 122
-                    SUB CHOICE 32
-                END
-            END
+        CALL READ_CHOICE
+        IF EQ DEV_ACTIVE 1
             IF EQ CHOICE 80
                 SET SETTINGS 1
                 WHILE NE SETTINGS 0
@@ -1054,15 +1057,10 @@ DEFINE RUN_LEGACY
                     ELSE
                         CALL PICK_ITEMS
                     END
-                    CONSOLE READ MENU_LINE MENU_STATUS
-                    LOAD CHOICE MENU_LINE 0
-                    IF LE 97 CHOICE
-                        SUB CHOICE 32
-                    END
-                    SET NOTE ""
-                    CALL SETUP_ACTION CHOICE
-                    IF NE MENU_STATUS 0
-                        SET SETTINGS 0
+                    CALL READ_CHOICE
+                    IF EQ DEV_ACTIVE 1
+                        SET NOTE ""
+                        CALL SETUP_ACTION CHOICE
                     END
                 END
                 SET CHOICE 0
@@ -1152,6 +1150,8 @@ DEFINE LOAD
 END
 
 DEFINE SETUP_HINT
+    VAR LAST U16 0
+    VAR LIB_LAST U32 0
     VAR IMAGE U16 0
     IF NE PROJ 0
         CONSOLE WRITE "Project #"
@@ -1161,6 +1161,9 @@ DEFINE SETUP_HINT
         CONSOLE NL
     END
     IF NE LIB_COUNT 0
+        SET LAST LIB_COUNT
+        SUB LAST 1
+        LOAD LIB_LAST LIBS LAST
         CONSOLE WRITE "Last library #"
         CONSOLE PRINT LIB_LAST 10
         CONSOLE NL
@@ -1242,7 +1245,7 @@ DEFINE MENU_VIEW
         RETURN
     END
     TERMINAL CURSOR MENU_STATUS 1 2
-    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.11.0 RC1"
+    TERMINAL TEXT MENU_STATUS "CePrUgna  /  DEV 0.11.0"
     TERMINAL CURSOR MENU_STATUS 2 2
     CALL SOURCE_LINE
     TERMINAL CURSOR MENU_STATUS 3 2
@@ -1327,7 +1330,7 @@ DEFINE RUN
     CALL OPTIONS_RESET
     SET SETTINGS 0
     SET SELECTED 0
-    SET DEV_ACTIVE 1
+    SET DEV_ACTIVE 0
     SET ROW_ID 0
     SET CMD 0
     SET NOTE ""
@@ -1347,6 +1350,7 @@ DEFINE RUN
         CALL RUN_LEGACY
         RETURN
     END
+    SET DEV_ACTIVE 1
     WHILE EQ DEV_ACTIVE 1
         INPUT RESET
         CALL MENU_VIEW

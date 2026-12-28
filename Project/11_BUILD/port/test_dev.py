@@ -319,13 +319,14 @@ def exercise_projects():
     key(40)
     see('Duplicate ID')
     tap('#devLinked')
+    # The same letters also exist in the main menu while touch controls refresh.
     see('N Next page')
-    action('n')
+    tap('#devLinks button[data-action="n"]:visible')
     see('P Previous page')
     see('#'+str(ids[6]))
-    action('p')
+    tap('#devLinks button[data-action="p"]:visible')
     see('N Next page')
-    action('2')
+    tap('#devLinks button[data-action="2"]:visible')
     see('Library unlinked')
     see('Libs 6')
     tap('#devLinked')
@@ -426,6 +427,22 @@ def exercise_resident():
         see('ERR NAME EXISTS: TEST')
         p.wait_for_selector('#devReplace:visible')
         assert p.inner_text('#devReplace') == 'Replace with #'+str(old)
+        if replace:
+            # Simulate another archive at the same ID with one changed byte.
+            p.evaluate('''() => {
+                const snapshot = fileVolume.fileSnapshot.bind(fileVolume);
+                fileVolume.fileSnapshot = async id => {
+                    const row = await snapshot(id);
+                    const bytes = new Uint8Array(await row.blob.arrayBuffer());
+                    bytes[bytes.length-1] ^= 1;
+                    return {...row,blob:new Blob([bytes])};
+                };
+            }''')
+            p.once('dialog', lambda d: d.accept())
+            tap('#devReplace')
+            p.wait_for_function('()=>$("pvWarning").innerText.includes("Archive entry changed")')
+            assert 'UNLOADED TEST' not in p.evaluate('screenText()')
+            p.evaluate('delete fileVolume.fileSnapshot')
         p.once('dialog', lambda d: d.accept() if replace else d.dismiss())
         tap('#devReplace')
         if replace:
@@ -442,12 +459,62 @@ def exercise_resident():
     print('PASS explicit RUN, keep resident, cancel and retry exact archive ID', flush=True)
 
 
+def exercise_stale_load():
+    p.wait_for_selector('#pvShell:visible')
+    dev()
+    action('c')
+    see('Navigation ready')
+    key(40)
+    see('MOD.cepr')
+    for missing in (False, True):
+        previous = inventory()[-1][0]
+        action('b')
+        see('CPM6 TEST.bin')
+        product = inventory()[-1][0]
+        assert product != previous
+        see('L Load #'+str(product))
+        if missing:
+            p.evaluate("""async id => {
+                for(const r of await fileVolume.relationsFrom(id))
+                    await fileVolume.removeRelation(id,r.type,r.target_id);
+                await fileVolume.deleteEntry(id);
+            }""", product)
+        else:
+            p.evaluate('id=>fileVolume.setMetadata(id,"content.type","application/x-cepr-cpm5")', product)
+        action('l')
+        see('Module missing' if missing else 'Invalid module')
+        see('Last output #'+str(product))
+        see('L Choose a module from archive')
+        if not missing:
+            p.evaluate('id=>fileVolume.setMetadata(id,"content.type","application/x-cepr-cpm6")', product)
+        before = inventory()
+        archive('l', 'CPM6 #'+str(before[-1][0]))
+        key(41)
+        assert inventory() == before
+    assert not errors, errors
+    print('PASS missing module or mismatched format releases quick LOAD and keeps diagnostics', flush=True)
+
+
+def exercise_manual_unload():
+    key(41)
+    p.wait_for_selector('#pvShell:visible')
+    shell('UNLOAD DEV')
+    see('UNLOADED DEV')
+    dev()
+    see('no document selected')
+    assert not p.locator('#devResume').is_visible()
+    assert not errors, errors
+    print('PASS manual UNLOAD clears the launcher cache and starts a fresh DEV session', flush=True)
+
+
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
     p = open_client()
     try:
         exercise()
         exercise_projects()
         exercise_resident()
+        exercise_stale_load()
+        exercise_manual_unload()
     except Exception:
         if not p.is_closed():
             print(p.evaluate('[screenText(),$("pvWarning").innerText,$("pvHint").innerText,$("pvResult").innerText]'))
