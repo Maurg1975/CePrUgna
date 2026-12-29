@@ -1,6 +1,6 @@
 # API per i programmi CePr
 
-## EDITOR 0.10.0 RC1
+## EDITOR 0.10.0
 
 L’intestazione mostra `New document` fino alla prima pubblicazione. Poi indica l’ID corrente e il nome della risorsa. Con F2 o Ctrl+S, `SAVED` conferma una pubblicazione e `UNCHANGED` indica che la risorsa era già salvata. F3 crea una risorsa indipendente anche se il testo è invariato. L’annullamento mantiene l’ID corrente.
 

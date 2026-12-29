@@ -4,18 +4,18 @@
       "name": "DEV",
       "label": "Developer tools",
       "category": "System",
-      "provenance": "DEV0110 / EDITOR0100 RC1 / BUILD040",
+      "provenance": "DEV0110 / EDITOR0100 / BUILD040",
       "version": "0.11.0",
-      "previously_virtual_verified": false,
+      "previously_virtual_verified": true,
       "source": "08_APPLICATIONS/DEV/DEV.bin"
     },
     {
       "name": "EDITOR",
       "label": "Editor",
       "category": "System",
-      "provenance": "EDITOR0100 RC1",
+      "provenance": "EDITOR0100",
       "version": "0.10.0",
-      "previously_virtual_verified": false,
+      "previously_virtual_verified": true,
       "source": "08_APPLICATIONS/EDITOR/EDITOR.bin"
     },
     {

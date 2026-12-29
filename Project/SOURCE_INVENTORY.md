@@ -1,4 +1,4 @@
-# CePrUgna 3.6.0 STABLE · Source inventory
+# CePrUgna 3.7.0 RC1 · Source inventory
 
 | Component | Location relative to Project |
 |---|---|
@@ -12,7 +12,7 @@
 | Applications, games and MusicDemo | 08_APPLICATIONS |
 | Libraries | 09_LIBRARIES |
 | Module and boot image sources | [catalog_sources.json](catalog_sources.json) |
-| Browser, compiler and regression tests | BROWSER_TEST, 08_RELEASE_VALIDATION, 11_BUILD/port/test.py, 11_BUILD/port/test_dev.py |
+| Browser, compiler and regression tests | BROWSER_TEST, 08_RELEASE_VALIDATION, 11_BUILD/port/test.py, 11_BUILD/port/test_editor.py, 11_BUILD/port/test_dev.py |
 | Protocols and reference transports | 10_LINK, 12_TRANSPORT |
 | Documentation | 11_GUIDE, 90_DOCUMENTATION |
 

@@ -1,6 +1,8 @@
-# EDITOR 0.10.0 RC1 · CePrUgna Virtual
+# EDITOR 0.10.0 · CePrUgna Virtual
 
-Candidata su `develop` per il modulo autonomo e la libreria inclusa in DEV 0.11.0. La versione stabile resta la [3.6.0](../../COLLAUDO360.md) con EDITOR 0.9.0. Il catalogo conserva entrambe le versioni della libreria.
+Il 28 dicembre 2026 Maurizio ha confermato nel browser il funzionamento di EDITOR 0.10.0 RC1 (`48af6fb`), che include le modifiche al campo Text della prima fase (`86a5520`). La [Unified 3.7.0 RC1](../../COLLAUDO370_RC1.md) usa gli stessi binari per il modulo autonomo e per DEV 0.11.0. La conferma della suite completa è ancora in attesa.
+
+Il catalogo conserva anche EDITOR 0.9.0, incluso nella [3.6.0 STABLE](../../COLLAUDO360.md), per i progetti che richiedono quella versione.
 
 ## Cosa cambia
 
@@ -15,7 +17,7 @@ EDITOR.bin occupa 229.214 byte, 1.193 in più della 0.9.0. SHA-256 `cc48d642689c
 
 All’apertura di una risorsa EDITOR richiede il nome a FILE una volta. Se il nome non è disponibile, l’ID rimane visibile. Il primo salvataggio e F3 leggono il nome confermato da RESOURCESAVE. Le revisioni ereditano il nome. L’intestazione riutilizza NAMEBUF e il buffer di uscita delle righe, senza ulteriori letture durante la digitazione. Le quattro operazioni pubbliche, il formato dei dati e lo schema dell’archivio restano invariati.
 
-## Collaudo della candidata
+## Collaudo di EDITOR 0.10.0 RC1
 
 Caricati separatamente nella Shell della VM, EDITOR e DEV hanno superato le prove di primo salvataggio, revisione, F2 senza modifiche e copia. Con EDITOR sono stati verificati anche OPEN per ID e un nome UTF-8 lungo conservato per intero da F3.
 

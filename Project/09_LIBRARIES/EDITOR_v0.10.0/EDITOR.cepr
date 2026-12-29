@@ -1,4 +1,4 @@
-; CePrUgna EDITOR v0.10.0 RC1 - unified Editor backed by TEXTINPUT 0.4.0 STABLE.
+; CePrUgna EDITOR v0.10.0 - unified Editor backed by TEXTINPUT 0.4.0 STABLE.
 ; All document mutations and logical cursor navigation use TEXTINPUT 0.4.0.
 ; Editor and RESOURCESELECT own events in sequence only. FILE publishes immutable revisions with new IDs.
 ; LF is internal newline; imported CRLF normalized. SDRAM pages, U32 offsets.

@@ -1,12 +1,12 @@
-/* Unified 3.6.0 + EDITOR 0.10.0 RC1. Sources in catalog_sources.json */
+/* Unified 3.7.0 RC1. Sources in catalog_sources.json */
 (function(root){"use strict";const modules=[
   {
     "name": "DEV",
     "label": "Developer tools",
     "category": "System",
-    "provenance": "DEV0110 / EDITOR0100 RC1 / BUILD040",
+    "provenance": "DEV0110 / EDITOR0100 / BUILD040",
     "version": "0.11.0",
-    "previously_virtual_verified": false,
+    "previously_virtual_verified": true,
     "path": "bundled/DEV.bin",
     "size": 254521,
     "sha256": "a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d"
@@ -15,9 +15,9 @@
     "name": "EDITOR",
     "label": "Editor",
     "category": "System",
-    "provenance": "EDITOR0100 RC1",
+    "provenance": "EDITOR0100",
     "version": "0.10.0",
-    "previously_virtual_verified": false,
+    "previously_virtual_verified": true,
     "path": "bundled/EDITOR.bin",
     "size": 229214,
     "sha256": "cc48d642689c753298d8724ba21d74663d1201980275960a65c17b4be73b6cfe"

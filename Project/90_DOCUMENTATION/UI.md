@@ -1,4 +1,4 @@
-# Interfacce CePr nella Unified 3.4.0 STABLE VIRTUAL VERIFIED
+# Interfacce CePr nella Unified 3.7.0 RC1
 
 ## Quale componente possiede la schermata?
 
@@ -58,4 +58,6 @@ Durante la modifica di un documento, anche da DEV o FILES, puoi incollare più r
 
 Finché il campo contiene testo, **Esc** avvisa e lo lascia intatto. Modificarlo annulla l’avviso. Un secondo **Esc** scarta il testo in attesa e passa la richiesta di uscita a EDITOR. Se il documento contiene anche modifiche già inserite e non salvate, resta attiva la normale conferma di EDITOR.
 
-**F2** inserisce il testo in attesa e salva. Al primo salvataggio resta l’ordine descrizione, soggetti e nome. **F3** inserisce il testo e apre il salvataggio di una copia indipendente. Se la copia ha un nome escluso dal filtro, resta salvata ma non compare nel risultato corrente.
+**F2** inserisce il testo in attesa e salva. Al primo salvataggio resta l’ordine descrizione, soggetti e nome. Dopo la conferma, l’intestazione mostra l’ID e il nome della risorsa corrente. `SAVED` conferma un nuovo ID. Premendo di nuovo F2 senza modifiche, compare `UNCHANGED` e l’ID resta invariato.
+
+**F3** inserisce il testo e apre il salvataggio di una copia indipendente. Anche a parità di nome, dopo la conferma l’intestazione mostra l’ID della copia. Se la copia ha un nome escluso dal filtro, resta salvata ma non compare nel risultato corrente.
