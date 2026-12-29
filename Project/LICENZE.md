@@ -1,6 +1,6 @@
 # Licenze di CePrUgna
 
-**Unified Suite 3.7.0 RC1 · 28 dicembre 2026**
+**Unified Suite 3.7.0 STABLE · 29 dicembre 2026**
 
 Il progetto è distribuito con licenze distinte per componente. La licenza principale è Apache 2.0. Le eccezioni riportate qui valgono anche per le copie incorporate, per i file generati e per i pacchetti estratti. Ogni titolare concede i diritti di cui dispone. Le condizioni complete sono nei testi richiamati sotto.
 
@@ -32,7 +32,7 @@ I testi e le illustrazioni originali di manuali, guide, specifiche, rapporti e i
 
 Attribuzione suggerita per una guida adattata
 
-> Progetto CePrUgna, *Programmare con CePr*, Unified Suite 3.7.0 RC1, 2026. Fonte originale in `11_GUIDE/MANUALE_CEPR.html`. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Testo adattato e abbreviato.
+> Progetto CePrUgna, *Programmare con CePr*, Unified Suite 3.7.0 STABLE, 2026. Fonte originale in `11_GUIDE/MANUALE_CEPR.html`. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Testo adattato e abbreviato.
 
 ## Materiali con condizioni proprie
 
@@ -42,6 +42,6 @@ Attribuzione suggerita per una guida adattata
 
 ## Distribuzioni e copie
 
-Il file [CePrUgna.html](../CePrUgna.html) contiene le condizioni applicabili in **Credits and licenses**. Una copia è disponibile in [Licenze e crediti](WEB/licenze.html), anche offline. I testi di licenza, gli avvisi di terzi e le citazioni conservano le proprie condizioni. Le diciture storiche *PRIVATE*, *RC* e *STABLE* nei nomi dei componenti e nei verbali descrivono il loro stato al momento della prova. Questa mappa si applica ai materiali inclusi nella distribuzione 3.7.0 RC1, senza modificare i termini delle precedenti distribuzioni o delle fonti esterne.
+Il file [CePrUgna.html](../CePrUgna.html) contiene le condizioni applicabili in **Credits and licenses**. Una copia è disponibile in [Licenze e crediti](WEB/licenze.html), anche offline. I testi di licenza, gli avvisi di terzi e le citazioni conservano le proprie condizioni. Le diciture storiche *PRIVATE*, *RC* e *STABLE* nei nomi dei componenti e nei verbali descrivono il loro stato al momento della prova. Questa mappa si applica ai materiali inclusi nella distribuzione 3.7.0 STABLE, senza modificare i termini delle precedenti distribuzioni o delle fonti esterne.
 
 I testi integrali prevalgono sulle sintesi. Il progetto è fornito con le esclusioni di garanzia e i limiti di responsabilità previsti dalle rispettive licenze e dalla legge applicabile.

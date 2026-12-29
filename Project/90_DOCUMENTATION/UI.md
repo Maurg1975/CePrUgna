@@ -1,4 +1,4 @@
-# Interfacce CePr nella Unified 3.7.0 RC1
+# Interfacce CePr nella Unified 3.7.0 STABLE
 
 ## Quale componente possiede la schermata?
 

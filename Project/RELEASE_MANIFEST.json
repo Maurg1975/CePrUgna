@@ -1,12 +1,12 @@
 {
   "acceptance": {
-    "date": "2026-12-28",
-    "evidence": "COLLAUDO370_RC1.md",
+    "date": "2026-12-29",
+    "evidence": "COLLAUDO370.md",
     "hardware": "no new qualification",
     "physical_mobile": "no new qualification",
     "scope": "CePrUgna Virtual, English client",
-    "status": "release candidate",
-    "user": "Maurizio confirmed EDITOR 0.10.0 RC1 in the browser. Approval of the full 3.7.0 release candidate is pending."
+    "status": "stable",
+    "user": "Maurizio approved 3.7.0 RC1 in the browser for promotion to STABLE."
   },
   "accepted_files": {
     "08_APPLICATIONS/DEV/DEV.asm": "9419a0877eb571ac0f261e63881844d4330b1f4127c9847008637aee8e4fe4d8",
@@ -34,15 +34,15 @@
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.project": "835a56ef7b467d1514e73d20b96e8de7f2804de21d11581c655507ea67cb2b0f",
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.sdk-project": "d470bc02a71edf2286da3c1899413595331b5bfb8d9867c775539b9ad6e2ac7a",
     "11_BUILD/port/app.js": "4360aec95881896eea28cf790356b6beccab885c5caf0c862e89e3419b085302",
-    "11_BUILD/port/make.py": "f83768ecc1807ba97b3109c30df7cc9ac1fd621a6f20e1d418eeb53d75a091e4",
+    "11_BUILD/port/make.py": "32052702290143c29d29032485aa9ff18042ce172463af8370bf5778b091706a",
     "11_BUILD/port/ui.css": "827d0441a96933b9b56a3fc6f73112a8249c4d58e03a9995814766352db46b2f",
-    "11_BUILD/port/ui.html": "eb094ae5d2af50b5654c0ed994f5293f783570b79ca2fa3d9cbae4dbfcebbc6d",
+    "11_BUILD/port/ui.html": "5e12ef934089e6706667dd90c93da2ca68552aa419ec9d0d70ecfa9f7d1f1c2f",
     "WEB/CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js": "8dd0c8ee664bef55a5f22dde867c0c3e08ca49ceaca0e630840b09cd6d6c0fe8",
     "WEB/auto_load_core.js": "ee366e9f814506f9d1ab319baa262ad417f6bf8577a10d21a0bf0bd57d986785",
     "WEB/build_core.js": "162f3eca3543d000b690e05a5baa0dd48e56ee1972f331c723ccf5a75522a131",
     "WEB/bundled/DEV.bin": "a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d",
     "WEB/bundled/EDITOR.bin": "cc48d642689c753298d8724ba21d74663d1201980275960a65c17b4be73b6cfe",
-    "WEB/bundled_modules.js": "9a1740b16bba7751bfec040f6c580cdd07a758f94d9482ac354cfd13829f6d82",
+    "WEB/bundled_modules.js": "fb240a9e7690e1bb5fe15c770ce095eb118f8e0055b45922f6d8767d77bc6062",
     "WEB/client.js": "286baaf96f926e65fef66678b100ea708b36634aa794b0c53d576c38b6999614",
     "WEB/dev_catalog.js": "8776b696a2e3d35718fd5e07f88271b32d0835ea66eae72a20a7d32403be58bf",
     "WEB/dev_isa.js": "7dee2d9ff1bef999d5e01d7609699c0792b033c570e43dde244faabafc075fae",
@@ -62,7 +62,7 @@
     "backup_format": 3,
     "schema": 4
   },
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "library_packages": {
     "ACTIONMENU_v0.1.0": "APPS010",
     "BUILD_v0.4.0": "BUILD040",
@@ -94,17 +94,23 @@
     "web": "WEB/licenze.html"
   },
   "promotion": {
-    "base_commit": "6146c2cac458ff3818e86a5aabeba631ec9278c5",
-    "base_html_sha256": "115ec751b21225e231624900bd8c6e463e4cedfb570bca608812f0699bc3be6d",
-    "base_release": "3.6.0 STABLE",
-    "client_changes": "Multiline paste, draft protection, resource name and ID, save feedback. Only EDITOR and the linked DEV module differ from 3.6.0 STABLE. All 35 modules and both boot images match EDITOR 0.10.0 RC1.",
+    "base_commit": "51074d3a79890214b0671c680b5e4204a5f8ca0a",
+    "base_html_sha256": "05cc7278bf81ecaee159dc0f4e24b73369e07cb5c5551af8eaf84b1a35e958be",
+    "base_release": "3.7.0 RC1",
+    "client_changes": "Four version labels only. All 35 embedded modules and both boot images match 3.7.0 RC1.",
     "editor_rc1_commit": "48af6fb9bb5366a0ccbd5ce0bcd48d76ce5e990d",
     "editor_rc1_html_sha256": "5abde47ccb2c13d99bca3bfcb38925bb711a6c8c6e903db498d6bade27abbfd5",
     "editor_web_rc1_commit": "86a55203b094032619b41cae02d98228ba8beb82",
     "editor_web_rc1_html_sha256": "755c5f357f2ab797482240479524f7bda6c85c23f1550c5f056529bffd9f895d",
-    "history": "CePrUgna350Hist.zip"
+    "history": "CePrUgna350Hist.zip",
+    "previous_stable": {
+      "base_commit": "6146c2cac458ff3818e86a5aabeba631ec9278c5",
+      "base_html_sha256": "115ec751b21225e231624900bd8c6e463e4cedfb570bca608812f0699bc3be6d",
+      "base_release": "3.6.0 STABLE",
+      "client_changes": "Multiline paste, draft protection, resource name and ID, save feedback. Only EDITOR and the linked DEV module differ from 3.6.0 STABLE. All 35 modules and both boot images match EDITOR 0.10.0 RC1."
+    }
   },
-  "release": "3.7.0 RC1",
+  "release": "3.7.0 STABLE",
   "removed_libraries": [
     "EDITOR_v0.6.6_RC2",
     "EDITOR_v0.7.0_CRM_RC1",
@@ -124,7 +130,7 @@
     "language": "en",
     "modules": 35,
     "origin": "http://127.0.0.1:8769/",
-    "sha256": "05cc7278bf81ecaee159dc0f4e24b73369e07cb5c5551af8eaf84b1a35e958be",
+    "sha256": "1f3f1669b16ab9a8d6e1acdead839a1b9c4717ea87d045fc4400d8ca349fc324",
     "web_export": "11_BUILD/export_crm_web.py"
   },
   "runtime_sha256": {
@@ -178,6 +184,7 @@
     "CePrUgna360.zip": "ad6f5fbd34ebb2a2e0bdbac28a5ef81cb05997389531314fa46e63d2a138556b",
     "CePrUgna360_HTML.zip": "205d2c7ca673fbd3a96dd5f2cb01b09a9846795a0b069ffcfc6e88bbc291b79f",
     "CePrUgna360_RC1.zip": "a052592dc3187e10111038eb4feb9aaf247afa642824a7f9e4bcfc897c3fa31c",
+    "CePrUgna370_RC1.zip": "454705198005802fe25a04c9e98c2f216154787545cd59486f5f94a574738b7d",
     "CePrUgnaDEV0110_RC1.zip": "39d9408bf12b8988f5fe572c1bd7f3940bf76ce2cce65d0fa1e4551e79a0bb16",
     "CePrUgnaEditor0100_RC1.zip": "d9370a0b5f45e550450c003572bf733a6dd7d34254927b40e2956f5cdcc869d4",
     "CePrUgnaEditorWeb_RC1.zip": "d1391259ebfa635f1de15c7e1c9393188ea56516c66990a0cfabe33a8a827e83",

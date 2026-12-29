@@ -1,6 +1,6 @@
 # EDITOR 0.10.0 · CePrUgna Virtual
 
-Il 28 dicembre 2026 Maurizio ha confermato nel browser il funzionamento di EDITOR 0.10.0 RC1 (`48af6fb`), che include le modifiche al campo Text della prima fase (`86a5520`). La [Unified 3.7.0 RC1](../../COLLAUDO370_RC1.md) usa gli stessi binari per il modulo autonomo e per DEV 0.11.0. La conferma della suite completa è ancora in attesa.
+Il 28 dicembre 2026 Maurizio ha confermato nel browser il funzionamento di EDITOR 0.10.0 RC1 (`48af6fb`), che include le modifiche al campo Text della prima fase (`86a5520`). La [Unified 3.7.0 STABLE](../../COLLAUDO370.md) usa gli stessi binari per il modulo autonomo e per DEV 0.11.0. Il 29 dicembre 2026 Maurizio ha confermato nel browser il funzionamento della suite 3.7.0 RC1 e ha approvato la promozione a STABLE.
 
 Il catalogo conserva anche EDITOR 0.9.0, incluso nella [3.6.0 STABLE](../../COLLAUDO360.md), per i progetti che richiedono quella versione.
 
