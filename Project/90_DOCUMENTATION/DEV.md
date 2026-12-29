@@ -1,4 +1,4 @@
-# DEV 0.11.0 e BUILD 0.4.0 · Unified 3.7.0 STABLE
+# DEV 0.11.0 e BUILD 0.4.0 · Unified 3.8.0 RC1
 
 Apri [CePrUgna](../../CePrUgna.html) e scegli **Development**. Vedi [collaudo di DEV](../08_APPLICATIONS/DEV/RELEASE_STATUS.md) e [libreria BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md).
 

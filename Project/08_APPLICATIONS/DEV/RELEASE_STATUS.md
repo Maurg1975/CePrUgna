@@ -1,6 +1,6 @@
 # DEV 0.11.0 · CePrUgna Virtual
 
-Nella [Unified 3.7.0 STABLE](../../COLLAUDO370.md) DEV incorpora [EDITOR 0.10.0](../EDITOR/RELEASE_STATUS.md). Questa ricompilazione occupa 254.521 byte. SHA-256 `a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d`. Il codice di DEV e BUILD 0.4.0 rimangono invariati.
+La [Unified 3.8.0 RC1](../../COLLAUDO380_RC1.md) conserva il binario di DEV della [3.7.0 STABLE](../../COLLAUDO370.md). Il modulo incorpora [EDITOR 0.10.0](../EDITOR/RELEASE_STATUS.md) e occupa 254.521 byte. SHA-256 `a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d`. Il codice di DEV e BUILD 0.4.0 rimangono invariati.
 
 ## Versione STABLE inclusa nella 3.6.0
 
@@ -26,4 +26,4 @@ Il client controlla la dimensione prima della lettura e confronta il tipo dichia
 
 Il modulo è stato caricato dalla Shell nella VM prima dell’integrazione. La prova ha coperto lo scollegamento centrale, U, la ripresa dopo Q e dopo LOAD, il progetto con libreria e `PROVA RUN` con risultato 42.
 
-Da Project usa i [comandi di verifica](../../README.md). Il test `11_BUILD/port/test_dev.py` esercita i menu, gli omonimi, le revisioni, gli errori di compilazione, i riferimenti mancanti, le due versioni di un modulo e la sostituzione. Usa profili temporanei con e senza `--ram`. Il [verbale di collaudo](../../COLLAUDO370.md) distingue i controlli sulla VM dalle prove su tablet e Tang Nano 20K.
+Da Project usa i [comandi di verifica](../../README.md). Il test `11_BUILD/port/test_dev.py` esercita i menu, gli omonimi, le revisioni, gli errori di compilazione, i riferimenti mancanti, le due versioni di un modulo e la sostituzione. Usa profili temporanei con e senza `--ram`. Il [verbale di collaudo](../../COLLAUDO380_RC1.md) distingue i controlli sulla VM dalle prove su tablet e Tang Nano 20K.

@@ -1,4 +1,4 @@
-# FILES 0.10.0 RC1 · CePrUgna Virtual
+# FILES 0.10.0 · Unified 3.8.0 RC1
 
 Scegli **Files** oppure carica solo `FILES.bin` e invia `FILES RUN` alla Shell. Servono un terminale di almeno 80 × 30 e il servizio FILE. La libreria EDITOR 0.10.0 è inclusa.
 
@@ -8,4 +8,4 @@ Scegli **Files** oppure carica solo `FILES.bin` e invia `FILES RUN` alla Shell. 
 
 Dalla cartella `Project`, esegui `python3 REBUILD_CRM.py FILES` con Node.js disponibile. La ricompilazione avviene in una cartella temporanea e confronta i binari senza sovrascriverli.
 
-[Note della candidata](RELEASE_STATUS.md) · [Progetto](FILES.project) · [Navigazione](../../90_DOCUMENTATION/UI.md)
+[Note di FILES](RELEASE_STATUS.md) · [Progetto](FILES.project) · [Navigazione](../../90_DOCUMENTATION/UI.md)

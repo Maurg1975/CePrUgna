@@ -1,16 +1,16 @@
-# CePrUgna 3.7.0 + FILES 0.10.0 RC1 · Project
+# CePrUgna 3.8.0 RC1 · Project
 
 The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
 
 ## Build and test
 
-[FILES 0.10.0 RC1](08_APPLICATIONS/FILES/RELEASE_STATUS.md) links [EDITOR 0.10.0](08_APPLICATIONS/EDITOR/RELEASE_STATUS.md) directly, as [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) already does. Launching Files loads only FILES. The standalone EDITOR, DEV and both boot images are unchanged. The [manifest](RELEASE_MANIFEST.json) and checksums still describe [3.7.0 STABLE](COLLAUDO370.md).
+[FILES 0.10.0](08_APPLICATIONS/FILES/RELEASE_STATUS.md) links [EDITOR 0.10.0](08_APPLICATIONS/EDITOR/RELEASE_STATUS.md) directly, as [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) already does. Launching Files loads only FILES. Of the 35 modules and both boot images, only FILES changed since [3.7.0 STABLE](COLLAUDO370.md). The [manifest](RELEASE_MANIFEST.json) and [checksums](SHA256SUMS.txt) cover 3.8.0 RC1.
 
 Run these commands from the Project directory with Python 3.10 or later.
 
 | Command | Purpose |
 |---|---|
-| `python VERIFY.py` | Only for an unmodified 3.7.0 STABLE distribution. Use the rebuild and browser tests below for this candidate |
+| `python -B VERIFY.py` | Verify the unmodified 3.8.0 RC1 distribution against the release manifest and checksums |
 | `python build.py` | Regenerate the manual, credits page and main HTML file, replacing the three generated files |
 | `python REBUILD_CRM.py` | Recompile supported components and compare the results with the supplied binaries. Requires Node.js |
 | `node 08_RELEASE_VALIDATION/test_toolchain.js` | Check compiler output, the CLI and the 30 examples |
@@ -26,7 +26,7 @@ Use Playwright’s Chromium installation or set the CHROMIUM environment variabl
 
 - [Interface template](11_BUILD/port/ui.html), [styles](11_BUILD/port/ui.css), [actions](11_BUILD/port/app.js) and [generator](11_BUILD/port/make.py).
 - [Runtime and services](WEB/), [source map](catalog_sources.json), [inventory](SOURCE_INVENTORY.md) and [component versions](COMPONENT_VERSIONS.txt).
-- [Test notes](COLLAUDO370.md), [CePr manual](11_GUIDE/MANUALE_CEPR.html), [technical documentation](90_DOCUMENTATION/INDEX.md) and [component licensing](LICENZE.md). The manual and parts of the technical documentation are in Italian.
+- [Test notes](COLLAUDO380_RC1.md), [CePr manual](11_GUIDE/MANUALE_CEPR.html), [technical documentation](90_DOCUMENTATION/INDEX.md) and [component licensing](LICENZE.md). The manual and parts of the technical documentation are in Italian.
 
 ## Optional HTTP access
 

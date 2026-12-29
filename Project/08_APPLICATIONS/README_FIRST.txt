@@ -1,3 +1,3 @@
-CePrUgna 3.7.0 STABLE · Virtual
+CePrUgna 3.8.0 RC1 · Virtual
 
-Open CePrUgna.html. Select Editor, Development or Files. For games, tools and demos use All modules. Files loads the editor automatically. In DEV, tap a command once or type its letter and press Enter. See ../COLLAUDO370.md and ../90_DOCUMENTATION/UI.md.
+Open CePrUgna.html. Select Editor, Development or Files. For games, tools and demos use All modules. Files includes the editor. Press E on a text resource, then Esc to return to the last saved ID. In DEV, tap a command once or type its letter and press Enter. See ../COLLAUDO380_RC1.md and ../90_DOCUMENTATION/UI.md.

@@ -1,4 +1,4 @@
-; FILES 0.10.0 RC1. Edit by resource ID with the same EDITOR library as DEV.
+; FILES 0.10.0. Edit by resource ID with the same EDITOR library as DEV.
 ARRAY EVENTS BYTE 255 0
 ARRAY RBUF BYTE 192 0
 ARRAY BROWSE_LABEL BYTE 193 0

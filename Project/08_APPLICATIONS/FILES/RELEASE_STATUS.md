@@ -1,6 +1,6 @@
-# FILES 0.10.0 RC1 · CePrUgna Virtual
+# FILES 0.10.0 · CePrUgna Virtual
 
-Candidata del 29 dicembre 2026 basata sulla [3.7.0 STABLE](../../COLLAUDO370.md). FILES è l’unico dei 35 moduli con un binario diverso. DEV 0.11.0, EDITOR 0.10.0 autonomo, OS e firmware restano invariati.
+Il 29 dicembre 2026 Maurizio ha confermato il funzionamento di FILES 0.10.0 RC1 (`852ce33`) nel browser. La [Unified 3.8.0 RC1](../../COLLAUDO380_RC1.md) include lo stesso binario. Rispetto alla [3.7.0 STABLE](../../COLLAUDO370.md) cambia solo FILES. DEV 0.11.0, EDITOR 0.10.0 autonomo, OS e firmware restano invariati.
 
 ## Modifica dalla scheda
 
@@ -21,7 +21,7 @@ L’elenco usa RESOURCESELECT 0.14.0. Quando cambia l’ID, FILES aggiorna l’e
 - A partire da una sessione vuota si caricano 135.249 byte in meno rispetto ai 381.906 byte di FILES 0.9.0 ed EDITOR autonomo insieme. Con EDITOR già residente il nuovo modulo richiede 93.965 byte aggiuntivi. Le cifre riguardano le immagini CPM6.
 - Il [progetto](FILES.project) si compila in modalità CePr o Suite. In modalità Suite il client conserva l’adattatore APP2 per i progetti FILES precedenti. Per la vecchia compilazione da riga di comando usare il tag `v3.7.0`.
 
-## Collaudo
+## Collaudo di FILES 0.10.0 RC1
 
 Il modulo caricato da solo nella Shell ha superato le prove di apertura, F2, F3, omonimia e scarto dopo salvataggio. Con otto revisioni iniziali, il passaggio da FILES all’editor e il ritorno non hanno generato richieste per ricostruire la selezione tramite `revision_of`.
 
