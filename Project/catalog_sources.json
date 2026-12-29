@@ -22,9 +22,9 @@
       "name": "FILES",
       "label": "Files",
       "category": "System",
-      "provenance": "FILES090 / APPS020",
-      "version": "0.9.0",
-      "previously_virtual_verified": true,
+      "provenance": "FILES0100 RC1 / EDITOR0100",
+      "version": "0.10.0",
+      "previously_virtual_verified": false,
       "source": "08_APPLICATIONS/FILES/FILES.bin"
     },
     {

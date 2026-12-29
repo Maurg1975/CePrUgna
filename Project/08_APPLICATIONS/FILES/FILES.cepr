@@ -1,4 +1,4 @@
-; FILES 0.9.0 RC2. The selector and card own their own navigation. FILES owns writes.
+; FILES 0.10.0 RC1. Edit by resource ID with the same EDITOR library as DEV.
 ARRAY EVENTS BYTE 255 0
 ARRAY RBUF BYTE 192 0
 ARRAY BROWSE_LABEL BYTE 193 0
@@ -28,9 +28,6 @@ VAR DIGIT_ACTIVE U16 0
 VAR SHOW_DIGITS U16 0
 VAR KIND U16 0
 VAR LABEL_LIMIT U16 0
-VAR HANDOFF_ID U32 0
-VAR HANDOFF_PENDING U16 0
-VAR RESUME_PENDING U16 0
 VAR EDITING U16 0
 VAR NOTE_VISIBLE U16 0
 VAR FOCUS_ID U16 0
@@ -77,7 +74,6 @@ ARRAY TOKEN BYTE 129 0
 VAR DIRTY U16 0
 VAR CHANGED U16 0
 VAR DELETED U16 0
-VAR HIGH U32 0
 
 DEFINE WAITFILE
     ; Distinguish link/protocol failures from a previous FILE response.
@@ -1256,58 +1252,27 @@ DEFINE EDIT_LOOP
     RETURN
 END
 
-; The editor creates immutable revisions. Ignore pre-existing branches
-; and follow only newer revision_of links created during this handoff.
-DEFINE NEW_CHILD U32 PARENT U32 LOWER U32
-    VAR C U16 0
-    VAR N U16 0
-    VAR RID U32 0
-    VAR S STR 0
-    FILE REL_CURSOR RESP LOWER
-    IF EQ RESP 0
-        FILE REL_TO RESP PARENT 1 "revision_of"
-    END
-    IF NE RESP 0
-        RETURN 0
-    END
-    CALL WAITFILE
-    IF NE OK 1
-        RETURN 0
-    END
-    FILE REL_COUNT N
-    IF EQ N 0
-        RETURN 0
-    END
-    FILE REL_TYPE N 0 TOKEN 129
-    IF NE N 11
-        RETURN 0
-    END
-    SET S TOKEN
-    TEXT COMPARE C S "revision_of"
-    IF EQ C 0
-        FILE REL_ID RID 0
-        IF LT LOWER RID
-            RETURN RID
-        END
-    END
-    RETURN 0
-END
-
+; RESOURCEINFO has closed its form. Keep the list suspended while editing by ID.
 DEFINE OPEN_EDITOR
-    VAR CHILD U32 0
-    SET HIGH SELECTED_ID
-    CALL CHILD NEW_CHILD SELECTED_ID HIGH
-    WHILE NE CHILD 0
-        SET HIGH CHILD
-        CALL CHILD NEW_CHILD SELECTED_ID HIGH
+    VAR RESULT U16 0
+    VAR LAST U32 0
+    VAR R U16 0
+    EDITOR OPEN_RESOURCE RESULT SELECTED_ID
+    EDITOR LAST_ID LAST
+    ; OPEN_RESOURCE starts with SELECTED_ID. Only a successful publication
+    ; changes it, even if a later edit is discarded or a later save fails.
+    IF NE LAST 0
+        IF NE LAST SELECTED_ID
+            SET SELECTED_ID LAST
+            SET DIRTY 1
+        END
+    ELSE
+        SET RESULT 4
     END
-    IF EQ RUNNING_UI 0
-        RETURN
+    IF EQ RESULT 4
+        CALL DETAIL_ID "Returning to resource ID " SELECTED_ID
+        CALL R MODAL 3 "FILES  /  Editor error" MESSAGE ""
     END
-    SET HANDOFF_ID SELECTED_ID
-    SET RESUME_PENDING 1
-    SET HANDOFF_PENDING 1
-    SET RUNNING_UI 0
     RETURN
 END
 
@@ -1331,47 +1296,51 @@ DEFINE CARD
             SET DIRTY 1
             RETURN
         END
-        SET CHANGED 0
-        RESOURCEINFO SECTION VIEW
-        RESOURCEINFO INCOMING INSPECT_DIR
-        IF EQ VIEW 0
-            IF EQ CMD 69
-                CALL OPEN_EDITOR
+        IF EQ CMD 69
+            CALL OPEN_EDITOR
+            IF EQ RUNNING_UI 0
                 RETURN
             END
-            IF EQ CMD 82
-                CALL START_RENAME
-            END
-            IF EQ CMD 68
-                CALL DELETE_RESOURCE
-            END
+            RESOURCEINFO SHOW CMD SELECTED_ID WCOL WROW 2
         ELSE
-            IF EQ CMD 65
-                IF EQ VIEW 2
-                    CALL SUBJECT_BEGIN_ADD
+            SET CHANGED 0
+            RESOURCEINFO SECTION VIEW
+            RESOURCEINFO INCOMING INSPECT_DIR
+            IF EQ VIEW 0
+                IF EQ CMD 82
+                    CALL START_RENAME
                 END
-                IF EQ VIEW 3
-                    CALL META_START_SET
+                IF EQ CMD 68
+                    CALL DELETE_RESOURCE
                 END
-                IF EQ VIEW 4
-                    CALL REL_BEGIN_ADD
+            ELSE
+                IF EQ CMD 65
+                    IF EQ VIEW 2
+                        CALL SUBJECT_BEGIN_ADD
+                    END
+                    IF EQ VIEW 3
+                        CALL META_START_SET
+                    END
+                    IF EQ VIEW 4
+                        CALL REL_BEGIN_ADD
+                    END
+                END
+                IF EQ CMD 68
+                    CALL REMOVE_ITEM
                 END
             END
-            IF EQ CMD 68
-                CALL REMOVE_ITEM
+            CALL EDIT_LOOP
+            IF EQ RUNNING_UI 0
+                RETURN
             END
-        END
-        CALL EDIT_LOOP
-        IF EQ RUNNING_UI 0
-            RETURN
-        END
-        IF EQ DELETED 1
-            RETURN
-        END
-        IF EQ CHANGED 1
-            RESOURCEINFO RELOAD CMD
-        ELSE
-            RESOURCEINFO RESUME CMD
+            IF EQ DELETED 1
+                RETURN
+            END
+            IF EQ CHANGED 1
+                RESOURCEINFO RELOAD CMD
+            ELSE
+                RESOURCEINFO RESUME CMD
+            END
         END
     END
     RETURN
@@ -1380,44 +1349,28 @@ END
 DEFINE RUN
     VAR PHASE U16 0
     VAR PICK U32 0
-    VAR CHILD U32 0
     FILE RESET
     INPUT RESET
     CALL INIT_NUMBERS
     SET RUNNING_UI 1
     SET RS_STATUS 0
-    SET HANDOFF_PENDING 0
     SET DIRTY 0
     SET PHASE 0
-    IF EQ RESUME_PENDING 0
-        TERMINAL FORGET
-        TERMINAL QUERY_UI UI_STATUS
-        IF NE UI_STATUS 0
-            LINE "FILES: terminal unavailable"
-            RETURN
-        END
-        TERMINAL COLUMNS WCOL
-        TERMINAL ROWS WROW
-        IF LT WCOL 80
-            LINE "FILES: requires 80 x 30 or larger"
-            RETURN
-        END
-        IF LT WROW 30
-            LINE "FILES: requires 80 x 30 or larger"
-            RETURN
-        END
-    ELSE
-        SET RESUME_PENDING 0
-        SET PHASE 1
-        SET DIRTY 1
-        CALL CHILD NEW_CHILD SELECTED_ID HIGH
-        WHILE NE CHILD 0
-            SET SELECTED_ID CHILD
-            CALL CHILD NEW_CHILD SELECTED_ID SELECTED_ID
-        END
-        IF EQ RUNNING_UI 1
-            CALL CARD
-        END
+    TERMINAL FORGET
+    TERMINAL QUERY_UI UI_STATUS
+    IF NE UI_STATUS 0
+        LINE "FILES: terminal unavailable"
+        RETURN
+    END
+    TERMINAL COLUMNS WCOL
+    TERMINAL ROWS WROW
+    IF LT WCOL 80
+        LINE "FILES: requires 80 x 30 or larger"
+        RETURN
+    END
+    IF LT WROW 30
+        LINE "FILES: requires 80 x 30 or larger"
+        RETURN
     END
     WHILE EQ RUNNING_UI 1
         IF EQ PHASE 0
@@ -1453,17 +1406,13 @@ DEFINE RUN
     TERMINAL CLEAR UI_STATUS
     TERMINAL CURSOR UI_STATUS 0 0
     TERMINAL VISIBLE UI_STATUS 1
-    IF EQ HANDOFF_PENDING 1
-        LINE "FILES: opening selected resource..."
+    IF EQ RS_STATUS 3
+        RESOURCESELECT LAST_ERROR RS_STATUS
+        CONSOLE WRITE "FILES: selector error "
+        CONSOLE PRINT RS_STATUS 10
+        CONSOLE NL
     ELSE
-        IF EQ RS_STATUS 3
-            RESOURCESELECT LAST_ERROR RS_STATUS
-            CONSOLE WRITE "FILES: selector error "
-            CONSOLE PRINT RS_STATUS 10
-            CONSOLE NL
-        ELSE
-            LINE "FILES: closed"
-        END
+        LINE "FILES: closed"
     END
     RETURN
 END

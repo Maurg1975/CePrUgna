@@ -46,6 +46,8 @@ Controlla ST dopo ogni chiamata che lo restituisce. Vedi [DEV](../08_APPLICATION
 | DEV · E o B senza selezione | Apre l’editor o avvia la compilazione | Scheda in sola lettura | Esc annulla l’operazione |
 | FILES | Apre la scheda operativa | Apre la stessa scheda | Dalla scheda si torna all’elenco |
 
+In **FILES**, **E** sulla scheda di un documento compatibile apre l’editor incorporato. All’uscita la scheda mostra l’ultimo ID salvato. Dopo F2 è la revisione, dopo F3 è la copia, anche se il nome è lo stesso. Se annulli F3 o scarti altre modifiche, rimane l’ultima risorsa confermata. L’elenco mantiene il filtro e l’ordine scelti. Una copia fuori filtro resta accessibile per ID.
+
 **Esc** dalla scheda torna sempre all’elenco. In un documento con modifiche pendenti il primo Esc mostra l’avviso e un secondo Esc scarta le modifiche non salvate. Dopo **Nuovo testo** e **Apri per ID** si torna alla Shell perché si è entrati direttamente nel documento.
 
 Le frecce verticali spostano la selezione nella pagina. PagSu e PagGiù cambiano pagina. **R** apre la ricerca, **O** cambia l’ordine, **T** alterna le versioni e **D** sceglie un ID della pagina visibile. Per togliere il filtro scegli la ricerca per nome e conferma il campo vuoto. Il filtro del tipo imposto dall’applicazione resta attivo.

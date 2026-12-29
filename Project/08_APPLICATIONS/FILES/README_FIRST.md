@@ -1,5 +1,11 @@
-# FILES 0.9.0 · Unified 3.3.0 STABLE VIRTUAL VERIFIED
+# FILES 0.10.0 RC1 · CePrUgna Virtual
 
-Carica anche EDITOR per modificare una risorsa compatibile. Vedi [comandi](./FILES_LOAD_INSTRUCTIONS.txt), [progetto](./FILES.project) e [interfacce](../../90_DOCUMENTATION/UI.md).
+Scegli **Files** oppure carica solo `FILES.bin` e invia `FILES RUN` alla Shell. Servono un terminale di almeno 80 × 30 e il servizio FILE. La libreria EDITOR 0.10.0 è inclusa.
 
-Dalla radice esegui `python REBUILD_CRM.py FILES` con Node.js disponibile. La ricompilazione avviene in una cartella temporanea e confronta i binari senza sovrascriverli.
+1. Premi **Invio** o **I** per aprire la scheda di un documento e **E** per modificarlo.
+2. **F2** dopo una modifica crea una revisione. **F3** crea una copia indipendente anche se confermi lo stesso nome.
+3. **Esc** torna alla scheda dell’ultimo ID salvato. Un altro **Esc** riapre l’elenco.
+
+Dalla cartella `Project`, esegui `python3 REBUILD_CRM.py FILES` con Node.js disponibile. La ricompilazione avviene in una cartella temporanea e confronta i binari senza sovrascriverli.
+
+[Note della candidata](RELEASE_STATUS.md) · [Progetto](FILES.project) · [Navigazione](../../90_DOCUMENTATION/UI.md)

@@ -1,22 +1,23 @@
-# CePrUgna 3.7.0 STABLE · Project
+# CePrUgna 3.7.0 + FILES 0.10.0 RC1 · Project
 
 The [browser client](../CePrUgna.html) includes the R4A32 virtual CPU, two boot images, 35 modules, the compiler and its libraries. It runs directly from disk. The separate CePrUgna350Hist.zip contains earlier release reports and the legacy test workspace. The main package includes everything needed to run the virtual computer.
 
 ## Build and test
 
-This release includes [EDITOR 0.10.0](08_APPLICATIONS/EDITOR/RELEASE_STATUS.md) as a standalone module and inside [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md). The catalog also retains EDITOR 0.9.0 for existing projects. BUILD remains at 0.4.0. The [manifest](RELEASE_MANIFEST.json) and checksums identify this stable release. See the [previous release](COLLAUDO360.md) for the 3.6.0 STABLE results.
+[FILES 0.10.0 RC1](08_APPLICATIONS/FILES/RELEASE_STATUS.md) links [EDITOR 0.10.0](08_APPLICATIONS/EDITOR/RELEASE_STATUS.md) directly, as [DEV 0.11.0](08_APPLICATIONS/DEV/RELEASE_STATUS.md) already does. Launching Files loads only FILES. The standalone EDITOR, DEV and both boot images are unchanged. The [manifest](RELEASE_MANIFEST.json) and checksums still describe [3.7.0 STABLE](COLLAUDO370.md).
 
 Run these commands from the Project directory with Python 3.10 or later.
 
 | Command | Purpose |
 |---|---|
-| `python VERIFY.py` | Check the extracted 3.7.0 STABLE distribution |
+| `python VERIFY.py` | Only for an unmodified 3.7.0 STABLE distribution. Use the rebuild and browser tests below for this candidate |
 | `python build.py` | Regenerate the manual, credits page and main HTML file, replacing the three generated files |
 | `python REBUILD_CRM.py` | Recompile supported components and compare the results with the supplied binaries. Requires Node.js |
 | `node 08_RELEASE_VALIDATION/test_toolchain.js` | Check compiler output, the CLI and the 30 examples |
 | `node 08_RELEASE_VALIDATION/compare.js` | Compare the development tools with the command-line compiler |
 | `python -B 02_TOOLCHAIN/API_CATALOG/test_api_catalog.py` | Test the API catalog |
 | `python 11_BUILD/port/test.py` | Run the offline browser test with Python Playwright and Chromium |
+| `python 11_BUILD/port/test_files.py` | Check a cold FILES launch, F2 and F3, homonyms, discards, failures and unrelated revisions. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test_editor.py` | Check pending text, multiline paste, resource IDs, unchanged saves, revisions and copies across EDITOR, DEV and FILES. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test_dev.py` | Check DEV menus, source revisions, diagnostics, library links, resume, archived builds and resident modules. Add `--ram` for temporary storage |
 | `python 11_BUILD/port/test.py --ram` | Repeat without IndexedDB, Web Crypto or Web Workers |

@@ -20,7 +20,7 @@ Per una nuova risorsa il chiamante indica il tipo. La Shell passa `text/plain` e
 
 `EDITOR OPEN_RESOURCE ESITO ID` apre per ID e legge i metadati della risorsa. Sono ammessi anche altri tipi testuali conformi al criterio sopra, per esempio `text/markdown`, tramite ID o chiamata applicativa. La ricerca di EDITOR mantiene il filtro per testo semplice e CePr. EDITOR accetta fino a 4 MiB in apertura, nei limiti del pool assegnato da TEXTINPUT. Sono invariati i vincoli sui caratteri dell'editor e del terminale.
 
-`LAST_STATUS` restituisce 1 per documento salvato, 2 per uscita senza modifiche, 3 se si scartano modifiche e 4 in caso di errore. Con NEW_TYPED, LAST_ID resta zero fino alla prima pubblicazione riuscita. Dopo una pubblicazione si conserva l'ultimo ID anche se si scartano modifiche successive. Con OPEN_RESOURCE verificare l'esito prima di usare LAST_ID.
+`LAST_STATUS` restituisce 1 per documento salvato, 2 per uscita senza modifiche, 3 se si scartano modifiche e 4 in caso di errore. Con NEW_TYPED, LAST_ID resta zero fino alla prima pubblicazione riuscita. Dopo una pubblicazione si conserva l'ultimo ID anche se si scartano modifiche successive. Con OPEN_RESOURCE verificare l'esito prima di usare LAST_ID. In EDITOR 0.10.0 la chiamata imposta l’ID di apertura prima di leggere il documento. Solo una pubblicazione riuscita lo sostituisce. Se un salvataggio successivo fallisce, FILES 0.10.0 segnala l’errore e conserva l’ultimo ID confermato. Un errore in apertura lascia selezionata la risorsa iniziale.
 
 ## Invio del testo a blocchi
 

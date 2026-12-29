@@ -1,6 +1,6 @@
 """Reproduce the canonical modules from current sources without updating the installation."""
 from pathlib import Path
-import tempfile,shutil,subprocess,sys,os,json,argparse,hashlib
+import tempfile,shutil,subprocess,json,argparse,hashlib
 root=Path(__file__).resolve().parent
 def check(a,b):
  if a.read_bytes()!=b.read_bytes():raise RuntimeError('Different output: '+str(a))
@@ -18,10 +18,6 @@ def run(work,only):
   if result.get('fitsTarget') is False:raise RuntimeError(name)
   if result['kind']=='LIBRARY':return d/(name+'.cpl.json')
   if name=='EDITOR':subprocess.run(['node','PATCH_OPEN.js'],cwd=d,check=True)
-  if name=='FILES':
-   for script in ('PATCH_FILES_APP2.py','PATCH_FILES_APP2_DIAGNOSTIC.py'):
-    subprocess.run([sys.executable,script],cwd=d,check=True)
-   subprocess.run(['node','ASSEMBLE_APP2_SHIM.js'],cwd=d,check=True,env={**os.environ,'CEPR_SUITE':str(root)})
   binary=d/(name+'.bin')
   check(binary,root/binary.relative_to(work))
   check(binary,root/'WEB/bundled'/binary.name)
@@ -50,19 +46,18 @@ def run(work,only):
  stack=ui+[info,s]
  rs=libbuild('RESOURCESELECT_v0.14.0',stack)
  common=stack+[rs,save,m,ti]
- if only in ('ALL','EDITOR','DEV'):
+ if only in ('ALL','EDITOR','DEV','FILES'):
   e=apps/'EDITOR'
-  build(e,'EDITOR',common)
+  if only!='FILES':build(e,'EDITOR',common)
   el=build(e,'EDITOR_LIB',common,'EDITOR')
   for n in ('EDITOR.cepr','EDITOR_LIB.project','EDITOR_LIB.asm','EDITOR_LIB.sdk-project','EDITOR_LIB.cpl.json'):
    check(e/n,root/'09_LIBRARIES/EDITOR_v0.10.0'/n)
    check(e/n,root/'08_APPLICATIONS/EDITOR'/n)
-  if only!='EDITOR':
+  if only in ('ALL','DEV'):
    b=libbuild('BUILD_v0.4.0',[])
    build(apps/'DEV','DEV',[el,menu,b]+common)
- if only in ('ALL','FILES'):
-  rsf=libbuild('RESOURCESELECT_v0.13.1',stack)
-  build(apps/'FILES','FILES',stack+[rsf])
+  if only in ('ALL','FILES'):
+   build(apps/'FILES','FILES',[el]+common)
  if only in ('ALL','RSCALL','SAVEDEMO'):
   rs12=libbuild('RESOURCESELECT_v0.12.0',[f,s,t,i,form,lv])
   v12=[rs12,s,f,i,t,form,lv]

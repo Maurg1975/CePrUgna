@@ -1290,7 +1290,7 @@ $('loadBundledModule').onclick=async()=>{
   bundledGate=new CePrGuided.Gate('load',{name:entry.name,timeout:120000});
   await sendModuleBytes(bytes);await bundledGate.promise;
   if(epoch!==connectionEpoch||!linkInputReady()||sessionOwner!=='shell')throw Error('Shell/session changed');
-  const hint={EDITOR:'EDITOR NEW | EDITOR OPEN [id] | EDITOR BROWSE',DEV:'DEV RUN | DEV NEW',FILES:'FILES RUN | Load EDITOR first to edit',RIDEMO:'RIDEMO RUN | RIDEMO VIEW',RSDEMO:'RSDEMO BROWSE | RSDEMO NAV',SAVEDEMO:'SAVEDEMO RUN'}[entry.name];
+  const hint={EDITOR:'EDITOR NEW | EDITOR OPEN [id] | EDITOR BROWSE',DEV:'DEV RUN | DEV NEW',FILES:'FILES RUN | E edits a text resource from its card',RIDEMO:'RIDEMO RUN | RIDEMO VIEW',RSDEMO:'RSDEMO BROWSE | RSDEMO NAV',SAVEDEMO:'SAVEDEMO RUN'}[entry.name];
   $('bundledStatus').textContent='LOADED '+entry.name+' — '+(hint||'use the commands published by the OS (e.g. '+entry.name+' RUN when available).');
  }catch(e){$('bundledStatus').textContent='Load failed: '+e.message;log('BUNDLED MODULE ERROR '+e.message);}
  finally{bundledGate?.cancel();bundledGate=null;if(dialog.open)dialog.close();bundledFetching=false;updateControls();if(linkInputReady())focusKeyboard();}

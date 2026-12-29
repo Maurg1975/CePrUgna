@@ -1,1 +1,2 @@
-Select Files from the home screen. The client loads EDITOR and FILES, then runs FILES RUN.
+Choose Files on the home screen. For manual loading, load FILES.bin only and run FILES RUN.
+Press Enter or I for resource details and E to edit a compatible document.

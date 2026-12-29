@@ -27,13 +27,15 @@ function build(core,sdk,{source,project='',libraries=[],mode=0,product=0,catalog
       throw e;
     }
     if(mode===5){
-      const patches=DevCatalog.patch[r.name];
+      // FILES with linked EDITOR builds as plain CePr. Only older FILES needs APP2.
+      const linkedEditor=r.name==='FILES'&&r.project.uses.some(u=>u.name==='EDITOR');
+      const patches=linkedEditor?[]:DevCatalog.patch[r.name];
       if(r.kind!=='MODULE'||r.format!==6||!Array.isArray(patches))throw Error('Suite mode requires EDITOR, FILES or MUSICDEMO CPM6. Select CePr for standard builds.');
       for(const [a,b] of patches){
         if(r.assembly.split(a).length!==2||(r.name==='MUSICDEMO'&&!r.assembly.includes(a+'\n')))throw Error('Incompatible '+r.name+' assembly for suite patch');
         r.assembly=r.assembly.replace(a,()=>b);
       }
-      r.bytes=sdk.assemble(r.assembly).bytes;
+      if(patches.length)r.bytes=sdk.assemble(r.assembly).bytes;
     }
   }else if(mode===1){
     if(!project)throw Error('SDK needs .sdk-project (P > P) plus local assembly source.');

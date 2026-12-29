@@ -173,19 +173,18 @@ async function portableStart(){
      }
      if(sessionOwner!=='shell'||!linkInputReady())throw Error('Return to the shell or choose End session in Tools.');
      if(!active())modules.clear();loaded=serial;
-     for(const required of (!mod?[]:mod==='FILES'?['EDITOR','FILES']:[mod])){
-       if(modules.has(required))continue;
+     if(mod&&!modules.has(mod)){
        await waitFor(()=>screenText().trimEnd().split('\n').at(-1).trim()==='>',5000);
-       id('bundledModule').value=required;
+       id('bundledModule').value=mod;
        id('bundledModule').dispatchEvent(new Event('change'));
-       text('pvInfo','Loading '+required+'…');progress.value=10;
+       text('pvInfo','Loading '+mod+'…');progress.value=10;
        ticker=setInterval(()=>{
          const m=/DATA (\d+)\/(\d+)/.exec(id('transfer').textContent);
          if(m)progress.value=10+80*Number(m[1])/Number(m[2]);
        },125);
        await id('loadBundledModule').onclick();
-       if(!id('bundledStatus').textContent.startsWith('LOADED '+required+' '))throw Error(id('bundledStatus').textContent);
-       clearInterval(ticker);loaded=serial;modules.add(required);
+       if(!id('bundledStatus').textContent.startsWith('LOADED '+mod+' '))throw Error(id('bundledStatus').textContent);
+       clearInterval(ticker);loaded=serial;modules.add(mod);
      }
      progress.value=95;
      await waitFor(atPrompt,4500);

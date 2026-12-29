@@ -63,7 +63,7 @@ In **M** e **O** tocca un’opzione oppure digita il numero e premi Invio. **Q**
 3. **ASM** assembla direttamente con l'SDK. Il risultato è un'immagine binaria generica.
 4. **OS** usa l'assemblatore di riferimento adattato a JavaScript con base 0x10000 e segmento 0xF000.
 5. **ROM** usa base zero e segmento 0xF000 per il serial loader.
-6. **Suite** applica i passaggi speciali di EDITOR, FILES e MUSICDEMO Christmas della 3.3.0. EDITOR riceve OPEN opzionale, FILES il collegamento APP2 e MUSICDEMO le tre tabelle musicali predefinite. Per questi tre risultati usa i sorgenti e i progetti corrispondenti della Unified. I passaggi richiedono le strutture assembly attese. Per gli altri programmi scegli CePr.
+6. **Suite** aggiunge OPEN opzionale a EDITOR e le tre tabelle predefinite a MUSICDEMO Christmas. Per FILES 0.9.0 mantiene il collegamento APP2. FILES 0.10.0 incorpora la libreria EDITOR e produce lo stesso modulo in modalità **CePr** e **Suite**. Per questi tre risultati usa i sorgenti e i progetti corrispondenti della Unified. I passaggi richiedono le strutture assembly attese. Per gli altri programmi scegli CePr.
 
 ### Prodotto da salvare in archivio
 

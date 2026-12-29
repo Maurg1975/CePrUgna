@@ -1,4 +1,4 @@
-/* Unified 3.7.0 STABLE. Sources in catalog_sources.json */
+/* Unified 3.7.0 + FILES 0.10.0 RC1. Sources in catalog_sources.json */
 (function(root){"use strict";const modules=[
   {
     "name": "DEV",
@@ -26,12 +26,12 @@
     "name": "FILES",
     "label": "Files",
     "category": "System",
-    "provenance": "FILES090 / APPS020",
-    "version": "0.9.0",
-    "previously_virtual_verified": true,
+    "provenance": "FILES0100 RC1 / EDITOR0100",
+    "version": "0.10.0",
+    "previously_virtual_verified": false,
     "path": "bundled/FILES.bin",
-    "size": 152692,
-    "sha256": "d038d08f332c14e82ae386b0e5b7cbff5d907b8602bb5b72f1edb2a7d435bc97"
+    "size": 246657,
+    "sha256": "47f41bbba5991c3ec32ba5072fd9c6a336d41ae222722935274690eba4556dbb"
   },
   {
     "path": "bundled/SAVEDEMO.bin",
