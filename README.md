@@ -1,8 +1,8 @@
-# CePrUgna 3.8.0 RC1
+# CePrUgna 3.8.0 STABLE
 
 **Double-click [CePrUgna.html](CePrUgna.html) to start.** If you downloaded the ZIP, extract it first. The virtual computer runs in a modern browser, even offline.
 
-This [Virtual release candidate](Project/COLLAUDO380_RC1.md) includes [FILES 0.10.0](Project/08_APPLICATIONS/FILES/RELEASE_STATUS.md). Files and Development now both include the EDITOR 0.10.0 library. Open a text resource in **Files** and press **E** to edit it. When you exit, Files shows the last saved resource, even if you saved a copy under the same name.
+This [Virtual release](Project/COLLAUDO380.md) includes [FILES 0.10.0](Project/08_APPLICATIONS/FILES/RELEASE_STATUS.md). Files and Development now both include the EDITOR 0.10.0 library. Open a text resource in **Files** and press **E** to edit it. When you exit, Files shows the last saved resource, even if you saved a copy under the same name.
 
 The header shows the current resource ID and name. **F2** shows **SAVED** after a save. If you press F2 again without editing, **UNCHANGED** confirms that the ID stayed the same. **F3** saves a separate copy, even with the same name.
 

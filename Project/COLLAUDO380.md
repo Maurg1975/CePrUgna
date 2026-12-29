@@ -1,10 +1,12 @@
-# CePrUgna Virtual 3.8.0 RC1
+# CePrUgna Virtual 3.8.0 STABLE
 
-On 29 December 2026 Maurizio confirmed [FILES 0.10.0 RC1](08_APPLICATIONS/FILES/RELEASE_STATUS.md) (`852ce33`) in the browser. The integrated 3.8.0 RC1 still awaits his browser check. [3.7.0 STABLE](COLLAUDO370.md) remains the stable release.
+Maurizio tested CePrUgna Virtual 3.8.0 RC1 (`2476484`) in the browser and approved its promotion to STABLE on 29 December 2026. All 35 embedded modules and both boot images match the approved client byte for byte. Only four version labels changed in the HTML.
+
+Maurizio also confirmed [FILES 0.10.0 RC1](08_APPLICATIONS/FILES/RELEASE_STATUS.md) (`852ce33`) in the browser on 29 December. See [3.7.0 STABLE](COLLAUDO370.md) for the previous release.
 
 ## Quick check in a browser
 
-1. In your current client, choose **Archive → Export backup**. Extract the candidate and open **CePrUgna.html**. Check the version **3.8.0 RC1**. A different browser profile or location may have a separate archive.
+1. In your current client, choose **Archive → Export backup**. Extract the ZIP and open **CePrUgna.html**. Check the version **3.8.0 STABLE**. A different browser profile or location may have a separate archive.
 2. In **Development → N · New**, enter two lines and press **F2**. Advance through the optional Description and Subjects fields, enter a Name and confirm with **F2**. Note the ID next to **SAVED**. Press **F2** again and check for **UNCHANGED** with the same ID.
 3. Exit to Development, then return to the shell. Open that document in **Files** and press **E**. Press **F3** and confirm the same name with **F2**. The copy should have its own ID.
 4. Edit the copy and save with **F2**. Note the revision ID. Press **Esc**. Files should reopen that revision. Press **Esc** again to check the selected row. The original document should still be available by its original ID.
@@ -16,7 +18,7 @@ FILES 0.10.0 and DEV 0.11.0 both link the EDITOR 0.10.0 library. FILES uses the 
 
 Only FILES changed among the 35 modules and two boot images since 3.7.0 STABLE. All 37 match the confirmed FILES candidate byte for byte. The HTML changes since that candidate cover version labels and catalog metadata. The 61 CPL packages, storage schema 4 and backup format 3 are unchanged. In Suite mode, DEV still applies the APP2 adapter to the earlier FILES 0.9.0 project.
 
-## Integrated checks on 29 December 2026
+## Integrated RC1 checks on 29 December 2026
 
 Run the [test commands](README.md#build-and-test) from Project. Offline Chromium tests use temporary profiles with simulated touch and keyboard input. Physical tablet and Tang Nano 20K checks remain separate.
 
@@ -35,5 +37,13 @@ Run the [test commands](README.md#build-and-test) from Project. Offline Chromium
 | Web export | The index matched the client and all five offline files passed their digest checks. A fresh tab opened the installed client offline with the local server stopped. |
 
 Each upgrade test created five examples in the earlier client and compiled SALUTO.cepr (ID 4) once. We replaced the HTML at the same path, reopened the source and pressed F2. It showed **UNCHANGED**. We then loaded and ran SALUTO.bin (ID 6). IDs, names, sizes, content types, descriptions, subjects, relations and content digests matched before and after the test.
+
+## Stable package
+
+On 29 December 2026 the STABLE client passed the offline, FILES and EDITOR tests in Chromium with both IndexedDB and memory-only storage. HELLO ran through Step 2. First save kept the optional Description and Subjects fields before Name. FILES reopened the saved source. The installed web client opened offline with the server stopped.
+
+Two temporary profiles upgraded from 3.7.0 STABLE and 3.8.0 RC1 respectively. In each profile all six resources retained their IDs, names, sizes, content types, descriptions, subjects, relations and content digests. F2 showed **UNCHANGED** for the original source. DEV loaded and ran the original SALUTO build without recompiling.
+
+The stable build reproduced all supported binaries. The compiler tests passed all 30 examples and seven negative cases. All 28 API tests passed. The extracted ZIP passed 1,788 file checks before and after regenerating the client.
 
 The [manifest](RELEASE_MANIFEST.json) records the source revisions and expected binary digests. The complete package includes [SHA256SUMS.txt](SHA256SUMS.txt) for verification with `python3 -B VERIFY.py`.

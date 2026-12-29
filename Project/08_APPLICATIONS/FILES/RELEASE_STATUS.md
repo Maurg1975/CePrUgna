@@ -1,6 +1,8 @@
 # FILES 0.10.0 · CePrUgna Virtual
 
-Il 29 dicembre 2026 Maurizio ha confermato il funzionamento di FILES 0.10.0 RC1 (`852ce33`) nel browser. La [Unified 3.8.0 RC1](../../COLLAUDO380_RC1.md) include lo stesso binario. Rispetto alla [3.7.0 STABLE](../../COLLAUDO370.md) cambia solo FILES. DEV 0.11.0, EDITOR 0.10.0 autonomo, OS e firmware restano invariati.
+Il 29 dicembre 2026 Maurizio ha verificato nel browser FILES 0.10.0 RC1 (`852ce33`) e la suite 3.8.0 RC1 (`2476484`) e ha approvato la promozione a STABLE.
+
+La [Unified 3.8.0 STABLE](../../COLLAUDO380.md) conserva il binario di FILES che ha superato entrambe le prove. Rispetto alla [3.7.0 STABLE](../../COLLAUDO370.md), FILES è l’unico dei 35 moduli con un binario diverso. DEV 0.11.0, EDITOR 0.10.0 autonomo, OS e firmware restano invariati.
 
 ## Modifica dalla scheda
 

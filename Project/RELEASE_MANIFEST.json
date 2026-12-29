@@ -1,12 +1,12 @@
 {
   "acceptance": {
     "date": "2026-12-29",
-    "evidence": "COLLAUDO380_RC1.md",
+    "evidence": "COLLAUDO380.md",
     "hardware": "no new qualification",
     "physical_mobile": "no new qualification",
     "scope": "CePrUgna Virtual, English client",
-    "status": "release candidate",
-    "user": "Maurizio confirmed FILES 0.10.0 RC1 in the browser. Approval of the full 3.8.0 release candidate is pending."
+    "status": "stable",
+    "user": "Maurizio approved 3.8.0 RC1 in the browser for promotion to STABLE."
   },
   "accepted_files": {
     "08_APPLICATIONS/DEV/DEV.asm": "9419a0877eb571ac0f261e63881844d4330b1f4127c9847008637aee8e4fe4d8",
@@ -39,10 +39,10 @@
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.project": "835a56ef7b467d1514e73d20b96e8de7f2804de21d11581c655507ea67cb2b0f",
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.sdk-project": "d470bc02a71edf2286da3c1899413595331b5bfb8d9867c775539b9ad6e2ac7a",
     "11_BUILD/port/app.js": "b132782112684b7b349440ca2b80b3780d124eeb39e777e6aad2e324c3936f34",
-    "11_BUILD/port/make.py": "f3744d4da563c16f4321845bd8e17147d54170e4e27a4c93b51042b73730d1fb",
+    "11_BUILD/port/make.py": "fcdc20601ad71cea80e853d928629005e877eba9ca3888898e00c37d07f96f67",
     "11_BUILD/port/test_files.py": "61048aa7aaf9c261655433880fafe37d81c620e80cf66ad23708563621f46d09",
     "11_BUILD/port/ui.css": "827d0441a96933b9b56a3fc6f73112a8249c4d58e03a9995814766352db46b2f",
-    "11_BUILD/port/ui.html": "ea4c7cf5c62fe3e7d3468c7f56aa0e238b1572f22244b9e2a05b7a0446dfaa83",
+    "11_BUILD/port/ui.html": "345696208bb07e150115a719f38b68d45e74322550739e08597dad4c344aa026",
     "REBUILD_CRM.py": "25957e5428be6557156e0996db3ee6d4791a47920df9ddb1157629a6e9adfb87",
     "WEB/CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js": "8dd0c8ee664bef55a5f22dde867c0c3e08ca49ceaca0e630840b09cd6d6c0fe8",
     "WEB/auto_load_core.js": "ee366e9f814506f9d1ab319baa262ad417f6bf8577a10d21a0bf0bd57d986785",
@@ -50,7 +50,7 @@
     "WEB/bundled/DEV.bin": "a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d",
     "WEB/bundled/EDITOR.bin": "cc48d642689c753298d8724ba21d74663d1201980275960a65c17b4be73b6cfe",
     "WEB/bundled/FILES.bin": "47f41bbba5991c3ec32ba5072fd9c6a336d41ae222722935274690eba4556dbb",
-    "WEB/bundled_modules.js": "9a55328f64775625c74647c96b2ad6ec91c83ace3d7062d37da9866685880c56",
+    "WEB/bundled_modules.js": "ca54a6015d09fc0d712ffe70cf02d0482a08f2511f0c3b65f5459b6169abc824",
     "WEB/client.js": "6639cee1aab322b006873991f706d2bc1a4ffdd7be78f15cd95cf2c0392cd0ef",
     "WEB/dev_catalog.js": "8776b696a2e3d35718fd5e07f88271b32d0835ea66eae72a20a7d32403be58bf",
     "WEB/dev_isa.js": "7dee2d9ff1bef999d5e01d7609699c0792b033c570e43dde244faabafc075fae",
@@ -102,15 +102,21 @@
     "web": "WEB/licenze.html"
   },
   "promotion": {
-    "base_commit": "3c4e048ae541c8ec5cf8c58d6163a4f8000583c9",
-    "base_html_sha256": "1f3f1669b16ab9a8d6e1acdead839a1b9c4717ea87d045fc4400d8ca349fc324",
-    "base_release": "3.7.0 STABLE",
-    "client_changes": "FILES links EDITOR 0.10.0 directly and reopens the last saved ID. Only FILES differs from 3.7.0 STABLE among the 35 modules and both boot images. All match FILES 0.10.0 RC1.",
+    "base_commit": "2476484834323478fff7ca547abcb2203f5f6435",
+    "base_html_sha256": "6ceac21f8473f1e877c52bb6d739b0768040cd684565292865ea4226b4f56717",
+    "base_release": "3.8.0 RC1",
+    "client_changes": "Four version labels only. All 35 embedded modules and both boot images match 3.8.0 RC1.",
     "files_rc1_commit": "852ce334c7cbabef268139e024adba106575ae02",
     "files_rc1_html_sha256": "aef84d42c1cc0904f0dda237656c96c3dea1ee9cab2c7762ad81532580683fbf",
-    "history": "CePrUgna350Hist.zip"
+    "history": "CePrUgna350Hist.zip",
+    "previous_stable": {
+      "base_commit": "3c4e048ae541c8ec5cf8c58d6163a4f8000583c9",
+      "base_html_sha256": "1f3f1669b16ab9a8d6e1acdead839a1b9c4717ea87d045fc4400d8ca349fc324",
+      "base_release": "3.7.0 STABLE",
+      "client_changes": "FILES links EDITOR 0.10.0 directly and reopens the last saved ID. Only FILES differs from 3.7.0 STABLE among the 35 modules and both boot images. All match FILES 0.10.0 RC1."
+    }
   },
-  "release": "3.8.0 RC1",
+  "release": "3.8.0 STABLE",
   "removed_libraries": [
     "EDITOR_v0.6.6_RC2",
     "EDITOR_v0.7.0_CRM_RC1",
@@ -130,7 +136,7 @@
     "language": "en",
     "modules": 35,
     "origin": "http://127.0.0.1:8769/",
-    "sha256": "6ceac21f8473f1e877c52bb6d739b0768040cd684565292865ea4226b4f56717",
+    "sha256": "aaae5ea46f82aab239a405b239f92162a6b9c42af83e269d00119182bfaf608b",
     "web_export": "11_BUILD/export_crm_web.py"
   },
   "runtime_sha256": {
@@ -187,6 +193,8 @@
     "CePrUgna370.zip": "050ecef62125dfc090e24ed0940804b280cbf30a289cde72590dedf94d28758f",
     "CePrUgna370_HTML.zip": "9f1d07aef2dede22e39fbf658ed9b5e6ae3d71043e20f9fb8db6f70b95e08687",
     "CePrUgna370_RC1.zip": "454705198005802fe25a04c9e98c2f216154787545cd59486f5f94a574738b7d",
+    "CePrUgna380_RC1.zip": "e3f372622cc99390e8d0e8d8b14aaf63a784188d278375769db52e1d5923e729",
+    "CePrUgna380_RC1_HTML.zip": "16f649a73b5b44ce196c2cbedd793f76f336fe7d7e7500600c0426508462a3f4",
     "CePrUgnaDEV0110_RC1.zip": "39d9408bf12b8988f5fe572c1bd7f3940bf76ce2cce65d0fa1e4551e79a0bb16",
     "CePrUgnaEditor0100_RC1.zip": "d9370a0b5f45e550450c003572bf733a6dd7d34254927b40e2956f5cdcc869d4",
     "CePrUgnaEditorWeb_RC1.zip": "d1391259ebfa635f1de15c7e1c9393188ea56516c66990a0cfabe33a8a827e83",

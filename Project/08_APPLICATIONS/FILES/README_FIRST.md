@@ -1,4 +1,4 @@
-# FILES 0.10.0 · Unified 3.8.0 RC1
+# FILES 0.10.0 · Unified 3.8.0 STABLE
 
 Scegli **Files** oppure carica solo `FILES.bin` e invia `FILES RUN` alla Shell. Servono un terminale di almeno 80 × 30 e il servizio FILE. La libreria EDITOR 0.10.0 è inclusa.
 

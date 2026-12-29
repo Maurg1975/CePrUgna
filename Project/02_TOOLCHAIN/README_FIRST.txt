@@ -1,4 +1,4 @@
-CePrUgna Unified 3.8.0 RC1 — toolchain
+CePrUgna Unified 3.8.0 STABLE — toolchain
 CePr 0.17.7 STABLE; SDK 0.5.0 EVENTS RC1. CLI, standalone editor and integrated Browser Client use the current compiler. Main CORE contains only 0.17.7; historical differential tests retain their pinned references.
 From Project (Node.js required):
 node 02_TOOLCHAIN/compile_cepr.js program.cepr output/stem
