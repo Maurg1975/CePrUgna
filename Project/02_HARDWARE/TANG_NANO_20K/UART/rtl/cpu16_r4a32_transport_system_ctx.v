@@ -4,6 +4,7 @@
 // CePrUgna SDRAM physical-memory platform v0.1.0 RC1.
 // Based on Complete Suite v2.0.0 STABLE CLEAN (including local 1-us timer).
 // Adds 0x01000000..0x017fffff to the physical bus. CPU ISA is unchanged.
+// 2026-12-29: split cross-region words before narrowing physical addresses.
 module cpu16_r4a32_transport_system_ctx(
     input  wire        Clock,
     input  wire        KEY_S2,
@@ -131,16 +132,55 @@ module cpu16_r4a32_transport_system_ctx(
     wire        cpu_fault_lock;
     wire [31:0] cpu_pc;
 
-    wire sdram_hit = (cpu_mem_addr[31:23] == 9'h002);
+    // Split only words which would lose or alias a byte in the local
+    // address decoder. SDRAM and MMIO already clip their last byte.
+    // The core holds its request until the final byte is acknowledged.
+    wire split_word = (cpu_mem_len == 2'd2) && (
+        (cpu_mem_addr == 32'h0000_EFFF) || // ROM -> workspace
+        (cpu_mem_addr == 32'h0000_FFFF) || // workspace -> application
+        (cpu_mem_addr == 32'h0001_FFFF) || // application -> unmapped
+        (cpu_mem_addr == 32'h00FF_FFFF) || // unmapped -> SDRAM
+        (cpu_mem_addr == 32'hFFFF_FEFF) || // unmapped -> stream
+        (cpu_mem_addr == 32'hFFFF_FF0F) || // unmapped -> timer
+        (cpu_mem_addr == 32'hFFFF_FFFF));  // wrap -> ROM
+
+    reg second_byte;
+    reg join_read;
+    reg [7:0] low_byte;
+    wire [31:0] bus_addr = second_byte ? cpu_mem_addr + 32'd1 : cpu_mem_addr;
+    wire [1:0]  bus_len = split_word ? 2'd1 : cpu_mem_len;
+    wire [15:0] bus_wdata = second_byte ? {8'd0, cpu_mem_wdata[15:8]} : cpu_mem_wdata;
+    wire [15:0] bus_rdata;
+    wire bus_ack;
+
+    assign cpu_mem_ack = bus_ack && (!split_word || second_byte);
+    assign cpu_mem_rdata = join_read ? {bus_rdata[7:0], low_byte} : bus_rdata;
+
+    // Reads are synchronous. When byte 1 is accepted, the read mux still
+    // holds byte 0. Present both bytes together in the core's GET cycle.
+    always @(posedge Clock) begin
+        if (cpu_rst) begin
+            second_byte <= 1'b0;
+            join_read <= 1'b0;
+            low_byte <= 8'd0;
+        end else if (cpu_mem_req && bus_ack) begin
+            second_byte <= split_word && !second_byte;
+            join_read <= second_byte && !cpu_mem_we;
+            if (second_byte && !cpu_mem_we)
+                low_byte <= bus_rdata[7:0];
+        end
+    end
+
+    wire sdram_hit = (bus_addr[31:23] == 9'h002);
     wire sdram_ack;
     wire [15:0] sdram_rdata;
-    assign cpu_mem_ack = cpu_ce && (sdram_hit ? sdram_ack : 1'b1);
+    assign bus_ack = cpu_ce && (sdram_hit ? sdram_ack : 1'b1);
 
     cepr_sdram16 SDRAM(
         .clk(Clock), .por_reset(!por_done),
         .cancel(hard_reset || break_reset_active),
         .req(cpu_mem_req && sdram_hit), .we(cpu_mem_we),
-        .addr(cpu_mem_addr[22:0]), .len(cpu_mem_len), .wdata(cpu_mem_wdata),
+        .addr(bus_addr[22:0]), .len(bus_len), .wdata(bus_wdata),
         .ack(sdram_ack), .rdata(sdram_rdata), .ready(sdram_ready),
 
         .O_sdram_clk(O_sdram_clk), .O_sdram_cke(O_sdram_cke),
@@ -169,9 +209,9 @@ module cpu16_r4a32_transport_system_ctx(
         .TX_GATHER_CLKS(128)
     ) STREAM_MMIO(
         .clk(Clock), .rst(cpu_rst),
-        .req(stream_mmio_req), .ack(cpu_mem_ack),
-        .addr(cpu_mem_addr), .len(cpu_mem_len),
-        .we(cpu_mem_we), .wdata(cpu_mem_wdata),
+        .req(stream_mmio_req), .ack(bus_ack),
+        .addr(bus_addr), .len(bus_len),
+        .we(cpu_mem_we), .wdata(bus_wdata),
         .hit(stream_mmio_hit), .rdata(stream_mmio_rdata),
 
         .session_up(stream_session_up),
@@ -212,9 +252,9 @@ module cpu16_r4a32_transport_system_ctx(
 
     mmio_timer32_a32 #(.BASE_ADDR(32'hFFFF_FF10), .TICK_DIV(27)) TIMER(
         .clk(Clock), .rst(cpu_rst),
-        .req(timer_req), .ack(cpu_mem_ack),
-        .addr(cpu_mem_addr), .len(cpu_mem_len),
-        .we(cpu_mem_we), .wdata(cpu_mem_wdata),
+        .req(timer_req), .ack(bus_ack),
+        .addr(bus_addr), .len(bus_len),
+        .we(cpu_mem_we), .wdata(bus_wdata),
         .hit(timer_hit), .rdata(timer_rdata), .irq(timer_irq),
         .count(timer_count), .compare(timer_compare),
         .pending(timer_pending), .irq_enable(timer_irq_enable)
@@ -236,26 +276,26 @@ module cpu16_r4a32_transport_system_ctx(
     );
 
     // -------------------------------------------------------------------------
-    // Existing BRAM/ROM windows retain their addresses and latency.
+    // BRAM/ROM windows. Each accepted read returns data on the next cycle.
     // -------------------------------------------------------------------------
-    wire low64k_hit      = (cpu_mem_addr[31:16] == 16'h0000);
-    wire fw_scratch_hit  = low64k_hit && (cpu_mem_addr[15:12] == 4'hF);
+    wire low64k_hit      = (bus_addr[31:16] == 16'h0000);
+    wire fw_scratch_hit  = low64k_hit && (bus_addr[15:12] == 4'hF);
     wire fw_rom_hit      = low64k_hit && !fw_scratch_hit;
-    wire app_ram_hit     = (cpu_mem_addr[31:16] == 16'h0001);
+    wire app_ram_hit     = (bus_addr[31:16] == 16'h0001);
 
     wire [15:0] fw_rom_rdata;
     wire fw_rom_ce = cpu_mem_req && fw_rom_hit && !cpu_mem_we;
     firmware_rom64k FW_ROM(
-        .clk(Clock), .ce(fw_rom_ce), .addr(cpu_mem_addr[15:0]),
-        .len(cpu_mem_len), .rdata(fw_rom_rdata)
+        .clk(Clock), .ce(fw_rom_ce), .addr(bus_addr[15:0]),
+        .len(bus_len), .rdata(fw_rom_rdata)
     );
 
     wire        fw_ws_cpu_ce = cpu_mem_req && fw_scratch_hit;
     wire        fw_ws_ce     = !por_done ? 1'b1 : fw_ws_cpu_ce;
     wire        fw_ws_we     = !por_done ? 1'b1 : cpu_mem_we;
-    wire [11:0] fw_ws_addr   = !por_done ? 12'h004 : cpu_mem_addr[11:0];
-    wire [1:0]  fw_ws_len    = !por_done ? 2'd2 : cpu_mem_len;
-    wire [15:0] fw_ws_wdata  = !por_done ? 16'h0000 : cpu_mem_wdata;
+    wire [11:0] fw_ws_addr   = !por_done ? 12'h004 : bus_addr[11:0];
+    wire [1:0]  fw_ws_len    = !por_done ? 2'd2 : bus_len;
+    wire [15:0] fw_ws_wdata  = !por_done ? 16'h0000 : bus_wdata;
     wire [15:0] fw_ws_rdata;
 
     safe16_mem4k FW_WORKSPACE(
@@ -266,8 +306,8 @@ module cpu16_r4a32_transport_system_ctx(
     wire        app_ram_ce = cpu_mem_req && app_ram_hit;
     wire [15:0] app_ram_rdata;
     safe16_mem64k APP_RAM(
-        .clk(Clock), .ce(app_ram_ce), .addr(cpu_mem_addr[15:0]),
-        .len(cpu_mem_len), .we(cpu_mem_we), .wdata(cpu_mem_wdata),
+        .clk(Clock), .ce(app_ram_ce), .addr(bus_addr[15:0]),
+        .len(bus_len), .we(cpu_mem_we), .wdata(bus_wdata),
         .rdata(app_ram_rdata)
     );
 
@@ -286,7 +326,7 @@ module cpu16_r4a32_transport_system_ctx(
             read_from_fw_ws  <= 1'b0;
             read_from_app    <= 1'b0;
             read_from_sdram  <= 1'b0;
-        end else if (cpu_mem_req && cpu_mem_ack && !cpu_mem_we) begin
+        end else if (cpu_mem_req && bus_ack && !cpu_mem_we) begin
             read_from_sdram  <= sdram_hit;
             read_from_stream <= stream_mmio_hit;
             read_from_timer  <= timer_hit;
@@ -296,12 +336,12 @@ module cpu16_r4a32_transport_system_ctx(
         end
     end
 
-    assign cpu_mem_rdata = read_from_stream ? stream_mmio_rdata :
-                           read_from_timer  ? timer_rdata :
-                           read_from_fw_rom ? fw_rom_rdata :
-                           read_from_fw_ws  ? fw_ws_rdata :
-                           read_from_app    ? app_ram_rdata :
-                           read_from_sdram  ? sdram_rdata : 16'h0000;
+    assign bus_rdata = read_from_stream ? stream_mmio_rdata :
+                       read_from_timer  ? timer_rdata :
+                       read_from_fw_rom ? fw_rom_rdata :
+                       read_from_fw_ws  ? fw_ws_rdata :
+                       read_from_app    ? app_ram_rdata :
+                       read_from_sdram  ? sdram_rdata : 16'h0000;
 
     // Reference LED convention: active-low board LED is on while CPU runs.
     assign LED0 = cpu_rst;

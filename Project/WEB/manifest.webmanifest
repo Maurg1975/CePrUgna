@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "CePrUgna 3.8.0 STABLE",
+  "name": "CePrUgna 3.9.0 STABLE",
   "short_name": "CePrUgna",
-  "description": "R4A32 virtual computer and CePr development environment",
+  "description": "R4A32 virtual computer, Tang Nano 20K over USB and CePr development environment",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

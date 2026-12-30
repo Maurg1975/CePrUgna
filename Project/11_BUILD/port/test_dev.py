@@ -21,6 +21,8 @@ def open_client():
     page.goto(url)
     page.wait_for_function('!document.querySelector("#pvStart").disabled')
     assert page.evaluate('PV.temporary') == ram
+    # A reopened profile can have a second tab. Keep touch input on this one.
+    page.bring_to_front()
     return page
 
 
@@ -251,7 +253,7 @@ def exercise():
     p.wait_for_function('() => $("devStatus").textContent.includes("DEMO.sdk-project")')
     dev()
     action('p')
-    action('p')
+    tap('#devSetup [data-action="p"]:visible')
     see('Navigation ready')
     see('PROVA.project')
     assert 'demo.asm' not in p.evaluate('screenText()')
@@ -301,7 +303,7 @@ def exercise_projects():
     dev()
     choose(2, '2  PROVA.cepr')
     action('p')
-    action('p')
+    tap('#devSetup [data-action="p"]:visible')
     see('PROVA.project')
     key(40)
     see('Project #3  PROVA.project')

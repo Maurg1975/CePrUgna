@@ -1,14 +1,38 @@
 {
   "acceptance": {
-    "date": "2026-12-29",
-    "evidence": "COLLAUDO380.md",
-    "hardware": "no new qualification",
+    "date": "2026-12-30",
+    "evidence": "COLLAUDO390.md",
+    "hardware": "Prior physical UART design, SDRAM quick and full, OS restart. Integrated browser and loader tested in simulation.",
     "physical_mobile": "no new qualification",
-    "scope": "CePrUgna Virtual, English client",
+    "scope": "One offline client for Virtual and UART over USB",
     "status": "stable",
-    "user": "Maurizio approved 3.8.0 RC1 in the browser for promotion to STABLE."
+    "user": "Maurizio approved integration and publication after testing."
   },
   "accepted_files": {
+    "02_HARDWARE/TANG_NANO_20K/UART/CePrUgna_UART.gprj": "c255d77184a155579507992eb4262c47a21f9d29f6ba038fee1051cca7cd2b69",
+    "02_HARDWARE/TANG_NANO_20K/UART/firmware/serial_loader.asm": "a5a9c9df95fb16576dad3cfe85bf6f20216e198b62dfe0ede9eeb733691b54ff",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/button_reset_sync.v": "0733b90af388548151fee5d0668b205d6f3084d17d64250907e8c6fa080f68a5",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/cepr_dual_context_router.v": "f1a24054bc72a31a86556b73bb8ba1cee273dad919e3462c19b168740dac78c9",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/cepr_sdram16.v": "562da54a92b1ac74fa14bc1d9d80d1146704f0499b71007b8d7f74e9cac365b5",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/cepr_uart_stream_adapter.v": "b20fcd5ee5174081a4c1423c29d8cd26cc483b15b9288309be4be31fd655ad33",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/cpu16_r4a32_isa3_core.v": "21ae8c7f5d826810ec4010da4479017bc093530bc27c26f3d2834d7ce0ccabf2",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/cpu16_r4a32_transport_system_ctx.v": "b3d17df63148e7e0b82e30abf12e75c44e0a712bbfc52ba4ea86a685439ffa0e",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/firmware_rom64k.v": "434325d3f358d8d8955a96b13f6bc5c9c18ab58b45a290e1f473e2ee733ace2b",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/mmio_stream16_a32_ctx.v": "5431f446aaa69d0dbf23aef66c658d6d51e821cb077b50a48c902ea539f424c6",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/mmio_timer32_a32.v": "6c492e76e21945c11288b9d901856b8e5fc0cd464a1eec9709ecb19898af919f",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/safe16_mem4k.v": "ae49163dac11d283d8719f7ca9b050b9c4bb0df8cbbd9a402c9c0d21f6998c43",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/safe16_mem64k.v": "05760c3e80a3934337f033dc641550de8c2c21170422400e050b5a38f2c3f3ad",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/tangnano20k_uart_top.v": "9345153ee133f989d541bd7dfbfb3343068a7ea303bbe2d83146cc2a66d0df6a",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/uart_rx_27m.v": "20dcaab0eba9f2364d0ae0ece39ca6f32b1f5b6d045dbc261683a4e39bdadd06",
+    "02_HARDWARE/TANG_NANO_20K/UART/rtl/uart_tx_27m.v": "0fd3facb926ef4a9305f57d159d162501d852492bf3cc427a06f98f06139c58d",
+    "02_HARDWARE/TANG_NANO_20K/UART/tests/SDRAMCHECK_v0.1.0_RC1.asm": "2ee0aa53ba3316a3f1a16e847dbe364c5a808ea3de56992c0f24bc065e7937b9",
+    "02_HARDWARE/TANG_NANO_20K/UART/tests/SDRAMCHECK_v0.1.0_RC1.bin": "5dbc56e6f65a72bd3c425a087310f76bf103e1f5d0fd44630dcf5be3aef5a1ba",
+    "02_HARDWARE/TANG_NANO_20K/UART/tests/boundary.asm": "a19f7fa2c9f2341dab922f3f179c68cdac264047900c1c4f3af0255884f10e63",
+    "02_HARDWARE/TANG_NANO_20K/UART/tests/boundary.bin": "5c3e5b739a5c4298416b634b58efe34c10f19ad4cc53f41f4327dcc0df98efec",
+    "02_HARDWARE/TANG_NANO_20K/UART/tests/tb_sdram27.v": "9eb3fa9bbf652e8fffb301aefee2bba0d05d916ffcba38c4a550197c83e61354",
+    "02_HARDWARE/TANG_NANO_20K/UART/tests/tb_uart_boot.v": "563ff30d48d92d4bee858493f7cda0a952dcfb62193d6c45db0b3d5d13ae38e8",
+    "02_HARDWARE/TANG_NANO_20K/UART/uart.cst": "e401c167246aede886a570454899de1bbbde86121a66cfa757ae3139c80fb3e8",
+    "02_HARDWARE/TANG_NANO_20K/UART/uart.sdc": "663bf5b690895acdbd112a4bfc10c94b95af95a5dbc72f9a8340c274094b8f20",
     "08_APPLICATIONS/DEV/DEV.asm": "9419a0877eb571ac0f261e63881844d4330b1f4127c9847008637aee8e4fe4d8",
     "08_APPLICATIONS/DEV/DEV.bin": "a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d",
     "08_APPLICATIONS/DEV/DEV.cepr": "0c00778e5d38056f4a1d816dc6af735b63fd7459a027a7aa1f01152f25606c0b",
@@ -38,24 +62,28 @@
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.cpl.json": "43f4902507e9cce4deb66e7f1641fb1ce99e93859dc3093be87485139ff1a1ce",
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.project": "835a56ef7b467d1514e73d20b96e8de7f2804de21d11581c655507ea67cb2b0f",
     "09_LIBRARIES/EDITOR_v0.10.0/EDITOR_LIB.sdk-project": "d470bc02a71edf2286da3c1899413595331b5bfb8d9867c775539b9ad6e2ac7a",
-    "11_BUILD/port/app.js": "b132782112684b7b349440ca2b80b3780d124eeb39e777e6aad2e324c3936f34",
-    "11_BUILD/port/make.py": "fcdc20601ad71cea80e853d928629005e877eba9ca3888898e00c37d07f96f67",
+    "11_BUILD/port/app.js": "465b03569058d4af92d19b392885539e6a823e07309a5e6c345ba3784a008b85",
+    "11_BUILD/port/make.py": "b53b2f5ee746d14971e5403f250bf62d981c847443a6b3da11d08609697591a6",
+    "11_BUILD/port/test_connection.py": "a8dec100dccf7d78e4ea59e0081733f9553f818030fcbc37c140dcc730ed7645",
     "11_BUILD/port/test_files.py": "61048aa7aaf9c261655433880fafe37d81c620e80cf66ad23708563621f46d09",
-    "11_BUILD/port/ui.css": "827d0441a96933b9b56a3fc6f73112a8249c4d58e03a9995814766352db46b2f",
-    "11_BUILD/port/ui.html": "345696208bb07e150115a719f38b68d45e74322550739e08597dad4c344aa026",
+    "11_BUILD/port/ui.css": "ebf8b6d01489b9b66345d2cc7e8b5044eee2f569671be555af7ac71df8a7d7ad",
+    "11_BUILD/port/ui.html": "9ba37c84f251eb080e140c9f9b547b2ecf731e45d5654c1d6757591790b22f55",
     "REBUILD_CRM.py": "25957e5428be6557156e0996db3ee6d4791a47920df9ddb1157629a6e9adfb87",
     "WEB/CORE/cepr_sdk_core_v0.5.0_EVENTS_RC1.js": "8dd0c8ee664bef55a5f22dde867c0c3e08ca49ceaca0e630840b09cd6d6c0fe8",
     "WEB/auto_load_core.js": "ee366e9f814506f9d1ab319baa262ad417f6bf8577a10d21a0bf0bd57d986785",
+    "WEB/bootstrap_core.js": "bbaf44fb2e2410325dca57f5706e10238e7b643c671a2db2f93c7397d57ea37b",
     "WEB/build_core.js": "162f3eca3543d000b690e05a5baa0dd48e56ee1972f331c723ccf5a75522a131",
     "WEB/bundled/DEV.bin": "a4e7a5d8bb70162dc26c026af26c941eb08d75d59fc9933d82898938a082072d",
     "WEB/bundled/EDITOR.bin": "cc48d642689c753298d8724ba21d74663d1201980275960a65c17b4be73b6cfe",
     "WEB/bundled/FILES.bin": "47f41bbba5991c3ec32ba5072fd9c6a336d41ae222722935274690eba4556dbb",
-    "WEB/bundled_modules.js": "ca54a6015d09fc0d712ffe70cf02d0482a08f2511f0c3b65f5459b6169abc824",
-    "WEB/client.js": "6639cee1aab322b006873991f706d2bc1a4ffdd7be78f15cd95cf2c0392cd0ef",
+    "WEB/bundled_modules.js": "fadb0726bb3e57f860f0561f74d3696fb68fe677941017fba6041d831846442f",
+    "WEB/client.js": "5e661f9bd7dbb63c956cb655bf094e9bd5cda2861cd0fdd5c898af3a1b136466",
     "WEB/dev_catalog.js": "8776b696a2e3d35718fd5e07f88271b32d0835ea66eae72a20a7d32403be58bf",
     "WEB/dev_isa.js": "7dee2d9ff1bef999d5e01d7609699c0792b033c570e43dde244faabafc075fae",
     "WEB/dev_tools.js": "96eed2bfc54f470182cf33a6f3f5f0f4bffbbfd18a20eb882293cb57a14c6952",
-    "catalog_sources.json": "7aaa8e0502baf216637c94c21d6515144f3de46ae37a16ae4523df4653b83b53"
+    "WEB/runtime.tpl": "e1d03a105bd231a1167c40f6e6b8f25c6cb7ee96df40d4006938d1f100ad799a",
+    "WEB/transport_runtime.js": "3d63684d861cfff980c1b0931e09eca6c44c0d5c2bee4b8a3cf08138d3798742",
+    "catalog_sources.json": "0978c6eb6025e532511721fb9950ad78f81278f23266adb1564d60c3140988af"
   },
   "component_packages": {
     "DEV": "DEV0110",
@@ -70,7 +98,16 @@
     "backup_format": 3,
     "schema": 4
   },
-  "date": "2026-12-29",
+  "date": "2026-12-30",
+  "hardware": {
+    "clock_hz": 27000000,
+    "evidence": "08_RELEASE_VALIDATION/UART_27MHz.md",
+    "loader": "CPR4",
+    "project": "02_HARDWARE/TANG_NANO_20K/UART/CePrUgna_UART.gprj",
+    "sdram_bytes": 8388608,
+    "target": "Tang Nano 20K",
+    "transport": "UART 115200 8N1"
+  },
   "library_packages": {
     "ACTIONMENU_v0.1.0": "APPS010",
     "BUILD_v0.4.0": "BUILD040",
@@ -102,21 +139,28 @@
     "web": "WEB/licenze.html"
   },
   "promotion": {
-    "base_commit": "2476484834323478fff7ca547abcb2203f5f6435",
-    "base_html_sha256": "6ceac21f8473f1e877c52bb6d739b0768040cd684565292865ea4226b4f56717",
-    "base_release": "3.8.0 RC1",
-    "client_changes": "Four version labels only. All 35 embedded modules and both boot images match 3.8.0 RC1.",
-    "files_rc1_commit": "852ce334c7cbabef268139e024adba106575ae02",
-    "files_rc1_html_sha256": "aef84d42c1cc0904f0dda237656c96c3dea1ee9cab2c7762ad81532580683fbf",
+    "base_commit": "33e3479c411ff805a006fe9149eb7979651862bc",
+    "base_html_sha256": "aaae5ea46f82aab239a405b239f92162a6b9c42af83e269d00119182bfaf608b",
+    "base_release": "3.8.0 STABLE",
+    "client_changes": "Integrated Virtual and UART, included OS and user image loading, removed the Ethernet bridge. All embedded binaries match 3.8.0.",
     "history": "CePrUgna350Hist.zip",
     "previous_stable": {
-      "base_commit": "3c4e048ae541c8ec5cf8c58d6163a4f8000583c9",
-      "base_html_sha256": "1f3f1669b16ab9a8d6e1acdead839a1b9c4717ea87d045fc4400d8ca349fc324",
-      "base_release": "3.7.0 STABLE",
-      "client_changes": "FILES links EDITOR 0.10.0 directly and reopens the last saved ID. Only FILES differs from 3.7.0 STABLE among the 35 modules and both boot images. All match FILES 0.10.0 RC1."
+      "base_commit": "2476484834323478fff7ca547abcb2203f5f6435",
+      "base_html_sha256": "6ceac21f8473f1e877c52bb6d739b0768040cd684565292865ea4226b4f56717",
+      "base_release": "3.8.0 RC1",
+      "client_changes": "Four version labels only. All 35 embedded modules and both boot images match 3.8.0 RC1.",
+      "files_rc1_commit": "852ce334c7cbabef268139e024adba106575ae02",
+      "files_rc1_html_sha256": "aef84d42c1cc0904f0dda237656c96c3dea1ee9cab2c7762ad81532580683fbf",
+      "history": "CePrUgna350Hist.zip",
+      "previous_stable": {
+        "base_commit": "3c4e048ae541c8ec5cf8c58d6163a4f8000583c9",
+        "base_html_sha256": "1f3f1669b16ab9a8d6e1acdead839a1b9c4717ea87d045fc4400d8ca349fc324",
+        "base_release": "3.7.0 STABLE",
+        "client_changes": "FILES links EDITOR 0.10.0 directly and reopens the last saved ID. Only FILES differs from 3.7.0 STABLE among the 35 modules and both boot images. All match FILES 0.10.0 RC1."
+      }
     }
   },
-  "release": "3.8.0 STABLE",
+  "release": "3.9.0 STABLE",
   "removed_libraries": [
     "EDITOR_v0.6.6_RC2",
     "EDITOR_v0.7.0_CRM_RC1",
@@ -136,7 +180,11 @@
     "language": "en",
     "modules": 35,
     "origin": "http://127.0.0.1:8769/",
-    "sha256": "aaae5ea46f82aab239a405b239f92162a6b9c42af83e269d00119182bfaf608b",
+    "sha256": "057aef4a2bbc9d6c034d6306c7e94ada55734b1e8d065a9bc422474ff1c60ae9",
+    "transports": [
+      "virtual",
+      "uart"
+    ],
     "web_export": "11_BUILD/export_crm_web.py"
   },
   "runtime_sha256": {
@@ -199,6 +247,7 @@
     "CePrUgnaEditor0100_RC1.zip": "d9370a0b5f45e550450c003572bf733a6dd7d34254927b40e2956f5cdcc869d4",
     "CePrUgnaEditorWeb_RC1.zip": "d1391259ebfa635f1de15c7e1c9393188ea56516c66990a0cfabe33a8a827e83",
     "CePrUgnaFiles0100_RC1.zip": "72cf2a5b40bd1d4b9e13c1cf9b73466018cae8b2b608ec0d0d89fbf2d6e8e891",
+    "CePrUgnaUSB.zip": "55d5fe9010ac58967893ab8db6ae2331729a7ad9dfccb1dcee47f0eac39b1993",
     "DEV080.zip": "7bfe106411e2453cad4b0b1c25ffb6ebdf052e3c2327cf9dcd7adcec46502c3b",
     "DEV080_RC1.zip": "292c6c6295bd57274979236f6d2d33be8bf9b8b892797bd9e73eab4ab7eb2dfe"
   },

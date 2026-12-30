@@ -1,16 +1,6 @@
-HISTORICAL 2.9.0 — DO NOT USE AS CRM 3.0.0 DEPLOYMENT INSTRUCTIONS.
-
-Unified 2.9.0 STABLE VIRTUAL VERIFIED CLEAN — Tang deployment; no new hardware acceptance.
-Tornare alla radice e leggere README_FIRST.txt.
-Avvio: START_WINDOWS.bat oppure sh START_LINUX_MAC.sh.
-Tutti i percorsi seguenti sono relativi alla radice:
-OS: 03_OS/CURRENT_EVENTS/02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin
-Gowin: 02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/CePrUgna_SDRAM_Physical_Memory_v0.1.0_STABLE.gprj
-Memoria: 02_HARDWARE/TANG_NANO_20K/MEMORY_CURRENT.md
-Diagnostica: 08_APPLICATIONS/SDRAMCHECK_v0.1.0_STABLE/ e 03_OS/CURRENT_EVENTS/07_MANAGED_MODULES/.
-Caricare i moduli .bin dal percorso originale tramite Browser Client LINK DATA; consultare LOAD_TABLE.txt. Nessun aggiornamento firmware necessario passando dalla 2.5.45.
-Verifica offline da questa cartella: python 04_TOOLS/VERIFY_DEPLOY.py
-Non usare le utility RAW mentre LINK possiede la connessione.
-PACKAGE: 08_APPLICATIONS/PACKAGE/PACKAGE.bin (PACKAGE RUN).
-
-SEARCHCLI: 08_APPLICATIONS/SEARCHCLI/SEARCHCLI.bin (SEARCHCLI TEST / RUN).
+CePrUgna 3.9.0 STABLE · Tang Nano 20K · UART 115200 8N1
+Open CePrUgna.html in desktop Chrome or Edge. Choose Connection, UART,
+Connect and select the serial port. Save your work before pressing S2.
+Wait for READY and choose Boot included OS. Open terminal at the prompt.
+For first-time programming and diagnostics, see
+Project/02_HARDWARE/TANG_NANO_20K/UART/LEGGIMI.txt.

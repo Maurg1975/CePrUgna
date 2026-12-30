@@ -702,7 +702,7 @@ async function connect(){
   parser.buf=[];RawConsole.clear();const connection=++connectionEpoch;const transport=$('transport').value;
   const session=new SR.Session({onBytes:b=>handleSerial(b,connection),onReadError:e=>log('READ ERROR '+e.message),onDown:e=>{if(connection!==connectionEpoch)return;connectionEpoch++;if(uploader)uploader.abort(e);transitionConsole('SERIAL DOWN '+e.message);$('serialState').textContent='Connection lost — saved resources remain local; reconnect to recover.'},onDeviceDisconnect:()=>{if(connection!==connectionEpoch)return;connectionEpoch++;if(uploader)uploader.abort(Error('device disconnected'));$('serialState').textContent='Device disconnected.';transitionConsole('DEVICE DISCONNECTED')}});
   serial=session;try{await session.connect({transport,baudRate:115200});if(connection!==connectionEpoch||!session.ready())throw Error('Connection lost during startup');}catch(e){await session.release();if(serial===session)serial=null;throw e;}
-  $('serialState').textContent=transport==='tcp'?'Connected TCP via localhost bridge':transport==='virtual'?'Connected CePrUgna Virtual in browser':'Connected UART 115200 8N1';terminalPreviewActive=false;if(selectedView==='terminal')render();log('CONNECTED '+transport.toUpperCase());
+  $('serialState').textContent=transport==='virtual'?'Connected CePrUgna Virtual in browser':'Connected UART 115200 8N1';terminalPreviewActive=false;if(selectedView==='terminal')render();log('CONNECTED '+transport.toUpperCase());
  }finally{connecting=false;updateControls();}
 }
 async function releaseCom(announce=true){
@@ -968,7 +968,7 @@ async function probeShell(){
 $('reclaimKeyboard').onclick=()=>reclaimKeyboard().catch(e=>log('RECLAIM ERROR '+e.message));
 $('probeShell').onclick=()=>probeShell().catch(e=>log('PROBE ERROR '+e.message));
 $('connect').onclick=()=>connect().catch(e=>log('CONNECT ERROR '+e.message));$('disconnect').onclick=()=>{if(connecting||guidedBusy)return;if(serial?.ready()&&!confirm('Disconnect? Unsaved edits may be lost. Virtual RAM and modules are lost when the VM closes. Saved resources remain in this browser.'))return;releaseCom(true).catch(e=>log('DISCONNECT ERROR '+e.message))};$('enter').onclick=()=>enterLink('terminal').catch(e=>log('ENTER ERROR '+e.message));$('runVectorLab').onclick=()=>runLab('vector').catch(e=>log('VECTORLAB ERROR '+e.message));$('runRasterLab').onclick=()=>runLab('raster').catch(e=>log('RASTERLAB ERROR '+e.message));$('runTermLab').onclick=()=>runLab('termlab').catch(e=>log('TERMLAB ERROR '+e.message));$('close').onclick=()=>closeLink().catch(e=>log('CLOSE ERROR '+e.message));$('reset').onclick=()=>{try{resetLocal()}catch(e){log(e.message)}};$('fullscreen').onclick=toggleFullscreen;$('copyScreen').onclick=()=>copyScreen().catch(e=>log('COPY ERROR '+e.message));$('pasteClipboard').onclick=()=>pasteClipboard().catch(e=>{log('PASTE ERROR '+e.message);focusKeyboard()});$('pasteFile').addEventListener('change',async()=>{try{await loadPasteFile($('pasteFile').files?.[0])}catch(e){log('MODULE FILE ERROR '+e.message)}finally{$('pasteFile').value='';focusKeyboard()}});
-if(!('serial'in navigator))$('serialState').textContent='UART requires Chrome/Edge with Web Serial; TCP remains available.';SR.installPageCleanup(()=>serial);resetLocal();
+if(!('serial'in navigator))$('serialState').textContent='UART requires desktop Chrome or Edge with Web Serial.';SR.installPageCleanup(()=>serial);resetLocal();
 
 $('loadLastBuild').onclick=async()=>{try{if(!fileVolume||!buildService.lastBuildId)throw new Error('No successful BUILD in this browser session');if(!linkInputReady())throw new Error('Exit DEV with Q and return to the LINK Shell before loading');const snap=await fileVolume.fileSnapshot(buildService.lastBuildId);const mime=await fileVolume.getMetadata(buildService.lastBuildId,'content.type');if(!['application/x-cepr-cpm6','application/x-cepr-cpm5'].includes(mime))throw new Error('Last build resource is not an executable module');await sendModuleBytes(new Uint8Array(await snap.blob.arrayBuffer()));log('BUILD loaded; invoke its MODULE COMMAND from Shell')}catch(e){log('BUILD LOAD ERROR '+e.message)}};
 
@@ -1148,7 +1148,7 @@ function updateControls(){
   $('connect').disabled=archiveRestoreBusy||connected||connecting||disconnecting||guidedBusy||uploadBusy;
   $('disconnect').disabled=connecting||disconnecting||guidedBusy||uploadBusy||!serial?.port;
   $('guidedStart').disabled=archiveRestoreBusy||connected||connecting||disconnecting||guidedBusy||uploadBusy||$('transport').value!=='virtual';
-  $('bootOS').disabled=!connected||mode!=='console'||uploadBusy||breakBusy||entryBlocksInput()||shellSuspended;
+  $('bootOS').disabled=!connected||serial.transport==='virtual'||mode!=='console'||uploadBusy||breakBusy||entryBlocksInput()||shellSuspended;
   $('enter').disabled=!connected||mode!=='console'||uploadBusy||breakBusy||entryBlocksInput()||shellSuspended;
   const labReady=connected&&!uploadBusy&&!breakBusy&&!entryBlocksInput()&&!shellSuspended&&(mode==='console'||(sessionOwner==='shell'&&linkInputReady()));
   for(const id of ['runVectorLab','runRasterLab','runTermLab'])$(id).disabled=!labReady;
@@ -1165,6 +1165,7 @@ function updateControls(){
   $('rasterProfile').disabled=connected||mode!=='console'||uploadBusy||breakBusy||shellSuspended||linkTermPending;
   $('vectorProfile').disabled=connected||mode!=='console'||uploadBusy||breakBusy||shellSuspended||linkTermPending;
   window.CePrMobile?.refresh();
+  document.dispatchEvent(new Event('cepr-controls'));
 }
 // RAW shell commands that enter LINK must arm the parser BEFORE transmitting.
 // The dedicated buttons and typed RAW commands share the identical transition path.
@@ -1188,7 +1189,7 @@ $('connect').addEventListener('click',()=>setTimeout(updateControls,0));
 $('disconnect').addEventListener('click',()=>setTimeout(updateControls,0));
 $('bootOS').onclick=()=>{
   // Trigger the native picker synchronously from the user gesture (Web Serial/Chrome compatible).
-  if(!serial?.ready()||mode!=='console'||uploadBusy||breakBusy||entryBlocksInput()||shellSuspended)return;
+  if($('bootOS').disabled)return;
   const picker=$('osFile');
   picker.value=''; // Required to receive 'change' when selecting the same file again.
   picker.click();
@@ -1196,10 +1197,12 @@ $('bootOS').onclick=()=>{
 $('osFile').addEventListener('change',()=>{
   const picker=$('osFile'),file=picker.files?.[0];
   picker.value=''; // Do not retain the OS file in the UI between boots.
-  if(!file)return; // User cancelled the chooser: do not start CPR4.
+  if(!file)return;
+  if(!confirm('Load '+file.name+' and run it on the board? This replaces the application in RAM.'))return;
   bootstrapOS(file).catch(e=>log('BOOTSTRAP ERROR '+e.message));
 });
 async function bootstrapOS(file){
+  if(serial?.transport==='virtual')throw Error('Choose a board connection first');
   if(!serial?.ready())throw new Error('connect first');
   if(mode!=='console')throw new Error('CLOSE LINK before OS bootstrap');
   if(uploadBusy||entryBlocksInput()||shellSuspended)throw new Error('busy session');
@@ -1221,8 +1224,8 @@ chooseView('raw');updateControls();
     await thisUploader.run(bytes,async(part)=>{
       if(epoch!==wireEpoch||mode!=='console')throw new Error('session changed');
       await sendConsoleBytes(part);
-    },$('transport').value);
-    log('BOOTSTRAP PASS — OS RUN; use ENTER LINK SHELL to start the graphical terminal.');
+    });
+    log('BOOTSTRAP PASS — RUN confirmed');
   }catch(e){thisUploader.abort(e);setTransfer('failed');$('bootStatus').textContent='FAILED: '+e.message;log('BOOTSTRAP FAIL '+e.message);throw e}
   finally{if(uploader===thisUploader)uploader=null;uploadBusy=false;updateControls()}
 }
@@ -1272,8 +1275,8 @@ for(const entry of CePrBundledModules){
 }
 function showBundledInfo(){const entry=CePrBundledModules.find(x=>x.name===$('bundledModule').value);$('bundledInfo').textContent=entry?entry.version+' · '+entry.provenance+' · '+entry.size+' B · '+(entry.previously_virtual_verified?'prior virtual tests':'RC: load verified; functional coverage pending'):'';}
 $('bundledModule').onchange=showBundledInfo;showBundledInfo();
-const requestedBackend=new URLSearchParams(location.search).get('backend')||(location.port==='8765'?'uart':'virtual');
-if(['uart','tcp','virtual'].includes(requestedBackend)&&$('transport').querySelector('option[value='+requestedBackend+']'))$('transport').value=requestedBackend;
+const requestedBackend=new URLSearchParams(location.search).get('backend')||'virtual';
+if(['uart','virtual'].includes(requestedBackend)&&$('transport').querySelector('option[value='+requestedBackend+']'))$('transport').value=requestedBackend;
 $('transport').addEventListener('change',updateControls);updateControls();
 $('loadBundledModule').onclick=async()=>{
  const entry=CePrBundledModules.find(x=>x.name===$('bundledModule').value);

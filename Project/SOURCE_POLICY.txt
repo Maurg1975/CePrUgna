@@ -1,4 +1,4 @@
-CePrUgna Unified 3.8.0 STABLE · Virtual
+CePrUgna Unified 3.9.0 STABLE · Virtual + USB
 Leggere LICENZE.md, LICENSE e NOTICE. Il codice sviluppato per la suite
 è sotto Apache 2.0. Hardware, manuali, musica, dipendenze e identità
 visiva seguono le condizioni indicate in LICENZE.md. Le indicazioni

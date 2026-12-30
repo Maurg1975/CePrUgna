@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+  <Template>FPGA</Template>
+  <Version>5</Version>
+  <Device name="GW2AR-18C" pn="GW2AR-LV18QN88C8/I7">gw2ar18c-000</Device>
+  <FileList>
+    <File path="rtl/cepr_sdram16.v" type="file.verilog" enable="1" />
+    <File path="rtl/cpu16_r4a32_isa3_core.v" type="file.verilog" enable="1" />
+    <File path="rtl/safe16_mem4k.v" type="file.verilog" enable="1" />
+    <File path="rtl/safe16_mem64k.v" type="file.verilog" enable="1" />
+    <File path="rtl/firmware_rom64k.v" type="file.verilog" enable="1" />
+    <File path="rtl/mmio_timer32_a32.v" type="file.verilog" enable="1" />
+    <File path="rtl/button_reset_sync.v" type="file.verilog" enable="1" />
+    <File path="rtl/mmio_stream16_a32_ctx.v" type="file.verilog" enable="1" />
+    <File path="rtl/cpu16_r4a32_transport_system_ctx.v" type="file.verilog" enable="1" />
+    <File path="rtl/uart_rx_27m.v" type="file.verilog" enable="1" />
+    <File path="rtl/uart_tx_27m.v" type="file.verilog" enable="1" />
+    <File path="rtl/cepr_uart_stream_adapter.v" type="file.verilog" enable="1" />
+    <File path="rtl/cepr_dual_context_router.v" type="file.verilog" enable="1" />
+    <File path="rtl/tangnano20k_uart_top.v" type="file.verilog" enable="1" />
+    <File path="uart.cst" type="file.cst" enable="1" />
+    <File path="uart.sdc" type="file.sdc" enable="1" />
+  </FileList>
+</Project>

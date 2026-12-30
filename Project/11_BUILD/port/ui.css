@@ -107,3 +107,19 @@ body>main,body>header,body>details,#guidedDialog,#guidedDialog::backdrop,[hidden
 #drawer .file-package-message{white-space:pre-wrap;overflow-wrap:anywhere}
 #pv #pvProgress{accent-color:var(--green)}
 @media(max-width:540px){#pvGrid.live #pvMount{padding:5px}.pword small{line-height:1.35}}
+
+/* Board connection and resident loader */
+#pv #pvConnection{display:inline-flex;align-items:center;gap:8px;margin-right:auto;padding:6px 12px;min-height:38px;font-size:13px;font-weight:500;background:#101b23}
+#pvBackend,#connection #bootStatus{color:var(--green)}
+#drawer #connection label{font-weight:600}
+#connection #transport{margin-top:7px;width:100%;padding:11px 12px;border-radius:8px;background:#08121a;border:1px solid #37515e;color:var(--ink);font:500 16px system-ui}
+#drawer #connection p{margin:10px 0 14px;white-space:pre-line}
+#drawer #connection p:empty{display:none}
+#drawer #connectionError{color:#ffd291}
+#connection .boardActions{display:flex;flex-wrap:wrap;gap:8px}
+#drawer #connection button.pprimary,#drawer #connection #connect{background:var(--green);color:#082720;border-color:transparent}
+#connection #rawConsole{background:#060f16;border-radius:8px;border:1px solid var(--line);font:14px/1.45 var(--mono);padding:10px;overflow:auto;min-height:68px;height:auto;max-height:155px;margin:6px 0}
+#connection #bootStatus{display:block;margin-top:8px}
+#board{border-top:1px solid var(--line)}
+#pvStorage{flex-wrap:wrap}
+@media(max-width:540px){#pv #pvConnection{padding:5px 8px;gap:5px}#pvStorage{gap:6px}#pvStore{max-width:38%;text-align:right}}

@@ -1,0 +1,86 @@
+CePrUgna 3.9.0 STABLE · Virtual e USB · 30 dicembre 2026
+
+Se hai già un archivio, usa Archive and backup → Export backup nel vecchio client
+prima di cambiare versione, percorso o profilo del browser.
+
+Estrai tutto lo ZIP e apri CePrUgna.html. Il client funziona offline.
+Per iniziare senza scheda, lascia selezionata la modalità Virtual e scegli
+Quick guide → Try HELLO. La cartella UART serve solo per la Tang Nano 20K.
+I percorsi seguenti sono relativi a Project/02_HARDWARE/TANG_NANO_20K/UART.
+
+Tang Nano 20K via USB
+
+Se la scheda ha già il sistema R4A32 con il loader CPR4, puoi usare il
+client direttamente. Cambiare il file HTML non riprogramma la scheda.
+Se è la prima programmazione, segui prima la sezione Progetto FPGA.
+
+1. Collega il cavo USB e apri il client in Chrome o Edge per desktop.
+2. Premi Connection sotto il logo. Se hai una sessione aperta, salva il
+   lavoro e scegli Disconnect. Seleziona UART → Connect e scegli la porta.
+3. Premi S2 e attendi READY. Il reset interrompe il programma in corso.
+4. Premi Boot included OS e conferma. Il caricamento sostituisce
+   l'applicazione in RAM. Al prompt > premi Open terminal e digita HELP.
+
+Progetto FPGA solo UART
+
+Questa variante usa la porta seriale a 115200 baud, 8N1. Condivide CPU,
+memoria, firmware e logica seriale con il progetto di sviluppo. La FPGA
+non inizializza alcun controller di rete. Il pacchetto contiene i sorgenti
+per Gowin. Il bitstream va generato e collaudato sulla scheda.
+
+1. Apri CePrUgna_UART.gprj in Gowin. Verifica il dispositivo
+   GW2AR-LV18QN88C8/I7 e il modulo principale tangnano20k_uart_top.
+2. Esegui sintesi e place & route. Verifica setup e hold a 27 MHz anche
+   per la SDRAM. Conserva l'immagine funzionante prima della prova.
+3. Per il collaudo carica il bitstream in SRAM. Una prova in SRAM vale
+   fino allo spegnimento. Al riavvio torna la configurazione della flash.
+
+Diagnostici facoltativi sulla scheda
+
+Salva il lavoro prima di iniziare. I diagnostici sostituiscono il programma
+in RAM. Per ciascuna prova collega la scheda via UART, premi S2, attendi
+READY e scegli Load .bin file. I file si trovano nella cartella tests.
+
+  boundary.bin                  Verifica i confini della mappa di memoria.
+                                Attendi R4 OK in Board output.
+  SDRAMCHECK_v0.1.0_RC1.bin     La prova rapida scrive in SDRAM e parte
+                                da sola. Attendi SDRAM QUICK PASS.
+
+La Tang Nano 20K ha superato sia la prova rapida sia la prova completa.
+Il comando facoltativo F sovrascrive tutti gli 8 MiB di SDRAM. Al termine
+delle quattro fasi l'esito atteso è SDRAM FULL PASS.
+Per tornare al sistema premi S2, attendi READY, scegli Boot included OS
+e verifica la risposta a HELP.
+
+Simulazione con Icarus Verilog da tests
+  iverilog -g2005 -Wall -s tb_uart_boot -o uart.vvp ../rtl/*.v tb_uart_boot.v
+  vvp uart.vvp
+Esito atteso dopo R4 OK
+  PASS UART 115200 CPR4
+
+Il risultato R4 OK per la variante solo UART è documentato in simulazione.
+Sulla scheda fisica è stato confermato anche il ritorno all'OS dopo la
+scansione completa della SDRAM.
+Nella compilazione provata, Gowin ha riportato zero violazioni sui
+percorsi analizzati a 27 MHz dopo il routing. I margini minimi sono
++3,405 ns per il setup e +0,347 ns per l'hold. A ogni ricompilazione
+ricontrolla i margini e l'eventuale avviso PR1014 sul clock.
+
+Prova facoltativa del controller SDRAM da tests
+  iverilog -g2012 -Wall -s tb_sdram27 -o ram.vvp ../rtl/cepr_sdram16.v tb_sdram27.v
+  vvp ram.vvp
+La simulazione applica alla lettura ritardi da 1 a 6 ns, con clock
+a 27 MHz e latenza CAS di due cicli. Non include i ritardi fisici
+dei collegamenti interni alla FPGA. Per il collaudo con Gowin controlla
+che i report includano Clock, SDRAMClock invertito e i tempi di setup
+e hold delle linee dati e comando dopo il place & route.
+
+Progetto CePrUgna di Maurizio Galeone e collaboratori.
+Il 29 dicembre 2026 sono stati aggiunti il modulo principale solo UART,
+i vincoli per i pin utilizzati e il banco di prova seriale. Il client
+aggiornato offre Virtual e UART con caricamento del sistema via USB.
+Il 30 dicembre 2026 il progetto UART collaudato è stato integrato nella
+suite 3.9.0. I file RTL, il progetto Gowin, i vincoli e i diagnostici
+sono invariati. SDRAMCHECK conserva il nome e il messaggio iniziale RC1
+del binario collaudato. Vedi Project/02_HARDWARE/NOTICE.txt,
+Project/LICENZE.md e Tools → Credits and licenses.

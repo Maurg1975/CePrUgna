@@ -1,5 +1,3 @@
-Complete Suite integration: 2.1.0 STABLE CLEAN.
-Active platform: SDRAM Physical Memory 0.1.0 STABLE.
-Dual Transport backend base: 0.2.0 STABLE; UART/W5500 backend source unchanged.
-All 21 original transport archives remain byte-identical to Complete 2.0.0.
-The original Dual Transport ZIP is provenance, not the active SDRAM project.
+CePrUgna 3.9.0 STABLE · Virtual + USB
+Tang Nano 20K at 27 MHz, 8 MiB SDRAM, UART 115200 baud 8N1
+Serial loader 0.3, CPR4, OS 0.16.0

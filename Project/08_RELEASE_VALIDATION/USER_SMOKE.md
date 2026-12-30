@@ -1,6 +1,6 @@
 # Historical Tang test procedure · 2.5.43
 
-This hardware procedure refers to an earlier distribution. For 3.8.0 STABLE Virtual, use the [current test guide](../COLLAUDO380.md).
+This hardware procedure refers to an earlier distribution. For 3.9.0 STABLE, use the [current test guide](../COLLAUDO390.md).
 
 Use the current Browser Client and OS 0.16.0. Back up IndexedDB before testing; use scratch resources.
 1. Start browser, connect Tang via UART or TCP, enter LINK.

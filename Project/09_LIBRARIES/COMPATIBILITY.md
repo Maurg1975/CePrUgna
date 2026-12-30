@@ -1,4 +1,4 @@
-# Compatibilità delle librerie · 3.8.0 STABLE
+# Compatibilità delle librerie · 3.9.0 STABLE
 
 Le versioni nelle direttive USE sono esatte. La tabella riassume i selettori e le schede collegati anche indirettamente. Per l’elenco completo consulta i progetti e il verificatore di ricompilazione.
 

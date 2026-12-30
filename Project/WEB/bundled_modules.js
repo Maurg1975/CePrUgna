@@ -1,4 +1,4 @@
-/* Unified 3.8.0 STABLE. Sources in catalog_sources.json */
+/* Unified 3.9.0 STABLE. Sources in catalog_sources.json */
 (function(root){"use strict";const modules=[
   {
     "name": "DEV",

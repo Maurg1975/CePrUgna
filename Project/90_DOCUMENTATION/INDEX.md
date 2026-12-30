@@ -1,6 +1,7 @@
-# CePrUgna 3.8.0 STABLE
+# CePrUgna 3.9.0 STABLE
 
-- [Avvio e dati](../../README.md) · [Collaudo](../COLLAUDO380.md) · [Licenze](../LICENZE.md)
+- [Avvio e dati](../../README.md) · [Collaudo](../COLLAUDO390.md) · [Licenze](../LICENZE.md)
+- [Virtual e USB](../12_TRANSPORT/README_CURRENT.md) · [Tang Nano 20K](../02_HARDWARE/TANG_NANO_20K/UART/LEGGIMI.txt) · [Timing a 27 MHz](../08_RELEASE_VALIDATION/UART_27MHz.md)
 - [DEV e progetti](DEV.md) · [API BUILD](../09_LIBRARIES/BUILD_v0.4.0/README.md)
 - [Manuale operativo](../11_GUIDE/MANUALE_CEPR.html)
 - [Interfacce, eventi e ACTIONMENU](UI.md) · [FORM](FORM.md) · [LISTVIEW](LISTVIEW.md) · [DIALOG](DIALOG.md)

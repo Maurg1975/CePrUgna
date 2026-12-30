@@ -300,6 +300,6 @@
   ],
   "images": {
     "virtual_images/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin": "03_OS/CURRENT_EVENTS/02_TARGET/CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin",
-    "virtual_images/serial_loader.bin": "02_HARDWARE/TANG_NANO_20K/CURRENT_DUAL_TRANSPORT/02_PLATFORM_COMMON/firmware/serial_loader.bin"
+    "virtual_images/serial_loader.bin": "02_HARDWARE/TANG_NANO_20K/UART/firmware/serial_loader.bin"
   }
 }

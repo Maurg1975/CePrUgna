@@ -1,4 +1,4 @@
-# EDITOR 0.10.0 · Unified 3.8.0 STABLE
+# EDITOR 0.10.0 · Unified 3.9.0 STABLE
 
 L’intestazione mostra nome e ID della risorsa in uso. **F2** salva una revisione solo dopo una modifica. **F3** crea una copia con ID distinto. Vedi le [note di EDITOR](RELEASE_STATUS.md).
 

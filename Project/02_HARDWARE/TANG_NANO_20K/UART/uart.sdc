@@ -1,4 +1,4 @@
-// Tang Nano 20K onboard oscillator: 27 MHz
+# Tang Nano 20K onboard oscillator: 27 MHz (2026-12-29, Tcl comment syntax)
 create_clock -name Clock -period 37.037037 -waveform {0 18.518519} [get_ports {Clock}]
 
 # SDRAM clock is the inverted system clock, with 18.519 ns half-cycle paths.

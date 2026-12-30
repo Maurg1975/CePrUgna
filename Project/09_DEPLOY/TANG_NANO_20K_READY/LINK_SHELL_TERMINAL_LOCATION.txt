@@ -1,2 +1,1 @@
-Use 06_WEB/LINK_SHELL_TERMINAL_v0.2.0_STABLE from the suite root.
-The browser directory is byte-identical to LINK Shell Integration v0.2.0 STABLE.
+Open CePrUgna.html at the root of the suite. See Project/12_TRANSPORT/README_CURRENT.md.

@@ -14,7 +14,7 @@ async function portableStart(){
  }
 
  const drawer=id('drawer'),devPanel=id('devPanel');
- const titles={modules:'All modules',archive:'Archive and backup',tools:'Tools',examples:'Examples and source files',settings:'Display and audio',tech:'Advanced tools',help:'Quick guide',legal:'Credits and licenses'};
+ const titles={connection:'Connection',modules:'All modules',archive:'Archive and backup',tools:'Tools',examples:'Examples and source files',settings:'Display and audio',tech:'Advanced tools',help:'Quick guide',legal:'Credits and licenses'};
  const move=(slot,...els)=>{for(const el of els)if(el&&el.parentElement!==id(slot))id(slot).append(el)};
  move('backupSlot',id('fileDatabaseTools'));
  id('fileDatabaseTools').open=true;
@@ -52,6 +52,10 @@ async function portableStart(){
    text('drawerTitle',titles[panel]);
    if(!drawer.open)drawer.showModal();
    drawer.scrollTop=0;controls();
+   if(panel==='connection'){
+     connectionControls();
+     id('rawConsole').scrollTop=id('rawConsole').scrollHeight;
+   }
    if(panel==='modules'){id('findModule').value='';filter();if(!matchMedia('(pointer:coarse)').matches)id('findModule').focus()}
    if(panel==='examples'){devSlot();devPanel.open=true}
    if(panel==='archive'&&id('fileSearchMode').value==='all')id('fileSearch').click();
@@ -62,11 +66,85 @@ async function portableStart(){
  drawer.onclose=()=>devSlot();
  id('fullView').onclick=()=>toggleFullscreen();
  id('homeButton').onclick=()=>{if(atPrompt())standby()};
- id('powerOff').onclick=async()=>{
-   if(!confirm('End the virtual session? You will lose unsaved changes.'))return;
-   drawer.close();setBusy(true);
-   try{await releaseCom();loaded=null;modules.clear();standby();message('')}
-   finally{setBusy(false)}
+ // Keep the existing transport, file picker and RAW monitor as the owners
+ // of their state. The portable client exposes them in one connection panel.
+ const transport=id('transport'),hardware=()=>transport.value!=='virtual';
+ move('connectionSelect',transport);
+ move('sessionActions',id('connect'),id('disconnect'));
+ move('images',id('bootOS'),id('osFile'));
+ move('uploadStatus',id('bootStatus'));
+ move('boardLog',id('rawConsole'));
+ move('boardLinks',id('enter'),id('close'),id('hardwareBreak'));
+ for(const k of ['bootStatus','hardwareBreak'])id(k).style.removeProperty('display');
+ text('bootStatus','');
+ text('bootOS','Load .bin file');
+ text('connect','Connect');
+ text('disconnect','Disconnect');
+ text('enter','Open terminal');
+ text('close','Close LINK');
+ text('hardwareBreak','Recover (BREAK)');
+ const connectionError=e=>text('connectionError',e.message||String(e));
+ function connectionControls(){
+   const value=transport.value,board=hardware(),online=!!serial?.ready();
+   const label=board?value.toUpperCase():'Virtual';
+   const noSerial=value==='uart'&&!navigator.serial;
+   text('pvBackend',label);
+   text('pvTarget',board?'TANG NANO 20K · '+label:'VIRTUAL COMPUTER');
+   text('connectionHint',value==='virtual'?'Run the R4A32 and the included OS in this browser.':
+     noSerial?'Web Serial is unavailable. Use desktop Chrome or Edge with a local file, localhost or HTTPS.':
+     'Connect the Tang Nano 20K by USB. Choose its serial port at 115200 baud.');
+   text('bootHelp','Press S2 and wait for READY before uploading. Loading an image replaces the application in RAM.');
+   text('connectionStatus',connecting?'Connecting…':disconnecting?'Disconnecting…':
+     online?label+' connected · '+(mode==='link'?'LINK':'RAW')+' · Disconnect to switch.':
+     serial?.port?'Connection lost. Disconnect and try again.':'');
+   text('pvStartLabel',board&&!linkInputReady()?'Board connection':'Start terminal');
+   id('startVirtual').hidden=board||online;
+   id('connect').hidden=!board||online;
+   if(noSerial)id('connect').disabled=true;
+   id('disconnect').hidden=!serial?.port;
+   id('board').hidden=!board||!online;
+   id('bootIncluded').disabled=id('bootOS').disabled;
+   id('loader').hidden=id('boardMonitor').hidden=id('enter').hidden=mode==='link';
+   id('close').hidden=mode!=='link';
+   id('powerOff').disabled=uploadBusy||breakBusy;
+   if(uploadBusy)text('connectionError','');
+   if(!online||uploader){loaded=null;modules.clear()}
+ }
+ document.addEventListener('cepr-controls',connectionControls);
+ transport.addEventListener('change',()=>{
+   text('connectionError','');text('bootStatus','');message('');
+ });
+ id('startVirtual').onclick=()=>{drawer.close();launch('')};
+ id('connect').onclick=async()=>{
+   text('connectionError','');text('bootStatus','');
+   try{await connect()}catch(e){connectionError(e)}
+ };
+ id('bootIncluded').onclick=async()=>{
+   if(!confirm('Load and run the included OS on the board? This replaces the application in RAM.'))return;
+   const name='CePrUgna_OS_Shell_v0.16.0_DYNAMIC_REGISTRY_RC1.bin';
+   try{await bootstrapOS(new File([PV.bytes('virtual_images/'+name)],name))}
+   catch(e){connectionError(e)}
+ };
+ id('enter').onclick=async()=>{
+   text('connectionError','');
+   try{
+     await enterLink('terminal');
+     await waitFor(()=>!entryBlocksInput()||!serial?.ready(),8500);
+     if(!linkInputReady()||sessionOwner!=='shell')throw Error('No LINK shell. Check the board output and reconnect if needed.');
+     drawer.close();await launch('');
+   }catch(e){connectionError(entryBlocksInput()?'No LINK response. Check the OS prompt and use Recover (BREAK) or reconnect.':e)}
+ };
+ id('close').onclick=()=>closeLink().catch(connectionError);
+ id('hardwareBreak').onclick=()=>{
+   if(confirm('Interrupt the running program and recover the raw console?'))sendHardwareBreak().catch(connectionError);
+ };
+ updateControls();
+ id('disconnect').onclick=id('powerOff').onclick=async()=>{
+   if(serial?.ready()&&!confirm(hardware()?'Disconnect from the board? Unsaved edits may be lost.':'End the virtual session? You will lose unsaved changes.'))return;
+   if(id('connection').hidden)drawer.close();
+   setBusy(true);
+   try{await releaseCom();message('')}catch(e){message(e.message)}
+   finally{loaded=null;modules.clear();standby();setBusy(false)}
  };
  const names={HELLO:'Hello, world!',DEV:'Development',EDITOR:'Editor · Open document',FILES:'Files',CHESSGAME:'Chess',DAMAGAME:'Italian checkers',FOURGAME:'Four in a row',TRISGAME:'Tic-tac-toe',SUDOKUGAME:'Sudoku',NAVALGAME:'Naval battle',BRAZILGAME:'Brazilian checkers',CHECKERSGAME:'English checkers',RUSSIANGAME:'Russian checkers',INTERNATIONALGAME:'International draughts',REVERSIGAME:'Reversi',NOTE:'Notes',MUSICDEMO:'A breathing star',PICKER:'Resource picker',SEARCHCLI:'Search',SAVEDEMO:'Save resource',PACKAGE:'Packages',RSDEMO:'Resources'};
  const action={EDITOR:'BROWSE',NOTE:'EDIT',PICKER:'SELECT',RSDEMO:'BROWSE'};
@@ -107,7 +185,7 @@ async function portableStart(){
  }
  const setBusy=v=>{
    busy=v;
-   for(const k of ['pvStart','pvArchive'])id(k).disabled=v;
+   for(const k of ['pvStart','pvArchive','pvConnection'])id(k).disabled=v;
    for(const b of document.querySelectorAll('[data-cmd]'))b.disabled=v;
    id('pvProgress').hidden=!v;controls();
  };
@@ -157,6 +235,7 @@ async function portableStart(){
    const mod=cmd.split(' ')[0];
    if(busy||typing||devShellGate||autoLoadGate.pending||uploadBusy)return;
    if(started&&!atPrompt())return;
+   if(hardware()&&(!serial?.ready()||!linkInputReady())){show('connection');return}
    app=mod;entry=cmd;emptyEditor=false;
    text('pvInfo',cmd?'Opening '+cmd+'…':'Starting terminal…');
    last='';setBusy(true);message('');
@@ -166,7 +245,6 @@ async function portableStart(){
    try{
      if(!serial?.ready()){
        text('pvInfo','Starting the processor and operating system…');
-       id('transport').value='virtual';
        id('terminalProfile').dispatchEvent(new Event('change'));
        await id('guidedStart').onclick();
        if(!linkInputReady())throw Error(id('guidedStatus').textContent);
@@ -326,7 +404,7 @@ async function portableStart(){
  }
  function refresh(){
    if(!started||busy||!compact())return;
-   if(!active()){standby();return}
+   if(!active()){standby();if(hardware()&&!serial?.ready())message('Board disconnected. Open Connection to reconnect.');return}
    const scr=screenText();
    if(last===scr&&view!==''&&shownResult===devResult)return;
    last=scr;
