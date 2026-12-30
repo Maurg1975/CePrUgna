@@ -1,10 +1,10 @@
 # CePrUgna 3.9.0 STABLE · Virtual + USB
 
-[Download CePrUgna 3.9.0 (ZIP)](https://github.com/Maurg1975/CePrUgna/archive/refs/tags/v3.9.0.zip) · [Release notes](https://github.com/Maurg1975/CePrUgna/releases/tag/v3.9.0)
+**[Open CePrUgna in your browser](https://maurg1975.github.io/CePrUgna/CePrUgna.html)** · [Download CePrUgna 3.9.0 (ZIP)](https://github.com/Maurg1975/CePrUgna/archive/refs/tags/v3.9.0.zip) · [Release notes](https://github.com/Maurg1975/CePrUgna/releases/tag/v3.9.0)
 
 **Back up your work before switching.** In your current client, choose **Archive and backup → Export backup**. A new location or browser profile may use a separate archive.
 
-Extract the complete ZIP and **open [CePrUgna.html](CePrUgna.html)**. The same offline client runs the virtual computer and connects to a Tang Nano 20K. No installation is required. To start without a board, select **Quick guide → Try HELLO**.
+For offline use, extract the complete ZIP and open **CePrUgna.html**. The same offline client runs the virtual computer and connects to a Tang Nano 20K. No installation is required. To start without a board, select **Quick guide → Try HELLO**.
 
 **Connection** below the logo or in **Tools** switches between **Virtual** (the default) and **UART** over USB. To use a Tang Nano 20K, open the client in desktop Chrome or Edge. Save your work and choose **Disconnect** if a session is active. Select **UART → Connect**, choose the serial port, press **S2** and wait for `READY`. Choose **Boot included OS** or **Load .bin file**. At the OS prompt, choose **Open terminal**. See the [USB guide in Italian](Project/12_TRANSPORT/README_CURRENT.md).
 
