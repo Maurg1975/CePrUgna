@@ -1,6 +1,6 @@
 # CePrUgna 3.9.0 STABLE · Virtual + USB
 
-[Download CePrUgna390.zip](https://github.com/Maurg1975/CePrUgna/releases/download/v3.9.0/CePrUgna390.zip) · [Release notes](https://github.com/Maurg1975/CePrUgna/releases/tag/v3.9.0)
+[Download CePrUgna 3.9.0 (ZIP)](https://github.com/Maurg1975/CePrUgna/archive/refs/tags/v3.9.0.zip) · [Release notes](https://github.com/Maurg1975/CePrUgna/releases/tag/v3.9.0)
 
 **Back up your work before switching.** In your current client, choose **Archive and backup → Export backup**. A new location or browser profile may use a separate archive.
 
